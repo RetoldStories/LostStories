@@ -1,0 +1,7 @@
+# Large, generated or private. See AGENTS.md section 4.
+/work/
+/tools/
+/backup/
+/book/
+__pycache__/
+*.pyc

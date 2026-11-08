@@ -1,0 +1,13 @@
+[book]
+title = "Code Geass: Lost Stories – Analysis Notes"
+authors = ["Techpriest", "Claude"]
+language = "en"
+src = "docs"
+
+[build]
+build-dir = "book"
+
+[output.html]
+default-theme = "navy"
+preferred-dark-theme = "navy"
+git-repository-url = ""
