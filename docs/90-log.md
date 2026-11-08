@@ -22,6 +22,7 @@ Audience: you and Claude. Newest entries last. Related: [Progress](00-progress.m
 | 2026-11-08 | Bundle cache checked: 67,584 of 67,585 catalog bundles are valid locally. Per-account model schemas derived (names and types only) | [Boot sequence](42-boot-sequence.md), [Per-account models](43-account-models.md) |
 | 2026-11-08 | Native commands mapped (224 handlers). HTTP/2 bundle client ignores the Windows certificate store. Coverage, first-run, time and enum rules documented | [Native commands](44-native-commands.md), [Per-account models](43-account-models.md) |
 | 2026-11-08 | Action response merging, model unique keys and the battle data (start, result) read from the web code and C# | [Action responses and battle flow](45-actions-and-battle.md) |
+| 2026-11-08 | Decompiled code mapped: layers, scenes, battle system, story engine and presentation. Installed game checked against the backup (same, no new backup needed) | [Code map](50-code-map.md), [Battle](51-battle-system.md), [Story and presentation](52-story-and-presentation.md), [Backup](91-backup-and-privacy.md) |
 | 2026-11-08 | Git repo created. Docs reorganized by topic: old pages 01 to 09 split into 10 to 32, progress slimmed | this change |
 
 Old page numbers map to the new ones as follows: 01 and 05 became 10 to 12, 03 and 07 became 12 and 13, 04 became 30, 06 became 32, 08 became 31, 09 became 20 to 24.
