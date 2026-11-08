@@ -18,6 +18,9 @@ Notes on the PC (DMM) version of Code Geass: Lost Stories (ロススト), collec
 | [Bundles and catalog](11-bundles-and-catalog.md) | You | Asset bundle format and the Addressables catalog |
 | [Audio and video](12-audio-and-video.md) | Both | CRIWARE files, the HCA key, decoding tests |
 | [Code findings](13-code-findings.md) | Both | Server host, what `AES256` does, anti-cheat check |
+| [Code map](50-code-map.md) | Both | What is in the decompiled code, by layer and namespace |
+| [Battle system](51-battle-system.md) | Both | State machine, damage formulas, skills, AI, waves |
+| [Story engine and presentation](52-story-and-presentation.md) | Both | Story commands, Live2D, KMF, Timeline, sound, title scenes |
 | [Translation plan](20-translation-plan.md) | Both | The three text systems, the source decision, open questions |
 | [Story text](21-story-text.md) | Both | Volume and format of the story JSON |
 | [Menus and master data](22-menus-and-master-data.md) | Both | The web app and its server data |
