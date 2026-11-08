@@ -1,0 +1,21 @@
+# Project log
+
+Audience: you and Claude. Newest entries last. Related: [Progress](00-progress.md), [Backup and private data](91-backup-and-privacy.md).
+
+| Date | What happened | Details |
+|---|---|---|
+| 2026-10-12 | Translation chat writeup saved on the desktop | [Translation plan](20-translation-plan.md) |
+| 2026-10-18 | Anti-cheat check by file and identifier search: nothing found | [Code findings](13-code-findings.md) |
+| 2026-11-04 | Found where the game data lives, analysed bundles, catalog and media. Two web searches (English and Japanese): no game-specific tool or key | [Game layout](10-game-layout.md), [Bundles](11-bundles-and-catalog.md), [Existing tooling](32-existing-tooling.md) |
+| 2026-11-04 | Set up the mdBook and `AGENTS.md` | |
+| 2026-11-05 | Decompiled `Assembly-CSharp.dll` to `work/src` (4,038 files). Found the server host. `AES256` is irrelevant | [Code findings](13-code-findings.md) |
+| 2026-11-05 | **HCA key `9182735170` found and verified** on voices. `.usm` video is masked, the same key decodes it (WannaCRI) | [Audio and video](12-audio-and-video.md) |
+| 2026-11-05 | New rules in `AGENTS.md`: never delete game data, never install tooling without asking | |
+| 2026-11-06 | Merged the translation writeup and checked its claims. Two XUnity details were wrong and are corrected | [XUnity setup](24-xunity-setup.md) |
+| 2026-11-06 | Full 7z backup of all game files, verified | [Backup](91-backup-and-privacy.md) |
+| 2026-11-06 | UnityPy installed on request. All story text extracted (216,033 strings). Menus found to be a server-backed web app. Stale cache report (1,016 files, 0.52 GB, nothing deleted) | [Story text](21-story-text.md), [Game layout](10-game-layout.md) |
+| 2026-11-06 | You chose Python for our own tool, and Textual for a later TUI. Master data documented: 31 lists, 10,348 unique strings | [Menus and master data](22-menus-and-master-data.md), [Own tool](31-own-tool.md) |
+| 2026-11-06 | Two privacy mistakes with the web cache, both cleaned up | [Backup and private data](91-backup-and-privacy.md) |
+| 2026-11-08 | Git repo created. Docs reorganized by topic: old pages 01 to 09 split into 10 to 32, progress slimmed | this change |
+
+Old page numbers map to the new ones as follows: 01 and 05 became 10 to 12, 03 and 07 became 12 and 13, 04 became 30, 06 became 32, 08 became 31, 09 became 20 to 24.
