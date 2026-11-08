@@ -75,6 +75,46 @@ Top-level fields only. Nested objects are listed as `object` or `list of object`
 | `gameUser` | `myPageCard` | card master and card state |
 | `user*ChallengeList` (7 models) | `challenge` | challenge master (`challengeQuestList` family) |
 
+## Enum values (collected 2026-11-08)
+
+Distinct categorical values seen in the cached responses (no ids, no personal data), plus values the web code compares against.
+
+| Field | Values |
+|---|---|
+| `userDeckList.deckType` | `MAIN1` to `MAIN15`, `ARENA`, `EXPEDITION`, `EXPEDITION2` to `EXPEDITION5`, `MULTI_FRONT` |
+| `userStatusList.statusId` | `ACP`, `BTP`, `UEP` and `MAX_ACP`, `MAX_BTP`, `MAX_UEP`, `MAX_DECK`, `MAX_FRIEND` (current and maximum pairs, meanings unverified) |
+| `userExpeditionAreaList.expeditionAreaStatus` | `CANDIDATE`, `OPENED`, `SORTIE`, `RETURN`, `CLEAR` |
+| `userEventMultiFrontMapList.mapStatus` | `NOT_OPENED`, `OPENED`, `INVALID` |
+| `userQuestList.bestQuestRank` | `S`, `A`, `B`, `NONE` |
+| `userTrainingList.status` | `NOT_OPENED`, `TRAINING`, `COMPLETION` |
+| `userTrainingList.completionStatus` | `GOOD`, `GREAT`, `EXCELLENT`, or null |
+| `userTrainingList.timeType` | `NINE_HOUR`, `TWELVE_HOUR`, or null |
+| `userDailyQuestList.dailyTypeName` | `GOLD_CARD_EXP`, `KMF_NEAR`, `KMF_FAR`, `CARD_REVISION_KNIGHT_QUEEN`, `CARD_REVISION_ROOK_KING`, `CARD_REVISION_BISHOP_STAR` |
+| `userItemList.environmentId` | `COMMON`, `PC` |
+| `user.platform` | `DMM` |
+| `userArena.arenaRank` | single letters, `C` seen |
+| `gameUser.closeFunctions` | a string of locked function names. Values in the web code: `ENTANGLE_QUEST`, `EXPEDITION`, `GUILD`, `ARENA`; the cache showed `KMF_COLOR` |
+| `userCardList.revisionClass` | 1, 2, 3, 4, 6 |
+| `userKnightmareFrameCustomizeList.attackType` | strings `"0"` to `"4"` and `"6"` |
+
+Not covered: `itemId` (master data in `itemList`), the meaning of `statusId`, and the separator format of the `closeFunctions` string (only one name seen).
+
+## First-run trigger (verified in `user/TopPage.js`, `tutorial/TutorialUtil.js`)
+
+- The decisive field is **`user.tutorialId`**. A finished account has it **null or absent** (the cached `user` model has no `tutorialId` field, and the value was null in every cached row). So a populated fake account with no `tutorialId` skips the tutorial.
+- Tutorial states: `OP0000`, `OP0010`, `TU0100`, `TU0201`, `TU0202`, `TU0301`, `TU0401`, `TU0405`, `TU0500`. If `tutorialId` is set and is not `OP0010`, the title page resumes the tutorial at a fixed route: `TU0100`, `TU0400`, `TU0401` and `TU0500` go to `TutorialMyPage`, `TU0201` to `TutorialGachaTop`, `TU0202` to `TutorialGachaResult`, `TU0301` to `TutorialDeckTop`, `TU0405` to `QuestBackground`.
+- With no `user.id` at all, the title page shows the start popup, plays the prologue, and then posts `user/create`.
+- Terms: with `gameUser` present and no tutorial, a response with `needsAgreeTerms` opens the terms popup, which posts `/user/terms/read`. Without that flag the page continues.
+- `user.relink` true inside the DMM web view makes the title page call `user/dmm/relink` and save the `snsUserId` it returns.
+- The title page picks one of six title variants from `user.partId`, switches to a completed-chapter variant when `user.chapterId` is above 39, and has a date window from 2024-05-17 to 2024-05-30 (JST) that changes the title fade-in, using the server's `currentTime`.
+- Unity answers the title page's native `getPlayerInfo` call with `{name, sex, prologue_state, player_id, paid}`. The browser debug path uses `prologue_state: "OP0010"`.
+
+## Server time (verified by scan)
+
+- **40 web modules read the server's `currentTime`** from page responses, and **one** reads the client clock. The server's clock therefore decides which events, banners, schedules and login-window variants are active.
+- Master lists with schedules or release dates: `eventList`, `endEventList`, `campaignList`, `gachaScheduleList`, `gachaExchangeList`, `shopList`, `challengeGroupList`, `limitedChallengeGroupList`, `arenaLeagueRankList`, `viewIconList` (start and end), and most content lists with an `openDate` (cards, characters, items, KMF, quests, costumes, emblems).
+- **Consequence:** the cached lists are a snapshot of 2026-11-08. If the stand-in reports the real current time, events and campaigns from the snapshot expire. Reporting a **fixed time from the snapshot day** keeps every schedule consistent. Timestamps are ISO 8601 with offset (see above).
+
 ## Open points
 
 - **Allowed values** of enum-like strings (`deckType`, `statusId`, `itemId`, `closeFunctions`, `expeditionAreaStatus`, `mapStatus`) are not recorded here. They can be read from the web code and the master lists without touching account data.
