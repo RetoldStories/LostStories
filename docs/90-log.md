@@ -19,6 +19,7 @@ Audience: you and Claude. Newest entries last. Related: [Progress](00-progress.m
 | 2026-11-08 | Offline server feasibility analysed (read-only, no server contact) | [Offline server](40-offline-server.md) |
 | 2026-11-08 | Offline server stage 1: static API analysis. The web app is only partly cached. Re-read cache after you opened more screens: 12 new files (KMF development, background change) | [API analysis](41-api-analysis.md) |
 | 2026-11-08 | Boot sequence read from code and local data. `branchList.txt` unused, filelist can be rebuilt from `.info` files | [Boot sequence](42-boot-sequence.md) |
+| 2026-11-08 | Bundle cache checked: 67,584 of 67,585 catalog bundles are valid locally. Per-account model schemas derived (names and types only) | [Boot sequence](42-boot-sequence.md), [Per-account models](43-account-models.md) |
 | 2026-11-08 | Git repo created. Docs reorganized by topic: old pages 01 to 09 split into 10 to 32, progress slimmed | this change |
 
 Old page numbers map to the new ones as follows: 01 and 05 became 10 to 12, 03 and 07 became 12 and 13, 04 became 30, 06 became 32, 08 became 31, 09 became 20 to 24.

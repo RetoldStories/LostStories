@@ -31,6 +31,7 @@
 - [Offline server: feasibility](40-offline-server.md)
 - [API analysis](41-api-analysis.md)
 - [Boot sequence](42-boot-sequence.md)
+- [Per-account models](43-account-models.md)
 
 # Project
 
