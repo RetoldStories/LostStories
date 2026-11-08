@@ -26,6 +26,12 @@
 - [Existing tooling (web search)](32-existing-tooling.md)
 - [Tooling reference (for Claude)](02-tooling-reference.md)
 
+# Offline server
+
+- [Offline server: feasibility](40-offline-server.md)
+- [API analysis](41-api-analysis.md)
+- [Boot sequence](42-boot-sequence.md)
+
 # Project
 
 - [Project log](90-log.md)
