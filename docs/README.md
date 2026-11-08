@@ -27,6 +27,9 @@ Notes on the PC version of Code Geass: Lost Stories (ロススト), collected wh
 | [Own tool and scripts](31-own-tool.md) | Both | Planned Python CLI and the existing scripts |
 | [Existing tooling](32-existing-tooling.md) | You | What other people have built, from a web search |
 | [Tooling reference](02-tooling-reference.md) | Claude | Short paths and commands |
+| [Offline server](40-offline-server.md) | Both | Can a local server replace the game's server? |
+| [API analysis](41-api-analysis.md) | Both | Endpoints, auth headers, page loading, missing web files |
+| [Boot sequence](42-boot-sequence.md) | Both | What the game requests at start: catalog, file list, web entry |
 | [Project log](90-log.md) | Both | Dated history and the old-to-new page map |
 | [Backup and private data](91-backup-and-privacy.md) | Both | The 7z backup and what must not be shared |
 

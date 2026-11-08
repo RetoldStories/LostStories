@@ -16,6 +16,9 @@ Audience: you and Claude. Newest entries last. Related: [Progress](00-progress.m
 | 2026-11-06 | UnityPy installed on request. All story text extracted (216,033 strings). Menus found to be a server-backed web app. Stale cache report (1,016 files, 0.52 GB, nothing deleted) | [Story text](21-story-text.md), [Game layout](10-game-layout.md) |
 | 2026-11-06 | You chose Python for our own tool, and Textual for a later TUI. Master data documented: 31 lists, 10,348 unique strings | [Menus and master data](22-menus-and-master-data.md), [Own tool](31-own-tool.md) |
 | 2026-11-06 | Two privacy mistakes with the web cache, both cleaned up | [Backup and private data](91-backup-and-privacy.md) |
+| 2026-11-08 | Offline server feasibility analysed (read-only, no server contact) | [Offline server](40-offline-server.md) |
+| 2026-11-08 | Offline server stage 1: static API analysis. The web app is only partly cached. Re-read cache after you opened more screens: 12 new files (KMF development, background change) | [API analysis](41-api-analysis.md) |
+| 2026-11-08 | Boot sequence read from code and local data. `branchList.txt` unused, filelist can be rebuilt from `.info` files | [Boot sequence](42-boot-sequence.md) |
 | 2026-11-08 | Git repo created. Docs reorganized by topic: old pages 01 to 09 split into 10 to 32, progress slimmed | this change |
 
 Old page numbers map to the new ones as follows: 01 and 05 became 10 to 12, 03 and 07 became 12 and 13, 04 became 30, 06 became 32, 08 became 31, 09 became 20 to 24.
