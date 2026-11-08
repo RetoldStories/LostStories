@@ -69,7 +69,30 @@ Limits and open points:
 - Every record points to a file that exists in `raw_data` with exactly the size in its `.info` file (0 missing, 0 size mismatches).
 - Not verified: that the live list uses the same `Type` values and label names. `JsonUtility` field names (`Records`, `Type`, `Path`, `Hash`, `Size`, `Labels`) come from the class definitions, so the shape should match.
 
+## Bundles offline (2026-11-08)
+
+Method: read-only. Decompiled `Unity.ResourceManager.dll` (a copy under `work/src-other/Unity.ResourceManager/`, made with the installed `ilspycmd`) plus a check of every catalog entry against the cache folder. The game uses a **modified Addressables**: its own HTTP/2 downloader and its own cache layout.
+
+How a bundle is loaded (verified in `AssetBundleResource.cs`, `AssetBundleRequestOptions.cs`, `CachingProxy.cs`):
+
+1. The expected cache file is `Caching.defaultCache.path/<BundleName>_<Hash>`, with name and hash from the catalog entry. The cache folder is `LocalLow/Unity/dmm_ロススト` and the files sit directly in it.
+2. The game first asks `asset-bundle/asset-bundle-hash.csv` (a bundle name to hash map in `LocalLow/dmm/ロススト`). A matching hash counts as cached. Otherwise it checks that the cache file exists.
+3. Before any download it checks the file again: it must exist and be at least `BundleSize` bytes. If so, it loads the file directly with `AssetBundle.LoadFromFileAsync` and **sends no request**.
+4. Only otherwise it downloads from `URL/<bundle id>` plus `?hash=<hash>` over HTTP/2 (`AssetBundleDownloadWorker`, the `YetAnotherHttpHandler` plugin) into that cache file.
+
+Result against the three saved catalogs (verified):
+
+| Catalog | Bundle entries | Valid cache file | Missing | Too small |
+|---|---|---|---|---|
+| `catalog.json` | 40,606 | 40,605 | 1 | 0 |
+| `Json_catalog.json` | 11,404 | 11,404 | 0 | 0 |
+| `Binary_catalog.json` | 15,575 | 15,575 | 0 | 0 |
+
+- **An offline game does not need a bundle route** for 67,584 of 67,585 entries: every file exists and is large enough.
+- **The one exception** is `data_assets_data/fontmaterial/advfontmaterialdata.bundle` (name hash `3457dcc55a81b7919b00f4853108ba4f`, content hash `8529c42dc6bad344f80d31c2ddf58349`). No version of it is in the cache, so the game would request it from the server when something loads it. The server cannot serve it from this PC. Whether the game ever loads it is unverified. A game that has been played through the story without it suggests it is rarely or never needed.
+- The stand-in server's catalog routes must still match the saved catalogs exactly: if the catalog hash or a bundle hash differs, the cache names no longer match and the game would try to download.
+
 ## Next steps
 
-1. **Written and tested with curl on localhost (2026-11-08, also re-run in the hatch environment with the real libraries):** `offline-server` routes for `/ab/release/latest/StandaloneWindows64/*` (hash files, catalogs, file list, raw files, GET and HEAD) and request logging with loguru. Verified: `catalog.hash` returns `6dd9f65d40bc0794edb7412df3dbb907`, `HEAD` works for the catalogs (needed by `ExistsRemoteCatalog`), path escapes answer 404.
-2. Check how the Unity cache lays out a bundle (`Unity\dmm_ロススト`), to know whether an offline game ever asks for bundles.
+1. Per-account model schemas for the fake account, see [API analysis](41-api-analysis.md).
+2. Decide what the server answers for the one missing bundle (404 and see what happens when the game runs).
