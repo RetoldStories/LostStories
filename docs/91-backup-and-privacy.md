@@ -18,6 +18,16 @@ Date: 2026-11-06, updated 2026-11-08. Audience: you and Claude. Related: [Progre
 - It is a snapshot, so later game updates are not in it. The game ran around 14:36 to 14:38 on 2026-11-06, after the backup. That added 7 files (web cache, analytics) and changed logs in `LocalLow\dmm\ロススト`.
 - The `.log` beside the archive lacks the final exit-code lines because of a harmless script error. 7-Zip's own "Everything is Ok" lines are in it.
 
+### Re-check on 2026-11-08 and 2026-11-09 (read-only)
+
+- **Integrity:** `7z t` on the archive passed again: "Everything is Ok", 78,084 files, 633 folders, 29,531,345,058 bytes uncompressed, 26,098,786,626 bytes compressed, exit code 0. Nothing in `backup/` was changed.
+- **Is the installed game newer?** No. `ロススト.exe`, `ロススト_Data/Managed/Assembly-CSharp.dll` and `ロススト_Data/globalgamemanagers` have the same size and modification date (2026-10-04) as in the archive, and the same CRC (`C5CEADEF`, `9E965199`, `10363C49`). In the game folder only `debug.log` changed after the backup. **So no new backup was made** (your rule: make one alongside the old one only if the installed game is newer).
+- **What changed after the backup (420 files in `LocalLow\dmm\ロススト`, 1 in the Unity cache):**
+  - 400 files in `Vuplex.WebView/chromium-cache` (web cache, 113 MB), plus logs.
+  - 10 new files in `raw_data/Sound` (12.9 MB): sound the game downloaded when the BGM screen was opened. This is new user data, not a game update.
+  - `asset-bundle/asset-bundle-hash.csv` was rewritten, and one 24-byte file appeared in the Unity cache.
+- A new backup would only be needed for a game update, or if you want those 10 sound files and the newer cache preserved.
+
 ## Private data (do not share)
 
 | Where | Why |
