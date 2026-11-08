@@ -32,6 +32,7 @@ Notes on the PC (DMM) version of Code Geass: Lost Stories (ロススト), collec
 | [Boot sequence](42-boot-sequence.md) | Both | What the game requests at start: catalog, file list, web entry |
 | [Per-account models](43-account-models.md) | Both | Field lists of the 39 per-account models for a fake account |
 | [Native commands and transport](44-native-commands.md) | Both | The 224 Unity commands, TLS trust of the HTTP/2 client, other hosts |
+| [Action responses and battle flow](45-actions-and-battle.md) | Both | How responses merge into state, unique keys, battle data, endpoint groups |
 | [Project log](90-log.md) | Both | Dated history and the old-to-new page map |
 | [Backup and private data](91-backup-and-privacy.md) | Both | The 7z backup and what must not be shared |
 
