@@ -24,7 +24,7 @@ SOURCE = os.path.join(os.path.expanduser("~"), r"AppData\LocalLow\dmm\ロスス�
 HOST = "app.lost-stories.net"
 BLOCK_SIZES = {2: 256, 3: 1024, 4: 4096}
 HEADER_SIZE = 8192
-ACCOUNT_DATA = re.compile(r"^(user|gameUser|guild|unapproved|deleted|floating|present|room|itemRequest)", re.I)
+ACCOUNT_DATA = re.compile(r"^(user|closedUser|gameUser|guild|unapproved|deleted|floating|present|room|itemRequest)", re.I)
 ACCOUNT_FIELD = re.compile(r'"(guildMemberId|memberId|userId|gameUserId|viewerId|friendId|playerName|myPageCard|ownFlag)"')
 
 
