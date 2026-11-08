@@ -16,16 +16,17 @@ The game has three separate text systems, and each needs a different approach:
 
 **Correction:** on 2026-11-06 this page first called XUnity a good fit for "menus". That was wrong: **XUnity cannot reach most menus**, because they are not Unity UI.
 
-## Decision for you: where do translations come from?
+## Decision (2026-11-08): human translation, offline, local, in the game
 
-| Source | Good | Bad |
-|---|---|---|
-| Online service (Google, DeepL, Bing) through XUnity | Quick to try for Unity UI | Game text goes to a third party. Limited to 8,000 requests per session (200 characters each by default), so not for bulk story work. Quality with Geass terms is doubtful |
-| Local LLM | Private, no per-request cost | Needs a model and an adapter. Quality varies |
-| Offline batch with a glossary, then spot-checked | Best consistency, fits the JSON route. Works with any translator | The most work |
-| Hand-written only | Best quality | 2.84 million unique characters makes this unrealistic for the whole game |
+Your decision: **translations are written by a human translator. Everything is offline and local, and the translated text goes directly into the game.** No online service, no cloud machine translation and no model in the loop.
 
-Recommendation: an offline batch with a glossary, built from `lines.tsv` and `work/webapp/master/`, starting with the official English names, the 2,316 speaker names and the places. A batch through a paid API or a person has a real cost at this volume, so it is worth starting with one chapter.
+What follows from it:
+
+- **The game files must change.** The text has to reach the game through a loader that reads local translation files, for example BepInEx with a plugin. That is a change to the game folder and needs your explicit OK before anything is installed or started.
+- **Tooling is about the translator's workflow:** export the source text in a form a translator can work with, import the finished translation back, and load it in the game. Formats and layout are not decided yet.
+- **Machine-translation options are dropped.** The earlier comparison (online services through XUnity with their request limits and privacy cost, a local model, an offline machine batch) is no longer relevant. XUnity's built-in translators are not used.
+- **The glossary** (official English names from the master data, speaker and place names from `lines.tsv`) stays useful as a reference for the human translator, but it is not started.
+- **Translation work is on hold.** You asked to leave it aside for now. It stays a separate section of these docs (Translation in the table of contents).
 
 ## Open questions
 
