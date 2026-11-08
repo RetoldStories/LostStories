@@ -1,37 +1,23 @@
-# Findings from the decompiled game code
+# Audio and video (CRIWARE)
 
-Date: 2026-11-05. Audience: you and Claude. Related: [Progress](00-progress.md), [Analysis of the files](05-analysis.md), [Tooling reference](02-tooling-reference.md).
+Date: 2026-11-05, updated 2026-11-08. Audience: you and Claude. Related: [Game layout](10-game-layout.md), [Code findings](13-code-findings.md), [Tools](30-tools.md).
 
-## Result first
+**The HCA key is `9182735170`. It decodes voices, BGM, sound effects and the masked `.usm` video.** This page is the one place for it.
 
-`Assembly-CSharp.dll` was decompiled with `ilspycmd` (first 8.2.0.7535, then redone with 11.2.0.10050 with the same file count) in about 8 seconds. Output: **4,038 `.cs` files** in `<repo>\work\src` (verified). The inputs are copies in `<repo>\work\managed`. The game folder was not touched.
+## File types
 
-Command used (verified): `ilspycmd -p -o work\src -r work\managed work\managed\Assembly-CSharp.dll`
+| Type | Magic | Observations |
+|---|---|---|
+| `.acb` | `@UTF` | Cue sheets. Plain table format. |
+| `.awb` | `AFS2` | Wave banks, version 2, alignment 2. |
+| `.usm` | `CRID` | Sofdec2 video, e.g. `Ending_Part1.usm` (60 MB), `Ending_Part2.usm` (89 MB). |
 
-## Where the content comes from (verified in `Zero.Config/Environment.cs`)
+- **Voice HCA streams are encrypted.** `Voice\Adv\Main\Main_101000_1_0.awb` has 40 entries, each an HCA header with the mask applied and `ciph` = 56 (0x38, keyed). The key is not stored in the files, but in the install (see "HCA voice key origin" below). vgmstream applies any per-file subkey itself.
+- BGM and sound effects are encrypted too: all 9 samples tested on 2026-11-06 are type 56. An early sample, `Bgm\Adv\bgm_001.awb`, read as `ciph` = 0 (reason not re-checked).
+- The Sound config file is `StreamingAssets\LocalSound\Config\Zero.acf`. The install also ships a few local sounds under `StreamingAssets\LocalSound` (title BGM, system SE, voice set `100`).
+- The key is not set in managed code. It sits in the `CRIWARE` prefab, see below.
 
-| Item | Value |
-|---|---|
-| Content (CDN) host and API host | `app.lost-stories.net` (both the same) |
-| Bundle URL pattern | `https://app.lost-stories.net/ab/<Branch>/StandaloneWindows64` |
-| Default branch | `release/latest` |
-| Branch list | `https://app.lost-stories.net/branchList.txt` |
-| Web view entry | `https://app.lost-stories.net/web/index.html` |
-| Request header | `f4-access-token`, but the token strings are empty in the code |
-| On-demand file list | `filelist.json` |
-| Catalog requests | `catalog.hash` (gets a time and random query), `catalog.json` and `catalog.json.gz` (get `?hash=`) |
-
-This answers open question 1 of the [analysis](05-analysis.md): the placeholder `{Zero.Config.Environment.URL}` in the catalog expands to the URL pattern above. Whether the server holds more than the local cache is **not tested**. Nothing was requested from the server.
-
-## Story text and display (verified 2026-11-06)
-
-Story scripts load from `Json/Adv/<type>/<storyId>` (`GameEngine.Addresses/Adv.cs`) and display through TextMeshPro. Menus are a web app loaded by `Zero.Web/VuplexWebView.cs`. All JSON bundles were extracted. Details are in [Translating the game](09-translation.md).
-
-## What `AES256` protects (verified)
-
-`GameEngine.Core.AES256` (Rijndael, 256-bit key and block, CBC, PKCS7) is only used in `Zero.Config/UserInfo.cs` (lines 122 and 138) with `Environment.SnsUserIdEncryptKey` and `...IV`. These are hard-coded in `Environment.GetEnvironmentData()`. It encrypts the stored SNS user id, so it is **not relevant** for story text or assets. Open question 6 is answered.
-
-## Step 7 results (2026-11-05)
+## Decoding tests (2026-11-05)
 
 **Voice key: verified.** Test file: `Voice\Adv\Main\Main_101000_1_0.awb` (copy in `work/audio-test/`), subsong 1, decoded with `tools\vgmstream-win64\vgmstream-cli.exe`. The key goes in a text file named `.hcakey` next to the AWB.
 
@@ -51,7 +37,7 @@ So `9182735170` is the correct HCA key. Listening to the result by ear has not b
 - Contains 65 `@SFV` video chunks, no audio. Video is VP9, 1920x1080, 60 frames, 24000/1001 fps, 2.5 s.
 - Raw reassembly of the chunks: ffmpeg decodes 0 frames. So the video **is masked**.
 - `wannacri extractusm Movie_101011.usm -k 9182735170 -o <dir>` removes the mask. The output IVF decodes in ffmpeg with no errors (60 of 60 frames), and `ffmpeg -c copy` turns it into an MP4. A frame at 1.8 s shows real anime content. **The same key `9182735170` works for video and voice.**
-- Tool: WannaCRI 0.3.3, installed in `tools\wannacri\.venv` (see [Tools](04-tools.md)).
+- Tool: WannaCRI 0.3.3, installed in `tools\wannacri\.venv` (see [Tools](30-tools.md)).
 
 **More video tests (2026-11-05, copies in `work/video-test/`):**
 
@@ -69,7 +55,7 @@ Scan of all 307 original `.usm` files (read-only, chunk headers only): almost al
 
 ### USM structure check (2026-11-05)
 
-Compared the format described in [donmai's writeup](06-existing-tooling.md) with `KmfStory_200011_01.usm` (copy). Everything checked matches (verified):
+Compared the format described in [donmai's writeup](32-existing-tooling.md#further-reading-added-2026-11-05) with `KmfStory_200011_01.usm` (copy). Everything checked matches (verified):
 
 | Claim in the writeup | Our file |
 |---|---|
@@ -96,10 +82,3 @@ The key is not set in code. `Zero.Addresses/Cri.cs` names the prefab `Prefabs/Co
 | ACF file (second component, path_id 6018) | `LocalSound/Config/Zero.acf` |
 
 `9182735170` was confirmed as the HCA key (see above). The field names in the table are still guessed from the standard `CriWareInitializer` layout.
-
-## Older notes on the key search
-
-- `SetDecryptionKey` does **not** appear in `Assembly-CSharp` (verified by search).
-- `CriWare.dll` is a separate managed assembly in `Managed\`. The string `DecryptionKey` was not found in any managed dll except `System.Security.dll` (byte search, so a missing hit is a hint, not proof).
-- Sound code (`GameEngine.Sound`) only uses `CriAtomEx` for cues and playback. It sets no key.
-- Unverified ideas: the key lives in the ACF (`StreamingAssets\LocalSound\Config\Zero.acf`) or the native `cri_ware_unity.dll`, or it is set in a part not yet read (`Zero.Addresses/Cri.cs`, `CriWare.dll`). Next: read `Cri.cs`, then decompile `CriWare.dll`, and test vgmstream with no key and with the AWB subkey.
