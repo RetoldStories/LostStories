@@ -13,16 +13,22 @@ Notes on the PC (DMM) version of Code Geass: Lost Stories (ロススト), collec
 
 | Page | Audience | Content |
 |---|---|---|
-| [Progress and next steps](00-progress.md) | Both | Current status, what is done, what comes next |
-| [Where is the game?](01-where-is-the-game.md) | You | Why the install is small and where the data lives |
-| [Tools](04-tools.md) | You | What is installed and what still needs installing |
-| [Analysis of the files](05-analysis.md) | You | What the downloaded files contain |
-| [Existing tooling](06-existing-tooling.md) | You | What other people have built, from a web search |
-| [Findings from the game code](07-code-findings.md) | You | Server host, what `AES256` does, HCA key search |
-| [Wishlist: own tooling](08-wishlist.md) | Both | Planned Python/Rust script or TUI for the repeated tasks |
-| [Translating the game](09-translation.md) | Both | Where all game text lives, its format and volume, the checked plan |
-| [Tooling reference](02-tooling-reference.md) | Claude | Short paths and facts for tooling |
-| [Earlier conversation notes](03-conversation-notes.md) | Both | Anti-cheat check and first translation feasibility notes |
+| [Progress and next steps](00-progress.md) | Both | Current status, what comes next, open questions |
+| [Game layout](10-game-layout.md) | You | Why the install is small, where the data lives, stale cache |
+| [Bundles and catalog](11-bundles-and-catalog.md) | You | Asset bundle format and the Addressables catalog |
+| [Audio and video](12-audio-and-video.md) | Both | CRIWARE files, the HCA key, decoding tests |
+| [Code findings](13-code-findings.md) | Both | Server host, what `AES256` does, anti-cheat check |
+| [Translation plan](20-translation-plan.md) | Both | The three text systems, the source decision, open questions |
+| [Story text](21-story-text.md) | Both | Volume and format of the story JSON |
+| [Menus and master data](22-menus-and-master-data.md) | Both | The web app and its server data |
+| [Unity UI and fonts](23-unity-ui-and-fonts.md) | Both | Unity-side text and font coverage |
+| [XUnity setup](24-xunity-setup.md) | Both | Setup steps and the checked claims |
+| [Tools](30-tools.md) | You | What is installed and what could be installed |
+| [Own tool and scripts](31-own-tool.md) | Both | Planned Python CLI and the existing scripts |
+| [Existing tooling](32-existing-tooling.md) | You | What other people have built, from a web search |
+| [Tooling reference](02-tooling-reference.md) | Claude | Short paths and commands |
+| [Project log](90-log.md) | Both | Dated history and the old-to-new page map |
+| [Backup and private data](91-backup-and-privacy.md) | Both | The 7z backup and what must not be shared |
 
 The Markdown sources live in the `docs/` folder. The built book is in `book/`.
 
