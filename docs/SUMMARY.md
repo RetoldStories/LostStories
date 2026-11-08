@@ -4,17 +4,29 @@
 
 - [Progress and next steps](00-progress.md)
 
-# For humans
+# Game and data
 
-- [Where is the game?](01-where-is-the-game.md)
-- [Tools](04-tools.md)
-- [Analysis of the files](05-analysis.md)
-- [Existing tooling (web search)](06-existing-tooling.md)
-- [Findings from the game code](07-code-findings.md)
-- [Wishlist: own tooling](08-wishlist.md)
-- [Translating the game](09-translation.md)
+- [Game layout and data locations](10-game-layout.md)
+- [Asset bundles and catalog](11-bundles-and-catalog.md)
+- [Audio and video](12-audio-and-video.md)
+- [Findings from the game code](13-code-findings.md)
 
-# Reference
+# Translation
 
+- [Translation plan](20-translation-plan.md)
+- [Story text](21-story-text.md)
+- [Menus and master data](22-menus-and-master-data.md)
+- [Unity UI and fonts](23-unity-ui-and-fonts.md)
+- [XUnity setup and checked claims](24-xunity-setup.md)
+
+# Tooling
+
+- [Tools](30-tools.md)
+- [Own tool and scripts](31-own-tool.md)
+- [Existing tooling (web search)](32-existing-tooling.md)
 - [Tooling reference (for Claude)](02-tooling-reference.md)
-- [Earlier conversation notes](03-conversation-notes.md)
+
+# Project
+
+- [Project log](90-log.md)
+- [Backup and private data](91-backup-and-privacy.md)
