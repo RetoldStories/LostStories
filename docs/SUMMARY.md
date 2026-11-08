@@ -32,6 +32,7 @@
 - [API analysis](41-api-analysis.md)
 - [Boot sequence](42-boot-sequence.md)
 - [Per-account models](43-account-models.md)
+- [Native commands and transport](44-native-commands.md)
 
 # Project
 
