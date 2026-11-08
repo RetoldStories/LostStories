@@ -30,6 +30,7 @@ Notes on the PC (DMM) version of Code Geass: Lost Stories (ロススト), collec
 | [Offline server](40-offline-server.md) | Both | Can a local server replace the game's server? |
 | [API analysis](41-api-analysis.md) | Both | Endpoints, auth headers, page loading, missing web files |
 | [Boot sequence](42-boot-sequence.md) | Both | What the game requests at start: catalog, file list, web entry |
+| [Per-account models](43-account-models.md) | Both | Field lists of the 39 per-account models for a fake account |
 | [Project log](90-log.md) | Both | Dated history and the old-to-new page map |
 | [Backup and private data](91-backup-and-privacy.md) | Both | The 7z backup and what must not be shared |
 
