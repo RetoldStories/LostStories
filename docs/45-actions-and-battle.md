@@ -134,6 +134,14 @@ Payload fields and the response fields the cached code reads, per endpoint, are 
 - **`QuestBattleResultData`** (what comes back from the fight and goes into `battleResult`): `result`, `isAchieveMission1` to `3`, `dropIdList`, `clearRank`, `expeditionData`, `battleResultDetailData`, `defeatCount`, `usedPlayerSkill`, `multiFrontResultData`, `isRetryWeakened`. **`ArenaBattleResultData`**: `result`, `defeatSubTowerCount`, `defeatEnemyCount`, `defeatHugeEnemyCount`, `elapsedTimeMilliseconds`.
 - `Utils.IsLoggingUser` makes the battle write detailed logs (`SendBattleLog`) and may send them to the server. Unverified where they go and under which condition.
 
+## Gacha, shop and rewards in the master data (verified from `work/webapp/master`)
+
+- **Reward codes** are strings: `CARD_<cardId>_<count>`, `KMF_<id>_<count>`, `ITEM_<NAME>_<count>` (for example `ITEM_GOLD_1000`, `ITEM_PRESENTED_MONEY_100`, `ITEM_EXP_10`, `ITEM_GACHA_MEDAL_<n>`, `ITEM_GACHA_RANK_<n>_TICKET_<n>`, `ITEM_CURE_AP_<n>_<n>`). `gachaExchangeList` (387 rows: 340 cards, 28 KMF, 10 tickets, 9 medals) and `loginBonusList` (7 rows) use them. A stand-in can parse them to grant rewards.
+- **Gacha schedules** (`gachaScheduleList`, 12 rows, 9 selectable and 3 rare): cost per pull is visible in `gachaKindList` (`beanKind` `SELECTABLE` or `SELECTABLE10`, paid with `MONEY`, 300 and 3,000 in the first schedule). Displayed and bonus cards are listed. **The lottery tables are not**: `gachaLotteryId` and `gachaCardSetId` refer to server-side data, and `gacha/probability` returns the rates from the server. A stand-in must invent draw rates, for example uniform over `displayCardIdList` and the card pool of the rarity.
+- **Exchange:** `needGachaPoint` per `gachaExchangeId`, so the point rule is visible.
+- **Shop** (`shopList`, 12 shops): each `shopItemList` row has `consumeType` (`ITEM`: 308 rows, `PURCHASED_MONEY`: 115 rows), `needItemId`, `needNumber`, `num`. Costs are fully visible.
+- **Levels:** `levelList` has the experience needed per account level (150 rows).
+
 ## What cannot be known offline
 
 - Real costs and rewards of each action, drop tables, pity and probability rules, stat formulas for the battle object, and server-side validation. A stand-in invents these.
