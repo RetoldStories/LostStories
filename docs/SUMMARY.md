@@ -15,6 +15,7 @@
 - [Battle system](51-battle-system.md)
 - [Story engine and presentation](52-story-and-presentation.md)
 - [Scene commands](53-scene-commands.md)
+- [Battle UI, Timeline and text in the code](54-battle-ui-timeline-and-code-strings.md)
 
 # Translation
 
