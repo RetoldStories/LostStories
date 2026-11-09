@@ -82,7 +82,7 @@ Exactly **ten field patterns** hold all 216,033 story strings ([Story text](21-s
 | `lostPlusOneChapterTitle` | `text` | 16 | Chapter title of the Lost +1 stories |
 | `telop` | `text` | 4 | Telop line |
 
-Nothing else holds Japanese. The `monologue` command (2,365 uses) has only ids, positions, colours and scale, so its visible text must come from elsewhere (not found, unverified).
+Nothing else holds Japanese. The `monologue` command (2,365 uses) has only ids, positions, colours and scale **because it has no text at all**: it draws four decorative corner frames (`frame_black`, `frame_white` or `frame_red`) over the screen, verified in `DisplayMonologue` on 2026-11-09 ([details](54-battle-ui-timeline-and-code-strings.md)). Story text that is not in these JSON files lives in Timeline caption clips (396 lines), see the same page.
 
 ### Fields that identify a line (useful as translation keys)
 

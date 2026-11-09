@@ -2,7 +2,7 @@
 
 Date: 2026-11-08. Audience: you and Claude. Related: [Code map](50-code-map.md), [Action responses and battle flow](45-actions-and-battle.md), [Native commands](44-native-commands.md).
 
-**Method:** read-only, from `work/src` (`Zero.Battle*`, `Zero.Unit*`, `Zero.AI.BehaviorTree`). **Nothing was run.** Verified from code unless marked *inferred*. Only the entry points, the state machine, the damage code and the naming structure were read; the 336 affector classes (families and parameters were mapped on 2026-11-09, see below) and 262 UI classes are summarised from their names.
+**Method:** read-only, from `work/src` (`Zero.Battle*`, `Zero.Unit*`, `Zero.AI.BehaviorTree`). **Nothing was run.** Verified from code unless marked *inferred*. Only the entry points, the state machine, the damage code and the naming structure were read; the 336 affector classes (families and parameters were mapped on 2026-11-09, see below) are mapped by script, and the UI classes are described in [Battle UI, Timeline and text in the code](54-battle-ui-timeline-and-code-strings.md).
 
 ## Result first
 
@@ -19,7 +19,7 @@ Date: 2026-11-08. Audience: you and Claude. Related: [Code map](50-code-map.md),
 |---|---|---|
 | `Zero.Battle` | 441 | The scene controller, units, map, waves, traps, towers, damage, timers, start data parsing, validation, navigation (tutorial hints), instant affector data |
 | `Zero.Battle.Affector` | 336 | Skill effects. Prefixes: `Active*` (61), `Passive*` (32), `Affiliation*` (26), `Damage*` (21), `Kmf*` (16), `Adjust*` (9), regeneration, stop, stun, slow and more |
-| `Zero.Battle.UI` | 262 | Unit panels, trap and tower panels, skill palettes, placement, navigation, one-on-one, arena and raid UI |
+| `Zero.Battle.UI` | 262 | Unit panels, trap and tower panels, skill palettes, placement, navigation, one-on-one, arena and raid UI. Inventory and the text in them: [Battle UI, Timeline and text in the code](54-battle-ui-timeline-and-code-strings.md) |
 | `Zero.Battle.Unit.Skill` | 50 | Skill conditions and timing (timers, "while alive", "every N", dead and alive triggers, placement triggers) |
 | `Zero.Battle.AI` | 47 | Behavior tree tasks |
 | `Zero.Battle.AI.Guild.Raid` | 27 | Raid boss tasks |
@@ -139,6 +139,23 @@ Patterns across the families: **101 codes carry `_IN_TIME`** (timed effects with
 
 Other key names in the presets: `Damage`, `Heal`, `Interval`, `Increase`, `Threshold`, `CharaId`, `DefeatCount`, `Cost`, `GimmickCode`, `InternalDuration` and, for `RANDOM_UNIT_COST_REDUCTION_UNTIL_NEXT_DEPLOY`, `UnitCount`, `ReductionCostAdjust` and `ShortenRelocationTimeAdjust`. A few rows in the table list names such as `_enchantScale` and `_enchantDuration`. These are field names of enchant classes that the script picked up, not parameter names.
 
+### Parameter positions of the classes without a preset (analysis 2026-11-09)
+
+`scripts/affector_positions.py` walks the base chain of every creator and behaviour class (234 classes) and writes `work/offline/affector_positions.tsv` (per class) and `work/offline/affector_codes_positions.tsv` (per code row). Static, regex based (**heuristic**), nothing run. All 318 rows now have a result:
+
+| How the positions are known | Rows | Meaning |
+|---|---|---|
+| Preset (`ParameterMappingKeyNamePresets`) | 159 | Named keys, already listed above |
+| `enum Parameter` in the class or a base class | 123 | The enum order is the position order (checked on four classes: the enum names and the `parameters[N]` reads agree) |
+| Fixed by the class (`parameterNum`), the 19 `Instant*AffectorData` classes | 18 | The client creates these itself, they are not sent by the server. They hold only a count (1 or 2) and fixed values |
+| No parameters read | 18 | Flag-like effects: `SLIP_THROUGH`, `STEALTH_ENEMY`, `EXP_BONUS`, `IGNORE_DEFENSE`, `INVALID_INVINCIBLE`, `STUN_RESISTANCE` and similar |
+
+The enum rows share a few shapes (counts of rows): `ADJUST` 32, `ADJUST, DURATION` 34, `ADJUST, AFFILIATION` 10, `ADJUST, DURATION, AFFILIATION` 7, `ADJUST, CHARA_ID` 6, `DURATION` 5, `ADJUST, DURATION, INTERVAL` 4, `TIMESCALE, DURATION` 3, `TIMESCALE, DURATION, AFFILIATION` 3, `ADJUST, DURATION, ATTRIBUTE` 3, `ADJUST, DURATION, AFFILIATION, SEX` 3, `DISTANCE` 2 (`THRUST_AWAY`, `ATTRACT_UNIT`), and single rows such as `PERCENTAGE, LOWER_LIMIT`, `HEAL_VALUE`, `DAMAGE_VALUE`, `DAMAGE_MULTIPLY`. Meaning: `ADJUST` is the value in permille (`DAMAGE_MULTIPLY_ATTACK` multiplies by `GameConstants.MultiplyPermillage`), `DURATION` is a time (integer), the buff codes with `_DEBUFF` reuse the same class and negate the value.
+
+- **Exact count is enforced (verified in `BattleAffector.IsValidParameterNum`).** If the `parameters` array does not have exactly the expected number of entries, the class logs `Invalid parameterNum` and does not read the values. For the server this means: send exactly as many positional values as the class expects, in the order above.
+- **Order inside shared bases:** the base enum comes first (`AdjustAffector`: `ADJUST`), then the derived one (`AdjustInTimeAffector`: `ADJUST`, `DURATION`), then the next (`AdjustInTimeAffiliationAffector`: `ADJUST`, `DURATION`, `AFFILIATION`). Verified for the three by the `parameters[0]`, `[1]`, `[2]` reads.
+- **Not verified:** the unit of a value is only visible through the `integerOrDecimal` and `unit` arrays of the start data, not in the classes. The position names of the instant classes are not known (inferred: they follow the matching normal class).
+
 ### Meaning for the offline server
 
 - The server only has to send the affector data in the start data. The numbers and codes come from the real game data (skill master data), which is **not in the cache** (unverified: where skill text and values live). A first server version could send skills without affectors (an empty list), but that is untested.
@@ -147,4 +164,4 @@ Other key names in the presets: `Damage`, `Heal`, `Interval`, `Increase`, `Thres
 ## Next steps
 
 1. Read `QuestData`, `PlayerData` and the status data classes to document which fields a minimal valid start data needs.
-2. Done 2026-11-09: the 281 affector codes grouped into families with their parameter presets, see above. Still open: the parameter positions of the classes that name none, and where the skill values come from.
+2. Done 2026-11-09: the 281 affector codes grouped into families with their parameter presets, see above. Done 2026-11-09 too: the parameter positions of the classes that name none, see above. Still open: where the skill values come from.

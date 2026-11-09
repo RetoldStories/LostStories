@@ -81,9 +81,9 @@ Method: the 58 `Zero.Debug*` classes and every reference to them in `work/src`, 
 
 ## What was not read
 
-- The 262 battle UI classes were only grouped by name. The 336 affector classes were mapped to families and parameters on 2026-11-09 ([Battle system](51-battle-system.md)), the debug scenes were checked for reachability (above) but their contents were not read.
+- The 289 battle UI classes were inventoried and the text in the code collected on 2026-11-09 ([Battle UI, Timeline and text in the code](54-battle-ui-timeline-and-code-strings.md)); their layout and behaviour were not read, and the server does not need them. The 336 affector classes were mapped to families and parameters on 2026-11-09 ([Battle system](51-battle-system.md)), the debug scenes were checked for reachability (above) but their contents were not read.
 - Native plugins are not decompiled. Ghidra would be needed ([Tools](30-tools.md)).
-- Shaders, prefabs and Timeline assets live in bundles, not in this code. UnityPy is the tool for those.
+- Shaders, prefabs and Timeline assets live in bundles, not in this code. UnityPy is the tool for those. The Timeline assets (324, in prefab bundles) were counted by track kind on 2026-11-09, see [Battle UI, Timeline and text in the code](54-battle-ui-timeline-and-code-strings.md).
 
 ## Next steps
 
