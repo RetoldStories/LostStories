@@ -11,7 +11,7 @@ The game has three separate text systems, and each needs a different approach:
 |---|---|---|---|
 | **Story** | JSON in Addressables bundles (`Json/Adv`, `Json/Live2dCommand`) | **Extracted, verified** | Plugin swaps JSON text as it loads |
 | **Menus and game data** (home, quests, decks, gacha, shop, card and item names) | Web app in embedded Chromium, data from `/api/page/*` | **Verified from cache**, about 546,000 characters so far | Plugin injects a translation script into the web view |
-| **Battle and other Unity UI** | C# strings, prefabs, some data assets | Partly mapped | XUnity.AutoTranslator |
+| **Battle and other Unity UI** | C# strings (about 150 to 180 player-visible ones, 75 of them in `Zero.Constants.Language`), prefabs, some data assets, and **396 Timeline caption lines** in 160 caption movie bundles | Mapped 2026-11-09, see [Battle UI, Timeline and text in the code](54-battle-ui-timeline-and-code-strings.md) | XUnity.AutoTranslator |
 | Text baked into images and video | Web images and Unity sprites, for example `loc_104191_name` | Web images surveyed: about 620 of 2,177 carry Japanese text, see [Text baked into images](25-text-in-images.md). Unity textures and video not surveyed | Replace files (served by our server) or texture replacement, likely last |
 
 **Correction:** on 2026-11-06 this page first called XUnity a good fit for "menus". That was wrong: **XUnity cannot reach most menus**, because they are not Unity UI.
