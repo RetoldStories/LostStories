@@ -51,7 +51,7 @@ Date: 2026-11-08. Audience: you and Claude. Related: [Offline server: feasibilit
 | The catalog files, in case the game still asks | `com.unity.addressables/*.json` | Trivial, large files |
 | `filelist.json` | **Rebuild** from the `.info` files (`type;hash;size;labels`, for example `2;C29FD16C…;355904;default`). Each local record becomes one list record | Small script. Result: the game sees nothing to download |
 | Bundles and raw files | Unity cache and `raw_data`, used only if the game asks | Needs the cache folder layout, unverified |
-| `web/*` | `work/webapp/app/web`, `work/fetched/web` | Done in the prototype |
+| `web/*` | `work/webapp/app/web`, `work/fetched/web`, `work/cache-web/web` (images and other files from the web cache) | Done in the prototype |
 
 Limits and open points:
 

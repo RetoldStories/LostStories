@@ -41,6 +41,7 @@ Layout and sizes: [Game layout](10-game-layout.md). Native plugins (Ghidra candi
 - `extract_json_bundles.py <tsv> <workdir> [filter]` gives `work\story\bundles` (11,404) and `work\story\json` (148 MB).
 - `export_story_text.py <json dir> <out.tsv>` gives `work\story\lines.tsv` (216,033 rows).
 - `webcache_extract.py <workdir>` gives `work\webapp\{app\web, master\<list>.json, _pages.json}`. Chromium blockfile cache: `data_1` entries, 256-byte blocks, 8192-byte header, stream 1 = body, `f_*` external. **Private output.**
+- `webcache_files.py <Cache copy> <out dir> <label>` (no `-I`, needs `webcache_extract.py` beside it) writes every cached `/web/` file of any type to `<out>\web\<path>` plus `_manifest.tsv` (newest wins, no query strings, no `/api/` bodies). Run on a copy only. Used 2026-11-09: `work\webcache-raw\{backup-2026-11-06,live-2026-11-09}\Cache` (raw copies, **private**) to `work\cache-web\`.
 - Own tooling language: Python (user decision 2026-11-06). TUI: Textual, not installed, needs OK.
 
 ## Translation facts (details: [Translation plan](20-translation-plan.md))
