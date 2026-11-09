@@ -33,6 +33,7 @@ Audience: you and Claude. Newest entries last. Related: [Progress](00-progress.m
 | 2026-11-09 | Open question "text baked into images" answered for the web images by a sampled visual survey: about 620 of 2,177 images carry Japanese text | [Text baked into images](25-text-in-images.md) |
 | 2026-11-09 | The English (global) version and its datamine are not pursued. Only a possible visual reference for translated images | [Progress](00-progress.md), [Text baked into images](25-text-in-images.md) |
 | 2026-11-09 | Code analysis backlog items closed: the 51 Scene commands mapped, every text-bearing story command field found (10 patterns), the 281 affector codes grouped into families with parameters, debug scene reachability checked (not reachable) | [Scene commands](53-scene-commands.md), [Story](52-story-and-presentation.md), [Battle](51-battle-system.md), [Code map](50-code-map.md) |
+| 2026-11-09 | SRDebugger checked: the shipped settings have `_isEnabled = false`, so the debug panel and its shortcuts cannot be opened. The Settings asset was decoded by hand from its raw bytes | [Code map](50-code-map.md) |
 | 2026-11-09 | Tutorial code read offline (states, calls, models). New section "Our server" with overview, design and build order | [Our server](60-server-overview.md), [Tutorial flow](61-tutorial-flow.md) |
 
 Old page numbers map to the new ones as follows: 01 and 05 became 10 to 12, 03 and 07 became 12 and 13, 04 became 30, 06 became 32, 08 became 31, 09 became 20 to 24.
