@@ -72,13 +72,13 @@ Notes:
 
 ## Endpoints (verified paths, payloads and callers from the cached code)
 
-141 of the 211 path constants have a caller in the cached modules. 70 have none: their modules are not cached, or they are debug or legacy paths. Grouped (callable endpoints only):
+157 of the 211 path constants have a caller in the web modules (all 180 modules, re-checked on 2026-11-09 after the missing ones were fetched; it was 141 on 2026-11-08). 54 have none: 32 debug paths and 22 others (13 `challenge` receive paths, probably built at runtime, 2 `arena`, 4 `system` loggers, `gameUser/review/reject`, `battle/navi/skip`, and the page route itself). Grouped (callable endpoints only):
 
 | Group | Count | Endpoints |
 |---|---|---|
-| `guild` | 16 | `approve`, `assign`, `challengequest/status`, `change/leader`, `dissolve`, `edit`, `fire`, `itemrequest/doRequest`, `itemrequest/doResponse`, `itemrequest/receivePresent`, `leave`, `mission/receive`, `mission/receiveAll`, `reject`, `skill/setRights`, `skill/use` |
+| `guild` | 23 | `apply`, `applying/list`, `approve`, `assign`, `cancel`, `challengequest/status`, `change/leader`, `create`, `dissolve`, `edit`, `fire`, `itemrequest/doRequest`, `itemrequest/doResponse`, `itemrequest/receivePresent`, `join`, `leave`, `member/list`, `mission/receive`, `mission/receiveAll`, `reject`, `skill/setRights`, `skill/use`, `view` |
+| `gameUser` | 14 | `initialize`, `read/announcement`, `review/accept`, `save/homeKnightmareFrameCustomize`, `set/bgm`, `set/birthDay`, `set/comment`, `set/display`, `set/emblem`, `set/favorite`, `set/mypage`, `set/name`, `set/sex`, `unset/bgm` |
 | `knightmareFrame` | 13 | `addFavorite`, `carryIn`, `carryOut`, `color`, `development/receive`, `development/skip`, `development/start`, `dismantle`, `notUseColor`, `protect`, `removeFavorite`, `unProtect`, `useColor` |
-| `gameUser` | 12 | `review/accept`, `save/homeKnightmareFrameCustomize`, `set/bgm`, `set/birthDay`, `set/comment`, `set/display`, `set/emblem`, `set/favorite`, `set/mypage`, `set/name`, `set/sex`, `unset/bgm` |
 | `card` | 10 | `addFavorite`, `archive/view`, `costume/dressUp`, `disassemble/limitBreak`, `enforce/bonds`, `enforce/experience`, `enforce/feature`, `enforce/limitBreak`, `enforce/revision`, `removeFavorite` |
 | `arena` | 8 | `battle/end`, `battle/start`, `battleHistory`, `deck/get/oppUserArenaDeck`, `deck/save/defense`, `enter`, `matchHistory`, `save/matchResult` |
 | `money` | 8 | `buy`, `cancel`, `dmm/payment`, `increase/dailyquest`, `init`, `order`, `shop/list`, `use` |
@@ -89,20 +89,22 @@ Notes:
 | `gacha` | 5 | `draw`, `exchange`, `probability`, `result`, `selectCard` |
 | `auth` | 4 | `link`, `login`, `login/dryRun`, `unlink` |
 | `expedition` | 4 | `area/return`, `area/skip`, `area/skipAll`, `area/start` |
+| `multifront` | 4 | `gimmick/receive`, `map/goal`, `map/reset`, `map/reward` |
 | `page` | 4 | `GachaHistory`, `PresentHistory`, `PresentList`, `ResumeBackground` |
 | `chat` | 3 | `greeting`, `list`, `send` |
 | `deck` | 3 | `save`, `saveList`, `set/name` |
 | `knightmareFrameCustomize` | 3 | `enforce/revision`, `select`, `unlock` |
+| `tutorial` | 3 | `battle/start`, `deck/save`, `start` |
 | `account` | 2 | `check`, `delete` |
 | `challenge` | 2 | `limited/receive/all`, `receive/all` |
 | `chara` | 2 | `addBookmarkCostume`, `removeBookmarkCostume` |
 | `present` | 2 | `receive`, `receive/all` |
-| `tutorial` | 2 | `battle/start`, `deck/save` |
+| `search` | 2 | `guilds/_search`, `user_arenas/_search` |
 | `item` | 1 | `use` |
 | `knightmareFrameCollection` | 1 | `archive/view` |
 | `knightmareFrameKey` | 1 | `disassemble` |
+| `prologue` | 1 | `set/name` |
 | `quest` | 1 | `story/end` |
-| `search` | 1 | `user_arenas/_search` |
 | `shop` | 1 | `buy` |
 | `sns` | 1 | `twitter/access` |
 | `subscription` | 1 | `restore` |
