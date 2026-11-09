@@ -20,8 +20,9 @@ Notes on the PC (DMM) version of Code Geass: Lost Stories (ロススト), collec
 | [Code findings](13-code-findings.md) | Both | Server host, what `AES256` does, anti-cheat check |
 | [Missing files audit](14-missing-files-audit.md) | Both | What is complete, what is missing, what only looks missing (2026-11-09) |
 | [Code map](50-code-map.md) | Both | What is in the decompiled code, by layer and namespace |
-| [Battle system](51-battle-system.md) | Both | State machine, damage formulas, skills, AI, waves |
-| [Story engine and presentation](52-story-and-presentation.md) | Both | Story commands, Live2D, KMF, Timeline, sound, title scenes |
+| [Battle system](51-battle-system.md) | Both | State machine, damage formulas, skills and affector families, AI, waves |
+| [Story engine and presentation](52-story-and-presentation.md) | Both | Story commands and their JSON fields, Live2D, KMF, Timeline, sound, title scenes |
+| [Scene commands](53-scene-commands.md) | Both | The 51 commands that open native scenes: JSON, callbacks, callers, server data |
 | [Translation plan](20-translation-plan.md) | Both | The three text systems, the source decision, open questions |
 | [Story text](21-story-text.md) | Both | Volume and format of the story JSON |
 | [Menus and master data](22-menus-and-master-data.md) | Both | The web app and its server data |
