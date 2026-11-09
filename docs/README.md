@@ -18,6 +18,7 @@ Notes on the PC version of Code Geass: Lost Stories (ロススト), collected wh
 | [Bundles and catalog](11-bundles-and-catalog.md) | You | Asset bundle format and the Addressables catalog |
 | [Audio and video](12-audio-and-video.md) | Both | CRIWARE files, the HCA key, decoding tests |
 | [Code findings](13-code-findings.md) | Both | Server host, what `AES256` does, anti-cheat check |
+| [Missing files audit](14-missing-files-audit.md) | Both | What is complete, what is missing, what only looks missing (2026-11-09) |
 | [Code map](50-code-map.md) | Both | What is in the decompiled code, by layer and namespace |
 | [Battle system](51-battle-system.md) | Both | State machine, damage formulas, skills, AI, waves |
 | [Story engine and presentation](52-story-and-presentation.md) | Both | Story commands, Live2D, KMF, Timeline, sound, title scenes |
