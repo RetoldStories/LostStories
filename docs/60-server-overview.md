@@ -54,6 +54,10 @@ This mirrors how the client works: every response is a set of model rows that th
 
 At the end of the tutorial the account needs a start state: the cards from the tutorial gacha, a deck, items, statuses (including action points `ACP`) and the first chapter open. The real values are unknown, so the first version uses plausible values from the master lists. This replaces the earlier idea of a separate "populated account generator".
 
+## Scope: debug paths are out of scope
+
+Your decision (2026-11-09): the server does **not** implement the debug endpoints. The real server does not serve the debug web files (HTTP 403 for `css/test/Backdoors.css` and `js/test/Backdoors.js`), so their code cannot be read, and 32 debug endpoints have no caller in the web code at all. If a debug function turns out to be useful while testing (for example to open all quests or reset a count), it is written by hand in our server as a dev helper. The six debug endpoints that the web code does call are named in [Action responses and battle flow](45-actions-and-battle.md): `backdoor/arena/battleCount/reset`, `backdoor/function/open/all`, `backdoor/gachaGroup/delete`, `backdoor/gameUser/initialize`, `backdoor/quest/open/all` and `backdoor/user/unlink`. Their request and response shapes are not known beyond the payload names in `work/offline/endpoints.tsv`.
+
 ## Build order and status
 
 | # | Step | State |
