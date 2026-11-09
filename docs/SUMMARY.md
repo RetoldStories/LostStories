@@ -10,6 +10,7 @@
 - [Asset bundles and catalog](11-bundles-and-catalog.md)
 - [Audio and video](12-audio-and-video.md)
 - [Findings from the game code](13-code-findings.md)
+- [Missing files audit](14-missing-files-audit.md)
 - [Code map](50-code-map.md)
 - [Battle system](51-battle-system.md)
 - [Story engine and presentation](52-story-and-presentation.md)
