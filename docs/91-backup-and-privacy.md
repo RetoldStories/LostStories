@@ -28,6 +28,29 @@ Date: 2026-11-06, updated 2026-11-08. Audience: you and Claude. Related: [Progre
   - `asset-bundle/asset-bundle-hash.csv` was rewritten, and one 24-byte file appeared in the Unity cache.
 - A new backup would only be needed for a game update, or if you want those 10 sound files and the newer cache preserved.
 
+## Web cache cleared by mistake (2026-11-09)
+
+Audience: you and Claude. You cleared the web cache by accident. Checked read-only against the backup the same day (game running at the time, nothing in the game folders was touched).
+
+**Damage (verified):**
+- **Only the Chromium web cache was affected**: `LocalLow\dmm\ロススト\Vuplex.WebView\chromium-cache`. Now 173 files (14.5 MB) instead of 433 (78 MB in the backup). The game was started after the clear and re-cached 493 web files.
+- **Everything else matches the backup:** `raw_data` (8,774 files = 8,764 in the backup plus the 10 sound files from 2026-11-08, no missing file, no size change), `asset-bundle`, `com.unity.addressables` and `backtrace`. Only 4 tiny Unity analytics files (1,114 bytes) are gone, not worth restoring.
+
+**What a restore from the backup brings back (backup of 2026-11-06, the web cache part extracted to a scratch folder and inventoried, `Cache` only, no `Cookies` or storage):**
+
+| | Before the clear | In the backup | Not in the backup |
+|---|---|---|---|
+| Cached images | 1,652 | 967 | 685 (cached on 2026-11-07 and 08, mostly `user` 210, `common` 159, `navi` 79, `quest` 71) |
+| Cached `/api/page/*` page names | 47 | 24 | 23 (for example `ArenaTop`, `ItemTop`, `SideQuestTop`, `CostumeTop`) |
+
+- The web app files (JS, HTML, CSS) and the master lists from the later sessions are **not lost**: they were extracted to `work/webapp/` on 2026-11-08. Image bodies were never extracted, so **684 of the 685 images existed nowhere else** (1 was in `work/fetched`). They can be fetched again from the server (needs your OK) or re-cached by opening those screens in the game.
+- A blockfile cache cannot be merged. A restore **replaces** the `Cache` folder. The game must be closed first (it holds the files open).
+
+**Decision (2026-11-09): the live cache was not restored.** The game only uses it as a speed-up and already re-created it. What we need from it is now in the project:
+- `work/webcache-raw/backup-2026-11-06/Cache` (292 files, 76,665,464 bytes, from the backup) and `work/webcache-raw/live-2026-11-09/Cache` (85 files): raw copies of both `Cache` folders. **Private**, they hold account data. Never printed.
+- `work/cache-web/web/`: every cached `/web/` file of both copies (991 images plus JS, HTML, CSS, JSON), made with `scripts/webcache_files.py`, with `_manifest.tsv`. Two cached "images" were the server's 111-byte `AccessDenied` answer and were removed.
+- **988 of the 1,652 pre-clear images were recovered from the copies. The other 661 were fetched again from the game's server** on 2026-11-09 (with your OK, one request at a time, 3 s apart, all HTTP 200, 26.5 MB) into `work/fetched/web/image/`. Nothing is missing from the pre-clear list any more except the known 403 files.
+
 ## Private data (do not share)
 
 | Where | Why |
