@@ -37,7 +37,7 @@ Hard-coded paths, all tested 2026-11-06 unless noted. Run with `tools\unitypy\.v
 | `webcache_extract.py` | Extracts the web app and game data lists from the web cache, dropping account data |
 | `webcache_files.py` | Extracts every cached `/web/` file (images and all other types) from a copy of the cache into `work/cache-web/web/`, with a manifest. Never writes `/api/` bodies or query strings (2026-11-09) |
 | `filelist_from_info.py` | Rebuilds `filelist.json` from the local `raw_data/**/*.info` files (read-only), for the offline server boot. Output `work/offline/filelist.json` (2026-11-08) |
-| `api_endpoints.py` | Static analysis of the minified web app: endpoint table, page model lists, web module coverage, native (Unity) commands per module. Writes `work/offline/*.tsv` (2026-11-08) |
+| `api_endpoints.py` | Static analysis of the minified web app: endpoint table, page model lists, web module coverage, native (Unity) commands per module. Writes `work/offline/*.tsv` (2026-11-08, re-run 2026-11-09 over all 180 modules). Takes one JS folder, so merge `work/webapp/app/web/js` and `work/fetched/web/js` into a temporary folder first |
 | `read_cri_prefab.py` | Reads the raw bytes of the `CRIWARE` prefab and prints strings (finds the HCA key). Needs UnityPy |
 | `wav_check.py` | Speech-or-noise check for a decoded WAV (lag-1 autocorrelation). Needs `work\audio-test\{withkey,nokey}.wav` |
 
