@@ -2,7 +2,7 @@
 
 Date: 2026-11-08. Audience: you and Claude. Related: [API analysis](41-api-analysis.md), [Menus and master data](22-menus-and-master-data.md), [Backup and private data](91-backup-and-privacy.md).
 
-**Question:** what must the per-account part of a stand-in server's page responses contain? **Method:** read-only. For every page response in the cached web data I recorded **field names and JSON types only, never values or row counts**, and merged them per model. The result is private working data in `work/offline/model_schemas.json` (ignored by git). This page holds the same names and types, no account data. **No request was sent to any server.**
+**Question:** what must the per-account part of a stand-in server's page responses contain? **Method:** read-only. For every page response in the cached web data I recorded **field names and JSON types only, never values or row counts**, and merged them per model. The result is private working data in `work/offline/model_schemas.json` (ignored by git). This page holds the same names and types, no account data. **This analysis sent no request to any server.**
 
 ## Result first
 
@@ -126,5 +126,5 @@ Not covered: `itemId` (master data in `itemList`), the meaning of `statusId`, an
 
 1. **Done 2026-11-08:** pydantic models for the first-run path in `offline-server/src/offline_server/models.py`: `user`, `gameUser`, `userStatusList`, `userItemList`, `userDeckList`, `userCardList`, `userQuestList` (7 of 39). Generated once from the schema file, snake_case fields with camelCase aliases, embedded master rows as plain dicts, a field is optional if it was null or missing in some cached row. Checked by building a dummy row from the schema for each model, validating it and dumping it back by alias: all field names match (0 mismatches). Pydantic 2.14.3 installed with your OK.
 2. **Decided with you:** a populated account, generated from the master lists (`work/webapp/master/`), not typed by hand. An empty mode can come later.
-3. Next: the account generator (rows from the master lists), then the `/api/page/*` route returning models validated by these classes. The remaining 32 models answer `[]` for now.
+3. Next: the models are filled by the sqlite store and the tutorial, see the build order in [Our server](60-server-overview.md). The remaining 32 models answer `[]` for now.
 4. Not yet decided: whether to generate the other 32 models the same way once the first seven work.

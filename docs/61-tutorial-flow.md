@@ -2,7 +2,7 @@
 
 Date: 2026-11-09. Audience: you and Claude. Part of the [own server section](60-server-overview.md). Related: [Per-account models](43-account-models.md), [Action responses and battle flow](45-actions-and-battle.md).
 
-**Method:** static reading of the web app code only. The tutorial files are `js/tutorial/*` (two files from the cache, eight fetched on 2026-11-09, see [API analysis](41-api-analysis.md)), `js/user/TopPage.js`, `js/quest/QuestBackground.js` and `js/common/backboneCommon.js`. The code is minified. **No request was sent to the game's server for this page.** Nothing here was seen on the wire.
+**Method:** static reading of the web app code only. The tutorial files are `js/tutorial/*` (two files from the cache, eight fetched on 2026-11-09, see [Web files and fetch log](46-web-files-and-fetch-log.md)), `js/user/TopPage.js`, `js/quest/QuestBackground.js` and `js/common/backboneCommon.js`. The code is minified. **No request was sent to the game's server for this page.** Nothing here was seen on the wire.
 
 Legend: **Verified** means read in the code. **Inferred** means a conclusion from the code (what the server has to do, because the client does not do it itself). **Unknown** means the code does not show it.
 

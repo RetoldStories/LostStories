@@ -4,7 +4,7 @@ Date: 2026-11-08. Audience: you and Claude. Related: [Progress](00-progress.md),
 
 **Question:** can a custom server replace `app.lost-stories.net` (redirected through the hosts file) so the game runs offline?
 
-**Method:** read-only. Decompiled code in `work/src`, the web app in `work/webapp/app`. **No request was sent to any server, and nothing on the system was changed** (no hosts file, no certificate).
+**Method:** read-only. Decompiled code in `work/src`, the web app in `work/webapp/app`. **This analysis sent no request to any server and changed nothing on the system** (no hosts file, no certificate). The static files fetched later are logged in [Web files and fetch log](46-web-files-and-fetch-log.md).
 
 ## Result first
 
@@ -14,13 +14,13 @@ Date: 2026-11-08. Audience: you and Claude. Related: [Progress](00-progress.md),
 |---|---|
 | One host | `Zero.Config/Environment.cs` has a single server entry, `app.lost-stories.net`, for API, web app and CDN. No other `ServerConnectionType` exists |
 | No certificate pinning in managed code | A search of `work/src` found no `CertificateHandler`, `ServerCertificateValidation` or pinning. The scheme is hard-coded `https://`. Chromium inside Vuplex and the native plugins were **not** checked (unverified) |
-| Content is already local | Story JSON, bundles, voices and video are in the cache (see [Game layout](10-game-layout.md)). The web app's 212 static files are extracted in `work/webapp/app/web` |
+| Content is already local | Story JSON, bundles, voices and video are in the cache (see [Game layout](10-game-layout.md)). The web app is complete locally (180 JS, 138 templates, 69 CSS): extracted from the cache to `work/webapp/app/web` and, for the screens that were never opened, fetched from the server into `work/fetched/web` (see [Web files and fetch log](46-web-files-and-fetch-log.md)) |
 
 | Harder | Why |
 |---|---|
 | The server holds all game logic and state | Pages, decks, gacha, quests, stamina, rewards, guilds. 213 path constants in `web/js/system/apiPathMapping.js`, 175 without the `debug` group |
-| Response formats are mostly unknown | Only 24 `GET /api/page/*` responses were cached. `POST` responses (battle, gacha, deck save, ...) were never cached. Request and response bodies must be rebuilt from the JS and C# code that reads them |
-| Master data is a snapshot | 31 lists from one account's session. Other screens (arena, coloring, costume and more) and new events are missing, and account lists were deliberately dropped |
+| Response formats are mostly unknown | Only `GET /api/page/*` responses were ever cached (24 page types on 2026-11-06, 47 on 2026-11-09 after you opened more screens). `POST` responses (battle, gacha, deck save, ...) were never cached. Request and response bodies must be rebuilt from the JS and C# code that reads them |
+| Master data is a snapshot | 47 lists (31 on 2026-11-06) from one account's sessions. Lists for event screens never opened are missing (7, see [Missing files audit](14-missing-files-audit.md)), new events add more, and account lists were deliberately dropped |
 
 ## What the game contacts
 

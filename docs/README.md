@@ -32,11 +32,12 @@ Notes on the PC version of Code Geass: Lost Stories (ロススト), collected wh
 | [Existing tooling](32-existing-tooling.md) | You | What other people have built, from a web search |
 | [Tooling reference](02-tooling-reference.md) | Claude | Short paths and commands |
 | [Offline server](40-offline-server.md) | Both | Can a local server replace the game's server? |
-| [API analysis](41-api-analysis.md) | Both | Endpoints, auth headers, page loading, missing web files |
+| [API analysis](41-api-analysis.md) | Both | Endpoints, auth headers, page loading, analysis backlog |
 | [Boot sequence](42-boot-sequence.md) | Both | What the game requests at start: catalog, file list, web entry |
 | [Per-account models](43-account-models.md) | Both | Field lists of the 39 per-account models for a fake account |
 | [Native commands and transport](44-native-commands.md) | Both | The 224 Unity commands, TLS trust of the HTTP/2 client, other hosts |
 | [Action responses and battle flow](45-actions-and-battle.md) | Both | How responses merge into state, unique keys, battle data, endpoint groups |
+| [Web files, fetch log and cache history](46-web-files-and-fetch-log.md) | Both | Where the web files came from, every request sent to the game's server, the cache history |
 | [Our server: overview and design](60-server-overview.md) | Both | What `offline-server/` does today, the sqlite design, build order, risks |
 | [Tutorial flow](61-tutorial-flow.md) | Both | The tutorial states and calls the server has to implement |
 | [Project log](90-log.md) | Both | Dated history and the old-to-new page map |

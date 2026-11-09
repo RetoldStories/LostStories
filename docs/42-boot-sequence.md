@@ -2,7 +2,7 @@
 
 Date: 2026-11-08. Audience: you and Claude. Related: [Offline server: feasibility](40-offline-server.md), [API analysis](41-api-analysis.md), [Asset bundles and catalog](11-bundles-and-catalog.md), [Findings from the game code](13-code-findings.md).
 
-**Method:** read-only. Decompiled C# in `work/src`, the Addressables settings and catalogs the game already saved on this PC. **No request was sent to any server and the game was not started.** Everything below is "verified in code" unless marked unverified. What the live server really answers was not checked.
+**Method:** read-only. Decompiled C# in `work/src`, the Addressables settings and catalogs the game already saved on this PC. **This analysis sent no request to any server and did not start the game.** Everything below is "verified in code" unless marked unverified. What the live server really answers was not checked.
 
 ## Result first
 
