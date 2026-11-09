@@ -57,3 +57,4 @@ Layout and sizes: [Game layout](10-game-layout.md). Native plugins (Ghidra candi
 - **MUST: no third-party tooling without the user's OK** (what, why, source, version).
 - Commit rules: `AGENTS.md` section 4.
 - `api_endpoints.py <js dir> <out dir>` (`python -I`) takes **one** JS folder. Since 2026-11-09 the web JS is in two places: copy `work\webapp\app\web\js` and `work\fetched\web\js` into one temporary folder (fetched files last) and pass that. Output `work\offline\*.tsv`, overwritten.
+- `image_sheets.py <out dir> [group ...]` (needs Pillow, UnityPy venv python) builds 30-image contact sheets of `work\cache-web\web\image` plus `work\fetched\web\image` by file name group (`jp`, `text`, `ttl`, `banner`, `number`, `btn`, `icon`, `bg`, `none`), fixed seed. Used 2026-11-09, sheets in `work\image-review\` (private). View the PNGs with the Read tool, no OCR.

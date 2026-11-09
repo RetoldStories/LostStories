@@ -12,7 +12,7 @@ The game has three separate text systems, and each needs a different approach:
 | **Story** | JSON in Addressables bundles (`Json/Adv`, `Json/Live2dCommand`) | **Extracted, verified** | Plugin swaps JSON text as it loads |
 | **Menus and game data** (home, quests, decks, gacha, shop, card and item names) | Web app in embedded Chromium, data from `/api/page/*` | **Verified from cache**, about 546,000 characters so far | Plugin injects a translation script into the web view |
 | **Battle and other Unity UI** | C# strings, prefabs, some data assets | Partly mapped | XUnity.AutoTranslator |
-| Text baked into images and video | Sprites, for example `loc_104191_name` | Not surveyed | Texture replacement, likely last |
+| Text baked into images and video | Web images and Unity sprites, for example `loc_104191_name` | Web images surveyed: about 620 of 2,177 carry Japanese text, see [Text baked into images](25-text-in-images.md). Unity textures and video not surveyed | Replace files (served by our server) or texture replacement, likely last |
 
 **Correction:** on 2026-11-06 this page first called XUnity a good fit for "menus". That was wrong: **XUnity cannot reach most menus**, because they are not Unity UI.
 
@@ -33,5 +33,5 @@ What follows from it:
 1. Does the game start normally with BepInEx through DMM? Needs a test that changes the game folder.
 2. Do the planned JSON and web view hooks work in practice? Needs a plugin and a live test.
 3. Would the server or DMM react to a modded client? Native code and server side are unknown.
-4. How much text is baked into images? Not surveyed.
+4. How much text is baked into images? **Answered for the web images** (about 28 %, see [Text baked into images](25-text-in-images.md)). Unity textures and video are not surveyed.
 5. Do translated lines fit the text boxes?
