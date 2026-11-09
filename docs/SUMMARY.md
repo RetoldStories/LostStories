@@ -38,6 +38,11 @@
 - [Native commands and transport](44-native-commands.md)
 - [Action responses and battle flow](45-actions-and-battle.md)
 
+# Our server
+
+- [Overview and design](60-server-overview.md)
+- [Tutorial flow](61-tutorial-flow.md)
+
 # Project
 
 - [Project log](90-log.md)
