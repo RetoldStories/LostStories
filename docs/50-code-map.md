@@ -68,14 +68,15 @@ Managed SDKs (`Managed/`): AWS (Cognito, SNS), Adjust (analytics), Apple and Goo
 
 Method: the 58 `Zero.Debug*` classes and every reference to them in `work/src`, the build scene list in `globalgamemanagers` (read with UnityPy), the Addressables catalog table `work/index/bundles.tsv` and the files in the game folder. Read-only.
 
-**Result: not reachable by any code path found. The data for them is shipped.**
+**Result: not reachable. No code path reaches them, and the SRDebugger panel is switched off in the shipped settings. The data for the scenes is shipped.**
 
 - **The 58 classes:** `Zero.Debug` 18 (helpers, sound and gesture tests, unit time scale and skill progress panels), `Zero.Debug.Boot` 2 (`DebugBoot`, `ChangeEnvironment`), `Zero.Debug.CheckScene` 31 (check scenes for the map, KMF skills, cut-ins, timelines, Live2D, gacha top), `Zero.Debug.Options` 5 (SRDebugger options) and `Zero.Debug.Performance` 2.
 - **The build is not a debug build:** `isDebugBuild` is false, and the build has only 8 scenes: `BootScene`, `DownloadScene`, `TitleScene`, `WebScene`, `LogoScene`, `PrologueTitleScene`, `RequestTrackingAuthorizationScene`, `InformationTitleScene`. None is a debug scene.
 - **The switch is closed:** `DebugHelper.SwitchProcess(onNativeOnly, onRelease)` only ever runs `onRelease`. `DebugHelper.Initialize` only sets two callbacks (`ReturnBootScene`, `StartDownload`). `AddBattleOptions` and `RemoveBattleOptions` have empty bodies and are marked `[Conditional("FOR_DISABLE_SRDEBUG")]`.
 - **Nothing opens them:** no class outside the debug folders loads a debug scene or the debug selector. The only scene address under `DebugScenes` in the code is `Scenes/DebugScenes/PreSkillCutin`, inside the debug check classes themselves.
 - **But the data is there:** the catalog lists 13 debug scene bundles (`debugadvscene`, `debugassetbundlecheckscene`, `debugpurchasescene`, `debugselectadvscene`, `debugselectbattlescene`, `debugselectknightmarestoryscene`, `debugselectlive2dcommandviewerscene`, `gesturetest`, `kmfviewerscene`, `live2dcommandviewerscene`, `live2dviewerscene`, `soundtest`, `tooladvscene`), a `debug_assets_debug/debugselector.bundle` and a few `*_test` effect bundles. They are in the local cache like every other bundle.
-- **Open point (unverified):** SRDebugger ships (`StompyRobot.SRDebugger.dll`, its UI prefabs in `resources.assets`), and `SROptions.OnStartup` runs at startup and registers the option container. Whether its debug panel can be opened (the trigger setting is in an SRDebugger settings asset) was not read. The panel would only show the options in `Zero.Debug.Options` (battle settings, error options), not the scenes.
+- **SRDebugger is disabled (verified 2026-11-09).** The library ships (`StompyRobot.SRDebugger.dll`, its UI prefabs in `resources.assets`) and `SROptions.OnStartup` registers the option container at startup, but the shipped `Settings` asset has **`_isEnabled = false`**. SRDebugger's own start code (`AutoInitialize`) calls `SRDebug.Init()` only when that flag is true, and no game code calls `SRDebug.Init()` or `ShowDebugPanel` by itself. Without `Init` there is no panel, no debug trigger and no keyboard shortcut listener, so the Ctrl+Shift+F1 to F4 shortcuts in the settings do nothing. The settings also have the trigger set to `Enabled`, triple tap, shortcuts on, entry code off, bug reporter off and `_enableEventSystemCreation` off, all irrelevant while it is disabled.
+  - **How it was checked:** `StompyRobot.SRDebugger.dll` was decompiled with the installed `ilspycmd` into `work/src-other/SRDebugger` (115 files). UnityPy cannot read the `Settings` object (the build strips the type information, and the type tree generator package is not installed, nothing was installed). The object (id 4561 in `resources.assets`, the `Settings` script in `globalgamemanagers.assets`) was decoded by hand from its raw bytes using the field order of the decompiled class, every primitive padded to 4 bytes. The decoded fields end at byte 268 of 268, and the default keyboard shortcuts decode to the expected values, which supports the layout.
 - **Web side:** the web app has its own debug switch (`window.isDebug`, false in `system/replacement.js`) and debug endpoints, which are out of scope, see [Our server](60-server-overview.md).
 
 ## What was not read
@@ -86,6 +87,6 @@ Method: the 58 `Zero.Debug*` classes and every reference to them in `work/src`, 
 
 ## Next steps
 
-1. Map the home and quest scenes (how the web page drives `Home`, `QuestMap`).
+1. Map the home and quest scenes (how the web page drives `Home`, `QuestMap`). The `Scene` commands that open them are in [Scene commands](53-scene-commands.md).
 2. Read the gacha scene data (`GachaData`, `GachaEffectsData`) against the master lists.
 3. Done 2026-11-09: debug scene reachability, see above.
