@@ -58,6 +58,10 @@ What each group looked like:
 - **Eye counts:** small text on tutorial screenshots and on panels was counted when visible at thumbnail size (256 px wide). Some very small text may be missed, and the `bg` stratum rests on only 30 of 495 images, so its 16 estimated images are very uncertain. The overall interval is therefore a bit optimistic.
 - **Latin text** was not checked for spelling or meaning. Whether English words baked into images should be kept, replaced or are fine for an English version is a decision for the translator.
 
+## The English version (not pursued)
+
+The game had a global English release that shut down (see [Existing tooling](32-existing-tooling.md)). By your decision (2026-11-09) it is ignored for the translation. It may only serve as a **visual reference** when the translated images are made, for example how a banner or a logo was laid out in English. Nothing from it is searched for, requested or reused as text.
+
 ## Next steps
 
 1. Survey the textures in the Unity UI bundles the same way (sample by name, build sheets, count by eye). Needs no approval, it is a read-only pass over the bundles already extracted.
