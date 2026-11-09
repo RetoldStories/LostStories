@@ -28,6 +28,7 @@ Audience: you and Claude. Newest entries last. Related: [Progress](00-progress.m
 | 2026-11-09 | Web cache cleared by mistake: damage checked against the backup, raw cache copies and all web files saved to `work/`, the 661 images that were not recoverable fetched again (all 200) | [Backup](91-backup-and-privacy.md), [Web files and fetch log](46-web-files-and-fetch-log.md) |
 | 2026-11-09 | Project-wide missing files audit (game folder, caches, file list, web files and images, master lists, docs). Nothing needed is missing | [Missing files audit](14-missing-files-audit.md) |
 | 2026-11-09 | Documentation cleanup: fetch log and cache history split out of the API analysis into a new page, stale statements fixed (progress, offline server, master data, method notes), request totals made consistent | [Web files and fetch log](46-web-files-and-fetch-log.md), [Progress](00-progress.md) |
+| 2026-11-09 | Endpoint analysis re-run over all 180 web modules: 157 of 211 endpoints have a caller (was 141), 66 page modules (was 47), 1,169 of 1,180 page model requests answerable | [API analysis](41-api-analysis.md), [Action responses](45-actions-and-battle.md) |
 | 2026-11-09 | Tutorial code read offline (states, calls, models). New section "Our server" with overview, design and build order | [Our server](60-server-overview.md), [Tutorial flow](61-tutorial-flow.md) |
 
 Old page numbers map to the new ones as follows: 01 and 05 became 10 to 12, 03 and 07 became 12 and 13, 04 became 30, 06 became 32, 08 became 31, 09 became 20 to 24.

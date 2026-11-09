@@ -56,3 +56,4 @@ Layout and sizes: [Game layout](10-game-layout.md). Native plugins (Ghidra candi
 - **MUST: never delete original game data.** Do not modify `D:\Games\codegeass` or `LocalLow\...` without explicit OK. Patched clients may violate DMM ToS.
 - **MUST: no third-party tooling without the user's OK** (what, why, source, version).
 - Commit rules: `AGENTS.md` section 4.
+- `api_endpoints.py <js dir> <out dir>` (`python -I`) takes **one** JS folder. Since 2026-11-09 the web JS is in two places: copy `work\webapp\app\web\js` and `work\fetched\web\js` into one temporary folder (fetched files last) and pass that. Output `work\offline\*.tsv`, overwritten.
