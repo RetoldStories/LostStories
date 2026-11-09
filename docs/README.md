@@ -27,6 +27,7 @@ Notes on the PC version of Code Geass: Lost Stories (ロススト), collected wh
 | [Menus and master data](22-menus-and-master-data.md) | Both | The web app and its server data |
 | [Unity UI and fonts](23-unity-ui-and-fonts.md) | Both | Unity-side text and font coverage |
 | [XUnity setup](24-xunity-setup.md) | Both | Setup steps and the checked claims |
+| [Text baked into images](25-text-in-images.md) | Both | How many web images carry Japanese text (about 620 of 2,177) |
 | [Tools](30-tools.md) | You | What is installed and what could be installed |
 | [Own tool and scripts](31-own-tool.md) | Both | Planned Python CLI and the existing scripts |
 | [Existing tooling](32-existing-tooling.md) | You | What other people have built, from a web search |

@@ -22,6 +22,7 @@
 - [Menus and master data](22-menus-and-master-data.md)
 - [Unity UI and fonts](23-unity-ui-and-fonts.md)
 - [XUnity setup and checked claims](24-xunity-setup.md)
+- [Text baked into images](25-text-in-images.md)
 
 # Tooling
 
