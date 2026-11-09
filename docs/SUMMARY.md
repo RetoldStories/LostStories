@@ -14,6 +14,7 @@
 - [Code map](50-code-map.md)
 - [Battle system](51-battle-system.md)
 - [Story engine and presentation](52-story-and-presentation.md)
+- [Scene commands](53-scene-commands.md)
 
 # Translation
 
