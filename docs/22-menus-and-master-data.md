@@ -1,6 +1,6 @@
 # Menus and master data (web app)
 
-Date: 2026-11-06, updated 2026-11-08. Audience: you and Claude. Related: [Translation plan](20-translation-plan.md), [Backup and privacy](91-backup-and-privacy.md). **`work/webapp/` is private.**
+Date: 2026-11-06, updated 2026-11-09. Audience: you and Claude. Related: [Translation plan](20-translation-plan.md), [Backup and privacy](91-backup-and-privacy.md). **`work/webapp/` is private.**
 
 ## Menus are a web app (verified 2026-11-06)
 
@@ -66,7 +66,7 @@ Item names, skill names and all descriptions have no English field. These names 
 
 **Limits of this data:**
 
-- **It is a snapshot** of what this account opened and the cache kept: 24 page types. Other screens exist in the app (the file list names arena, coloring, costume and others), and their data was not cached. New events add data.
+- **It is a snapshot** of what this account opened and the cache kept: 24 page types and 31 lists when this page was written (2026-11-06), 47 page types and 47 lists on 2026-11-09 after more screens were opened (see [Web files and fetch log](46-web-files-and-fetch-log.md)). Screens never opened (events, guild search, tutorial) have no cached data, see [Missing files audit](14-missing-files-audit.md). New events add data.
 - Whether lists are complete was not checked. They look global rather than per account, because `cardList` has 689 entries next to the 106 in the account's own `userCardList`.
 - `npcList` has much repetition, such as one description used 224 times, so its true workload is smaller than its entry count suggests.
 

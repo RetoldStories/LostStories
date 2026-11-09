@@ -2,7 +2,7 @@
 
 Date: 2026-11-08. Audience: you and Claude. Related: [API analysis](41-api-analysis.md), [Per-account models](43-account-models.md), [Native commands](44-native-commands.md).
 
-**Method:** read-only. The minified web app in `work/webapp/app/web/js`, the C# data classes in `work/src`, and `work/offline/endpoints.tsv`. The C# field trees for the battle data are in `work/offline/schema_*.json` (private working files, ignored by git). **No request was sent to any server.** The real server's rules (costs, rewards, validation, stat formulas) are server code and cannot be seen here.
+**Method:** read-only. The minified web app in `work/webapp/app/web/js`, the C# data classes in `work/src`, and `work/offline/endpoints.tsv`. The C# field trees for the battle data are in `work/offline/schema_*.json` (private working files, ignored by git). **This analysis sent no request to any server.** The real server's rules (costs, rewards, validation, stat formulas) are server code and cannot be seen here.
 
 ## Result first
 

@@ -38,6 +38,7 @@
 - [Per-account models](43-account-models.md)
 - [Native commands and transport](44-native-commands.md)
 - [Action responses and battle flow](45-actions-and-battle.md)
+- [Web files, fetch log and cache history](46-web-files-and-fetch-log.md)
 
 # Our server
 
