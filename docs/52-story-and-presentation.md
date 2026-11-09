@@ -58,16 +58,53 @@ Date: 2026-11-08. Audience: you and Claude. Related: [Code map](50-code-map.md),
 - `Prologue`: the prologue and tutorial (`PlayAdv`, `PlayBattle`, `HeroSettings` for name and sex selection, `Download`, `Exit`).
 - `Zero.Home` is a minimal scene for the home screen (the real home is a web page).
 
+## JSON fields of the story commands (data scan, 2026-11-09)
+
+Method: `scripts/story_command_fields.py` over all 11,404 JSON files in `work/story/json`. It records every field path, type and count of each command, and how often a value contains Japanese. Output (names and counts only, no text): `work/offline/story_command_fields.tsv` (533 rows). **Verified from the data**, not from the C# classes.
+
+- **4,319 files are story command lists** (a group of one-key objects `{commandName: {fields}}`, groups named `group_N` or `scene_N`). **48 of the 58 registered commands occur.** Never used in the data: `choice`, `title`, `filterCamera`, `gameObject`, `gameUIObject`, `loopMovie`, `screenFitUI`, `seWait`, `spfxTriggerKicker`, `voiceWait`. So the stories contain **no choice branches**. Branching is only `goTo` (9,236 uses, 9 of them with `heroFlag.goToMale` and `goToFemale`).
+- **Most used:** `live2d` 296,299, `serif` 126,930, `touch` 93,463, `wait` 70,067, `voice` 68,936, `spriteUI` 62,332, `run` 28,781, `moveCamera` 28,311, `se` 27,991, `zoomCamera` 24,554.
+- **1,177 `live2dcommand` files** are a different kind: 519 are entry lists (`command` and `voice` file names), 650 hold the character voice lines as `voice_N` objects with two fields, `serif` (the text, 32,077 strings) and `commandQueue` (a list of Live2D commands, no text found in it).
+
+### Every field that holds visible text
+
+Exactly **ten field patterns** hold all 216,033 story strings ([Story text](21-story-text.md)). Counts are from `lines.tsv`.
+
+| Command or file kind | Field | Strings | What it is |
+|---|---|---|---|
+| `serif` | `text` | 94,943 | Dialogue |
+| `serif` | `speaker.text` | 84,530 | Speaker name shown in the window (2,316 unique) |
+| `live2dcommand` | `voice_N.serif` | 32,077 | Character voice line text |
+| `place` | `jp` | 4,207 | Place caption (the only field named after a language) |
+| `narration` | `text` | 128 | Narration |
+| `text` | `text` | 89 | Free text on screen (with `fontSize`, `alignment`, `size`) |
+| `chapterTitle` | `text` | 39 | Chapter title (with `chapterNum`) |
+| `lostPlusOneChapterTitle` | `text` | 16 | Chapter title of the Lost +1 stories |
+| `telop` | `text` | 4 | Telop line |
+
+Nothing else holds Japanese. The `monologue` command (2,365 uses) has only ids, positions, colours and scale, so its visible text must come from elsewhere (not found, unverified).
+
+### Fields that identify a line (useful as translation keys)
+
+- `serif.id` (97,062 uses): a number per line inside a file. `narration.textId` (131), `place.textId` (4,211), `text.textId` (102) and `telop.textId` (5) do the same for the other text commands. A key of file plus id is therefore available for every text command, uniqueness not checked.
+- `voiceId` (53,556 on `serif`, 89 on `narration`, 259 on `speaker.voiceId`) names the sound cue. It is not text and must not be translated.
+
+### The `serif` command in full
+
+Fields (verified): `id`, `text`, `size` (a size name such as `m`), `speaker.text`, `speaker.visible` (67), `speaker.voiceId` (259), `voiceId`, `closeSerifWindow` (29,869), `callNext` (5,676), `callClear` (5,787), `isCutsceneType` (3,140), `waitForReading` (1). `shakeSerif` (6,879) adds `duration`, `strength`, `vibrato` and `randomness` for a shaking window and has no text of its own.
+
+The other commands carry only ids, file names, positions, times and colours. The full per-command list is in `work/offline/story_command_fields.tsv`.
+
 ## Relevance for text work
 
 - Story dialogue passes through `AdvTextInfo` and the `serif` command, so changing the JSON text before parsing (`AdvStartUpAsset`) keeps markers, typewriter and voice handling ([Story text](21-story-text.md)).
-- `narration`, `telop`, `text`, `title`, `chapterTitle`, `choice` and `monologue` carry other visible strings. Which of them hold text in their JSON was not checked per command.
+- Which commands carry visible strings is now checked per command: see [JSON fields of the story commands](#json-fields-of-the-story-commands-data-scan-2026-11-09). `title`, `choice` and the other 8 unused commands never occur in the data, and `monologue` holds no text.
 
 ## Not read
 
-- The per-command JSON fields (only `serif` and `narration` are documented elsewhere), Timeline asset contents, the shader code, and the SPFX native plugin.
+- Timeline asset contents, the shader code and the SPFX native plugin. The per-command JSON fields were read from the data on 2026-11-09 (see above), not from the C# command classes.
 
 ## Next steps
 
-1. List the JSON fields of each command from the command classes, to know every field that can hold visible text.
+1. Done 2026-11-09: the JSON fields of each command, see above.
 2. Map the Live2D command ids and the motion and expression sets against the Live2D bundles.

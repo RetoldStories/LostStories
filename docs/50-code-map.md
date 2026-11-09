@@ -64,9 +64,23 @@ The six title variants correspond to the six `user.partId` values the title page
 `Plugins/x86_64`: `cri_ware_unity.dll` and `cri_mana_vpx.dll` (CRIWARE audio and video), `Live2DCubismCore.dll`, `SPFXUnityPlugin.dll` (SPFX effects, Timeline tracks in the `SPFX` namespace), `VuplexWebViewWindows.dll` plus the Chromium folder, `Cysharp.Net.Http.YetAnotherHttpHandler.Native.dll` (HTTP/2, see [Native commands](44-native-commands.md)), `BacktraceCrashpadWindows.dll`, `sqlite3.dll`, `lib_burst_generated.dll`.
 Managed SDKs (`Managed/`): AWS (Cognito, SNS), Adjust (analytics), Apple and Google sign-in, Google Play billing, Backtrace, BehaviorDesigner, Cinemachine, DOTween, SRDebugger, Newtonsoft.Json and its schema package.
 
+## Debug scenes: reachable in the release build? (checked 2026-11-09)
+
+Method: the 58 `Zero.Debug*` classes and every reference to them in `work/src`, the build scene list in `globalgamemanagers` (read with UnityPy), the Addressables catalog table `work/index/bundles.tsv` and the files in the game folder. Read-only.
+
+**Result: not reachable by any code path found. The data for them is shipped.**
+
+- **The 58 classes:** `Zero.Debug` 18 (helpers, sound and gesture tests, unit time scale and skill progress panels), `Zero.Debug.Boot` 2 (`DebugBoot`, `ChangeEnvironment`), `Zero.Debug.CheckScene` 31 (check scenes for the map, KMF skills, cut-ins, timelines, Live2D, gacha top), `Zero.Debug.Options` 5 (SRDebugger options) and `Zero.Debug.Performance` 2.
+- **The build is not a debug build:** `isDebugBuild` is false, and the build has only 8 scenes: `BootScene`, `DownloadScene`, `TitleScene`, `WebScene`, `LogoScene`, `PrologueTitleScene`, `RequestTrackingAuthorizationScene`, `InformationTitleScene`. None is a debug scene.
+- **The switch is closed:** `DebugHelper.SwitchProcess(onNativeOnly, onRelease)` only ever runs `onRelease`. `DebugHelper.Initialize` only sets two callbacks (`ReturnBootScene`, `StartDownload`). `AddBattleOptions` and `RemoveBattleOptions` have empty bodies and are marked `[Conditional("FOR_DISABLE_SRDEBUG")]`.
+- **Nothing opens them:** no class outside the debug folders loads a debug scene or the debug selector. The only scene address under `DebugScenes` in the code is `Scenes/DebugScenes/PreSkillCutin`, inside the debug check classes themselves.
+- **But the data is there:** the catalog lists 13 debug scene bundles (`debugadvscene`, `debugassetbundlecheckscene`, `debugpurchasescene`, `debugselectadvscene`, `debugselectbattlescene`, `debugselectknightmarestoryscene`, `debugselectlive2dcommandviewerscene`, `gesturetest`, `kmfviewerscene`, `live2dcommandviewerscene`, `live2dviewerscene`, `soundtest`, `tooladvscene`), a `debug_assets_debug/debugselector.bundle` and a few `*_test` effect bundles. They are in the local cache like every other bundle.
+- **Open point (unverified):** SRDebugger ships (`StompyRobot.SRDebugger.dll`, its UI prefabs in `resources.assets`), and `SROptions.OnStartup` runs at startup and registers the option container. Whether its debug panel can be opened (the trigger setting is in an SRDebugger settings asset) was not read. The panel would only show the options in `Zero.Debug.Options` (battle settings, error options), not the scenes.
+- **Web side:** the web app has its own debug switch (`window.isDebug`, false in `system/replacement.js`) and debug endpoints, which are out of scope, see [Our server](60-server-overview.md).
+
 ## What was not read
 
-- The 336 affector classes, the 262 battle UI classes and the debug scenes were only grouped by name.
+- The 262 battle UI classes were only grouped by name. The 336 affector classes were mapped to families and parameters on 2026-11-09 ([Battle system](51-battle-system.md)), the debug scenes were checked for reachability (above) but their contents were not read.
 - Native plugins are not decompiled. Ghidra would be needed ([Tools](30-tools.md)).
 - Shaders, prefabs and Timeline assets live in bundles, not in this code. UnityPy is the tool for those.
 
@@ -74,4 +88,4 @@ Managed SDKs (`Managed/`): AWS (Cognito, SNS), Adjust (analytics), Apple and Goo
 
 1. Map the home and quest scenes (how the web page drives `Home`, `QuestMap`).
 2. Read the gacha scene data (`GachaData`, `GachaEffectsData`) against the master lists.
-3. Check whether the debug scenes are reachable in the release build.
+3. Done 2026-11-09: debug scene reachability, see above.

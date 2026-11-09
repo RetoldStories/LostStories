@@ -2,7 +2,7 @@
 
 Date: 2026-11-08. Audience: you and Claude. Related: [Code map](50-code-map.md), [Action responses and battle flow](45-actions-and-battle.md), [Native commands](44-native-commands.md).
 
-**Method:** read-only, from `work/src` (`Zero.Battle*`, `Zero.Unit*`, `Zero.AI.BehaviorTree`). **Nothing was run.** Verified from code unless marked *inferred*. Only the entry points, the state machine, the damage code and the naming structure were read; the 336 affector classes and 262 UI classes are summarised from their names.
+**Method:** read-only, from `work/src` (`Zero.Battle*`, `Zero.Unit*`, `Zero.AI.BehaviorTree`). **Nothing was run.** Verified from code unless marked *inferred*. Only the entry points, the state machine, the damage code and the naming structure were read; the 336 affector classes (families and parameters were mapped on 2026-11-09, see below) and 262 UI classes are summarised from their names.
 
 ## Result first
 
@@ -80,7 +80,71 @@ Date: 2026-11-08. Audience: you and Claude. Related: [Code map](50-code-map.md),
 
 - The individual affector classes (parameters per skill), the full UI, the map and pathfinding details, the guild raid and one-on-one modes, and the exact shape of every field in the start data beyond the trees in `work/offline/schema_*.json`.
 
+## Affector families and parameters (analysis 2026-11-09)
+
+Method: `scripts/affector_table.py` reads the three affector factories, the arena variant, the instant affector data classes and `ParameterMappingKeyNamePresets`, and writes `work/offline/affector_codes.tsv` (318 rows for the 281 codes). Static analysis of decompiled C# by pattern matching, so the grouping by name and the parameter lists are **heuristic**. Nothing was run.
+
+### What the server sends for one affector
+
+The start data carries a `BattleAffectorData` per skill effect (verified): `affectorId`, `affectorCode` (a string of the enum), `affectorTarget` (one of 35 `AffectorTarget` values such as `SELF`, `ALL_ALLIES`, `ALL_ENEMIES`, `GLOBAL_COST`, the `_IN_AR` and `_IN_KSR` range variants and the gimmick circles), `affectorTargetParameters` (comma list of ints), `priorityId`, `parameterNum`, `integerOrDecimal[]` and `unit[]` (how each parameter is displayed), `loopEffectFileName`, `loopSeCueName`, `affiliationType`, `affiliationId`, `charaId`, `assembledCharaId`, `moveType`, `targetSex`, `minimumDistanceToTarget`, `overwritesTimeToInfinity` and `isActiveOnDefenseOfArena`. The actual numbers are **positional**: `parameters` is a `string[]`, and each affector class names its positions through a preset (below).
+
+### How the 281 codes are made
+
+| Source | Codes |
+|---|---|
+| Passive factory (`BattlePassiveAffectorFactory`) | 126 |
+| Active factory (`BattleActiveAffectorFactory`, also used for KMF skills) | 155 (4 codes exist in both) |
+| Arena variant (`ArenaBattleActiveAffectorFactory`) | 18 additions or overrides, one of them (`HASTE_ARENA`) only there |
+| Instant affector data classes (`Instant*AffectorData`, 19) | 19 (4 codes only there: `ALL_TAKEN_DAMAGE_INCREASE`, `NEAR_TAKEN_DAMAGE_INCREASE`, `FAR_TAKEN_DAMAGE_INCREASE`, `HP_MAX_DEBUFF_BARTER`) |
+
+142 creator classes and 92 behaviour classes are used. 157 rows use the generic `NewBattleAffector` with a behaviour class and a parameter preset (the newer, data-driven style), the others use one class per code. 224 rows may target any character unit, the rest are limited to player units, enemy units, units without guild raid bosses and similar (8 target condition presets).
+
+### Families (by name, 281 codes)
+
+| Family | Codes | Examples |
+|---|---|---|
+| Stat buffs and debuffs | 39 | `ATTACK_BUFF`, `DEFENSE_DEBUFF`, `HP_MAX_BUFF`, `AVOIDANCE_BUFF_IN_TIME`, `ANTI_NEAR_BUFF` |
+| Gimmick placement | 39 | `GET_GIMMICK_PIZZA`, `GET_GIMMICK_MAGDALA`, `GET_GIMMICK_KARUTA`, `GET_GIMMICK_TITAN_MODE` (one per event gimmick) |
+| Damage reduction, neutralisation, shields | 37 | `ALL_DAMAGE_REDUCTION`, `NEAR_DAMAGE_NEUTRALIZATION`, `SHIELD`, `ENDURANCE_IN_TIME`, `INVINCIBLE` |
+| Control | 28 | `STUN`, `STUCK`, `SLOW`, `HASTE`, `SLEEP`, `ABSOLUTE_STOP_IN_TIME` |
+| Taken damage and damage increase | 24 | `ALL_TAKEN_DAMAGE_INCREASE`, `INCREASE_ALL_DAMAGE`, `MAX_DAMAGE_LIMIT_INCREASE` |
+| Cost and timing | 20 | `SORTIE_COST_REDUCTION`, `GLOBAL_COST_DECREASE`, `SHORTEN_RELOCATION_TIME` |
+| KMF skill gauge and rules | 19 | `KMF_SKILL_BOOST`, `KMF_SKILL_POINT_ACCUMULATE`, `STOCKABLE_KMF_SKILL_COUNT_INCREASE` |
+| Movement, direction, panels, AI | 16 | `CAN_CHANGE_DIRECTION`, `OVERRIDE_MOVE_TYPE_TO_GROUND_IN_TIME`, `THRUST_AWAY`, `FORCED_RETIREMENT` |
+| Blocking and unit count | 11 | `MAX_BLOCKING_COUNT_INCREASE`, `ADDITIONAL_PLACED_UNIT_COUNT` |
+| Direct damage | 10 | `DAMAGE_MULTIPLY_ATTACK`, `DAMAGE_CONSTANT_ATTACK`, `DAMAGE_PERCENTAGE_ATTACK` |
+| Healing and regeneration | 9 | `REGENERATION`, `RESURRECTION`, `PLAYER_UNIT_REVIVAL` |
+| Stealth and targeting | 9 | `STEALTH_ENEMY`, `ATTRACT_UNIT`, `TARGET_FIXED` |
+| Gimmick unlock and cost | 6 | `UNLOCK_GIMMICK_BY_TIMES_PLACED`, `REDUCED_GIMMICK_COST` |
+| Removal of effects | 6 | `OBLIVION_OF_EFFECT`, `ERASE_OPPONENT_SIDE_AFFECTOR` |
+| Slip damage (damage over time) | 3 | `SLIP_DAMAGE`, `OVERLAPPABLE_SLIP_DAMAGE` |
+| Other | 5 | `EXP_BONUS`, `SEPARATE_ATTACK_COUNT_IN_TIME` |
+
+Patterns across the families: **101 codes carry `_IN_TIME`** (timed effects with a duration, 47 of them have an untimed twin), **27 are affiliation-restricted** (`AFFILIATION_*`), 7 are area effects (`AREA_*`). A `GET_GIMMICK_*` code places a map object, so these are event specific.
+
+### Named parameters
+
+159 of the 318 rows name their parameters through a preset (the others read positions inside the class and were not resolved). The presets that occur:
+
+| Parameters (in order) | Rows |
+|---|---|
+| `Adjust` | 39 |
+| `Duration` | 21 |
+| `Adjust`, `Duration` | 16 |
+| `Count`, `DisplayParameter1` to `DisplayParameter5` (skill and gauge counters, 1 to 5 display values) | 39 |
+| `Adjust`, `GimmickId` | 5 |
+| `Adjust`, `Duration`, `Interval` | 3 |
+| `Adjust`, `AffiliationOrGroup` | 3 |
+| `Adjust`, `HpRate` | 3 |
+
+Other key names in the presets: `Damage`, `Heal`, `Interval`, `Increase`, `Threshold`, `CharaId`, `DefeatCount`, `Cost`, `GimmickCode`, `InternalDuration` and, for `RANDOM_UNIT_COST_REDUCTION_UNTIL_NEXT_DEPLOY`, `UnitCount`, `ReductionCostAdjust` and `ShortenRelocationTimeAdjust`. A few rows in the table list names such as `_enchantScale` and `_enchantDuration`. These are field names of enchant classes that the script picked up, not parameter names.
+
+### Meaning for the offline server
+
+- The server only has to send the affector data in the start data. The numbers and codes come from the real game data (skill master data), which is **not in the cache** (unverified: where skill text and values live). A first server version could send skills without affectors (an empty list), but that is untested.
+- Two small files in the story data hold skill parameters (`knightmareSkillParamList`, `pilotSkill1ParamList`, `pilotSkill2ParamList`). They were not read.
+
 ## Next steps
 
 1. Read `QuestData`, `PlayerData` and the status data classes to document which fields a minimal valid start data needs.
-2. Group the 281 affector codes into readable families with their parameters.
+2. Done 2026-11-09: the 281 affector codes grouped into families with their parameter presets, see above. Still open: the parameter positions of the classes that name none, and where the skill values come from.
