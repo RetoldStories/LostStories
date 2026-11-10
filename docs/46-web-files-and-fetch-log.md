@@ -23,7 +23,8 @@ All are plain anonymous `GET` requests to `https://app.lost-stories.net/web/...`
 | 2026-11-09 | `json/announcement/announcement.json` | 1 | 200 |
 | 2026-11-09 | 661 images again, after the cache was cleared | 661 | all 200 |
 | 2026-11-09 | Debug files `css/test/Backdoors.css`, `js/test/Backdoors.js` | 2 | both 403, run stopped |
-| | **Total** | **about 1,300** | no 429, no 5xx |
+| 2026-11-10 | Announcement images, first test batch (`image/announce/announce_event_1660*.webp`), then stopped, see below | 5 | all 200 |
+| | **Total** | **about 1,305** | no 429, no 5xx |
 
 ## Fetch log
 
@@ -53,6 +54,10 @@ Image fetch (queue `work/offline/image_queue.txt`, 408 `.webp` paths, chunks of 
 - **The image queue grew** from about 300 to 433 because the new files reference about 240 more images.
 - **`json/announcement/announcement.json`** (1 request, HTTP 200, 700,786 bytes, 125 announcements, public) saved as `work/fetched/web/json/announcement/announcement.json`. It names 201 images that are not local (`image/announce/*` 198, `image/item/event/*` 3), not fetched.
 - **Debug files:** `css/test/Backdoors.css` and `js/test/Backdoors.js` both answered **403**, so the server does not serve the 79 debug and test files (template untested, the other 77 were never requested).
+
+### Announcement images (2026-11-10, started on your request "do 4+")
+
+Queue: the 201 images named in `announcement.json` that are not local (`image/announce/*` 198, `image/item/event/*` 3; the two `.png` names were left out, see below). Plain anonymous `GET`, one at a time, 3 s apart, stop on anything other than 200, 403 or 404. **First batch of 5: all HTTP 200** (426 KB, `announce_event_1660.webp` and `_navi_01` to `_04`), saved under `work/fetched/web/image/announce/`. **The remaining 196 were not fetched:** the Claude Code permission check blocked the background run because it was not sure the short request covered server contact. Waiting for your explicit OK. The queue is easy to rebuild: every `image/...` path in `json/announcement/announcement.json` that is in none of `work/fetched/web`, `work/cache-web/web` and `work/webapp/app/web`.
 
 ### The `.png` references are not needed
 
