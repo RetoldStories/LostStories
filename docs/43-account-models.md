@@ -1,20 +1,18 @@
-# Per-account models (fake account schema)
+# Per-account models
 
-Date: 2026-11-08. Audience: you and Claude. Related: [API analysis](41-api-analysis.md), [Menus and master data](22-menus-and-master-data.md), [Backup and private data](91-backup-and-privacy.md).
+Updated 2026-11-10. Audience: you and Claude. Related: [Offline server](40-offline-server.md), [Action responses](45-actions-and-battle.md), [Our server: design](60-server-overview.md).
 
-**Question:** what must the per-account part of a stand-in server's page responses contain? **Method:** read-only. For every page response in the cached web data I recorded **field names and JSON types only, never values or row counts**, and merged them per model. The result is private working data in `work/offline/model_schemas.json` (ignored by git). This page holds the same names and types, no account data. **This analysis sent no request to any server.**
+What the per-account part of a page response contains. Field names and types were taken from the cached responses, **never values**. Working file: `work/offline/model_schemas.json` (private).
 
-## Result first
+## In short
 
-1. **39 of the 45 per-account models are covered** with exact field lists. 6 were never loaded: `userEventHighStrategicCommandList`, `userEventHighStrategicCommandRewardList`, `userEventMultiFrontGimmickList`, `userEventMultiFrontTotalRewardList`, `userEventMultiFrontUsedGimmickList`, `userStoryList` (event and story-state models). `cardExpList` and the raid and multi-front master lists are also unseen (see the end).
-2. **The schema comes from real responses, so it is the real server's shape.** Types are `int`, `str`, `bool`, `list`, `object`; a trailing `?` means the field was also `null` in some rows.
-3. **14 models embed whole master rows.** A `userQuestList` row carries a full `quest` object, a challenge row carries its `challenge` object, a chapter row its `chapter`, and so on. A fake server has to join account rows to the master lists it already has (`work/webapp/master/`), not store copies.
-4. **Formats (checked as masks, no values):**
-   - Row ids such as `userCardId`, `userKnightmareFrameId`, `user.id`, `guildId` are **26-character opaque strings** (letters and digits, looks like a ULID, unverified). Master ids (`cardId`, `questId`) are integers.
-   - `user.snsUserId` is a **UUID** string (36 characters).
-   - Timestamps (`createdAt`, `clearedAt`, ...) are **ISO 8601 with microseconds and offset**, like `9999-99-99T99:99:99.999999+00:00` (digits masked). Seconds fractions sometimes have 5 digits instead of 6.
-   - `deckType`, `statusId`, `itemId`, `bestQuestRank` and `closeFunctions` are short enum-like strings (underscore separated). Their allowed values were not collected.
-5. **`userGachaGroupList` is not in `common/storageKey.js`**, but the server returns it anyway. The web code does not declare every field the server sends.
+- **39 of the 45 per-account models have exact field lists.** Missing: six event and story-state models (`userEventHighStrategicCommandList`, `userEventHighStrategicCommandRewardList`, `userEventMultiFrontGimmickList`, `userEventMultiFrontTotalRewardList`, `userEventMultiFrontUsedGimmickList`, `userStoryList`). Four lists were always empty, so their fields are unknown.
+- **Some rows embed whole master rows** (a quest row carries its `quest` object). Our server joins them from the master lists instead of storing copies.
+- **Formats:** row ids such as `userCardId` are 26-character strings (ULID-like). `user.snsUserId` is a UUID. Master ids are integers. Timestamps are ISO 8601 with microseconds and offset, like `2026-11-08T12:00:00.000000+00:00`.
+- **The tutorial is controlled by `user.tutorialId`.** Null or missing means finished ([Tutorial flow](61-tutorial-flow.md)).
+- Pydantic models exist for 7 of them in `offline-server/src/offline_server/models.py` (`user`, `gameUser`, `userStatusList`, `userItemList`, `userDeckList`, `userCardList`, `userQuestList`).
+
+Types: `int`, `str`, `bool`, `list`, `object`. Nested objects are master rows.
 
 ## Models and fields
 
@@ -97,34 +95,4 @@ Distinct categorical values seen in the cached responses (no ids, no personal da
 | `userCardList.revisionClass` | 1, 2, 3, 4, 6 |
 | `userKnightmareFrameCustomizeList.attackType` | strings `"0"` to `"4"` and `"6"` |
 
-Not covered: `itemId` (master data in `itemList`), the meaning of `statusId`, and the separator format of the `closeFunctions` string (only one name seen).
-
-## First-run trigger (verified in `user/TopPage.js`, `tutorial/TutorialUtil.js`)
-
-- The decisive field is **`user.tutorialId`**. A finished account has it **null or absent** (the cached `user` model has no `tutorialId` field, and the value was null in every cached row). So a populated fake account with no `tutorialId` skips the tutorial.
-- Tutorial states: `OP0000`, `OP0010`, `TU0100`, `TU0201`, `TU0202`, `TU0301`, `TU0401`, `TU0405`, `TU0500`. If `tutorialId` is set and is not `OP0010`, the title page resumes the tutorial at a fixed route: `TU0100`, `TU0400`, `TU0401` and `TU0500` go to `TutorialMyPage`, `TU0201` to `TutorialGachaTop`, `TU0202` to `TutorialGachaResult`, `TU0301` to `TutorialDeckTop`, `TU0405` to `QuestBackground`.
-- With no `user.id` at all, the title page shows the start popup, plays the prologue, and then posts `user/create`.
-- Terms: with `gameUser` present and no tutorial, a response with `needsAgreeTerms` opens the terms popup, which posts `/user/terms/read`. Without that flag the page continues.
-- `user.relink` true inside the DMM web view makes the title page call `user/dmm/relink` and save the `snsUserId` it returns.
-- The title page picks one of six title variants from `user.partId`, switches to a completed-chapter variant when `user.chapterId` is above 39, and has a date window from 2024-05-17 to 2024-05-30 (JST) that changes the title fade-in, using the server's `currentTime`.
-- Unity answers the title page's native `getPlayerInfo` call with `{name, sex, prologue_state, player_id, paid}`. The browser debug path uses `prologue_state: "OP0010"`.
-
-## Server time (verified by scan)
-
-- **40 web modules read the server's `currentTime`** from page responses, and **one** reads the client clock. The server's clock therefore decides which events, banners, schedules and login-window variants are active.
-- Master lists with schedules or release dates: `eventList`, `endEventList`, `campaignList`, `gachaScheduleList`, `gachaExchangeList`, `shopList`, `challengeGroupList`, `limitedChallengeGroupList`, `arenaLeagueRankList`, `viewIconList` (start and end), and most content lists with an `openDate` (cards, characters, items, KMF, quests, costumes, emblems).
-- **Consequence:** the cached lists are a snapshot of 2026-11-08. If the stand-in reports the real current time, events and campaigns from the snapshot expire. Reporting a **fixed time from the snapshot day** keeps every schedule consistent. Timestamps are ISO 8601 with offset (see above).
-
-## Open points
-
-- **Allowed values** of enum-like strings (`deckType`, `statusId`, `itemId`, `closeFunctions`, `expeditionAreaStatus`, `mapStatus`) are not recorded here. They can be read from the web code and the master lists without touching account data.
-- **Empty collections** (`userCommonMoneyBonusList`, `userGachaGroupPointList`, `userGachaKindList`, `userSubscriptionList`) had no rows, so their field lists are unknown.
-- **Unseen models** need their web code read (event screens are not cached), or can start empty.
-- **A real account is large.** The fake account can be tiny or populated, see the next step.
-
-## Next steps
-
-1. **Done 2026-11-08:** pydantic models for the first-run path in `offline-server/src/offline_server/models.py`: `user`, `gameUser`, `userStatusList`, `userItemList`, `userDeckList`, `userCardList`, `userQuestList` (7 of 39). Generated once from the schema file, snake_case fields with camelCase aliases, embedded master rows as plain dicts, a field is optional if it was null or missing in some cached row. Checked by building a dummy row from the schema for each model, validating it and dumping it back by alias: all field names match (0 mismatches). Pydantic 2.14.3 installed with your OK.
-2. **Decided with you:** a populated account, generated from the master lists (`work/webapp/master/`), not typed by hand. An empty mode can come later.
-3. Next: the models are filled by the sqlite store and the tutorial, see the build order in [Our server](60-server-overview.md). The remaining 32 models answer `[]` for now.
-4. Not yet decided: whether to generate the other 32 models the same way once the first seven work.
+Not known: the meaning of the `statusId` values and the separator in `closeFunctions` (only one name seen).

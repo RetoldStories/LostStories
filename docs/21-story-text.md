@@ -1,26 +1,25 @@
 # Story text
 
-Date: 2026-11-06, updated 2026-11-08. Audience: you and Claude. Related: [Translation plan](20-translation-plan.md), [Code findings](13-code-findings.md).
+Updated 2026-11-10. Audience: you and Claude. Related: [Translation](20-translation-plan.md), [Story engine and scenes](52-story-and-presentation.md).
 
-## Volume of story text
+## Volume
 
-Measured 2026-11-06 from all 11,404 JSON bundles (all parsed, no errors). Table: `work/story/lines.tsv`, written by `scripts/export_story_text.py`.
+Measured from all 11,404 story JSON bundles. Table: `work/story/lines.tsv` (`scripts/export_story_text.py`).
 
 | Measure | Count |
 |---|---|
 | Strings with Japanese | 216,033 |
 | **Unique strings** | **110,073 (2,840,786 characters)** |
-| All strings, characters | 3,507,586 |
-| Dialogue (`serif`) in story scripts | 94,943, of which 52,339 have a voice id |
+| Dialogue lines (`serif`) | 94,943, of which 52,339 are voiced |
 | Speaker names | 84,530 uses, 2,316 unique |
-| Place names (`place`) | 4,207 |
+| Place captions | 4,207 |
 | Character voice lines (`Json/Live2dCommand`) | 32,077 |
 
-Biggest story groups by string count: `main` 91,998, `storyevent` 50,125, `live2dcommand` 32,077, `akito` 12,963, `entangle` 8,792, `bondslevel` 7,744, `another` 5,810.
+Biggest groups: main story 91,998 strings, story events 50,125, character voice lines 32,077, Akito 12,963, Entangle 8,792, bonds 7,744, other stories 5,810.
 
-No `en` key appears anywhere, and a search for English-looking sentences found none, so the JSON holds no leftover English from the global version (the sentence search is a simple pattern). `place` has a field named `jp`, the only hint of a multi-language design.
+The JSON holds no English. The only hint of a multi-language design is the field `place.jp`.
 
-## Format of a story line (verified)
+## Format of a line
 
 ```json
 {"serif":{"text":"今日も用事があって……","id":40,"speaker":{"text":"[HERO_NAME]"},"size":"m","voiceId":"cue_1"}}
@@ -28,23 +27,19 @@ No `en` key appears anywhere, and a search for English-looking sentences found n
 
 | Marker | Meaning | Strings |
 |---|---|---|
-| `%僕%私%` | Male and female wording, chosen by `PlayerInfoReplacer` with the pattern `%male%female%` | 3,307 |
-| `[HERO_NAME]` | Player's name | 761 |
-| `[base:reading]` | Ruby, for example `[武士:もののふ]` | 137 |
-| `<color="white">...</color>` and other tags | TextMeshPro rich text | 68 |
+| `%僕%私%` | Male and female wording (`%male%female%`), chosen at display | 3,307 |
+| `[HERO_NAME]` | The player's name | 761 |
+| `[base:reading]` | Ruby (reading aid), for example `[武士:もののふ]` | 137 |
+| `<color="white">...</color>` | TextMeshPro rich text | 68 |
 
-`id` in `serif` and `textId` in `narration` number the lines within a file, which makes file plus id a candidate key for a translation table (not checked for uniqueness). Some voice cues are gendered, for example `..._Male_Hero`.
+Each story has an entry file that lists its `command`, `voice` and `transform` files. Loader: `GameEngine.Addresses/Adv.cs`.
 
-Each story has an entry file listing its `command`, `voice` and `transform` files. Scripts: `GameEngine.Addresses/Adv.cs`. Text classes: `GameEngine.Command/TextInfo.cs`, `GameEngine.Adv/AdvTextInfo.cs`.
+## How a translation should get in
 
-## Why story text should be swapped in the JSON
+Swap the text **in the JSON before the game parses it** (hook candidates: `GameEngine.Adv/AdvStartUpAsset.cs`, `Zero.Live2d/Live2dCommandJsonProvider.cs`). The game then still handles markers, the typewriter effect, voices and the name. A display-time hook such as XUnity would see lines in pieces and with the player's name already inserted (*inferred*). Bundles on disk stay unchanged.
 
-Lines are built by appending to `_textMesh.text`, and the player's name is inserted during display (`Common/TextMeshAttachedRubyBase.cs`, `Common.PlayerInfo/RubyTextOneByOneBase.cs`). XUnity sees the text at that late stage, so lines may arrive partial or personalized (inference, untested).
+Rules from the format:
 
-If a plugin swaps text in the JSON before it is parsed, the game's own handling still works: markers, typewriter, voice and name insertion. The hook candidate is the parsing in `GameEngine.Adv/AdvStartUpAsset.cs` and `Zero.Live2d/Live2dCommandJsonProvider.cs`. Bundles on disk are not edited.
-
-Translation rules that follow from the format:
-
-- Keep `[HERO_NAME]`, and keep or translate both sides of `%male%female%`. English often needs no split, but the markers must stay balanced.
-- Ruby is rare, so it can be removed or rewritten. A `[`, `:` and `]` in that order in an English line would be read as ruby.
+- Keep `[HERO_NAME]`. Keep both sides of `%male%female%` balanced, even if they are the same in English.
+- Ruby is rare and can be dropped. An English line must not contain `[`, `:`, `]` in that order.
 - Speaker names (2,316) and places suit a glossary.

@@ -1,79 +1,40 @@
-# Tools for decompiling and analysing Code Geass: Lost Stories
+# Tools
 
-Status 2026-11-08. Installed and verified: ILSpy GUI, `ilspycmd`, .NET SDK 10, uv, ripgrep, vgmstream, WannaCRI, UnityPy and ffmpeg. Everything under "Not installed" is still missing, and installing it needs your OK (see `AGENTS.md`).
+Updated 2026-11-10. Audience: you. Related: [Scripts](31-own-tool.md), [Tooling reference](02-tooling-reference.md).
 
-Background: Unity 2021.3.45f2, **Mono** backend. Game logic is managed .NET in `Assembly-CSharp.dll`, so .NET decompilers do most of the work. Ghidra is only for native DLLs. See [Tooling reference](02-tooling-reference.md).
+Installing anything new needs your OK (`AGENTS.md`). Tools go under `<repo>\tools\`, never into the game folder (except BepInEx, if you approve it).
 
-## Already on this machine
+## Installed
 
-| Tool | Version / path | Use here |
+| Tool | Version | Used for |
 |---|---|---|
-| .NET SDK | **10.0.403** (installed 2026-11-05, now the default), plus 8.0.427 and older 5, 6, 7, 8.x | Runs `ilspycmd`, builds BepInEx plugins |
-| Git | `C:\Program Files\Git\cmd\git.exe` | Version control for decompiled source |
-| Python | 3.12.10 | Scripts, UnityPy |
-| uv | `...\WinGet\Links\uv.exe` | Isolated Python tool environments |
-| 7-Zip | `C:\Users\<user>\scoop\shims\7z.exe` | Unpack archives |
-| winget, Chocolatey, Scoop | installed | Package managers for the installs below |
-| Java | **1.8.0_503 (too old for Ghidra)** | Ghidra needs a JDK 21 |
-| **ILSpy (GUI)** | 11.2.0.10050, winget id `icsharpcode.ILSpy` (installed 2026-11-05) | Browse and decompile `Assembly-CSharp.dll` interactively, export a project via "Save Code" |
-| **vgmstream** | `<repo>\tools\vgmstream-win64\vgmstream-cli.exe`, downloaded by the user 2026-11-05. Decodes `.awb`/`.acb` voices with a `.hcakey` file (key in [Audio and video](12-audio-and-video.md)); USM audio only, no video |
-| **WannaCRI 0.3.3** | `<repo>\tools\wannacri\.venv`, installed 2026-11-05 on user approval (option A). Package https://pypi.org/project/wannacri/, source https://github.com/donmai-me/WannaCRI. Run: `tools\wannacri\.venv\Scripts\python.exe -I -m wannacri extractusm <usm> -k 9182735170 -o <dir>`. I read the CLI code and found no network calls, but did not review the whole package. Dependencies: colorama, ffmpeg-python, future, python-json-logger, tqdm |
-| ffmpeg / ffprobe | scoop shims (verified 2026-11-05) | Test and convert video |
-| ripgrep (`rg`) | winget `BurntSushi.ripgrep.MSVC` (verified 2026-11-05) | Search decompiled source |
-| **UnityPy 1.25.4** | `<repo>\tools\unitypy\.venv`, installed 2026-11-06 on your request. Package https://pypi.org/project/UnityPy/, source https://github.com/K0lb3/UnityPy. Run scripts with `tools\unitypy\.venv\Scripts\python.exe -I`. Package code was not reviewed | Read bundles and assets |
+| ILSpy (GUI) and `ilspycmd` | 11.2.0.10050 | Decompiling the game code (needs .NET SDK 10) |
+| .NET SDK | 10.0.403 (default), 8.0.427 and older | `ilspycmd`, later BepInEx plugins |
+| Python, uv | 3.12.10 | Scripts |
+| UnityPy | 1.25.4 in `tools\unitypy\.venv` (<https://github.com/K0lb3/UnityPy>) | Reading bundles and assets |
+| vgmstream | `tools\vgmstream-win64` (downloaded by you) | Decoding CRI audio |
+| WannaCRI | 0.3.3 in `tools\wannacri\.venv` (<https://github.com/donmai-me/WannaCRI>) | Unmasking `.usm` video |
+| ffmpeg, ffprobe | scoop | Converting audio and video |
+| ripgrep, 7-Zip, Git, mdBook | | Search, archives, version control, these docs |
+| hatch, cyclopts, loguru, pydantic | in `offline-server/.venv` | Our server ([Our server: design](60-server-overview.md)) |
+| Java | 1.8 (too old for Ghidra) | |
 
-## Not installed (candidates)
+## Candidates (not installed)
 
-### Managed code (main target)
-
-| Tool | Purpose | Install |
+| Tool | For | Note |
 |---|---|---|
-| **dnSpyEx** | GUI decompiler, debugger and editor for managed dlls (edit and recompile IL) | GitHub release `dnSpyEx/dnSpy` (zip, no installer) |
-| dotPeek (optional) | Alternative decompiler, good symbol search | `winget install JetBrains.dotPeek` |
+| BepInEx 5, XUnity.AutoTranslator | Loading translations into the game | Changes the game folder. See [XUnity setup](24-xunity-setup.md) |
+| UnityExplorer | Inspecting the running game | BepInEx plugin |
+| mitmproxy or Fiddler | Capturing the game's traffic | Contacts the live server, needs your OK |
+| dnSpyEx | Editing and debugging the game DLL | |
+| AssetRipper, AssetStudio, UABEA | Browsing, exporting and editing assets | UnityPy covers our needs so far |
+| JDK 21 and Ghidra | Native DLLs | Only if a native question comes up |
+| Textual | A TUI for our own tool | Chosen by you, not installed |
 
-### Assets and asset bundles
+## What already exists for this game (web search, 2026-11-04 and 05)
 
-| Tool | Purpose | Install |
-|---|---|---|
-| **AssetRipper** | Rebuilds a Unity project from game files and bundles | GitHub release `AssetRipper/AssetRipper` |
-| **AssetStudio** (ex or Mod fork) | Browse and export textures, audio, meshes, text assets | GitHub release |
-| UABEA | Edit and repack individual assets | GitHub release `nesrak1/UABEA` |
-
-Bundles are not encrypted (verified: all 11,404 JSON bundles load in UnityPy, see [Bundles and catalog](11-bundles-and-catalog.md)).
-
-### Native code (plugins, `UnityPlayer.dll`, Burst code)
-
-| Tool | Purpose | Install |
-|---|---|---|
-| **JDK 21 (64-bit)** | Required to run Ghidra | `winget install EclipseAdoptium.Temurin.21.JDK` |
-| **Ghidra** | Reverse engineer native dlls such as `lib_burst_generated.dll` and CRIWare plugins | Zip from `NationalSecurityAgency/ghidra` releases |
-| x64dbg (optional) | Debug the native game process | `winget install x64dbg.x64dbg` |
-
-### Runtime analysis, patching and translation
-
-| Tool | Purpose | Install |
-|---|---|---|
-| **BepInEx 5 (x64)** | Plugin loader for Mono Unity games | Candidate 5.4.23.6 from [BepInEx/BepInEx](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6) (seen 2026-11-06, not downloaded). Unpack next to `ロススト.exe`. Needs your OK |
-| **XUnity.AutoTranslator** | Runtime text translation (BepInEx build) | Candidate 5.6.3.1 from [bbepis/XUnity.AutoTranslator](https://github.com/bbepis/XUnity.AutoTranslator/releases/tag/v5.6.3.1) (seen 2026-11-06, not downloaded). Unpack into the game folder per its README, see [XUnity setup](24-xunity-setup.md). Needs your OK |
-| **UnityExplorer** (BepInEx 5 Mono build) | Inspect the live scene, objects and fields | Release zip into `BepInEx\plugins` |
-| Fiddler Classic or mitmproxy | Inspect the game's web traffic (check TLS pinning first) | `winget install mitmproxy.mitmproxy` |
-| Process Monitor (Sysinternals) | See which files the game reads and writes | `winget install Microsoft.Sysinternals.ProcessMonitor` |
-
-### General helpers
-
-| Tool | Purpose |
-|---|---|
-| VS Code with the C# extension | Read and search the decompiled source |
-| DB Browser for SQLite | Open local `.db` files (the game ships `sqlite3.dll`) |
-
-## Suggested order for what is left
-
-1. JDK 21 and Ghidra, only once there is a native question.
-2. BepInEx, XUnity.AutoTranslator and UnityExplorer last, because they modify the game folder.
-
-## Rules
-
-- Install tools under `<repo>\tools\`, not into the game folder, except BepInEx and its plugins.
-- Copy game files into `<repo>\work\` and analyse the copies.
-- Download only from official GitHub release pages or the package managers above.
-
+- **No tool, key or datamine for this game was found.** Searches in English and Japanese turned up only wikis and news. Every problem was solved with generic tools instead.
+- A global English version ran from September 2023 to about August 2024. **Not used** as a source (your decision, 2026-11-09).
+- The Unity Japan case study (<https://unity3d.jp/game/f4samurai-codegeass/>) matches what we found: URP, heavy Timeline use, Live2D, Vuplex for the PC version.
+- Background reading: donmai's article on the USM format (<https://listed.to/@donmai/24921/criware-s-usm-format-part-1>). Our files match it. The site shuts down on 2026-12-31.
+- Useful for matching character ids to names: the Japanese wikis (<https://h1g.jp/geassgame/>, <https://appmedia.jp/geass_ls>, <https://gamerch.com/geass-ls/>).
