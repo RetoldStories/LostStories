@@ -1,37 +1,57 @@
-# Translating the game: plan
+# Translation: overview and plan
 
-Date: 2026-11-06, updated 2026-11-08. Audience: you and Claude. Related: [Progress](00-progress.md), [Story text](21-story-text.md), [Menus and master data](22-menus-and-master-data.md), [Unity UI and fonts](23-unity-ui-and-fonts.md), [XUnity setup and claim check](24-xunity-setup.md).
+Updated 2026-11-10. Audience: you and Claude. Related: [Story text](21-story-text.md), [Menus and master data](22-menus-and-master-data.md), [XUnity setup](24-xunity-setup.md), [Text baked into images](25-text-in-images.md).
 
-All findings come from read-only analysis. **BepInEx and XUnity are not installed, and no translation has been tried in the game.** The source writeup is `C:\Users\<user>\Desktop\codegeass-translation-chat.md` (2026-10-12, left in place).\n
-## Result first
+**Status: on hold (your decision).** Nothing is installed and nothing has been tried in the game. All findings come from reading local files.
 
-The game has three separate text systems, and each needs a different approach:
+## Decision (2026-11-08)
 
-| Text | Where it lives | Status | Likely approach (all untested) |
+- **A human translator** writes the translation. No machine translation, no online service, no AI model.
+- **Everything stays offline and local**, and the text is loaded into the game.
+- This needs a loader in the game folder (for example BepInEx with a plugin), which needs your OK before anything is installed.
+- The tooling serves the translator: export the source text, import the translation, load it in the game. Formats are not decided.
+- The English (global) version and its datamine are **not used** as a source (your decision, 2026-11-09). At most they serve as a visual reference for redrawn images.
+
+## Where the text is
+
+| Text | Where it lives | Amount | Likely route (untested) |
 |---|---|---|---|
-| **Story** | JSON in Addressables bundles (`Json/Adv`, `Json/Live2dCommand`) | **Extracted, verified** | Plugin swaps JSON text as it loads |
-| **Menus and game data** (home, quests, decks, gacha, shop, card and item names) | Web app in embedded Chromium, data from `/api/page/*` | **Verified from cache**, about 546,000 characters so far | Plugin injects a translation script into the web view |
-| **Battle and other Unity UI** | C# strings (about 150 to 180 player-visible ones, 75 of them in `Zero.Constants.Language`), prefabs, some data assets, and **396 Timeline caption lines** in 160 caption movie bundles | Mapped 2026-11-09, see [Battle UI, Timeline and text in the code](54-battle-ui-timeline-and-code-strings.md) | XUnity.AutoTranslator |
-| Text baked into images and video | Web images and Unity sprites, for example `loc_104191_name` | Web images surveyed: about 620 of 2,177 carry Japanese text, see [Text baked into images](25-text-in-images.md). Unity textures and video not surveyed | Replace files (served by our server) or texture replacement, likely last |
+| **Story** | JSON in bundles (`Json/Adv`, `Json/Live2dCommand`), extracted to `work/story` | 110,073 unique strings, 2.84 M characters | A plugin swaps the text when the JSON loads ([Story text](21-story-text.md)) |
+| **Caption lines** in story movies | Timeline `CaptionClip` objects in 160 `captionmovies` bundles | 396 lines, 364 unique | Own export and loader. **Not in the story JSON** (checked 2026-11-10) |
+| **Menus and game data** | Web app in an embedded Chromium. Data from the server (`/api/page/*`) | About 10,300 unique strings, 546,000 characters | Translate at display time in the web view, or in our own server's data ([Menus and master data](22-menus-and-master-data.md)) |
+| **Unity UI strings** | C# string constants, mostly `Zero.Constants.Language` | About 150 to 180 visible strings (estimate) | XUnity or a DLL patch |
+| **Text in images** | Web images and Unity textures | About 620 web images, about 120 to 130 Unity textures | Redraw. Serve web images from our server, swap textures through XUnity ([Text baked into images](25-text-in-images.md)) |
 
-**Correction:** on 2026-11-06 this page first called XUnity a good fit for "menus". That was wrong: **XUnity cannot reach most menus**, because they are not Unity UI.
+**XUnity cannot reach the menus**, because they are a web page, not Unity UI.
 
-## Decision (2026-11-08): human translation, offline, local, in the game
+## Caption lines (checked 2026-11-10)
 
-Your decision: **translations are written by a human translator. Everything is offline and local, and the translated text goes directly into the game.** No online service, no cloud machine translation and no model in the loop.
+- `scripts/timeline_survey.py` extracts them to `work/offline/timeline_captions.tsv` (speaker, text, voice cue sheet).
+- `scripts/caption_story_match.py` compared them with all story lines: only short exclamations and stock phrases (`イエス、ユアマジェスティ！`) match, and those match other stories. So they need their own translation.
+- The 105 caption movie bundles without captions hold no text.
 
-What follows from it:
+## Strings in the code
 
-- **The game files must change.** The text has to reach the game through a loader that reads local translation files, for example BepInEx with a plugin. That is a change to the game folder and needs your explicit OK before anything is installed or started.
-- **Tooling is about the translator's workflow:** export the source text in a form a translator can work with, import the finished translation back, and load it in the game. Formats and layout are not decided yet.
-- **Machine-translation options are dropped.** The earlier comparison (online services through XUnity with their request limits and privacy cost, a local model, an offline machine batch) is no longer relevant. XUnity's built-in translators are not used.
-- **The glossary** (official English names from the master data, speaker and place names from `lines.tsv`) stays useful as a reference for the human translator, but it is not started.
-- **Translation work is on hold.** You asked to leave it aside for now. It stays a separate section of these docs (Translation in the table of contents).
+`scripts/code_japanese_strings.py` found 429 Japanese literals in `work/src`. Many are logs, debug options or editor labels. The visible ones:
+
+| Where | Strings | Examples |
+|---|---|---|
+| `Zero.Constants.Language` | 75 | Download dialogs, skill and trap hints, labels `敵` `味方`. Contains placeholders such as `{level}` and colour tags that must stay |
+| Battle UI popups | 23 | `リトライ`, `バトルをリタイアします。`, `メニュー` |
+| `Prologue` | 20 | Default hero names (`マリオ`, `マーヤ`), name input errors, quality labels |
+| Story UI | 10 | Skip popups, chapter format `{n}章` |
+| Other (speed labels, daily quest names, network errors) | about 25 | `通信エラー` |
+
+The code checks for the word `章` in chapter numbers, so changing that word needs care (*inferred*).
+
+## Fonts
+
+The two TextMeshPro fonts (`FOT-UDKakugoC80Pro-M SDF` for story text, `FOT-TsukuAOldMinPr6-B SDF` for chapter titles) contain all basic Latin letters, digits and punctuation, so English needs no new font. Accented letters were not tested. Whether translated lines fit the text boxes is unknown.
 
 ## Open questions
 
-1. Does the game start normally with BepInEx? Needs a test that changes the game folder.
-2. Do the planned JSON and web view hooks work in practice? Needs a plugin and a live test.
-3. Would the server react to a modded client? Native code and server side are unknown.
-4. How much text is baked into images? **Answered for the web images** (about 28 %, see [Text baked into images](25-text-in-images.md)). Unity textures and video are not surveyed.
-5. Do translated lines fit the text boxes?
+1. Does the game start with BepInEx installed?
+2. Do the JSON and web view hooks work?
+3. Would the server react to a modded client?
+4. Do translated lines fit?
+5. Is there text burned into the videos?

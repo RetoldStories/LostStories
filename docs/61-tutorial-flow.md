@@ -1,17 +1,15 @@
 # Tutorial flow (what the server must do)
 
-Date: 2026-11-09. Audience: you and Claude. Part of the [own server section](60-server-overview.md). Related: [Per-account models](43-account-models.md), [Action responses and battle flow](45-actions-and-battle.md).
+Updated 2026-11-10. Audience: you and Claude. Related: [Our server: design](60-server-overview.md), [Account models](43-account-models.md), [Action responses](45-actions-and-battle.md).
 
-**Method:** static reading of the web app code only. The tutorial files are `js/tutorial/*` (two files from the cache, eight fetched on 2026-11-09, see [Web files and fetch log](46-web-files-and-fetch-log.md)), `js/user/TopPage.js`, `js/quest/QuestBackground.js` and `js/common/backboneCommon.js`. The code is minified. **No request was sent to the game's server for this page.** Nothing here was seen on the wire.
+Read from the web app code (`js/tutorial/*`, `js/user/TopPage.js`, `js/quest/QuestBackground.js`, `js/common/backboneCommon.js`). Nothing was seen on the wire. **Verified** = read in the code, **inferred** = what the server must do because the client does not, **unknown** = the code does not show it.
 
-Legend: **Verified** means read in the code. **Inferred** means a conclusion from the code (what the server has to do, because the client does not do it itself). **Unknown** means the code does not show it.
-
-## Result first
+## In short
 
 1. **The client never sets the next tutorial step.** It only reads `user.tutorialId` from whatever the server sends back (verified: `backboneCommon.js` calls `tutorialUtil.setId(user.tutorialId)` on every merged response, and switches the tutorial helper off when `user` has no `tutorialId`). So the **server owns the state machine**. This is exactly what an own server has to implement, and it can be small.
 2. **The tutorial is about 9 calls and 5 pages.** The calls are `user/create`, `prologue/set/name`, `tutorial/start`, `gacha/draw`, `tutorial/deck/save`, `gameUser/initialize`, `tutorial/battle/start`, the normal `battle/end`, and `gameUser/set/sex` plus `gameUser/set/name`.
 3. **The account is only created late.** `gameUser` (the player's game profile) does not exist before `TU0400`. It is created by `POST gameUser/initialize`. Before that only `user` exists.
-4. **Finished means `tutorialId` null or absent.** Then the client goes to `MyPage` (verified, see [Per-account models](43-account-models.md)).
+4. **Finished means `tutorialId` null or absent.** Then the client goes to `MyPage` (verified, see [Account models](43-account-models.md)).
 
 ## States and where the client resumes
 
@@ -44,7 +42,7 @@ The "state after" column is **inferred**: the code does not show which call chan
 | 7 | Step 5 `finish`, page change `#/TutorialDeckTop` | `GET page/TutorialDeckTop` | `user`, `gameUser`, `cardList`, `charaList`, `knightmareFrameList`, `knightmareFrameCustomizeList` | `TU0301` |
 | 8 | 49 steps. Last step `finish` posts the deck | `POST tutorial/deck/save` `{cardIdList[5], knightmareFrameCustomizeIdList[5]}` | state models, `user` | `TU0400` |
 | 9 | Client goes to `#/TutorialMyPage` | `GET page/TutorialMyPage`, then `POST gameUser/initialize` (null body) when no `gameUser` is stored | `gameUser` with `playerId`, plus `user`, `userStatusList`, cards, KMF | `TU0401` |
-| 10 | 12 overlay steps: to `QuestTop`, to `MainStoryTop`, battle tab (map `101101`), select the quest of type `TUTORIAL` (id `1000` as fallback), confirm | `POST tutorial/battle/start` `{questId: 1000}` | `battle` key with the battle description (same shape as `battle/start`, see [Battle flow](45-actions-and-battle.md)) | `TU0405` |
+| 10 | 12 overlay steps: to `QuestTop`, to `MainStoryTop`, battle tab (map `101101`), select the quest of type `TUTORIAL` (id `1000` as fallback), confirm | `POST tutorial/battle/start` `{questId: 1000}` | `battle` key with the battle description (same shape as `battle/start`, see [Action responses](45-actions-and-battle.md)) | `TU0405` |
 | 11 | Unity plays the battle, the web app posts the result | `POST battle/end` | quest result rows | `TU0500` |
 | 12 | `QuestResult` page, `AFTERBATTLE` overlay, tap, back to `#/TutorialMyPage` | none | | `TU0500` |
 | 13 | Story scene `Tutorial_TU0500_1`. If `gameUser` has no `sex` and `name`: | `POST gameUser/set/sex` `{sex}`, then `POST gameUser/set/name` `{name}` | `gameUser` | **null / absent** |
@@ -65,22 +63,11 @@ Notes:
 
 - One `TUTORIAL` quest in `userQuestList` with `questId 1000` (verified: the client searches `userQuestList` for `quest.questType == "TUTORIAL"`), and the main story map `101101` visible.
 - The cards from the tutorial gacha in `cardList` and the player's own KMF, so the deck screen has something to select (unknown which ones the real server gives).
-- `tutorial/battle/start` must answer in the shape of a normal `battle/start` (see [Battle flow](45-actions-and-battle.md)). Unity decides the battle itself. In `BattleUIController.cs` the tutorial navigation assets are used for every quest type except `PROLOGUE` (verified in the C#, not followed further).
+- `tutorial/battle/start` must answer in the shape of a normal `battle/start` (see [Action responses](45-actions-and-battle.md)). Unity decides the battle itself. In `BattleUIController.cs` the tutorial navigation assets are used for every quest type except `PROLOGUE` (verified in the C#, not followed further).
 
-## Can the real responses be found locally? (checked 2026-11-09)
+## Real responses
 
-Short answer: **no, not the tutorial ones.** Local sources checked, all read-only, no server contact:
-
-| Source | Result |
-|---|---|
-| Web cache, cached `/api/` paths (47 distinct, only `GET /api/page/*`) | **No `Tutorial*` page is cached** and no `POST` response is cached at all (Chromium does not store them). Most cached: `DeckFormation`, `MainStoryTop`, `QuestBackground`, `QuestResult`, `ComposeTop`, `MyPage`, `TopPage` |
-| Master lists in `work/webapp/master` (49 lists) | No tutorial rows. `gachaScheduleList` holds only the 12 current schedules (ids 1001, 1004, 1005 and 1795 to 1803), none for the tutorial. No `TUTORIAL` or `PROLOGUE` quest type. The only `tutorial` hit is an emblem text about an event |
-| `Player.log`, `Player-prev.log` (LocalLow) and `debug.log` (game folder) | Engine and startup lines only. No API paths, no tutorial, prologue, `tutorialId` or gacha strings |
-| Decompiled C# (`work/src`) | No tutorial API response classes. Only the asset labels `prologue` and `prologue_voice` |
-
-What the cache did give us is the **envelope of a page response** (key names only, no values read): top-level keys are the requested models plus `currentTime` and `resultCode`, with extra always-present lists `campaignList`, `eventList` and `viewIconList`. Examples (verified from cached pages): `GachaTop` has `gachaScheduleList`, `userGachaGroupList`, `userGachaGroupPointList`, `userGachaPointList`, `userCardLimitBreakList`, `userQuestList`, `gachaExchangeList`. `GachaResult` has `gachaScheduleList` and `userGachaGroupList`. `GachaAnimation` has `userDeckList`. So `TutorialGachaTop` most likely returns the same kind of keys (inferred). The `gacha/draw` response (`gachaAnimation` and the new cards) is a `POST` and cannot be taken from the cache.
-
-**Conclusion:** the real tutorial responses exist only on the wire. Options are a capture of a fresh account's tutorial (needs a new account and your OK), community material, or building from the code and correcting it in the live test.
+**Not available locally.** The web cache holds only `GET` page responses, none of them a tutorial page. The master lists, logs and C# code hold no tutorial data either. The real responses exist only on the wire: a capture of a fresh account's tutorial (needs a new account and your OK), or build from the code and correct in a live test.
 
 ## Unknown, needs a live test or a capture
 
