@@ -53,6 +53,15 @@ Scan of all 307 original `.usm` files (read-only, chunk headers only): almost al
 
 **Batch test (2026-11-06): all 307 `.usm` files extract with WannaCRI and decode fully in ffmpeg with no errors**, on copies that were deleted afterwards. 11 have an audio track, matching the earlier scan. No MP4 set was kept. A full batch takes minutes at 6 parallel jobs.
 
+## Voice batch decode (2026-11-10)
+
+**All 1,561 voice banks under `raw_data\Sound\Voice` are decoded to FLAC: 81,898 files, 18 GB, in `work/voice/<folder>/<bank>/<cue name>.flac`.** Script `scripts/voice_batch.py` (6 jobs, about 85 minutes). Each bank was copied to `work/voice/_tmp`, decoded with vgmstream (all subsongs, named by the ACB cue name), converted to FLAC with ffmpeg, and the copy removed. The game files were only read. BGM and sound effects were not decoded.
+
+- **Manifest:** `work/voice/_manifest.tsv` (bank, status, subsongs, files, lines with low autocorrelation).
+- **10 banks are marked `check`:** each has exactly one file, but vgmstream printed no subsong count for them, so the script counted 0. They are single-line banks (for example `Main_101012_4_0`, `Tutorial_TU0307_1`). Not an error (inferred from the file count, not listened to).
+- **442 lines in 313 banks score below 0.5** on the speech-or-noise check (lag-1 autocorrelation of the first second). Probably breaths, shouts or short noises rather than decoding errors, since the same banks decode cleanly otherwise. **Unverified**, nobody has listened yet.
+- Size: FLAC is about 3 times the AWB size (5.6 GB in, 18 GB out), more than the first estimate of 16 GB.
+
 ### USM structure check (2026-11-05)
 
 Compared the format described in [donmai's writeup](32-existing-tooling.md#further-reading-added-2026-11-05) with `KmfStory_200011_01.usm` (copy). Everything checked matches (verified):
