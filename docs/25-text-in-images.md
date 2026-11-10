@@ -1,8 +1,8 @@
 # Text baked into images
 
-Date: 2026-11-09. Audience: you and Claude. Related: [Translation plan](20-translation-plan.md), [Menus and master data](22-menus-and-master-data.md), [Unity UI and fonts](23-unity-ui-and-fonts.md), [Web files and fetch log](46-web-files-and-fetch-log.md).
+Date: 2026-11-09, Unity textures added 2026-11-10. Audience: you and Claude. Related: [Translation plan](20-translation-plan.md), [Menus and master data](22-menus-and-master-data.md), [Unity UI and fonts](23-unity-ui-and-fonts.md), [Web files and fetch log](46-web-files-and-fetch-log.md).
 
-**Question:** how much text is baked into images, so it cannot be translated by changing a string? **Scope:** the web images only (the `/web/image/` files the menus load). Textures inside the Unity asset bundles were **not** surveyed, see the limits.
+**Question:** how much text is baked into images, so it cannot be translated by changing a string? **Scope:** the web images (the `/web/image/` files the menus load) and, since 2026-11-10, the textures inside the Unity asset bundles and the game folder (see [Unity textures](#unity-textures-2026-11-10)).
 
 ## Result first
 
@@ -44,6 +44,31 @@ What each group looked like:
 - **No keyword in the name (the surprise):** 79 `navi/` help panels (tutorial pictures with Japanese captions), 75 emblem plates with the title in Japanese (`純血派`, `黒の騎士団団員`), 36 chat stickers with a Japanese shout, and event art (logos such as `バレンタインエール!`, pick-up labels `★4 選択式 PICK UP!!`, catch images). Of 120 viewed, the sample also held 3 with English words only (`ARENA`, `STORY EVENT`, `MULTI TACTICS`) and 4 with only digits. 60 had no text.
 - **Icons and backgrounds:** no Japanese except one tiny notice line on a birthday panel. English words appear (`SKILL Lv +1`, `MVP`, `1DAY`, `TOTAL LOGIN`, `DEFAULT`, `NORMAL HARD EXTRA`).
 
+## Unity textures (2026-11-10)
+
+**Result first: the Unity side holds far less baked-in Japanese text than the web side, about 120 to 130 images.** Most of it sits in four places: the battle buttons, the gacha banners, the loading screens and a few prologue images in the game folder. Character art, stills, backgrounds, icons and the quest map name plates carry no Japanese text. Verified by eye on contact sheets, no text recognition.
+
+**Method.** `scripts/bundle_textures.py` read the bundles from the game cache and the `.assets` and `level*` files of the game folder (read-only) and drew contact sheets of every texture of 32 px or more. Small groups were read in full, big art groups by a fixed-seed sample. A second pass listed every `Sprite` name in the UI-related groups (4,500 sprites) and pulled out those with the `_JP` suffix. A third pass took 3 samples from each folder of the `binary_assets_binary/images` bundles (images stored as raw bytes). Output in `work/bundle-textures/` (`textures.tsv`, `sprites.tsv`, `sheets/`), not tracked by git.
+
+| Group | Size | Viewed | Japanese text | What it is |
+|---|---|---|---|---|
+| `_JP` sprites (battle UI atlases `sprite_assets_ui/sprites` 39, `prefab_assets_ui/prefabs` 4) | 43 | 43 | **42** | Hexagon buttons and labels: `キャンセル`, `出撃`, `撤退`, `配置を変更`, `発動中`, `装備中`, `発動済み`, `合体中`, `付与効果`, the sensitivity slider. One is a blank hexagon. `Go` and `PURGE` are Latin |
+| Other battle UI parts (`prefab_assets_ui/prefabs`, 188 textures) | 188 | about 90 | a few | Header bars with tiny labels (`侵入`, `撃退`, `ボス`), the `パイロット` / `搭乗機体` frame, `出撃可能数`. Probably the same images as atlas sprites. The rest are effects, `WARNING`, `LOSE`, `WIN`, `VS` (Latin) and random-letter noise textures |
+| Gacha banners `sprite_assets_sprites/gachatop` (`scout_img_*`) | 57 | 57 | **about 37** | Scout banners with `★4 パイロット確定`, `ピックアップ` and similar. The others are character collages without text |
+| Loading screens `sprite_assets_sprites/loading` | 17 | 17 | **17** | Lore screens: a place or faction name and a paragraph of Japanese text |
+| Game folder (`resources.assets`, `sharedassets*`, `globalgamemanagers.assets`) | 155 | 155 | **about 12** | Prologue lines (`選択肢はふたつしかない──`, `私と生きるか、`, `私と死ぬかだ！`, `黒の騎士団に参加したからには、`), the titles `プレイヤー名入力` and `プレイヤー選択`, and about 6 game logos (`コードギアス 反逆のルルーシュ Lost Stories`, `亡国のアキト`). Also Latin `LOADING...`, `END`, `To Be Continued`, `LIVE`, the font atlases and the SRDebugger art |
+| Quest map name plates `sprite_assets_sprites/questmap` (`loc_*_name`) | 374 sprites | 120 | 0 | **Already English**: `Shinjuku Ghetto`, `Ashford Academy`, `Tokyo Settlement`, `Chinese Federation`. The other half are location backgrounds |
+| Key visuals and battle effects `sprite_assets_ui/sprites` (non `_JP`) | 66 | 66 | 1 | Character art. The one with Japanese text is the key visual with the game logo |
+| Icons, traps, props `sprite_assets_sprites/{icons,traps,props}` | 701 | 120 | 0 | Symbols. Some carry Latin letters (`N`, `F`, `Ks`, `PASS`) |
+| Stills, backgrounds, pilots `sprite_assets_sprites/{stills,backgrounds,pilot}` | 15,855 | 120 | 0 | Anime frames, scenery, character art |
+| Raw image bundles `binary_assets_binary/images` (pilots, KMF, costumes, enemies, icons, quest captures) | 15,575 | 43 | 0 | Portraits, units, map captures. One Latin `COSTUME CHANGE` |
+
+Caption movie bundles hold no text images either (only `spacer` sprites, see [Battle UI, Timeline and text in the code](54-battle-ui-timeline-and-code-strings.md)).
+
+**What it means.** On the Unity side the work is small and well defined: 42 battle buttons, about 37 gacha banners, 17 loading screens and a handful of prologue images and titles. Logos may stay as they are. Unlike the web images, these cannot be swapped by serving a file under the same path: they sit inside bundles or the game folder, so a replacement needs a texture hook (XUnity can replace textures by name, [XUnity setup](24-xunity-setup.md)) or rebuilt bundles. Both are untested.
+
+**Limits.** The art groups were sampled (120 of 15,855 sprites and 43 of 15,575 raw images), so a few text images there cannot be ruled out. Prefab bundles outside `prefab_assets_ui` were only checked for sprite names (no `_JP` found), not viewed. Small text on the battle header bars was hard to read at thumbnail size.
+
 ## What it means for the translation
 
 - **Replacing about 620 images is real art work**, not a text job. Some stay simple (a gold word on a transparent background), some are logos or tutorial pictures with captions.
@@ -53,7 +78,7 @@ What each group looked like:
 
 ## Limits
 
-- **Unity textures were not surveyed.** The asset bundles hold sprite and texture assets that can carry text too (for example `loc_104191_name`, a texture that suggests localised text, see [Bundles and catalog](11-bundles-and-catalog.md)). Counting them needs a UnityPy pass over the UI bundles. That is the next step for a complete answer.
+- **Unity textures** are covered in their own section above, with their own limits. The `loc_*_name` textures turned out to be English place names.
 - **The set is what this account loaded plus what was fetched.** Images of events that never ran in the cache, the 201 announcement images and later events are not included.
 - **Eye counts:** small text on tutorial screenshots and on panels was counted when visible at thumbnail size (256 px wide). Some very small text may be missed, and the `bg` stratum rests on only 30 of 495 images, so its 16 estimated images are very uncertain. The overall interval is therefore a bit optimistic.
 - **Latin text** was not checked for spelling or meaning. Whether English words baked into images should be kept, replaced or are fine for an English version is a decision for the translator.
@@ -64,6 +89,6 @@ The game had a global English release that shut down (see [Existing tooling](32-
 
 ## Next steps
 
-1. Survey the textures in the Unity UI bundles the same way (sample by name, build sheets, count by eye). Needs no approval, it is a read-only pass over the bundles already extracted.
+1. **Done 2026-11-10:** Unity textures surveyed, see above.
 2. Decide the workflow for images (who redraws, which format, how the replacement is served) together with the translator. The tool side is the offline server or a texture replacement in XUnity ([XUnity setup](24-xunity-setup.md)).
 3. Re-run `scripts/image_sheets.py` when the missing announcement images and later events are added.
