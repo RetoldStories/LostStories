@@ -19,7 +19,7 @@ Updated 2026-11-12. Audience: you and Claude. Related: [Game data](10-game-layou
 
 ## Where the key comes from
 
-The key is not in the code. It sits in the `CRIWARE` prefab inside the install's `ロススト_Data\resources.assets` (GameObject path_id 1696, MonoBehaviour 5980), read as raw bytes with UnityPy (`scripts/read_cri_prefab.py`).
+The key is not in the code. It sits in the `CRIWARE` prefab inside the install's `ロススト_Data\resources.assets` (GameObject path_id 1696, MonoBehaviour 5980), read as raw bytes with UnityPy (a one-off script (removed 2026-11-13, in git history)).
 
 ## How it was verified
 
@@ -28,7 +28,7 @@ The key is not in the code. It sits in the `CRIWARE` prefab inside the install's
 
 ## Voice batch decode (2026-11-10)
 
-`scripts/voice_batch.py` decoded all 1,561 voice banks (copies, about 85 minutes): `work/voice/<folder>/<bank>/<cue name>.flac`, with `work/voice/_manifest.tsv`.
+`cgls media voice` decoded all 1,561 voice banks (copies, about 85 minutes): `work/voice/<folder>/<bank>/<cue name>.flac`, with `work/voice/_manifest.tsv`.
 
 - **10 banks are marked `check`.** They are single-line banks for which vgmstream prints no subsong count. Each produced its one file, so they are fine (inferred, not listened to).
 - **442 lines (in 313 banks) score low** on the speech-or-noise check. Probably breaths and short shouts. **Unverified until someone listens.**

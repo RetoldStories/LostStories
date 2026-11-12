@@ -19,7 +19,7 @@ Updated 2026-11-12. Audience: you and Claude. Related: [Replacing the server](30
 
 ## Quest definitions (verified 2026-11-12)
 
-The server embeds the full quest object in every `userQuestList` row: map number, wave ids and start times, enemy NPC ids, drops, missions, open conditions, cost limits, and the story scene (`startStoryNo`, `startAdvNo`, `winAdvNo`, ...). `scripts/quest_definitions.py` collects them from the three raw cache copies and keeps only the quest object, no account fields: `work/offline/quests/quests.json` and `quests.tsv`.
+The server embeds the full quest object in every `userQuestList` row: map number, wave ids and start times, enemy NPC ids, drops, missions, open conditions, cost limits, and the story scene (`startStoryNo`, `startAdvNo`, `winAdvNo`, ...). `cgls quests definitions` collects them from the three raw cache copies and keeps only the quest object, no account fields: `work/offline/quests/quests.json` and `quests.tsv`.
 
 | Group | Battles | Story only |
 |---|---|---|
@@ -34,7 +34,7 @@ The server embeds the full quest object in every `userQuestList` row: map number
 
 ## Which event an expedition belongs to (verified 2026-11-12)
 
-Story events have an id; reruns reuse the old story (event 1720 replays story 1158, event 1740 replays story 1370). **An event's expedition quests use `eventId` = story id + 1** (story 1158 → quests 1159). `scripts/event_tables.py` applies this rule: `work/offline/expedition_events.tsv`.
+Story events have an id; reruns reuse the old story (event 1720 replays story 1158, event 1740 replays story 1370). **An event's expedition quests use `eventId` = story id + 1** (story 1158 → quests 1159). `cgls quests events` applies this rule: `work/offline/expedition_events.tsv`.
 
 - **42 of the 47 expedition ids** match a named story event, from "リゾートビーチからの脱出！" (story 1003, 2022-07-07) to "これまでにありがとう。そして……" (story 1690, 2026-09-10).
 - **5 ids have no story event** at id − 1: 1014, 1037, 1083, 1103, 1105 (10 to 22 quests each, permanent map groups `1010` to `1013`, `1027`, `1043`). Probably expeditions without their own story (campaigns or collaborations). Unverified.
@@ -50,7 +50,7 @@ Story events have an id; reruns reuse the old story (event 1720 replays story 11
 
 ## Battle start data shipped with the game (verified 2026-11-12)
 
-The prologue plays two battles without the server (`Prologue/PlayBattle.cs`). It loads `Data/BattleStartData/Prologue/prologue_01` and `_02` from the bundles `data_assets_data/battlestartdata/prologue/prologue_0N.bundle` and passes the text to the same battle scene as `battle/start`. Extracted with `scripts/textasset_extract.py` to `work/battlestart/` (34 and 36 KB).
+The prologue plays two battles without the server (`Prologue/PlayBattle.cs`). It loads `Data/BattleStartData/Prologue/prologue_01` and `_02` from the bundles `data_assets_data/battlestartdata/prologue/prologue_0N.bundle` and passes the text to the same battle scene as `battle/start`. Extracted with `cgls game textassets` to `work/battlestart/` (34 and 36 KB).
 
 - **Same format as `battle/start`:** top level `questData`, `playerData`, `affiliationData`. `questData` holds everything the server would send: map, bases, win condition, missions, `waveData`, `npcStatusData`, `npcAttackRangeData`, `npcPriorityData`, `npcSkillData`, `npcAffectorData`, traps, `npcKnightmareSkillData`, `advData`. Field by field: [Battle start format](35-battle-start-format.md).
 - **Waves:** one wave each, 21 and 27 events. Types used: `ENEMY_AT_BASE_LOCATION`, `PLAY_ADV`, and six navigation types (serif window, focus arrow, mask, unit placement, one-on-one skill).
