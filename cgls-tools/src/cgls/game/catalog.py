@@ -1,6 +1,6 @@
 """Map Addressables bundles to Unity cache files (read-only on the game data).
 
-Usage: python -I catalog_index.py <output.tsv>
+Command: cgls game catalog-index
 Output columns: catalog, bundle id, bundle name, hash, cache file name, cache file exists
 """
 import base64
@@ -8,11 +8,8 @@ import json
 import os
 import re
 import struct
-import sys
 
-HOME = os.path.expanduser("~")
-CATALOG_DIR = os.path.join(HOME, r"AppData\LocalLow\dmm\ロススト\com.unity.addressables")
-CACHE_DIR = os.path.join(HOME, r"AppData\LocalLow\Unity\dmm_ロススト")
+from cgls.paths import BUNDLE_CACHE as CACHE_DIR, CATALOG_DIR
 CATALOGS = ("catalog.json", "Json_catalog.json", "Binary_catalog.json")
 JSON_OBJECT = re.compile(r'\{.*\}', re.S)
 
@@ -61,7 +58,3 @@ def main(out_path):
                 found += exists
                 out.write(f"{name}\t{bundle_id}\t{bundle_name}\t{hash_}\t{cache_file}\t{int(exists)}\n")
             print(f"{name}: {total} bundles, {found} found in cache")
-
-
-if __name__ == "__main__":
-    main(sys.argv[1])

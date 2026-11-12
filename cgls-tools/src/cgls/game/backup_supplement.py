@@ -1,6 +1,6 @@
 """Pack the added and changed game files from a compare_backup.py list into a supplement archive.
 
-Usage: python -I -X utf8 backup_supplement.py <diff.tsv> <out.7z>
+Command: cgls backup supplement <diff.tsv> <out.7z>
 Read-only on the game data. Paths keep the full backup's layout (codegeass, ロススト, dmm_ロススト),
 so the supplement unpacks over the full backup. The diff list is packed alongside. Needs 7z on
 PATH. Run it with the game closed: "unreadable" rows (locked files) make it stop.
@@ -11,11 +11,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-PARENTS = {
-    "codegeass": Path(r"D:\Games"),
-    "ロススト": Path(r"C:\Users\<user>\AppData\LocalLow\dmm"),
-    "dmm_ロススト": Path(r"C:\Users\<user>\AppData\LocalLow\Unity"),
-}
+from cgls.paths import GAME_ROOTS
+
+PARENTS = {name: root.parent for name, root in GAME_ROOTS.items()}
 
 
 def main(diff, out):
@@ -40,7 +38,3 @@ def main(diff, out):
     subprocess.run(["7z", "a", "-sccUTF-8", "-mx=9", str(out), diff.name], cwd=diff.parent, check=True, stdout=subprocess.DEVNULL)
     subprocess.run(["7z", "t", "-sccUTF-8", str(out)], check=True, stdout=subprocess.DEVNULL)
     print(f"ok: {out} ({out.stat().st_size:,} bytes), tested")
-
-
-if __name__ == "__main__":
-    main(*sys.argv[1:])

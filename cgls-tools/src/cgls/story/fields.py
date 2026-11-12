@@ -1,6 +1,6 @@
 """List the JSON fields of every story command found in the extracted story JSON.
 
-Usage: python -I story_command_fields.py <story json dir> <out tsv>
+Command: cgls story fields
 Reads every .json file under <story json dir> (default work/story/json). A command file is a
 JSON object of groups, each group a list of one-key objects {commandName: {fields}}. For every
 command name the script records every field path (arrays shown as [], nested keys joined with
@@ -11,7 +11,6 @@ Output columns: kind, command, field, types, count, japanese.
 import csv
 import json
 import re
-import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -76,7 +75,3 @@ def main(root, out):
                 writer.writerow([kind, name, occurrences[(kind, name)], field, ",".join(sorted(types)), count, jp])
     print("files with commands by kind", dict(files))
     print("distinct (kind, command)", len(stats))
-
-
-if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])

@@ -1,6 +1,6 @@
 """Batch-decode CRI voice banks (.awb + .acb) to FLAC.
 
-Usage: python -I voice_batch.py <sound dir> <out dir> [jobs]
+Command: cgls media voice <sound dir> <out dir> [--jobs N]
 
 <sound dir> is e.g. raw_data/Sound/Voice (read only). Each bank is copied
 into a temporary folder under <out dir>/_tmp, decoded with vgmstream (all
@@ -15,12 +15,10 @@ import array
 import concurrent.futures as cf
 import shutil
 import subprocess
-import sys
 import wave
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-VGM = ROOT / "tools" / "vgmstream-win64" / "vgmstream-cli.exe"
+from cgls.paths import VGMSTREAM as VGM
 
 
 def autocorr(path):
@@ -73,10 +71,8 @@ def bank(awb, src, out):
     return row
 
 
-def main():
-    sys.stdout.reconfigure(encoding="utf-8")
-    src, out = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
-    jobs = int(sys.argv[3]) if len(sys.argv) > 3 else 4
+def main(src, out, jobs=4):
+    src, out = Path(src).resolve(), Path(out).resolve()
     awbs = sorted(src.rglob("*.awb"))
     rows = []
     with cf.ThreadPoolExecutor(jobs) as ex:
@@ -95,7 +91,3 @@ def main():
     shutil.rmtree(out / "_tmp", ignore_errors=True)
     print(f"{len(rows)} banks, "
           f"{sum(1 for r in rows if r.split(chr(9))[1] != 'ok')} not ok")
-
-
-if __name__ == "__main__":
-    main()

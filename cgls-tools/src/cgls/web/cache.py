@@ -1,6 +1,6 @@
 """Extract the web app and game data lists from the Chromium blockfile cache.
 
-Usage: python -I webcache_extract.py <work dir>   (brotli comes with the UnityPy venv)
+Command: cgls web extract <work dir>
 Writes <work dir>/app/<path> for /web/ files and <work dir>/master/<list>.json for
 game data lists from /api/page/. Lists holding account data are dropped before
 anything is written. Query strings are never written or printed. Only the Cache
@@ -14,13 +14,12 @@ import os
 import re
 import shutil
 import struct
-import sys
 import tempfile
 import zlib
 
 import brotli
 
-SOURCE = os.path.join(os.path.expanduser("~"), r"AppData\LocalLow\dmm\ロススト\Vuplex.WebView\chromium-cache\Cache")
+from cgls.paths import WEBVIEW_CACHE as SOURCE
 HOST = "app.lost-stories.net"
 BLOCK_SIZES = {2: 256, 3: 1024, 4: 4096}
 HEADER_SIZE = 8192
@@ -126,8 +125,3 @@ def main(work):
     print("app files", app_files, "master lists", len(newest_list), "account fields dropped", dropped)
     print("api responses per page", pages.most_common())
     print("temp copy removed", not os.path.exists(temp))
-
-
-if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
-    main(sys.argv[1])

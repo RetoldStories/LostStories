@@ -1,6 +1,6 @@
 """Map expedition quest event ids to story events and list each event's battle map group.
 
-Usage: python -I event_tables.py <quests.json> <master dir> <bundles.tsv> <out dir>
+Command: cgls quests events
 Inputs: quests.json from quest_definitions.py, endEventList.json and eventList.json from the
 master snapshot, bundles.tsv from catalog_index.py. Rule (verified for events 1720 and 1740):
 an event's expedition quests use eventId = story id + 1, reruns reuse the old story id.
@@ -11,7 +11,6 @@ import csv
 import json
 import os
 import re
-import sys
 
 
 def main(quests_path, master, bundles, out):
@@ -56,8 +55,3 @@ def main(quests_path, master, bundles, out):
                                   f"{sum('EXPEDITION' in used[m] for m in members)}\t"
                                   f"{' '.join(story_maps)}\t{' '.join(unused)}\n")
     print("expedition event ids", len(expedition), "named", sum(1 for e in expedition if e - 1 in stories))
-
-
-if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
-    main(*sys.argv[1:])

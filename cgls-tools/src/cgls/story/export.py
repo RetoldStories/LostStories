@@ -1,13 +1,12 @@
 """Export every Japanese string from the extracted JSON to a table, with statistics.
 
-Usage: python -I export_story_text.py <work/story/json> <lines.tsv>
+Command: cgls story export
 Columns: file, json path, command, textId, voiceId, text (newlines written as \\n).
 """
 import collections
 import json
 import os
 import re
-import sys
 
 JAPANESE = re.compile("[ぁ-ゖァ-ヺ一-龠]")
 LATIN_WORD = re.compile(r"[A-Za-z]{3,}(?: [A-Za-z]{2,}){2,}")
@@ -83,7 +82,3 @@ def main(root, out_path):
     print("features", dict(features))
     print("types", [(k, v, type_chars[k]) for k, v in types.most_common(25)])
     print("english-looking strings", sum(english.values()), english.most_common(20))
-
-
-if __name__ == "__main__":
-    main(*sys.argv[1:])

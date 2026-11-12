@@ -1,6 +1,6 @@
 """Build labelled contact sheets of the web images, grouped by what their file names suggest.
 
-Usage: python image_sheets.py <out dir> [group ...]   (needs Pillow, which comes with the UnityPy venv)
+Command: cgls web image-sheets <out dir> [group ...]
 Reads: work/cache-web/web/image and work/fetched/web/image (a file in both counts once).
 Writes: <out dir>/<group>_NN.png (30 images per sheet, 5 columns, index number in the corner)
 and <out dir>/<group>_NN.txt (index, file name, size). Groups: jp, text, ttl, banner, number,
@@ -11,11 +11,12 @@ sheets and count by eye, the script does no text recognition.
 import os
 import random
 import re
-import sys
 
 from PIL import Image, ImageDraw
 
-ROOTS = ["work/cache-web/web/image", "work/fetched/web/image"]
+from cgls.paths import WORK
+
+ROOTS = [WORK / "cache-web" / "web" / "image", WORK / "fetched" / "web" / "image"]
 TAGS = {
     "jp_suffix": r"_JP(\.|_)",
     "text_": r"(^|/|_)text",
@@ -102,7 +103,3 @@ def main(out, wanted):
         for start in range(0, len(items), PER):
             sheet(items[start:start + PER], out, "%s_%02d" % (group, start // PER + 1))
     print({g: len(v) for g, v in groups.items()})
-
-
-if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2:])
