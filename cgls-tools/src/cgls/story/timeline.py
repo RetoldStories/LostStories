@@ -1,0 +1,73 @@
+"""Survey the Timeline assets inside the prefab bundles (read-only, local files only).
+
+Run with the UnityPy environment: tools/unitypy/.venv/Scripts/python.exe scripts/timeline_survey.py
+Reads every bundle whose catalog id starts with prefab_assets_prefabs or prefab_assets_ui (from
+work/index/bundles.tsv), takes the copy in the game cache (LocalLow/Unity/dmm_ロススト/<name>_<hash>/ ),
+and counts MonoBehaviour script names that look like Timeline parts (Track, Clip, Marker, TimelineAsset,
+PlayableAsset). Also collects strings of CaptionClip objects when the type tree can be read.
+Writes work/offline/timeline_tracks.tsv (bundle, timeline_assets, track and clip counts) and
+work/offline/timeline_captions.tsv (bundle, speaker, caption_text, cue_sheet). Nothing is written to the game folders.
+"""
+import collections
+import csv
+from pathlib import Path
+
+import UnityPy
+
+from cgls.paths import BUNDLE_CACHE as CACHE
+
+
+def main(bundles_tsv, out_dir):
+    """Survey the prefab bundles listed in <bundles_tsv>; write two tables to <out_dir>."""
+    OUT, OUT_CAP = Path(out_dir) / 'timeline_tracks.tsv', Path(out_dir) / 'timeline_captions.tsv'
+    rows = []
+    with open(bundles_tsv, encoding='utf-8') as f:
+        for r in csv.DictReader(f, delimiter='\t'):
+            n = r['bundle_id'].replace('{Zero.Config.Environment.URL}/', '')
+            if n.startswith(('prefab_assets_prefabs', 'prefab_assets_ui')) and r['exists'] == '1':
+                rows.append((n, r['cache_file']))
+
+    KINDS = ('Track', 'Clip', 'Marker', 'TimelineAsset', 'PlayableAsset', 'Behaviour')
+    total = collections.Counter()
+    captions = []
+    with open(OUT, 'w', encoding='utf-8', newline='') as f:
+        w = csv.writer(f, delimiter='\t', lineterminator='\n')
+        w.writerow(['bundle', 'timeline_assets', 'tracks_and_clips'])
+        for n, cache_file in rows:
+            p = CACHE / cache_file
+            if not p.exists():
+                continue
+            try:
+                env = UnityPy.load(str(p))
+            except Exception as x:
+                w.writerow([n, 'error', str(x)[:60]])
+                continue
+            c = collections.Counter()
+            for o in env.objects:
+                if o.type.name != 'MonoBehaviour':
+                    continue
+                try:
+                    d = o.read()
+                    name = d.m_Script.read().m_ClassName
+                except Exception:
+                    continue
+                if any(name.endswith(k) for k in KINDS):
+                    c[name] += 1
+                    if name == 'CaptionClip':
+                        try:
+                            captions.append((n, o.read_typetree()))
+                        except Exception:
+                            captions.append((n, 'typetree unreadable'))
+            if c:
+                total.update(c)
+                w.writerow([n, c.get('TimelineAsset', 0), ' '.join('%s=%d' % kv for kv in sorted(c.items()))])
+    with open(OUT_CAP, 'w', encoding='utf-8', newline='') as f:
+        w = csv.writer(f, delimiter='\t', lineterminator='\n')
+        w.writerow(['bundle', 'speaker', 'caption_text', 'cue_sheet'])
+        for n, t in captions:
+            tpl = t.get('template', {}) if isinstance(t, dict) else {}
+            w.writerow([n, tpl.get('speaker', ''), tpl.get('captionText', t if isinstance(t, str) else ''),
+                        tpl.get('cueSheetPath', '')])
+    print('bundles', len(rows), 'timeline assets', total.get('TimelineAsset', 0))
+    for k, v in total.most_common():
+        print('%5d  %s' % (v, k))

@@ -1,11 +1,10 @@
 """Write every TextAsset of the given bundles to a folder (read-only on the game data).
 
-Usage: python -I textasset_extract.py <out dir> <bundle file> [<bundle file> ...]
+Command: cgls game textassets <out dir> <bundle file> [...]
 Example: the prologue battle start files (Data/BattleStartData/Prologue/prologue_01 and _02),
 whose cache file names are in work/index/bundles.tsv. Writes <out dir>/<asset name>.json.
 """
 import os
-import sys
 
 import UnityPy
 
@@ -24,8 +23,3 @@ def main(out, *bundles):
             with open(os.path.join(out, asset.m_Name + ".json"), "wb") as target:
                 target.write(data)
             print(asset.m_Name, len(data))
-
-
-if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
-    main(*sys.argv[1:])

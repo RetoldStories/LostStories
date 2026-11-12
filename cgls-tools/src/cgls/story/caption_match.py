@@ -1,6 +1,6 @@
 """Check whether the Timeline caption lines also exist in the story text.
 
-Usage: python -I caption_story_match.py <timeline_captions.tsv> <lines.tsv> <out tsv>
+Command: cgls story caption-match
 
 Inputs come from timeline_survey.py and export_story_text.py. Both sides are
 normalised (tags, white space, \\n and Japanese quote brackets removed), then
@@ -13,17 +13,14 @@ ones say anything.
 import collections
 import csv
 import re
-import sys
 
 
 def norm(t):
     return re.sub(r"<[^>]*>|\s|\\n|[「」『』]", "", t or "")
 
 
-def main():
-    sys.stdout.reconfigure(encoding="utf-8")
+def main(cap_tsv, story_tsv, out_tsv):
     csv.field_size_limit(10**8)
-    cap_tsv, story_tsv, out_tsv = sys.argv[1:4]
     with open(cap_tsv, encoding="utf-8") as f:
         caps = list(csv.DictReader(f, delimiter="\t"))
     story = collections.defaultdict(list)
@@ -52,7 +49,3 @@ def main():
         print(f"{kind:9} {len(sel):4}  length>=10: {sum(r[6] >= 10 for r in sel)}")
     print("unique captions", len({r[4] for r in rows}),
           "with cue sheet", sum(1 for r in rows if r[3]))
-
-
-if __name__ == "__main__":
-    main()

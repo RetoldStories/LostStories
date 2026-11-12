@@ -10,17 +10,14 @@ Nothing is executed. Heuristic: a class with neither enum nor reads is listed as
 """
 import csv
 import re
-import sys
 from pathlib import Path
 
-sys.stdout.reconfigure(encoding='utf-8')
-ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / 'work' / 'src'
-OUT = ROOT / 'work' / 'offline' / 'affector_positions.tsv'
-
 files = {}
-for p in SRC.rglob('*.cs'):
-    files.setdefault(p.stem, p)
+
+
+def index_sources(src):
+    for p in Path(src).rglob('*.cs'):
+        files.setdefault(p.stem, p)
 
 
 def text(cls):
@@ -100,25 +97,6 @@ def describe(cls):
     return ch, names, rd
 
 
-rows = list(csv.DictReader(open(ROOT / 'work' / 'offline' / 'affector_codes.tsv', encoding='utf-8'), delimiter='\t'))
-classes = []
-for r in rows:
-    for k in ('creator', 'behaviour'):
-        c = r[k]
-        if c and c not in classes:
-            classes.append(c)
-with open(OUT, 'w', encoding='utf-8', newline='') as f:
-    w = csv.writer(f, delimiter='\t', lineterminator='\n')
-    w.writerow(['class', 'chain', 'enum_names', 'reads'])
-    none = 0
-    for c in classes:
-        ch, names, rd = describe(c)
-        if not names and not rd:
-            none += 1
-        w.writerow([c, '>'.join(ch), ' | '.join(names), ' ; '.join(rd)])
-print('classes', len(classes), 'with nothing found', none, '->', OUT)
-
-
 def summary(row):
     """Best parameter list for one row of affector_codes.tsv: (text, how)."""
     if row['parameters']:
@@ -144,13 +122,34 @@ def summary(row):
     return '', 'none'
 
 
-OUT2 = ROOT / 'work' / 'offline' / 'affector_codes_positions.tsv'
-with open(OUT2, 'w', encoding='utf-8', newline='') as f:
-    w = csv.writer(f, delimiter='\t', lineterminator='\n')
-    w.writerow(['code', 'creator', 'behaviour', 'positions', 'how'])
-    tally = {}
+def main(src, offline):
+    """Read <offline>/affector_codes.tsv and the sources in <src>; write two tables to <offline>."""
+    index_sources(src)
+    OUT = Path(offline) / 'affector_positions.tsv'
+    rows = list(csv.DictReader(open(Path(offline) / 'affector_codes.tsv', encoding='utf-8'), delimiter='\t'))
+    classes = []
     for r in rows:
-        s, how = summary(r)
-        tally[how] = tally.get(how, 0) + 1
-        w.writerow([r['code'], r['creator'], r['behaviour'], s, how])
-print('rows', len(rows), tally, '->', OUT2)
+        for k in ('creator', 'behaviour'):
+            c = r[k]
+            if c and c not in classes:
+                classes.append(c)
+    with open(OUT, 'w', encoding='utf-8', newline='') as f:
+        w = csv.writer(f, delimiter='\t', lineterminator='\n')
+        w.writerow(['class', 'chain', 'enum_names', 'reads'])
+        none = 0
+        for c in classes:
+            ch, names, rd = describe(c)
+            if not names and not rd:
+                none += 1
+            w.writerow([c, '>'.join(ch), ' | '.join(names), ' ; '.join(rd)])
+    print('classes', len(classes), 'with nothing found', none, '->', OUT)
+    OUT2 = Path(offline) / 'affector_codes_positions.tsv'
+    with open(OUT2, 'w', encoding='utf-8', newline='') as f:
+        w = csv.writer(f, delimiter='\t', lineterminator='\n')
+        w.writerow(['code', 'creator', 'behaviour', 'positions', 'how'])
+        tally = {}
+        for r in rows:
+            s, how = summary(r)
+            tally[how] = tally.get(how, 0) + 1
+            w.writerow([r['code'], r['creator'], r['behaviour'], s, how])
+    print('rows', len(rows), tally, '->', OUT2)

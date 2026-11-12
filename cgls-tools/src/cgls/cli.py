@@ -1,0 +1,209 @@
+"""The `cgls` command: every analysis tool of this project behind one CLI.
+
+Run it from the project root (<repo>) or set CGLS_ROOT. Defaults point at the usual places
+under work/. Every command only reads the game folders; outputs go to work/ or backup/.
+"""
+import sys
+from importlib.metadata import version
+from pathlib import Path
+from typing import Annotated
+
+from cyclopts import App, Parameter
+
+from cgls.paths import RAW_DATA, WORK
+
+app = App(name="cgls", help="Analysis tools for Code Geass: Lost Stories.", version=version("cgls-tools"))
+game = app.command(App(name="game", help="Catalogs, bundles and files of the installed game."))
+backup = app.command(App(name="backup", help="Compare the game folders with the backup and pack supplements."))
+story = app.command(App(name="story", help="Story text, story commands and movie captions."))
+web = app.command(App(name="web", help="The web view cache: web app files, server answers, images."))
+quests = app.command(App(name="quests", help="Quest definitions and event tables from cached server answers."))
+code = app.command(App(name="code", help="Tables read from the decompiled game code in work/src."))
+media = app.command(App(name="media", help="Voices and textures."))
+
+OFFLINE = WORK / "offline"
+BUNDLES_TSV = WORK / "index" / "bundles.tsv"
+SRC = WORK / "src"
+
+
+# game -------------------------------------------------------------------------------------------
+
+@game.command(name="catalog-index")
+def catalog_index(out: Path = BUNDLES_TSV):
+    """Map every catalog bundle to its file in the Unity cache."""
+    from cgls.game import catalog
+    catalog.main(out)
+
+
+@game.command(name="extract-json")
+def extract_json(bundles: Path = BUNDLES_TSV, work: Path = WORK / "story", filter: str = ""):
+    """Copy the JSON bundles (story, voice lines) and extract their TextAssets.
+
+    Parameters
+    ----------
+    filter
+        Only bundles whose id contains this text.
+    """
+    from cgls.game import bundles as module
+    module.main(bundles, work, filter)
+
+
+@game.command(name="textassets")
+def textassets(out: Path, bundle: Annotated[list[Path], Parameter(consume_multiple=True)]):
+    """Write every TextAsset of the given bundle files to OUT (for example the prologue battles)."""
+    from cgls.game import textassets as module
+    module.main(out, *bundle)
+
+
+@game.command(name="filelist")
+def filelist(raw_data: Path = RAW_DATA, out: Path = OFFLINE / "filelist.json"):
+    """Rebuild the game's local file list from the .info files in raw_data."""
+    from cgls.game import filelist as module
+    module.main(raw_data, out)
+
+
+# backup -----------------------------------------------------------------------------------------
+
+@backup.command(name="compare")
+def backup_compare(listing: Path, out: Path):
+    """Compare the three game folders with a `7z l -slt` listing of the full backup (size, CRC32)."""
+    from cgls.game import backup_compare as module
+    module.main(listing, out)
+
+
+@backup.command(name="supplement")
+def backup_supplement(diff: Path, out: Path):
+    """Pack the added and changed files of a comparison into a supplement archive (needs 7z)."""
+    from cgls.game import backup_supplement as module
+    module.main(diff, out)
+
+
+# story ------------------------------------------------------------------------------------------
+
+@story.command(name="export")
+def story_export(json_dir: Path = WORK / "story" / "json", out: Path = WORK / "story" / "lines.tsv"):
+    """Export every story line (text, speaker, place) to one table."""
+    from cgls.story import export
+    export.main(json_dir, out)
+
+
+@story.command(name="fields")
+def story_fields(json_dir: Path = WORK / "story" / "json", out: Path = OFFLINE / "story_command_fields.tsv"):
+    """Count the story command types and their fields."""
+    from cgls.story import fields
+    fields.main(json_dir, out)
+
+
+@story.command(name="timeline")
+def story_timeline(bundles: Path = BUNDLES_TSV, out_dir: Path = OFFLINE):
+    """Survey Timeline tracks and caption lines in the prefab bundles."""
+    from cgls.story import timeline
+    timeline.main(bundles, out_dir)
+
+
+@story.command(name="caption-match")
+def story_caption_match(captions: Path = OFFLINE / "timeline_captions.tsv", lines: Path = WORK / "story" / "lines.tsv",
+                        out: Path = OFFLINE / "caption_story_match.tsv"):
+    """Check which movie caption lines also appear in the story JSON."""
+    from cgls.story import caption_match
+    caption_match.main(captions, lines, out)
+
+
+# web --------------------------------------------------------------------------------------------
+
+@web.command(name="extract")
+def web_extract(work: Path = WORK / "webapp"):
+    """Extract the web app and the game data lists from the live web cache (copies it first). Private output."""
+    from cgls.web import cache
+    cache.main(work)
+
+
+@web.command(name="files")
+def web_files(cache: Path, out: Path, label: str):
+    """Extract every /web/ file from a copy of a Chromium cache folder."""
+    from cgls.web import files
+    files.main(cache, out, label)
+
+
+@web.command(name="endpoints")
+def web_endpoints(js: Path, out: Path = OFFLINE):
+    """Read endpoints, page models and native commands from one merged web app JS folder."""
+    from cgls.web import endpoints
+    endpoints.main(js, out)
+
+
+@web.command(name="image-sheets")
+def web_image_sheets(out: Path = WORK / "image-review", group: Annotated[list[str] | None, Parameter(consume_multiple=True)] = None):
+    """Draw contact sheets of the web images, per folder group."""
+    from cgls.web import image_sheets
+    image_sheets.main(out, group or [])
+
+
+# quests -----------------------------------------------------------------------------------------
+
+@quests.command(name="definitions")
+def quests_definitions(out: Path = OFFLINE / "quests", cache: Annotated[list[Path] | None, Parameter(consume_multiple=True)] = None):
+    """Collect quest objects from cached server answers, without account fields.
+
+    Parameters
+    ----------
+    cache
+        Copies of the Chromium Cache folder. Default: every work/webcache-raw/*/Cache.
+    """
+    from cgls.web import quests as module
+    folders = cache or sorted((WORK / "webcache-raw").glob("*/Cache"))
+    module.main(out, *folders)
+
+
+@quests.command(name="events")
+def quests_events(quests_json: Path = OFFLINE / "quests" / "quests.json", master: Path = WORK / "webapp" / "master",
+                  bundles: Path = BUNDLES_TSV, out: Path = OFFLINE):
+    """Map expedition quest ids to story events and list each event's battle map group."""
+    from cgls.web import events
+    events.main(quests_json, master, bundles, out)
+
+
+# code -------------------------------------------------------------------------------------------
+
+@code.command(name="affectors")
+def code_affectors(src: Path = SRC, out: Path = OFFLINE):
+    """Build the affector code table and the parameter positions of every affector class."""
+    from cgls.code import affector_positions, affector_table
+    affector_table.main(src, out / "affector_codes.tsv")
+    affector_positions.main(src, out)
+
+
+@code.command(name="battle-ui")
+def code_battle_ui(src: Path = SRC, out: Path = OFFLINE / "battle_ui_classes.tsv"):
+    """List the battle UI and Timeline classes."""
+    from cgls.code import battle_ui
+    battle_ui.main(src, out)
+
+
+@code.command(name="strings")
+def code_strings(src: Path = SRC, out: Path = OFFLINE / "code_japanese_strings.tsv"):
+    """List Japanese string literals in the game code that a player may see."""
+    from cgls.code import strings
+    strings.main(src, out)
+
+
+# media ------------------------------------------------------------------------------------------
+
+@media.command(name="voice")
+def media_voice(sound: Path, out: Path = WORK / "voice", jobs: int = 4):
+    """Decode the CRI voice banks to FLAC (copies each bank first, resumable). Needs vgmstream and ffmpeg."""
+    from cgls.media import voice
+    voice.main(sound, out, jobs)
+
+
+@media.command(name="textures")
+def media_textures(out: Path, spec: Annotated[list[str], Parameter(consume_multiple=True)]):
+    """List textures and draw contact sheets for bundle groups (`<prefix>[:<sample>]` or `install`)."""
+    from cgls.media import textures
+    textures.main(out, spec)
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+    app()

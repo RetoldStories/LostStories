@@ -1,6 +1,6 @@
 """Extract every /web/ file of the game's web host from a copy of a Chromium blockfile cache.
 
-Usage: python webcache_files.py <Cache folder> <out dir> <source label>   (needs webcache_extract.py beside it, brotli comes with the UnityPy venv)
+Command: cgls web files <Cache copy> <out dir> <source label>
 Writes <out dir>/web/<path> for each cached /web/ file (images, fonts, scripts, anything) and
 appends to <out dir>/_manifest.tsv (path, bytes, created, source label). If a path is already
 in the manifest the newer cache entry wins. Only /web/ files are written, never /api/ responses
@@ -9,9 +9,8 @@ or printed. Run it on a copy of the Cache folder, not on the live one.
 """
 import csv
 import os
-import sys
 
-import webcache_extract as w
+from cgls.web import cache as w
 
 IMAGE_MAGIC = (b"RIFF", b"GIF8", b"\x89PNG", b"\xff\xd8\xff")
 
@@ -54,8 +53,3 @@ def main(folder, out, label):
         with open(manifest, "a", encoding="utf-8", newline="") as file:
             csv.writer(file, delimiter="\t", lineterminator="\n").writerow([path, len(body), created, label])
     print(label, "written", written, "skipped (older or same)", skipped)
-
-
-if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
-    main(sys.argv[1], sys.argv[2], sys.argv[3])

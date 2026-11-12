@@ -1,7 +1,6 @@
 """Collect the quest definitions the server embedded in cached page responses (game data only).
 
-Usage: python quest_definitions.py <out dir> <raw Cache folder> [<raw Cache folder> ...]
-       (needs webcache_extract.py beside it, brotli comes with the UnityPy venv)
+Command: cgls quests definitions <out dir> <Cache copy> [...]
 Every userQuestList row carries a full quest object (map, wave ids, enemy ids, drops, story). Only that
 quest object is kept, never the account's progress fields around it (questStatus, clearedAt, ...).
 Writes <out dir>/quests.json (questId -> quest) and <out dir>/quests.tsv (one summary row per quest).
@@ -9,9 +8,8 @@ Run it on copies of the Cache folder, not on the live one.
 """
 import json
 import os
-import sys
 
-import webcache_extract as w
+from cgls.web import cache as w
 
 QUEST_KEYS = ("questId", "questType")
 SUMMARY = ("questId", "questType", "eventId", "areaId", "locationId", "name", "startStoryNo", "mapDataNo", "fieldId",
@@ -51,8 +49,3 @@ def main(out, *folders):
             cells += [str(len(quest.get("waveIds") or [])), str(len(quest.get("uniqueEnemyNpcIdList") or []))]
             file.write("\t".join(cells) + "\n")
     print("quests", len(ordered))
-
-
-if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
-    main(*sys.argv[1:])

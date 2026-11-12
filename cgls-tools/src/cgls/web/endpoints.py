@@ -1,13 +1,12 @@
 """Build endpoint and page tables from the extracted web app (static analysis, no network).
 
-Usage: python -I api_endpoints.py <web/js dir> <out dir>
+Command: cgls web endpoints <js dir> <out dir>
 Reads: system/apiPathMapping.js, common/storageKey.js and all other .js files.
 Writes: <out>/endpoints.tsv, pages.tsv, models.tsv, web_modules.tsv, commands.tsv, page_commands.tsv.
 The JS is minified, so the results are heuristic: payload and response fields are
 guesses from names used near the call. Verify before relying on them.
 """
 import re
-import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -189,9 +188,8 @@ def payload_fields(s, pos, expr):
     return ["?" + expr[:40]]
 
 
-def main():
-    js = Path(sys.argv[1])
-    out = Path(sys.argv[2])
+def main(js, out):
+    js, out = Path(js), Path(out)
     out.mkdir(parents=True, exist_ok=True)
 
     api = Path(js, "system/apiPathMapping.js").read_text(encoding="utf-8")
@@ -283,7 +281,3 @@ def main():
     print("endpoints:", len(paths), "with call:", sum(1 for k in paths if k in calls),
           "| pages:", len(pages), "| models:", len(models),
           "| native wrappers:", len(wrappers), "| modules with commands:", len(page_cmds))
-
-
-if __name__ == "__main__":
-    main()

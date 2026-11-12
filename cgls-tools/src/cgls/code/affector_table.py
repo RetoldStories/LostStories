@@ -1,6 +1,6 @@
 """Build a table of the battle affector codes from the decompiled factories.
 
-Usage: python -I affector_table.py <work/src dir> <out tsv>
+Command: cgls code affectors
 Reads Zero.Battle.Affector/Battle{Passive,Active}AffectorFactory.cs, ArenaBattleActiveAffectorFactory.cs,
 the Instant*AffectorData classes in Zero.Battle, ParameterMappingKeyNamePresets.cs and
 Zero.Unit.Skill/AffectorCode.cs. For every affector code it records the factory, the target
@@ -13,7 +13,6 @@ Output columns: code, factory, target_condition, creator, behaviour, parameters,
 """
 import csv
 import re
-import sys
 from pathlib import Path
 
 FACTORIES = [
@@ -87,7 +86,3 @@ def main(root, out):
             for row in rows.get(code, [[code, "", "", "", "", "", "no creator found"]]):
                 writer.writerow(row)
     print("codes in enum", len(all_codes), "with a creator", sum(1 for c in all_codes if c in rows), "rows", sum(len(v) for v in rows.values()))
-
-
-if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])

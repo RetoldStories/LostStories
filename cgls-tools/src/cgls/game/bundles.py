@@ -1,17 +1,16 @@
 """Copy JSON bundles from the Unity cache to work/ and extract their TextAssets.
 
 Needs UnityPy. Run with tools\\unitypy\\.venv\\Scripts\\python.exe -I.
-Usage: python -I extract_json_bundles.py <bundles.tsv> <work dir> [filter text]
+Command: cgls game extract-json [--filter text]
 The game cache is only read. Bundles are copied to <work dir>/bundles and text
 goes to <work dir>/json, in the folder layout of the bundle id.
 """
 import os
 import shutil
-import sys
 
 import UnityPy
 
-CACHE_DIR = os.path.join(os.path.expanduser("~"), r"AppData\LocalLow\Unity\dmm_ロススト")
+from cgls.paths import BUNDLE_CACHE as CACHE_DIR
 PREFIX = "{Zero.Config.Environment.URL}/"
 
 
@@ -49,7 +48,3 @@ def main(tsv, work, needle=""):
                 errors += 1
                 print("ERROR", bundle_id, repr(error)[:200])
     print(f"bundles ok {done}, errors {errors}, text assets {assets}, other objects {other_types}")
-
-
-if __name__ == "__main__":
-    main(*sys.argv[1:])

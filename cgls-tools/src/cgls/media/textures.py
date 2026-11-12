@@ -1,6 +1,6 @@
 """Inventory the textures in Unity bundles and build contact sheets to look for baked-in text.
 
-Usage (UnityPy venv python): bundle_textures.py <out dir> <group>[:<sample>] ...
+Command: cgls media textures <out dir> <group>[:<sample>] ...
 <group> is a bundle id prefix from work/index/bundles.tsv (for example sprite_assets_ui/sprites),
 or "install" for the .assets and level files of the game folder. <sample> limits the number of bundles
 (fixed seed), all bundles when left out. Reads the game cache and game folder read-only (bytes are
@@ -11,17 +11,13 @@ Textures smaller than 32 px on both sides are listed but left off the sheets. Sa
 image_sheets.py: look at the sheets and count by eye, no text recognition.
 """
 import csv
-import os
 import random
-import sys
 from pathlib import Path
 
 import UnityPy
 from PIL import Image, ImageDraw
 
-ROOT = Path(__file__).resolve().parent.parent
-CACHE = Path.home() / "AppData" / "LocalLow" / "Unity" / "dmm_ロススト"
-DATA = Path(r"D:\Games\codegeass\ロススト_Data")
+from cgls.paths import BUNDLE_CACHE as CACHE, DATA, WORK
 CW, CH, COLS, PER = 256, 144, 5, 30
 BACKGROUND = (112, 112, 112)
 
@@ -32,7 +28,7 @@ def bundles(prefix, sample):
                        if p.suffix == ".assets" or p.name.startswith("level") and not p.suffix)
     else:
         found = []
-        with open(ROOT / "work" / "index" / "bundles.tsv", encoding="utf-8") as f:
+        with open(WORK / "index" / "bundles.tsv", encoding="utf-8") as f:
             for r in csv.DictReader(f, delimiter="\t"):
                 n = r["bundle_id"].replace("{Zero.Config.Environment.URL}/", "")
                 if n.startswith(prefix + "/") and r["exists"] == "1":
@@ -68,7 +64,6 @@ def sheet(items, out, name):
 
 
 def main(out, specs):
-    sys.stdout.reconfigure(encoding="utf-8")
     out = Path(out)
     (out / "sheets").mkdir(parents=True, exist_ok=True)
     rows = []
@@ -103,7 +98,3 @@ def main(out, specs):
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
         w.writerow(["group", "bundle", "texture", "width", "height", "sheet", "index"])
         w.writerows(rows)
-
-
-if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2:])
