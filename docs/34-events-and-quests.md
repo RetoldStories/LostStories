@@ -1,6 +1,6 @@
 # Events, quests and battle data
 
-Updated 2026-11-12. Audience: you and Claude. Related: [Replacing the server](30-replacing-the-server.md), [Actions and state updates](33-actions.md), [Battle system](13-battle-system.md), [Story text](21-story-text.md), [Game data](10-game-layout.md).
+Updated 2026-11-13. Audience: you and Claude. Related: [Replacing the server](30-replacing-the-server.md), [Actions and state updates](33-actions.md), [Battle system](13-battle-system.md), [Story text](21-story-text.md), [Game data](10-game-layout.md).
 
 ## In short
 
@@ -79,6 +79,40 @@ The prologue plays two battles without the server (`Prologue/PlayBattle.cs`). It
 | Traps placed on the map | No (`placedGimmickData`), trap types are local (`gimmickList`) |
 
 `npcList` field names differ from `NpcStatusData` (`attack` vs `attackPoint`, `hitAccuracy` vs `attackAccuracy`, `avoidRate` vs `avoidance`). In the prologue files the values differ too (see above). For normal quests this stays open until a `battle/start` is captured.
+
+## What only the server has (summary, 2026-11-13)
+
+Only the contents of each battle must come from the server. The format is known ([Battle start format](35-battle-start-format.md)); the values per quest are not.
+
+**Battles: per quest, only in the `battle/start` answer**
+
+| Part of `questData` | Local? | Note |
+|---|---|---|
+| `waveData`: spawns, timing, routes, defeat triggers, drops, story scenes | **No** | The biggest gap |
+| `npcStatusData`: real HP, attack, defence, speed, attack interval, `aiType`, `priorityId` | **No** | `npcList` differs from the prologue battle values |
+| `npcSkillData`, `npcAffectorData`: enemy pilot skills and their effects | **No** | |
+| `npcPriorityData`: target logic per enemy | Partly | The 14 codes are known, the choice per enemy is not |
+| `placedGimmickData`: traps on the map | No | Trap types are local (`gimmickList`) |
+| `npcKnightmareSkillData`, `npcAttackRangeData` | Mostly | Derivable from the enemy's KMF in the local list |
+| Map, bases, win condition, missions, BGM, story before and after | **Yes** | Cached quest objects and map bundles |
+| AI behaviour trees, attack ranges | **Yes** | Local bundles |
+| `playerData` | **Yes** | Built by our server from the account and the local card and KMF lists |
+
+Rewards after `battle/end` are computed by the server; our server defines its own drop tables and experience.
+
+**Events**
+
+| Part | Local? |
+|---|---|
+| Story text, scenes and voices of all 44 ended events and the running one | Yes |
+| Quest lists of 42 old expeditions | Yes |
+| Quest lists of old story events (episodes and 3 battles) | Only 1720 and 1740; the others follow the same pattern and can be written by hand |
+| Event schedules and parameters (`eventList`, `endEventList`) | Yes, snapshot |
+| Event shop, mission, point and ranking reward lists | **No**, only for screens this account opened |
+| Raid, multi-front and guild lists (7 master lists) | **No** |
+| Event images | Partly; the rest are probably fetchable |
+
+**Consequence:** the server no longer sends old events, so nothing more can be fetched for them. Waves, enemy values, enemy skills and event shops and rewards must be written by us. A few `battle/start` captures of running quests (your OK, mitmproxy) would give realistic templates for enemy values, skill sets and wave pacing: event 1740's battles `917001` to `917003` until 2026-11-18, and any permanent expedition or main story quest at any time.
 
 ## Rebuilding an old event (assessment, untested in the game)
 
