@@ -45,6 +45,7 @@ Paths, commands and facts. Updated 2026-11-12. Details live in the linked pages;
 |---|---|---|
 | `catalog_index.py <out.tsv>` | UnityPy venv | `work\index\bundles.tsv`. Cache file = `<m_BundleName>_<m_Hash>` from `m_ExtraDataString` |
 | `compare_backup.py <7z -slt listing> <out.tsv>` | system Python `-I -X utf8`, about 5 min | `work\update-2026-11-12\diff-vs-backup.tsv`. Locked files show as `unreadable` |
+| `textasset_extract.py <out> <bundle> [...]` | UnityPy venv `-I` | `work\battlestart\prologue_0{1,2}.json` |
 | `quest_definitions.py <out dir> <Cache copy> [...]` | UnityPy venv, no `-I` (needs `webcache_extract.py` beside it) | `work\offline\quests\{quests.json, quests.tsv}`, 4,902 quests. Keeps only objects with `questId` and `questType` |
 | `event_tables.py <quests.json> <master dir> <bundles.tsv> <out>` | `-I` | `work\offline\{expedition_events, event_map_groups}.tsv`. Rule: expedition `eventId` = story id + 1 |
 | `backup_supplement.py <diff.tsv> <out.7z>` | system Python `-I -X utf8`, 7z on PATH, game closed | Supplement archive in `backup\`, tested. Refuses locked rows and existing archives |

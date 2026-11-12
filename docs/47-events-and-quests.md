@@ -8,8 +8,9 @@ Updated 2026-11-12. Audience: you and Claude. Related: [Offline server](40-offli
 - **Quest definitions are local** for 4,902 quests, old event expeditions included. They come from cached server answers and are saved without account data in `work/offline/quests/`.
 - **Every map is local,** including the story battle maps of old events. For events since 2025, each event's story battles very probably use maps `<group>001` to `<group>003` of the event's own map group.
 - **Every story scene that a quest names is local** (935 of 935).
-- **Battle contents are never local:** waves, enemy stats, enemy skills and AI come only from the server's `battle/start` answer. Player-side skills are local; enemy skills are not.
-- **An old event could be rebuilt** if someone supplies the waves and the enemy skills. One captured `battle/start` (your OK, mitmproxy) would show the exact format.
+- **The game ships two complete battle start files** (the prologue battles). They show the real `battle/start` format offline, waves included.
+- **Battle contents of normal quests are never local:** their waves, enemy stats and enemy skills come only from the server's `battle/start` answer. Player-side skills and the enemy AI behaviour trees are local.
+- **An old event could be rebuilt** if someone supplies the waves and the enemy values. A captured `battle/start` (your OK, mitmproxy) would still show real values for a normal quest.
 
 ## Asking the server for old events (read from the code, unverified against the server)
 
@@ -47,6 +48,20 @@ Story events have an id; reruns reuse the old story (event 1720 replays story 11
 - 2,485 maps are used by a cached quest, 1,122 are not (219 of them in `2000xxx`, plus `_m` and `_s` variants), so raids and multi-front maps are among them too.
 - A map bundle is terrain only: a grid of panels (`HighLand`, `NoEntry`, `NoPlacement`, `NoGround`, rotation), meshes and textures.
 
+## Battle start data shipped with the game (verified 2026-11-12)
+
+The prologue plays two battles without the server (`Prologue/PlayBattle.cs`). It loads `Data/BattleStartData/Prologue/prologue_01` and `_02` from the bundles `data_assets_data/battlestartdata/prologue/prologue_0N.bundle` and passes the text to the same battle scene as `battle/start`. Extracted with `scripts/textasset_extract.py` to `work/battlestart/` (34 and 36 KB).
+
+- **Same format as `battle/start`:** top level `questData`, `playerData`, `affiliationData`. `questData` holds everything the server would send: map, bases, win condition, missions, `waveData`, `npcStatusData`, `npcAttackRangeData`, `npcPriorityData`, `npcSkillData`, `npcAffectorData`, traps, `npcKnightmareSkillData`, `advData`.
+- **Waves:** one wave each, 21 and 27 events. Types used: `ENEMY_AT_BASE_LOCATION`, `PLAY_ADV`, and six navigation types (serif window, focus arrow, mask, unit placement, one-on-one skill).
+- **The navigator's lines are text inside the wave events** (`SHOW_NAVIGATION_SERIF_WINDOW`, `parameters3`), with a voice cue (`parameters4`). For translation: battle navigation text is not in the story JSON.
+- **Enemy stats differ from `npcList`:** enemy 130602 has HP 1,800, attack 80, defense 20 in the prologue, but 6,988, 692 and 236 in `npcList`. Enemy 130101 is not in `npcList` at all. So `npcList` values cannot simply be copied into a battle; whether the server's `battle/start` uses them for normal quests stays open.
+- `npcStatusData` also carries `aiType` (for example `OFFENSE_UNIT_NEAR_TYPE_AI`), `attackIntervalMilliSeconds`, `moveSpeedMilliSeconds` and `targetNum`.
+
+### Enemy AI is local
+
+`aiType` is an enum (`Zero.Unit/AIType.cs`): 15 values, from `DEFENSE_UNIT_AI` (1) and `OFFENSE_UNIT_NEAR_TYPE_AI` (101) to `GUILD_RAID_BOSS_NO_JUMP` (302). The game loads the behaviour tree `Data/AI/UnitAI<number>` from local bundles (14 trees plus 7 subtrees in `data_assets_data/ai/`). The server only names the type. Attack ranges (`Data/AttackRange`, 18 bundles) are local too, and the server also sends them as JSON (`attackRangeJson`).
+
 ## Where the battle data comes from (verified from the code, 2026-11-12)
 
 - `quest/QuestBackground.js` posts `battle/start` and hands the server's `battle` object to Unity unchanged (`pushBattle(s.battle)`). The web app builds nothing itself.
@@ -58,11 +73,12 @@ Story events have an id; reruns reuse the old story (event 1720 replays story 11
 | Player KMF: stats, move speed, attack range, KMF skill with affectors, transformations | **Yes**, `knightmareFrameCustomizeList` (305) |
 | Affector codes and AI priorities | Yes, inside those lists and `affectorCodeGroupList` |
 | Enemies: `hp`, `attack`, `defense`, `hitAccuracy`, `avoidRate`, KMF, boss flag, a text describing their behaviour | **Yes**, `npcList` (10,292). Every enemy KMF (260) is in the KMF list, with its skill and range |
-| Enemy pilot skills (`pilotSkillId1` to `6` and levels), attack interval, move speed in ms, AI priority, attack range id | **No.** `NpcStatusData` has these fields; no local list does |
+| Enemy pilot skills (`pilotSkillId1` to `6` and levels), attack interval, move speed in ms, AI priority, attack range id | **No** for normal quests (only `battle/start` has them). Format and example values in the prologue files |
+| Enemy AI behaviour | **Yes**, behaviour trees per `aiType` in local bundles |
 | Waves: time, event type, parameters, NPC, drop, story scene | **No** (`waveData`). Only the wave ids and start seconds are in the quest |
 | Traps placed on the map | No (`placedGimmickData`), trap types are local (`gimmickList`) |
 
-`npcList` field names differ from `NpcStatusData` (`attack` vs `attackPoint`, `hitAccuracy` vs `attackAccuracy`, `avoidRate` vs `avoidance`). Whether the values are the same is unverified until a `battle/start` is captured.
+`npcList` field names differ from `NpcStatusData` (`attack` vs `attackPoint`, `hitAccuracy` vs `attackAccuracy`, `avoidRate` vs `avoidance`). In the prologue files the values differ too (see above). For normal quests this stays open until a `battle/start` is captured.
 
 ## Rebuilding an old event (assessment, untested in the game)
 
