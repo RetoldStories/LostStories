@@ -1,10 +1,29 @@
 # Backup and private data
 
-Updated 2026-11-10. Audience: you and Claude. Related: [Game data](10-game-layout.md), [Web files and request log](46-web-files-and-fetch-log.md).
+Updated 2026-11-12. Audience: you and Claude. Related: [Game data](10-game-layout.md), [Web files and request log](46-web-files-and-fetch-log.md).
 
 ## Backup of the game files
 
-`backup/codegeass-game-files-2026-11-06.7z` is a snapshot of all three game locations. Do not delete it, and do not share it.
+The backup covers **all three game locations**: the installed game and all downloaded content (media, catalogs, bundle cache, web view cache). Do not delete it, and do not share it. `backup/README.txt` tells a user what each archive holds and how to check and restore it.
+
+| File | Content |
+|---|---|
+| `codegeass-game-files-2026-11-06.7z` | Full backup, details below |
+| `codegeass-update-2026-11-12.7z` | Supplement: only files added or changed by 2026-11-12. Works only on top of the full backup |
+| `codegeass-update-2026-11-12.tsv` | Every difference to the full backup, including removed files |
+| `README.txt` | Instructions for a user: contents, test, restore |
+
+**Restore** = unpack the full backup, then each supplement in date order into the same folder with overwrite (`-aoa`), then move the three folders to their places. Step by step in `backup/README.txt`, locations in [Game data](10-game-layout.md#the-three-locations).
+
+**After a game update** (close the game first, no locked files allowed):
+
+1. `7z l -slt -sccUTF-8 <full backup> > listing.txt`, then `scripts/compare_backup.py listing.txt <diff.tsv>`. Compares by size and CRC32 against the full backup, about 5 minutes.
+2. Copy the list to `backup/codegeass-update-<date>.tsv`, then `scripts/backup_supplement.py <that tsv> backup/codegeass-update-<date>.7z`. Packs the added and changed files plus the list, without copying them first, and tests the archive.
+3. Add the new archive to `backup/README.txt` and this page.
+
+Each supplement is relative to the full backup, so it also holds the files of earlier supplements. Only the newest one is needed for a restore. If supplements grow large, make a new full backup.
+
+### Full backup (2026-11-06)
 
 | Item | Value |
 |---|---|
@@ -13,7 +32,16 @@ Updated 2026-11-10. Audience: you and Claude. Related: [Game data](10-game-layou
 | SHA-256 | `74D4CB6D014867DF6D2D92A3571BC3268A55624D004B5E97C76764FFACA4C902` |
 | Checked | `7z t` passed on 2026-11-06, 2026-11-08 and 2026-11-09. Paths, sizes and 24 sample hashes match the source. A full restore was not tried |
 
-**Is a new backup needed?** Only after a game update. The installed game is the same version as the backup (checked 2026-11-08). Since then only the web cache, logs and 10 downloaded BGM files changed.
+### Update of 2026-11-12
+
+The game update changed only downloaded content: 11 small bundles, 1 new movie and the catalogs ([Game updates](10-game-layout.md#game-updates)). The program is identical to the full backup. Backed up in the supplement (made with the game closed):
+
+| Item | Value |
+|---|---|
+| Size | 66,111,736 bytes (63 MB), from 178 MB of files |
+| Content | 373 game files (1 in `codegeass`, 355 in `ロススト`, 17 in `dmm_ロススト`) plus the difference list |
+| SHA-256 | `A6616CB4E4428AC7C1FA411ADBD85E9B278D67CC6B2EF206F58068F5C97EC823` |
+| Checked | `7z t` passed on 2026-11-12. CRC of `MemorialMovie_391051.usm` matches the source |
 
 ## Web cache cleared by mistake (2026-11-09)
 
