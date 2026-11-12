@@ -33,6 +33,7 @@ Notes on the PC (DMM) version of Code Geass: Lost Stories (ロススト): how th
 | [Action responses](45-actions-and-battle.md) | How actions update state, endpoints, battle data |
 | [Web files and request log](46-web-files-and-fetch-log.md) | Where the web files came from, every request sent to the server |
 | [Events, quests and battle data](47-events-and-quests.md) | Old and running events, local quest definitions, event maps, what a battle needs |
+| [Battle start format](48-battle-start-format.md) | The `battle/start` JSON field by field, all wave event types and their parameters |
 | **Our server** | |
 | [Our server: design](60-server-overview.md) | Status, design, build order |
 | [Tutorial flow](61-tutorial-flow.md) | The tutorial states and calls our server must handle |
