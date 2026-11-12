@@ -8,13 +8,13 @@ This page records where the web app files came from and **every request sent to 
 
 - **The web app code is complete locally:** 180 of 180 JS modules, 138 of 138 templates, 69 of 69 CSS files (the debug and test files excluded).
 - **Images:** all 1,652 images the game had cached are local again, plus about 540 more fetched for screens never opened.
-- **Missing:** 196 announcement images (needs your OK), see [Game data](10-game-layout.md).
+- **Missing:** nothing known. All images referenced by `announcement.json` are local (2026-11-12).
 
 | Folder | Content |
 |---|---|
 | `work/webapp/app/web` | Web app files extracted from the web cache (2026-11-08) |
 | `work/cache-web/web` | Every `/web/` file from the raw cache copies (2026-11-06, 2026-11-09, 2026-11-12), with `_manifest.tsv` |
-| `work/fetched/web` | Files fetched from the server: JS, templates, CSS, `announcement.json`, `maintenance.json`, 1,196 images |
+| `work/fetched/web` | Files fetched from the server: JS, templates, CSS, `announcement.json`, `maintenance.json`, 1,394 images |
 | `work/webcache-raw/` | Raw cache copies (**private**, account data) |
 
 ## Every request sent to the game's server
@@ -32,7 +32,8 @@ All were plain anonymous `GET` requests to `https://app.lost-stories.net/web/...
 | 2026-11-09 | Debug files `Backdoors.css`, `Backdoors.js` | 2 | both 403, stopped |
 | 2026-11-09 | `advfontmaterialdata.bundle` | 1 | 200 |
 | 2026-11-10 | Announcement images, first batch (the rest was blocked by a permission check) | 5 | all 200 |
-| | **Total** | **about 1,300** | |
+| 2026-11-12 | Remaining 198 announcement images (26.4 MB), 3 to 4 s apart, 22:17 to 22:31. Log: `work/offline/announcement_fetch_log.tsv` | 198 | all 200 |
+| | **Total** | **about 1,500** | |
 
 ## Notes
 
