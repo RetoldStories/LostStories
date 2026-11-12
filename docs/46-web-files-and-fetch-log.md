@@ -13,7 +13,7 @@ This page records where the web app files came from and **every request sent to 
 | Folder | Content |
 |---|---|
 | `work/webapp/app/web` | Web app files extracted from the web cache (2026-11-08) |
-| `work/cache-web/web` | Every `/web/` file from both raw cache copies, with `_manifest.tsv` |
+| `work/cache-web/web` | Every `/web/` file from the raw cache copies (2026-11-06, 2026-11-09, 2026-11-12), with `_manifest.tsv` |
 | `work/fetched/web` | Files fetched from the server: JS, templates, CSS, `announcement.json`, `maintenance.json`, 1,196 images |
 | `work/webcache-raw/` | Raw cache copies (**private**, account data) |
 

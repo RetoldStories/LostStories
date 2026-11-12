@@ -1,6 +1,6 @@
 # Game data: where it lives and what is missing
 
-Updated 2026-11-10. Audience: you and Claude. Related: [Audio and video](12-audio-and-video.md), [Boot sequence](42-boot-sequence.md), [Backup and private data](91-backup-and-privacy.md).
+Updated 2026-11-12. Audience: you and Claude. Related: [Audio and video](12-audio-and-video.md), [Boot sequence](42-boot-sequence.md), [Backup and private data](91-backup-and-privacy.md).
 
 ## In short
 
@@ -28,6 +28,29 @@ Updated 2026-11-10. Audience: you and Claude. Related: [Audio and video](12-audi
 - Bundle names in the catalog start with `{Zero.Config.Environment.URL}`, which the game expands to `https://app.lost-stories.net/ab/release/latest/StandaloneWindows64`.
 - `scripts/catalog_index.py` maps every catalog bundle to its cache file: `work/index/bundles.tsv`.
 
+## Game updates
+
+### 2026-11-12: content update only (verified against the backup)
+
+Compared every file in the three locations with the 2026-11-06 backup (size, then CRC32) using `scripts/compare_backup.py`. Full list: `work/update-2026-11-12/diff-vs-backup.tsv`.
+
+- **The program did not change.** `D:\Games\codegeass` is byte-identical apart from `debug.log`, so `Assembly-CSharp.dll` and the decompiled code in `work/src` are still current.
+- **11 bundles were replaced** by new versions under the same names (about 0.5 MB in total). The old versions are still in the cache.
+
+  | Bundles | What they are |
+  |---|---|
+  | `pilot_405001_*` (7) | Images of pilot 405001: situation images, battle portraits, cut-in |
+  | `battlemapdata_1102001` to `_1102003` (3) | Battle map data |
+  | `arenaenemyuniticon` (1) | Battle UI widget for arena enemy icons |
+
+- **1 new movie:** `raw_data\Movie\Adv\MemorialMovie_391051.usm` (11 MB), the first file named `MemorialMovie`. Not decoded yet.
+- The three catalogs changed content but kept the same bundle counts. `asset-bundle-hash.csv` gained the 11 new hashes.
+- The other differences are not part of the update: the web view's cache (private), logs, Unity analytics files, and the 3 BGM banks downloaded on 2026-11-08. Rechecked with the game closed: same result.
+- **Web app (checked with the game closed):** no JS, template or CSS file changed. 43 images were in no earlier copy: 28 affiliation icons, main story chapter panels and buttons `0652` to `0655`, entangle chapter `205`, gacha `1804` banner and title, event mission tab `1528`, a ticket item. `announcement_digest.json` has one new announcement (id 2769). Whether these images are new on the server or just newly cached is not known. Merged into `work/cache-web` (source label `live-2026-11-12`); raw copy in `work/webcache-raw/live-2026-11-12` (**private**).
+- Story JSON did not change (`Json_catalog.json` has the same bundles), so the new chapter panels do not come with new story text in the cache.
+- Backed up by the supplement archive `backup/codegeass-update-2026-11-12.7z` ([Backup](91-backup-and-privacy.md)).
+- `work/index/bundles.tsv` was rebuilt from the new catalogs. `advfontmaterialdata.bundle` is still the only catalog bundle not in the cache.
+
 ## Stale cache files (report only, nothing deleted)
 
 Checked 2026-11-06 against all three catalogs:
@@ -42,7 +65,7 @@ The game has its own cleanup code (`ClearAllAssetBundlesOldCacheAsync`). When it
 
 ## What is missing (audit 2026-11-09, updated 2026-11-10)
 
-The game folder, the bundle cache and `raw_data` match the backup. All 4,387 files in the rebuilt file list exist with the right size.
+Before the 2026-11-12 update, the game folder, the bundle cache and `raw_data` matched the backup. All 4,387 files in the rebuilt file list exist with the right size.
 
 | Missing | Count | Matters for | State |
 |---|---|---|---|
