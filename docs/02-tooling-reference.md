@@ -39,7 +39,7 @@ Paths, commands and facts. Updated 2026-11-12. Details live in the linked pages;
 - `tools\wannacri\.venv\Scripts\python.exe -I -m wannacri extractusm <usm> -k 9182735170 -o <dir>`, output `<dir>\<name>.usm\videos\*.ivf`, then `ffmpeg -i x.ivf -c copy x.mp4`.
 - UnityPy cannot read `MonoBehaviour`s of `resources.assets` and `globalgamemanagers.assets` (type trees stripped). Read `get_raw_data()`: GameObject PPtr 12 bytes, enabled byte padded to 4, script PPtr 12, name string, then fields in decompiled order, primitives padded to 4.
 
-## Scripts (`scripts\`, overview in [Scripts](31-own-tool.md))
+## Scripts (`scripts\`, overview in [Our CLI and scripts](51-cli.md))
 
 | Script | Usage | Output |
 |---|---|---|

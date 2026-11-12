@@ -1,6 +1,6 @@
 # Per-account models
 
-Updated 2026-11-10. Audience: you and Claude. Related: [Offline server](40-offline-server.md), [Action responses](45-actions-and-battle.md), [Our server: design](60-server-overview.md).
+Updated 2026-11-10. Audience: you and Claude. Related: [Replacing the server](30-replacing-the-server.md), [Actions and state updates](33-actions.md), [Our server: design](40-our-server.md).
 
 What the per-account part of a page response contains. Field names and types were taken from the cached responses, **never values**. Working file: `work/offline/model_schemas.json` (private).
 
@@ -9,7 +9,7 @@ What the per-account part of a page response contains. Field names and types wer
 - **39 of the 45 per-account models have exact field lists.** Missing: six event and story-state models (`userEventHighStrategicCommandList`, `userEventHighStrategicCommandRewardList`, `userEventMultiFrontGimmickList`, `userEventMultiFrontTotalRewardList`, `userEventMultiFrontUsedGimmickList`, `userStoryList`). Four lists were always empty, so their fields are unknown.
 - **Some rows embed whole master rows** (a quest row carries its `quest` object). Our server joins them from the master lists instead of storing copies.
 - **Formats:** row ids such as `userCardId` are 26-character strings (ULID-like). `user.snsUserId` is a UUID. Master ids are integers. Timestamps are ISO 8601 with microseconds and offset, like `2026-11-08T12:00:00.000000+00:00`.
-- **The tutorial is controlled by `user.tutorialId`.** Null or missing means finished ([Tutorial flow](61-tutorial-flow.md)).
+- **The tutorial is controlled by `user.tutorialId`.** Null or missing means finished ([Tutorial flow](41-tutorial-flow.md)).
 - Pydantic models exist for 7 of them in `offline-server/src/offline_server/models.py` (`user`, `gameUser`, `userStatusList`, `userItemList`, `userDeckList`, `userCardList`, `userQuestList`).
 
 Types: `int`, `str`, `bool`, `list`, `object`. Nested objects are master rows.

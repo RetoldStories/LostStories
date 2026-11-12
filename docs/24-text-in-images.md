@@ -1,6 +1,6 @@
 # Text baked into images
 
-Updated 2026-11-10. Audience: you and Claude. Related: [Translation](20-translation-plan.md), [Web files](46-web-files-and-fetch-log.md).
+Updated 2026-11-10. Audience: you and Claude. Related: [Translation plan](20-translation-plan.md), [Web files](36-web-files-and-requests.md).
 
 Images with Japanese text cannot be translated by changing a string. They must be redrawn. Counted by eye on contact sheets (no text recognition), so the numbers are estimates.
 

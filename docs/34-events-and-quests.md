@@ -1,6 +1,6 @@
 # Events, quests and battle data
 
-Updated 2026-11-12. Audience: you and Claude. Related: [Offline server](40-offline-server.md), [Action responses](45-actions-and-battle.md), [Battle system](51-battle-system.md), [Story text](21-story-text.md), [Game data](10-game-layout.md).
+Updated 2026-11-12. Audience: you and Claude. Related: [Replacing the server](30-replacing-the-server.md), [Actions and state updates](33-actions.md), [Battle system](13-battle-system.md), [Story text](21-story-text.md), [Game data](10-game-layout.md).
 
 ## In short
 
@@ -52,7 +52,7 @@ Story events have an id; reruns reuse the old story (event 1720 replays story 11
 
 The prologue plays two battles without the server (`Prologue/PlayBattle.cs`). It loads `Data/BattleStartData/Prologue/prologue_01` and `_02` from the bundles `data_assets_data/battlestartdata/prologue/prologue_0N.bundle` and passes the text to the same battle scene as `battle/start`. Extracted with `scripts/textasset_extract.py` to `work/battlestart/` (34 and 36 KB).
 
-- **Same format as `battle/start`:** top level `questData`, `playerData`, `affiliationData`. `questData` holds everything the server would send: map, bases, win condition, missions, `waveData`, `npcStatusData`, `npcAttackRangeData`, `npcPriorityData`, `npcSkillData`, `npcAffectorData`, traps, `npcKnightmareSkillData`, `advData`. Field by field: [Battle start format](48-battle-start-format.md).
+- **Same format as `battle/start`:** top level `questData`, `playerData`, `affiliationData`. `questData` holds everything the server would send: map, bases, win condition, missions, `waveData`, `npcStatusData`, `npcAttackRangeData`, `npcPriorityData`, `npcSkillData`, `npcAffectorData`, traps, `npcKnightmareSkillData`, `advData`. Field by field: [Battle start format](35-battle-start-format.md).
 - **Waves:** one wave each, 21 and 27 events. Types used: `ENEMY_AT_BASE_LOCATION`, `PLAY_ADV`, and six navigation types (serif window, focus arrow, mask, unit placement, one-on-one skill).
 - **The navigator's lines are text inside the wave events** (`SHOW_NAVIGATION_SERIF_WINDOW`, `parameters3`), with a voice cue (`parameters4`). For translation: battle navigation text is not in the story JSON.
 - **Enemy stats differ from `npcList`:** enemy 130602 has HP 1,800, attack 80, defense 20 in the prologue, but 6,988, 692 and 236 in `npcList`. Enemy 130101 is not in `npcList` at all. So `npcList` values cannot simply be copied into a battle; whether the server's `battle/start` uses them for normal quests stays open.

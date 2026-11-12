@@ -7,38 +7,38 @@
 # Game
 
 - [Game data](10-game-layout.md)
-- [Audio and video](12-audio-and-video.md)
-- [Game code](50-code-map.md)
-- [Battle system](51-battle-system.md)
-- [Story engine and scenes](52-story-and-presentation.md)
+- [Audio and video](11-audio-and-video.md)
+- [Game code](12-game-code.md)
+- [Battle system](13-battle-system.md)
+- [Story engine and scenes](14-story-engine.md)
 
 # Translation
 
-- [Translation](20-translation-plan.md)
+- [Translation plan](20-translation-plan.md)
 - [Story text](21-story-text.md)
 - [Menus and master data](22-menus-and-master-data.md)
-- [XUnity setup](24-xunity-setup.md)
-- [Text baked into images](25-text-in-images.md)
+- [Loading into the game](23-loading-into-the-game.md)
+- [Text baked into images](24-text-in-images.md)
 
 # Real server
 
-- [Offline server](40-offline-server.md)
-- [Boot sequence and transport](42-boot-sequence.md)
-- [Account models](43-account-models.md)
-- [Action responses](45-actions-and-battle.md)
-- [Web files and request log](46-web-files-and-fetch-log.md)
-- [Events, quests and battle data](47-events-and-quests.md)
-- [Battle start format](48-battle-start-format.md)
+- [Replacing the server](30-replacing-the-server.md)
+- [Boot sequence and transport](31-boot-sequence.md)
+- [Account models](32-account-models.md)
+- [Actions and state updates](33-actions.md)
+- [Events, quests and battle data](34-events-and-quests.md)
+- [Battle start format](35-battle-start-format.md)
+- [Web files and request log](36-web-files-and-requests.md)
 
 # Our server
 
-- [Design and status](60-server-overview.md)
-- [Tutorial flow](61-tutorial-flow.md)
+- [Design and status](40-our-server.md)
+- [Tutorial flow](41-tutorial-flow.md)
 
 # Tooling
 
-- [Tools](30-tools.md)
-- [Scripts](31-own-tool.md)
+- [Tools](50-tools.md)
+- [Our CLI and scripts](51-cli.md)
 - [Tooling reference (for Claude)](02-tooling-reference.md)
 
 # Project

@@ -1,6 +1,6 @@
-# Offline server: feasibility and API
+# Replacing the server: feasibility and API
 
-Updated 2026-11-12. Audience: you and Claude. Related: [Boot sequence and transport](42-boot-sequence.md), [Account models](43-account-models.md), [Action responses](45-actions-and-battle.md), [Our server: design](60-server-overview.md).
+Updated 2026-11-12. Audience: you and Claude. Related: [Boot sequence and transport](31-boot-sequence.md), [Account models](32-account-models.md), [Actions and state updates](33-actions.md), [Our server: design](40-our-server.md).
 
 **Question:** can a local server replace `app.lost-stories.net`, so the game runs offline? Answered from the code only. No request was sent for this analysis.
 
@@ -37,7 +37,7 @@ Verified in `ajaxControl.js`, `apiPathMapping.js`, `TopPage.js`:
 - **Identity travels in headers** on every request: `X-Viewer-Identity` and `X-Onetime-Token` (from the start arguments), `X-User-Identity` (the game's own `snsUserId`), plus app version and device headers. There is no login call. `/auth/login` is only for linking Apple or Google accounts.
 - **First start:** with no user, the title page plays the prologue and posts `user/create`. The server returns `user.snsUserId`, which Unity stores encrypted and the app sends from then on.
 - **Pages:** `GET /api/page/<Page>?value=<model ids>`. The response is a JSON object keyed by model id, plus `currentTime` and `resultCode`. The app stores the models and reuses them.
-- **Actions** (`POST`) return the changed model rows, which the app merges ([Action responses](45-actions-and-battle.md)).
+- **Actions** (`POST`) return the changed model rows, which the app merges ([Actions and state updates](33-actions.md)).
 - **Errors:** `resultCode: "error"` with `title` and `errorTxt` shows a popup. `"maintenance"` opens the maintenance screen. HTTP 429 or 5xx shows a congestion popup.
 - Logging endpoints (`/system/*`) need only an empty `200`.
 
@@ -46,13 +46,13 @@ Verified in `ajaxControl.js`, `apiPathMapping.js`, `TopPage.js`:
 `scripts/api_endpoints.py` over all 180 web modules (2026-11-09):
 
 - **211 endpoints**, 157 with a caller in the web code. Without one: 32 debug paths and 22 others. Largest groups: `guild` 23, `gameUser` 15, `challenge` 15, `knightmareFrame` 13, `card` 10, `arena` 10.
-- **72 models:** 27 master lists (same for everyone) and 45 per-account models ([Account models](43-account-models.md)).
+- **72 models:** 27 master lists (same for everyone) and 45 per-account models ([Account models](32-account-models.md)).
 - **66 page modules.** 1,169 of their 1,180 model requests can be answered from local data. The 11 others belong to event and guild screens never opened.
 - **Server time decides the content.** 40 web modules read the server's `currentTime`, which selects events, banners and schedules. Our server should report a **fixed date from the snapshot** so the cached data stays consistent.
 
 ## Events and quests
 
-Moved to [Events, quests and battle data](47-events-and-quests.md): what the server hands out for old and running events, the 4,902 local quest definitions, the maps of old events, and where battle data comes from.
+Moved to [Events, quests and battle data](34-events-and-quests.md): what the server hands out for old and running events, the 4,902 local quest definitions, the maps of old events, and where battle data comes from.
 
 ## Still open (needs a live test, your OK)
 

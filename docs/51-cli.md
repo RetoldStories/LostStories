@@ -1,6 +1,6 @@
 # Scripts and our own tool
 
-Updated 2026-11-10. Audience: you and Claude. Related: [Tools](30-tools.md), [Tooling reference](02-tooling-reference.md), [Our server: design](60-server-overview.md).
+Updated 2026-11-10. Audience: you and Claude. Related: [Tools](50-tools.md), [Tooling reference](02-tooling-reference.md), [Our server: design](40-our-server.md).
 
 ## Reusable scripts (`scripts/`)
 
@@ -59,4 +59,4 @@ Python. Run with `tools\unitypy\.venv\Scripts\python.exe -I` where UnityPy is ne
 
 ## Our server (`offline-server/`)
 
-A hatch and uv project with a `src` layout. Dependencies (installed with your OK): `cyclopts` 5.4.0 (command line), `loguru` 0.7.3 (logging), `pydantic` 2.14.3 (data models). Environment in `offline-server/.venv/` (ignored by git). Design, status and run command: [Our server: design](60-server-overview.md).
+A hatch and uv project with a `src` layout. Dependencies (installed with your OK): `cyclopts` 5.4.0 (command line), `loguru` 0.7.3 (logging), `pydantic` 2.14.3 (data models). Environment in `offline-server/.venv/` (ignored by git). Design, status and run command: [Our server: design](40-our-server.md).

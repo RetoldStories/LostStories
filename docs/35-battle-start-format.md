@@ -1,11 +1,11 @@
 # Battle start format and wave events
 
-Updated 2026-11-12. Audience: Claude and anyone writing battle data for our server. Related: [Events, quests and battle data](47-events-and-quests.md), [Battle system](51-battle-system.md), [Action responses](45-actions-and-battle.md).
+Updated 2026-11-12. Audience: Claude and anyone writing battle data for our server. Related: [Events, quests and battle data](34-events-and-quests.md), [Battle system](13-battle-system.md), [Actions and state updates](33-actions.md).
 
 ## In short
 
 - The answer to `battle/start` contains a `battle` object. The web app passes it to Unity unchanged; Unity parses it as `QuestBattleStartData` (`Zero.Battle`). Our server must produce exactly this JSON.
-- Two real examples ship with the game: `work/battlestart/prologue_01.json` and `prologue_02.json` ([how they were found](47-events-and-quests.md#battle-start-data-shipped-with-the-game-verified-2026-11-12)). Everything below is read from the decompiled code and checked against these two files.
+- Two real examples ship with the game: `work/battlestart/prologue_01.json` and `prologue_02.json` ([how they were found](34-events-and-quests.md#battle-start-data-shipped-with-the-game-verified-2026-11-12)). Everything below is read from the decompiled code and checked against these two files.
 - A battle is a list of **waves**, each a list of **wave events** with a time in milliseconds. 35 event types: enemy spawns (at a base or a map position, at once or after N defeats), story scenes, an enemy map skill, and 14 tutorial navigation types.
 - **Translation:** navigation lines are text inside wave events. Several lines in one field are separated by ASCII `,`, so a translated line must not contain `,` (use `、` or another character). `[HERO_NAME]` is replaced with the player's name, and gendered lines and voice cues are picked by the player's sex at run time.
 
@@ -17,7 +17,7 @@ Updated 2026-11-12. Audience: Claude and anyone writing battle data for our serv
 | `playerData` | The player's deck as battle units, skills, player missions |
 | `affiliationData` | List of `affiliationId` and `affiliationGroupId` |
 
-The server's `battle/start` answer wraps this as `battle`, next to `userQuestResultId` and state rows ([Action responses](45-actions-and-battle.md)).
+The server's `battle/start` answer wraps this as `battle`, next to `userQuestResultId` and state rows ([Actions and state updates](33-actions.md)).
 
 ## `questData`
 

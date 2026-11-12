@@ -1,6 +1,6 @@
 # Audio and video (CRIWARE)
 
-Updated 2026-11-12. Audience: you and Claude. Related: [Game data](10-game-layout.md), [Tools](30-tools.md).
+Updated 2026-11-12. Audience: you and Claude. Related: [Game data](10-game-layout.md), [Tools](50-tools.md).
 
 ## In short
 

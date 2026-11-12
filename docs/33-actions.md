@@ -1,6 +1,6 @@
-# Action responses and battle data
+# Actions and state updates
 
-Updated 2026-11-10. Audience: you and Claude. Related: [Offline server](40-offline-server.md), [Account models](43-account-models.md), [Battle system](51-battle-system.md).
+Updated 2026-11-10. Audience: you and Claude. Related: [Replacing the server](30-replacing-the-server.md), [Account models](32-account-models.md), [Battle system](13-battle-system.md).
 
 Read from the web app code and the C# data classes. The real server's rules (costs, rewards, drop rates, validation) cannot be seen.
 
@@ -72,7 +72,7 @@ Notes:
 
 ## Endpoints (verified paths, payloads and callers from the cached code)
 
-157 of the 211 endpoints have a caller in the web code. The ones without are 32 debug paths and 22 others (mostly `challenge` receive paths built at runtime, and loggers). The debug paths are out of scope ([Our server: design](60-server-overview.md)). Callable endpoints by group:
+157 of the 211 endpoints have a caller in the web code. The ones without are 32 debug paths and 22 others (mostly `challenge` receive paths built at runtime, and loggers). The debug paths are out of scope ([Our server: design](40-our-server.md)). Callable endpoints by group:
 
 | Group | Count | Endpoints |
 |---|---|---|
@@ -127,10 +127,9 @@ Payload fields and the response fields the cached code reads, per endpoint, are 
 | `POST gacha/draw` | `gachaScheduleId`, `gachaBeanKind`, `cardId` | drawn cards (`userCardList` rows), `userItemList`, `userGachaGroupList`, `userGachaPointList`. `GET gacha/result` shows the result page |
 | `POST gacha/exchange`, `gacha/selectCard`, `gacha/probability` | `gachaExchangeId`, `num`; `cardIds`, `displayCardId`, `gachaScheduleId`; `gachaScheduleId` | state rows; probability table |
 
-## Battle data (verified in C#)
+## Battle data
 
-- The app hands the battle to Unity with `PUSH_BATTLE`. Unity parses it as `QuestBattleStartData` (`affiliationData`, `questData`, `playerData`, `friendData`) or `ArenaBattleStartData`.
-- Unity answers twice: `BattleLoadedData` when the scene is ready, then the result (`QuestBattleResultData`: `result`, `isAchieveMission1` to `3`, `dropIdList`, `clearRank`, `defeatCount` and more).
+The web app hands the server's `battle` object to Unity with `PUSH_BATTLE`; Unity answers with `BattleLoadedData` and then the result (`QuestBattleResultData`: `result`, `isAchieveMission1` to `3`, `dropIdList`, `clearRank`, `defeatCount`, ...), which the app posts to `battle/end`. The start data is documented field by field in [Battle start format](35-battle-start-format.md).
 
 ## Gacha, shop and rewards (from the master lists)
 
