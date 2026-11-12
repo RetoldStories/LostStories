@@ -26,13 +26,13 @@ Updated 2026-11-12. Audience: you and Claude. Related: [Audio and video](11-audi
 - Format `UnityFS` v7, built with Unity 2019.4.31f1 (the player is newer, which is normal). UnityPy reads them with no key.
 - Three catalogs map asset names to bundles: `catalog.json` (40,606 bundles: Live2D, sprites, backgrounds, KMF, effects, data), `Json_catalog.json` (11,404 bundles: story and voice JSON) and `Binary_catalog.json` (15,575 bundles: images stored as raw bytes).
 - Bundle names in the catalog start with `{Zero.Config.Environment.URL}`, which the game expands to `https://app.lost-stories.net/ab/release/latest/StandaloneWindows64`.
-- `scripts/catalog_index.py` maps every catalog bundle to its cache file: `work/index/bundles.tsv`.
+- `cgls game catalog-index` maps every catalog bundle to its cache file: `work/index/bundles.tsv`.
 
 ## Game updates
 
 ### 2026-11-12: content update only (verified against the backup)
 
-Compared every file in the three locations with the 2026-11-06 backup (size, then CRC32) using `scripts/compare_backup.py`. Full list: `work/update-2026-11-12/diff-vs-backup.tsv`.
+Compared every file in the three locations with the 2026-11-06 backup (size, then CRC32) using `cgls backup compare`. Full list: `work/update-2026-11-12/diff-vs-backup.tsv`.
 
 - **The program did not change.** `D:\Games\codegeass` is byte-identical apart from `debug.log`, so `Assembly-CSharp.dll` and the decompiled code in `work/src` are still current.
 - **11 bundles were replaced** by new versions under the same names (about 0.5 MB in total). The old versions are still in the cache.

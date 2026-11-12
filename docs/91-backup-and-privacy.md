@@ -17,8 +17,8 @@ The backup covers **all three game locations**: the installed game and all downl
 
 **After a game update** (close the game first, no locked files allowed):
 
-1. `7z l -slt -sccUTF-8 <full backup> > listing.txt`, then `scripts/compare_backup.py listing.txt <diff.tsv>`. Compares by size and CRC32 against the full backup, about 5 minutes.
-2. Copy the list to `backup/codegeass-update-<date>.tsv`, then `scripts/backup_supplement.py <that tsv> backup/codegeass-update-<date>.7z`. Packs the added and changed files plus the list, without copying them first, and tests the archive.
+1. `7z l -slt -sccUTF-8 <full backup> > listing.txt`, then `cgls backup compare listing.txt <diff.tsv>`. Compares by size and CRC32 against the full backup, about 5 minutes.
+2. Copy the list to `backup/codegeass-update-<date>.tsv`, then `cgls backup supplement <that tsv> backup/codegeass-update-<date>.7z`. Packs the added and changed files plus the list, without copying them first, and tests the archive.
 3. Add the new archive to `backup/README.txt` and this page.
 
 Each supplement is relative to the full backup, so it also holds the files of earlier supplements. Only the newest one is needed for a restore. If supplements grow large, make a new full backup.

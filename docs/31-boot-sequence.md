@@ -45,7 +45,7 @@ Query strings are cache busters and can be ignored (*inferred*).
 | Need | Source |
 |---|---|
 | Hash files and catalogs | `LocalLow\dmm\ロススト\com.unity.addressables` (saved 2026-10-27). If the hashes match, nothing is downloaded |
-| `filelist.json` | Rebuilt from the `.info` files: `work/offline/filelist.json` (`scripts/filelist_from_info.py`, 4,387 records, 7.46 GB, all files present with the right size) |
+| `filelist.json` | Rebuilt from the `.info` files: `work/offline/filelist.json` (`cgls game filelist`, 4,387 records, 7.46 GB, all files present with the right size) |
 | Bundles | Not needed: the game loads a bundle straight from the cache when the file exists and is large enough. 67,584 of 67,585 catalog bundles pass this check. The exception is `advfontmaterialdata.bundle` ([Game data](10-game-layout.md)) |
 | Web app | `work/webapp/app/web`, `work/fetched/web`, `work/cache-web/web` |
 

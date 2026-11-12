@@ -30,7 +30,7 @@ Read from `work/src` (`Zero.Battle*`, `Zero.Unit*`). Nothing was run. Verified f
 
 ## Skills (affectors)
 
-Mapped by script (`scripts/affector_table.py`, `scripts/affector_positions.py`), output `work/offline/affector_codes.tsv` and `affector_codes_positions.tsv`. **Heuristic.**
+Mapped by script (`cgls code affectors`, `cgls code affectors`), output `work/offline/affector_codes.tsv` and `affector_codes_positions.tsv`. **Heuristic.**
 
 | Family | Codes | Examples |
 |---|---|---|

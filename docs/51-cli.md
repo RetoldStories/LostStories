@@ -1,62 +1,78 @@
-# Scripts and our own tool
+# Our CLI and scripts
 
-Updated 2026-11-10. Audience: you and Claude. Related: [Tools](50-tools.md), [Tooling reference](02-tooling-reference.md), [Our server: design](40-our-server.md).
+Updated 2026-11-13. Audience: you and Claude. Related: [Tools](50-tools.md), [Tooling reference](02-tooling-reference.md), [Our server](40-our-server.md).
 
-## Reusable scripts (`scripts/`)
+## In short
 
-Python. Run with `tools\unitypy\.venv\Scripts\python.exe -I` where UnityPy is needed, otherwise `python -I`. They only read game files and write to `work/`. Arguments and outputs per script: [Tooling reference](02-tooling-reference.md).
+- **All our analysis tools are one command, `cgls`**, from the project `cgls-tools/` (since 2026-11-13). It replaces the loose scripts in `scripts/`, which are removed (they stay in git history).
+- A hatch and uv project with a `src` layout and a fixed version in `pyproject.toml` (0.1.0). Command line with **Cyclopts**.
+- Every command only reads the game folders. Outputs go to `work/` (defaults) or `backup/`.
+- Our server is a separate project, `offline-server/`.
 
-### Data and bundles
+## Setup and use
 
-| Script | Purpose |
+| Step | Command (from `<repo>`) |
 |---|---|
-| `catalog_index.py` | Maps all catalog bundles to cache files |
-| `compare_backup.py` | Compares the three game folders with the backup archive by size and CRC32, lists added, removed and changed files (2026-11-12) |
-| `textasset_extract.py` | Writes every TextAsset of given bundles to a folder, used for the prologue battle start files (2026-11-12) |
-| `quest_definitions.py` | Collects the quest objects the server embedded in cached page answers into `work/offline/quests/` (game data only, no account fields) (2026-11-12) |
-| `event_tables.py` | Maps expedition quest ids to story events and lists each event's map group (2026-11-12) |
-| `backup_supplement.py` | Packs the added and changed files from that list into a supplement archive that unpacks over the full backup (2026-11-12) |
-| `catalog_resolve.py` | Decodes the catalog entry and bucket tables (asset to bundle dependency). Found that `Prefabs/Common/CRIWARE` has no bundle |
-| `extract_json_bundles.py` | Copies JSON bundles to `work/` and extracts them. Needs UnityPy |
-| `export_story_text.py` | Exports Japanese strings to a table with statistics |
-| `filelist_from_info.py` | Rebuilds `filelist.json` from the local `raw_data/**/*.info` files (read-only), for the offline server boot. Output `work/offline/filelist.json` (2026-11-08) |
-| `read_cri_prefab.py` | Reads the raw bytes of the `CRIWARE` prefab and prints strings (finds the HCA key). Needs UnityPy |
+| Create or update the environment | `cd cgls-tools` then `uv sync` (creates `cgls-tools\.venv`, ignored by git; `uv.lock` is tracked) |
+| Run | `cgls-tools\.venv\Scripts\cgls.exe <group> <command>`, or `uv run --project cgls-tools cgls ...` |
+| Help | `cgls --help`, `cgls <group> --help` |
+| Version | `cgls --version`; raise `version` in `cgls-tools/pyproject.toml` for a release |
 
-### Web app
+Run it from the project root: relative defaults such as `work/offline` are resolved there, or against `CGLS_ROOT` if that is set. The game locations are fixed in `cgls/paths.py`.
 
-| Script | Purpose |
+Dependencies: `cyclopts` 5.4, `UnityPy` 1.25.4, `Pillow` 13, `brotli` 1.2 (the versions already in use before, nothing new).
+
+## Commands
+
+| Command | What it does | Default output |
+|---|---|---|
+| **game** | | |
+| `cgls game catalog-index` | Maps every catalog bundle to its cache file | `work/index/bundles.tsv` |
+| `cgls game extract-json [--filter]` | Copies the JSON bundles and extracts story and voice JSON | `work/story/json` |
+| `cgls game textassets OUT BUNDLE...` | Writes every TextAsset of the given bundles (for example the prologue battle files) | `OUT/<name>.json` |
+| `cgls game filelist` | Rebuilds the game's file list from the `.info` files in `raw_data` | `work/offline/filelist.json` |
+| **backup** | | |
+| `cgls backup compare LISTING OUT` | Compares the three game folders with a `7z l -slt` listing of the full backup (size, CRC32) | `OUT` |
+| `cgls backup supplement DIFF OUT` | Packs added and changed files into a supplement archive, tests it (needs 7z, game closed) | `OUT` |
+| **story** | | |
+| `cgls story export` | Every story line with speaker and place | `work/story/lines.tsv` |
+| `cgls story fields` | Story command types and their fields | `work/offline/story_command_fields.tsv` |
+| `cgls story timeline` | Timeline tracks and caption lines in the prefab bundles | `work/offline/timeline_*.tsv` |
+| `cgls story caption-match` | Which caption lines also appear in the story JSON | `work/offline/caption_story_match.tsv` |
+| **web** | | |
+| `cgls web extract` | Web app and game data lists from the live web cache (copied first). **Private output** | `work/webapp` |
+| `cgls web files CACHE OUT LABEL` | Every `/web/` file from a copy of a Chromium cache | `OUT/web` |
+| `cgls web endpoints JS` | Endpoints, page models and native commands from a merged JS folder | `work/offline/*.tsv` |
+| `cgls web image-sheets [GROUP...]` | Contact sheets of the web images (groups `jp`, `text`, `ttl`, `banner`, `number`, `btn`, `icon`, `bg`, `none`) | `work/image-review` |
+| **quests** | | |
+| `cgls quests definitions` | Quest objects from cached server answers, no account fields | `work/offline/quests/` |
+| `cgls quests events` | Expedition quest ids to story events, event map groups | `work/offline/expedition_events.tsv`, `event_map_groups.tsv` |
+| **code** | | |
+| `cgls code affectors` | Affector code table and parameter positions | `work/offline/affector_*.tsv` |
+| `cgls code battle-ui` | Battle UI and Timeline classes | `work/offline/battle_ui_classes.tsv` |
+| `cgls code strings` | Japanese string literals a player may see | `work/offline/code_japanese_strings.tsv` |
+| **media** | | |
+| `cgls media voice SOUND` | Voice banks to FLAC, resumable (needs vgmstream in `tools/` and ffmpeg) | `work/voice` |
+| `cgls media textures OUT SPEC...` | Texture list and contact sheets per bundle group | `OUT` |
+
+## Checked on 2026-11-13
+
+Every command was run into a scratch folder and compared with the output of the old script, except three that write private data, need minutes of decoding or change `backup/`.
+
+| Result | Commands |
 |---|---|
-| `webcache_extract.py` | Extracts the web app and game data lists from the web cache, dropping account data |
-| `webcache_files.py` | Extracts every cached `/web/` file (images and all other types) from a copy of the cache into `work/cache-web/web/`, with a manifest. Never writes `/api/` bodies or query strings (2026-11-09) |
-| `api_endpoints.py` | Static analysis of the minified web app: endpoint table, page model lists, web module coverage, native (Unity) commands per module. Writes `work/offline/*.tsv` (2026-11-08, re-run 2026-11-09 over all 180 modules). Takes one JS folder, so merge `work/webapp/app/web/js` and `work/fetched/web/js` into a temporary folder first |
-| `image_sheets.py` | Builds labelled contact sheets of the web images, grouped by file name keywords, for counting text in images by eye (2026-11-09). No text recognition |
+| Byte-identical output | `game catalog-index`, `game textassets`, `story export`, `story fields`, `story timeline`, `story caption-match`, `quests definitions`, `quests events`, `code affectors`, `code battle-ui`, `code strings`, `web endpoints` (5 of 6 tables) |
+| Differs only because the data changed | `game filelist` (the new movie of the 2026-11-12 update), `web endpoints` `web_modules.tsv` (`ArenaDeck.js` fetched after the old run) |
+| Ran without error | `web files`, `web image-sheets`, `media textures`, the listing parser of `backup compare` |
+| Not run, only imported | `web extract`, `media voice`, `backup supplement` |
 
-### Game code
+Dropped: `catalog_resolve.py`, `read_cri_prefab.py`, `wav_check.py` (one-off checks with fixed test paths, in git history).
 
-| Script | Purpose |
-|---|---|
-| `story_command_fields.py` | Lists the JSON fields of every story command found in the extracted story JSON, with types, counts and how often a string holds Japanese. Names and counts only (2026-11-09) |
-| `affector_table.py` | Builds a table of the 281 battle affector codes (factory, creator class, behaviour, named parameters) from the decompiled factories. Heuristic (2026-11-09) |
-| `affector_positions.py` | Finds the parameter positions (enum order, reads, keys) of every affector class and writes a per-class and a per-code table. Static, heuristic |
-| `battle_ui_inventory.py` | Lists the battle UI and Timeline classes with base class, size and Japanese literals |
-| `code_japanese_strings.py` | Lists the Japanese string literals in the decompiled code, split into log messages and possibly visible ones |
+## Later
 
-### Bundles, text and media
-
-| Script | Purpose |
-|---|---|
-| `timeline_survey.py` | Counts Timeline tracks and clips in the prefab bundles of the game cache and extracts the caption clip text. Since 2026-11-10 the caption table has the columns `bundle`, `speaker`, `caption_text`, `cue_sheet`. Needs UnityPy |
-| `caption_story_match.py` | Checks whether the Timeline caption lines also exist in the story text (exact or substring after normalising). Output `work/offline/caption_story_match.tsv` (2026-11-10) |
-| `bundle_textures.py` | Texture inventory and contact sheets for bundle groups of the game cache and for the game folder's `.assets` and `level*` files, read-only, for counting baked-in text by eye (2026-11-10). Needs UnityPy |
-| `voice_batch.py` | Batch-decodes the CRI voice banks to FLAC (copies each bank to `<out>/_tmp`, decodes with vgmstream using the ACB cue names, converts to FLAC with ffmpeg, removes the copy). Resumable, writes a manifest and a speech-or-noise check (2026-11-10). Needs vgmstream and ffmpeg |
-| `wav_check.py` | Speech-or-noise check for a decoded WAV (lag-1 autocorrelation). Needs `work\audio-test\{withkey,nokey}.wav` |
-
-## Our own tool (planned, on hold)
-
-- **Goal (your request, 2026-11-05):** one tool for the repeated tasks instead of loose scripts.
-- **Python** (your decision, 2026-11-06), a CLI first and later a TUI with **Textual** (not installed, needs your OK).
-- The first command was meant to be a glossary from the official English names in the master data. It is on hold with the translation.
+- **Textual TUI** on top of the CLI (your decision 2026-11-06, not installed, needs your OK).
+- **Translation commands** (export for the translator, import, glossary from the master data) belong here when translation work starts.
 
 ## Our server (`offline-server/`)
 
-A hatch and uv project with a `src` layout. Dependencies (installed with your OK): `cyclopts` 5.4.0 (command line), `loguru` 0.7.3 (logging), `pydantic` 2.14.3 (data models). Environment in `offline-server/.venv/` (ignored by git). Design, status and run command: [Our server: design](40-our-server.md).
+A separate hatch and uv project with a `src` layout. Dependencies (installed with your OK): `cyclopts` 5.4.0, `loguru` 0.7.3, `pydantic` 2.14.3. Environment in `offline-server/.venv/`. Design, status and run command: [Design and status](40-our-server.md).

@@ -27,13 +27,13 @@ Updated 2026-11-10. Audience: you and Claude. Related: [Story text](21-story-tex
 
 ## Caption lines (checked 2026-11-10)
 
-- `scripts/timeline_survey.py` extracts them to `work/offline/timeline_captions.tsv` (speaker, text, voice cue sheet).
-- `scripts/caption_story_match.py` compared them with all story lines: only short exclamations and stock phrases (`イエス、ユアマジェスティ！`) match, and those match other stories. So they need their own translation.
+- `cgls story timeline` extracts them to `work/offline/timeline_captions.tsv` (speaker, text, voice cue sheet).
+- `cgls story caption-match` compared them with all story lines: only short exclamations and stock phrases (`イエス、ユアマジェスティ！`) match, and those match other stories. So they need their own translation.
 - The 105 caption movie bundles without captions hold no text.
 
 ## Strings in the code
 
-`scripts/code_japanese_strings.py` found 429 Japanese literals in `work/src`. Many are logs, debug options or editor labels. The visible ones:
+`cgls code strings` found 429 Japanese literals in `work/src`. Many are logs, debug options or editor labels. The visible ones:
 
 | Where | Strings | Examples |
 |---|---|---|

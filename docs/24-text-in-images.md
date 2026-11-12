@@ -15,7 +15,7 @@ About 410 more web images carry only Latin text or digits (`BATTLE CLEAR`, `1st`
 
 ## Web images
 
-Method: `scripts/image_sheets.py` grouped the images by file name, and 510 of them were viewed (sheets in `work/image-review/`, private).
+Method: `cgls web image-sheets` grouped the images by file name, and 510 of them were viewed (sheets in `work/image-review/`, private).
 
 | Group | Images | Japanese text (estimate) |
 |---|---|---|
@@ -33,7 +33,7 @@ Method: `scripts/image_sheets.py` grouped the images by file name, and 510 of th
 
 ## Unity textures (2026-11-10)
 
-Method: `scripts/bundle_textures.py` drew sheets of the textures in the bundle cache and the game folder, plus a list of all 4,500 sprite names in the UI groups. Output in `work/bundle-textures/`.
+Method: `cgls media textures` drew sheets of the textures in the bundle cache and the game folder, plus a list of all 4,500 sprite names in the UI groups. Output in `work/bundle-textures/`.
 
 | Group | Size | Japanese text |
 |---|---|---|

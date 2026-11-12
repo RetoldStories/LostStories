@@ -4,7 +4,7 @@ Updated 2026-11-12. Audience: you and Claude. Related: [Translation plan](20-tra
 
 ## Volume
 
-Measured from all 11,404 story JSON bundles. Table: `work/story/lines.tsv` (`scripts/export_story_text.py`).
+Measured from all 11,404 story JSON bundles. Table: `work/story/lines.tsv` (`cgls story export`).
 
 | Measure | Count |
 |---|---|
