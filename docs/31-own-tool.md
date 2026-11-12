@@ -12,6 +12,8 @@ Python. Run with `tools\unitypy\.venv\Scripts\python.exe -I` where UnityPy is ne
 |---|---|
 | `catalog_index.py` | Maps all catalog bundles to cache files |
 | `compare_backup.py` | Compares the three game folders with the backup archive by size and CRC32, lists added, removed and changed files (2026-11-12) |
+| `quest_definitions.py` | Collects the quest objects the server embedded in cached page answers into `work/offline/quests/` (game data only, no account fields) (2026-11-12) |
+| `event_tables.py` | Maps expedition quest ids to story events and lists each event's map group (2026-11-12) |
 | `backup_supplement.py` | Packs the added and changed files from that list into a supplement archive that unpacks over the full backup (2026-11-12) |
 | `catalog_resolve.py` | Decodes the catalog entry and bucket tables (asset to bundle dependency). Found that `Prefabs/Common/CRIWARE` has no bundle |
 | `extract_json_bundles.py` | Copies JSON bundles to `work/` and extracts them. Needs UnityPy |
