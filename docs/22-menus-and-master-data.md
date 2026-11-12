@@ -1,12 +1,12 @@
 # Menus and master data (web app)
 
-Updated 2026-11-10. Audience: you and Claude. Related: [Translation](20-translation-plan.md), [Offline server](40-offline-server.md), [Backup and private data](91-backup-and-privacy.md). **`work/webapp/` is private.**
+Updated 2026-11-10. Audience: you and Claude. Related: [Translation plan](20-translation-plan.md), [Replacing the server](30-replacing-the-server.md), [Backup and private data](91-backup-and-privacy.md). **`work/webapp/` is private.**
 
 ## In short
 
 - **The menus are a web app.** Unity shows `https://app.lost-stories.net/web/index.html` in an embedded Chromium (Vuplex). The app uses Backbone, Underscore, jQuery and RequireJS.
 - **Master data** (cards, characters, KMF, items, enemies, shops) **is not on disk.** The server sends it inside page responses (`/api/page/<Page>`), mixed with the player's own data.
-- The local copy comes from the web cache: `work/webapp/master/` (`scripts/webcache_extract.py`, which drops account lists). The complete web app code is local too ([Web files and fetch log](46-web-files-and-fetch-log.md)).
+- The local copy comes from the web cache: `work/webapp/master/` (`scripts/webcache_extract.py`, which drops account lists). The complete web app code is local too ([Web files and fetch log](36-web-files-and-requests.md)).
 
 ## Data flow
 

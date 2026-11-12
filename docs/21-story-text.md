@@ -1,6 +1,6 @@
 # Story text
 
-Updated 2026-11-12. Audience: you and Claude. Related: [Translation](20-translation-plan.md), [Story engine and scenes](52-story-and-presentation.md).
+Updated 2026-11-12. Audience: you and Claude. Related: [Translation plan](20-translation-plan.md), [Story engine and scenes](14-story-engine.md).
 
 ## Volume
 
@@ -60,7 +60,7 @@ Swap the text **in the JSON before the game parses it** (hook candidates: `GameE
 
 `StoryEvent_1370_01_1_0` (event 1740, episode 1) is a 303-byte header listing the command files, plus `StoryEvent_1370_01_1_0_command.json` (44 KB, 7 groups, 563 commands, 81 of them `serif`). Translatable fields: `serif.text`, `serif.speaker.text`, `place.jp`. Each `serif` has an `id` (20, 30, 50, ...) that, together with the story id, is a stable key for the translation file.
 
-Story episodes are started by id from the quest data (`startStoryNo`, for example `StoryEvent_1370_01_1_0`). All 935 ids that local quests name exist in the story bundles ([Events, quests and battle data](47-events-and-quests.md)).
+Story episodes are started by id from the quest data (`startStoryNo`, for example `StoryEvent_1370_01_1_0`). All 935 ids that local quests name exist in the story bundles ([Events, quests and battle data](34-events-and-quests.md)).
 
 Rules from the format:
 

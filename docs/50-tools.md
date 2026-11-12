@@ -1,6 +1,6 @@
 # Tools
 
-Updated 2026-11-10. Audience: you. Related: [Scripts](31-own-tool.md), [Tooling reference](02-tooling-reference.md).
+Updated 2026-11-10. Audience: you. Related: [Our CLI and scripts](51-cli.md), [Tooling reference](02-tooling-reference.md).
 
 Installing anything new needs your OK (`AGENTS.md`). Tools go under `<repo>\tools\`, never into the game folder (except BepInEx, if you approve it).
 
@@ -16,7 +16,7 @@ Installing anything new needs your OK (`AGENTS.md`). Tools go under `<repo>\tool
 | WannaCRI | 0.3.3 in `tools\wannacri\.venv` (<https://github.com/donmai-me/WannaCRI>) | Unmasking `.usm` video |
 | ffmpeg, ffprobe | scoop | Converting audio and video |
 | ripgrep, 7-Zip, Git, mdBook | | Search, archives, version control, these docs |
-| hatch, cyclopts, loguru, pydantic | in `offline-server/.venv` | Our server ([Our server: design](60-server-overview.md)) |
+| hatch, cyclopts, loguru, pydantic | in `offline-server/.venv` | Our server ([Our server: design](40-our-server.md)) |
 | Java | 1.8 (too old for Ghidra) | |
 
 ## Chosen, not installed yet
@@ -29,7 +29,7 @@ Installing anything new needs your OK (`AGENTS.md`). Tools go under `<repo>\tool
 
 | Tool | For | Note |
 |---|---|---|
-| BepInEx 5, XUnity.AutoTranslator | Loading translations into the game | Changes the game folder. See [XUnity setup](24-xunity-setup.md) |
+| BepInEx 5, XUnity.AutoTranslator | Loading translations into the game | Changes the game folder. See [Loading into the game](23-loading-into-the-game.md) |
 | UnityExplorer | Inspecting the running game | BepInEx plugin |
 | dnSpyEx | Editing and debugging the game DLL | |
 | AssetRipper, AssetStudio, UABEA | Browsing, exporting and editing assets | UnityPy covers our needs so far |

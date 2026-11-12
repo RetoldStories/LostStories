@@ -1,6 +1,6 @@
 # Boot sequence and transport
 
-Updated 2026-11-10. Audience: you and Claude. Related: [Offline server](40-offline-server.md), [Game data](10-game-layout.md), [Story engine and scenes](52-story-and-presentation.md).
+Updated 2026-11-10. Audience: you and Claude. Related: [Replacing the server](30-replacing-the-server.md), [Game data](10-game-layout.md), [Story engine and scenes](14-story-engine.md).
 
 Read from the decompiled code and the files on this PC. The game was not started and no request was sent.
 
@@ -53,14 +53,14 @@ The served catalogs must match the saved ones exactly, or the cache names no lon
 
 ## Native commands
 
-The web app sends `zero://<COMMAND>?commandParam=<json>`, and Unity answers by running JavaScript in the page. 224 handlers exist. Groups: `Scene` 51 (open native screens, see [Story engine and scenes](52-story-and-presentation.md)), backgrounds 20, data 16, Live2D 16, KMF 16, display 15, sound 14, downloads 6, purchases 6, and smaller groups.
+The web app sends `zero://<COMMAND>?commandParam=<json>`, and Unity answers by running JavaScript in the page. 224 handlers exist. Groups: `Scene` 51 (open native screens, see [Story engine and scenes](14-story-engine.md)), backgrounds 20, data 16, Live2D 16, KMF 16, display 15, sound 14, downloads 6, purchases 6, and smaller groups.
 
 Commands that matter for the first start:
 
 | Command | Offline |
 |---|---|
 | `GET_APP_VERSION`, `GET_DEVICE_INFO`, `GET_PLAYER_INFO`, `GET_SYSTEM_CONFIG` | Local |
-| `GET_DMM_INFO` | Returns the launcher arguments ([Offline server](40-offline-server.md)) |
+| `GET_DMM_INFO` | Returns the launcher arguments ([Replacing the server](30-replacing-the-server.md)) |
 | `GET_SNS_USER_ID`, `SAVE_SNS_USER_ID` | Local file, encrypted |
 | `DOWNLOAD_ASSET_BY_CATEGORY` and the check commands | Compare against `filelist.json`. The title page checks `default` and `voice` |
 | Purchase commands | Cannot work offline |
