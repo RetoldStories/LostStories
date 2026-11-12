@@ -71,7 +71,7 @@ Before the 2026-11-12 update, the game folder, the bundle cache and `raw_data` m
 |---|---|---|---|
 | `advfontmaterialdata.bundle` (story speaker text font material) | 1 | The only catalog bundle not in the cache | Fetched 2026-11-09 to `work/fetched/bundle-test/`. Built with an older Unity, and its MD5 does not match the catalog hash, so whether the game accepts it is untested |
 | Master lists for event and guild screens never opened (`guildRequestItemList`, five raid and multi-front lists) and `cardExpList` | 7 | Those screens on our server | Only the server sends them. Needs a capture or a live test |
-| Announcement images | 196 | Old announcement popups | 5 of 201 fetched 2026-11-10. The rest needs your OK |
+| Announcement images | 0 | Old announcement popups | All fetched (2026-11-10 and 2026-11-12) |
 | Page responses of screens never opened (events, guild search, tutorial) | about 20 | Real response shapes for our server | Only by playing those screens or a capture (private) |
 
 **Not missing:** 38 `.png` references sit in unused stylesheets, 21 images do not exist on the server (HTTP 403), and the 79 debug and test web files are out of scope by your decision (2026-11-09).
