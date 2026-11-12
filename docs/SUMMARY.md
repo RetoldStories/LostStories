@@ -27,6 +27,7 @@
 - [Account models](43-account-models.md)
 - [Action responses](45-actions-and-battle.md)
 - [Web files and request log](46-web-files-and-fetch-log.md)
+- [Events, quests and battle data](47-events-and-quests.md)
 
 # Our server
 
