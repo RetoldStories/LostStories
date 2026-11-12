@@ -8,7 +8,7 @@ Updated 2026-11-10. Audience: you and Claude. Related: [Story text](21-story-tex
 
 - **A human translator** writes the translation. No machine translation, no online service, no AI model.
 - **Everything stays offline and local**, and the text is loaded into the game.
-- This needs a loader in the game folder (for example BepInEx with a plugin), which needs your OK before anything is installed.
+- **Loader: BepInEx with a plugin of our own (decided 2026-11-12).** The plugin swaps the story JSON in memory; game files stay original. Installing BepInEx needs your OK. Replacing the JSON in the cached bundles was considered and rejected ([Story text](21-story-text.md#two-routes-into-the-game-2026-11-12)).
 - The tooling serves the translator: export the source text, import the translation, load it in the game. Formats are not decided.
 - The English (global) version and its datamine are **not used** as a source (your decision, 2026-11-09). At most they serve as a visual reference for redrawn images.
 
@@ -54,4 +54,4 @@ The two TextMeshPro fonts (`FOT-UDKakugoC80Pro-M SDF` for story text, `FOT-Tsuku
 2. Do the JSON and web view hooks work?
 3. Would the server or DMM react to a modded client?
 4. Do translated lines fit?
-5. Is there text burned into the videos?
+5. Is there text burned into the videos? (Low priority: needs the videos decoded, which is otherwise not needed.)

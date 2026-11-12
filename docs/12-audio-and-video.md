@@ -1,9 +1,10 @@
 # Audio and video (CRIWARE)
 
-Updated 2026-11-10. Audience: you and Claude. Related: [Game data](10-game-layout.md), [Tools](30-tools.md).
+Updated 2026-11-12. Audience: you and Claude. Related: [Game data](10-game-layout.md), [Tools](30-tools.md).
 
 ## In short
 
+- **Decoding is not needed for our server or the translation** (decided 2026-11-12, no redubbing). The game decrypts the original files itself. Decoding is a low-priority translation aid only: checking videos for burned-in text, voice context for the translator.
 - **The key is `9182735170`.** It decodes voices, BGM, sound effects and the masked `.usm` videos.
 - **All voices are decoded** to FLAC in `work/voice/` (81,898 files, 18 GB, 2026-11-10). BGM and sound effects are not.
 - **All 307 videos decode** with WannaCRI and ffmpeg (tested 2026-11-06, no MP4 set kept).
