@@ -46,3 +46,4 @@ Old page numbers map to the new ones as follows: 01 and 05 became 10 to 12, 03 a
 | 2026-11-12 | Remaining 198 announcement images fetched with your OK, all 200 | [Web files and request log](46-web-files-and-fetch-log.md) |
 | 2026-11-12 | Decided: story and event translation through a BepInEx plugin of our own, not by replacing bundles | [Story text](21-story-text.md#two-routes-into-the-game-2026-11-12) |
 | 2026-11-12 | Decided: no redubbing, so decoding audio and video is only a low-priority translation option | [Progress](00-progress.md) |
+| 2026-11-12 | mitmproxy chosen as the capture tool (not installed) | [Tools](30-tools.md) |

@@ -19,13 +19,18 @@ Installing anything new needs your OK (`AGENTS.md`). Tools go under `<repo>\tool
 | hatch, cyclopts, loguru, pydantic | in `offline-server/.venv` | Our server ([Our server: design](60-server-overview.md)) |
 | Java | 1.8 (too old for Ghidra) | |
 
+## Chosen, not installed yet
+
+| Tool | For | Note |
+|---|---|---|
+| **mitmproxy** (chosen 2026-11-12, **not installed**) | Capturing the game's traffic | Open source (MIT), Python, <https://mitmproxy.org>, source <https://github.com/mitmproxy/mitmproxy>. Local capture mode (`--mode local:<process>`) catches one program without changing the system proxy. The API calls come from the web view processes (`Vuplex WebView.vuplex`), not from `ロススト.exe`, so capture those. `--allow-hosts app.lost-stories.net` leaves DMM traffic untouched. Needs its CA in the Windows user store (Chromium and `UnityWebRequest` trust it). Contacts the live server and records account data (**private**): needs your OK. Alternatives: HTTP Toolkit (open source, GUI), Fiddler Classic (closed source) |
+
 ## Candidates (not installed)
 
 | Tool | For | Note |
 |---|---|---|
 | BepInEx 5, XUnity.AutoTranslator | Loading translations into the game | Changes the game folder. See [XUnity setup](24-xunity-setup.md) |
 | UnityExplorer | Inspecting the running game | BepInEx plugin |
-| mitmproxy or Fiddler | Capturing the game's traffic | Contacts the live server, needs your OK |
 | dnSpyEx | Editing and debugging the game DLL | |
 | AssetRipper, AssetStudio, UABEA | Browsing, exporting and editing assets | UnityPy covers our needs so far |
 | JDK 21 and Ghidra | Native DLLs | Only if a native question comes up |
