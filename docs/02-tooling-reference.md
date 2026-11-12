@@ -1,6 +1,6 @@
 # TOOLING REFERENCE (for Claude, not for humans)
 
-Paths, commands and facts. Updated 2026-11-10. Details live in the linked pages; do not duplicate them here.
+Paths, commands and facts. Updated 2026-11-12. Details live in the linked pages; do not duplicate them here.
 
 ## Rules (see `AGENTS.md`)
 
@@ -44,6 +44,8 @@ Paths, commands and facts. Updated 2026-11-10. Details live in the linked pages;
 | Script | Usage | Output |
 |---|---|---|
 | `catalog_index.py <out.tsv>` | UnityPy venv | `work\index\bundles.tsv`. Cache file = `<m_BundleName>_<m_Hash>` from `m_ExtraDataString` |
+| `compare_backup.py <7z -slt listing> <out.tsv>` | system Python `-I -X utf8`, about 5 min | `work\update-2026-11-12\diff-vs-backup.tsv`. Locked files show as `unreadable` |
+| `backup_supplement.py <diff.tsv> <out.7z>` | system Python `-I -X utf8`, 7z on PATH, game closed | Supplement archive in `backup\`, tested. Refuses locked rows and existing archives |
 | `extract_json_bundles.py <tsv> <workdir> [filter]` | UnityPy venv | `work\story\bundles`, `work\story\json` |
 | `export_story_text.py <json dir> <out.tsv>` | `-I` | `work\story\lines.tsv` (216,033 rows) |
 | `filelist_from_info.py <raw_data> <out>` | `-I` | `work\offline\filelist.json` |
