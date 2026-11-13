@@ -24,6 +24,38 @@ Updated 2026-11-12. Audience: you and Claude. Related: [Boot sequence and transp
 | the SDK host | Hourly login check | Not needed. Its callbacks are empty, so a failure changes nothing |
 | `submit.backtrace.io`, AWS | Crash reports, push notifications | Not needed. Nothing at boot waits for them |
 
+## Redirect without the hosts file (BepInEx)
+
+Added 2026-11-13. Read from the code, **untested in the game**.
+
+**A BepInEx plugin can send all game traffic to our server, so no hosts entry and no certificate are needed.** The same plugin can also remove the start argument check ([below](#start-arguments)).
+
+| Fact | Verified | Where |
+|---|---|---|
+| The game runs on Mono (`ロススト_Data/Managed`, no `GameAssembly.dll`), so Harmony patches work on the C# code | Yes | game folder |
+| The host is defined in one place: `GetServerConnectionData` returns `Domain` and `CDNDomain` = `app.lost-stories.net`. `Scheme` is a fixed `"https://"` | Yes | `Zero.Config/Environment.cs` |
+| Bundle and catalog URLs are built from `Environment.URL` (`Scheme + CDNDomain + "/ab/..."`). The three cached catalogs only contain the placeholder `{Zero.Config.Environment.URL}`, not the host | Yes | `Environment.cs`, `com.unity.addressables/*.json` |
+| The web app is opened at `Environment.WebEntryURL` (`Scheme + Domain + "/web/index.html"`) | Yes | `Environment.cs` |
+| The web app calls the API with relative paths (`/api/page/...`), so it follows the page's origin | Yes | `ajaxControl.js` |
+| **One hardcoded host in the web app:** `window.chatURI = "wss://chat.lost-stories.net"` | Yes | `js/system/replacement.js` |
+
+**How:** patch `Domain`, `CDNDomain` and `Scheme` (or `GetServerConnectionData` plus `Scheme`) so they give `http://127.0.0.1:<port>`. With plain HTTP there is no certificate at all, which also removes the catch with the bundle downloader's own certificate list ([Boot sequence](31-boot-sequence.md#certificates)). Our server serves the web app, so it can rewrite `chatURI` in `replacement.js`.
+
+**Risks, need a live test:**
+- Mono's JIT can inline tiny getters such as `Scheme`, which would make a Harmony patch on them miss. Fallback: patch the callers (`URL`, `WebEntryURL`) or `GetServerConnectionData`.
+- Whether the Vuplex web view (Chromium) runs the web app normally from an `http://` origin (secure-context features, cookies).
+- Whether `UnityWebRequest` and the bundle downloader allow plain HTTP (Unity's "insecure HTTP" player setting).
+
+**Hosts file versus plugin:**
+
+| | Hosts file + local certificate | BepInEx plugin |
+|---|---|---|
+| Changes to the system | Hosts file, certificate store (admin rights) | None outside the game folder |
+| Changes to the game folder | None | BepInEx files (`winhttp.dll`, `BepInEx/`) |
+| Risk of hitting the real server by mistake | Real server unreachable while the entry is set | Removing the plugin restores the real server |
+| Bundle downloader certificate problem | Remains | Gone with HTTP |
+| Also needed for the translation plugin | No | Yes, same BepInEx install |
+
 ## Start arguments
 
 - The game needs three start arguments: `/access_token=`, `/viewer_id=`, `/onetime_token=`.
