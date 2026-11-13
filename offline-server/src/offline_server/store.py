@@ -1,0 +1,114 @@
+"""sqlite store for accounts (login only so far).
+
+One row per account, keyed by the snsUserId the client sends back in the
+X-User-Identity header. The `user` model is stored as JSON in its wire form.
+"""
+
+import json
+import secrets
+import sqlite3
+import threading
+import time
+import uuid
+from datetime import UTC, datetime
+from pathlib import Path
+
+from offline_server.models import User
+
+SCHEMA = """
+create table if not exists accounts (
+  sns_user_id text primary key,
+  viewer_id text,
+  created_at text not null,
+  user_json text not null
+)
+"""
+# The client starts the prologue for this state (UserInfo.DefaultPrologueState).
+FIRST_TUTORIAL_ID = "OP0000"
+# The account served with [login] always_user. Its tutorial is finished.
+DEFAULT_SNS_USER_ID = "00000000-0000-4000-8000-000000000001"
+CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+
+
+def now():
+  """Server time in the wire format, e.g. 2026-11-08T12:00:00.000000+00:00."""
+  return datetime.now(UTC).isoformat(timespec="microseconds")
+
+
+def new_row_id():
+  """A 26-character ULID-like id, the format of the game's row ids."""
+  value = (int(time.time() * 1000) << 80) | secrets.randbits(80)
+  return "".join(CROCKFORD[(value >> (5 * i)) & 31] for i in range(25, -1, -1))
+
+
+class Store:
+  def __init__(self, path):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # One connection shared by the request threads, guarded by a lock.
+    # Re-entrant, so default_user can look up and create in one step.
+    self.db = sqlite3.connect(path, check_same_thread=False)
+    self.lock = threading.RLock()
+    with self.lock, self.db:
+      self.db.execute(SCHEMA)
+
+  def find_user(self, sns_user_id):
+    """The stored `user` model, or None for a missing or unknown id."""
+    if not sns_user_id:
+      return None
+    with self.lock:
+      return self.find_user_locked(sns_user_id)
+
+  def find_user_locked(self, sns_user_id):
+    row = self.db.execute(
+      "select user_json from accounts where sns_user_id = ?", (sns_user_id,)
+    ).fetchone()
+    return json.loads(row[0]) if row else None
+
+  def create_user(
+    self,
+    viewer_id=None,
+    platform="",
+    model="",
+    os="",
+    sns_user_id=None,
+    tutorial_id=FIRST_TUTORIAL_ID,
+  ):
+    """Store a new account (by default at the start of the prologue)."""
+    created = now()
+    user = User(
+      id=new_row_id(),
+      sns_user_id=sns_user_id or str(uuid.uuid4()),
+      tutorial_id=tutorial_id,
+      created_at=created,
+      # Values below are guesses: the real server's defaults are unknown.
+      birth_day="",
+      chapter_id=1,
+      part_id=1,
+      external_platform="",
+      identity_provider="",
+      platform=platform,
+      model=model,
+      os=os,
+      monthly_purchase=0,
+      total_purchase=0,
+      purchase_at="",
+      relink=False,
+      start_dash_campaign_expired_at="",
+      start_dash_gacha_expired_at="",
+      start_dash_login_bonus_expired_at="",
+      transfer_id="",
+    ).model_dump(by_alias=True)
+    with self.lock, self.db:
+      self.db.execute(
+        "insert into accounts values (?, ?, ?, ?)",
+        (user["snsUserId"], viewer_id, created, json.dumps(user)),
+      )
+    return user
+
+  def default_user(self):
+    """The default account for [login] always_user, created on first use."""
+    with self.lock:
+      return self.find_user_locked(DEFAULT_SNS_USER_ID) or self.create_user(
+        sns_user_id=DEFAULT_SNS_USER_ID, tutorial_id=None
+      )
