@@ -20,6 +20,7 @@ web = app.command(App(name="web", help="The web view cache: web app files, serve
 quests = app.command(App(name="quests", help="Quest definitions and event tables from cached server answers."))
 code = app.command(App(name="code", help="Tables read from the decompiled game code in work/src."))
 media = app.command(App(name="media", help="Voices and textures."))
+server = app.command(App(name="server", help="Helpers for running our offline server."))
 
 OFFLINE = WORK / "offline"
 BUNDLES_TSV = WORK / "index" / "bundles.tsv"
@@ -201,6 +202,22 @@ def media_textures(out: Path, spec: Annotated[list[str], Parameter(consume_multi
     """List textures and draw contact sheets for bundle groups (`<prefix>[:<sample>]` or `install`)."""
     from cgls.media import textures
     textures.main(out, spec)
+
+
+# server -----------------------------------------------------------------------------------------
+
+@server.command(name="certs")
+def server_certs(out: Path = WORK / "certs",
+                 host: Annotated[list[str], Parameter(consume_multiple=True)] = ["app.lost-stories.net"]):
+    """Make a local CA (reused if present) and a TLS certificate for our server.
+
+    Parameters
+    ----------
+    host
+        Host names the certificate is valid for. The first one is also its common name.
+    """
+    from cgls.server import certs
+    certs.main(out, host)
 
 
 def main():
