@@ -20,7 +20,7 @@ Updated 2026-11-12. Audience: you and Claude. Related: [Translation plan](20-tra
 
 ## Our plugin (planned)
 
-- C#, built with the installed .NET SDK against the game's `Managed` DLLs, using Harmony (ships with BepInEx).
+- C#, built with the installed .NET SDK against the game's `Managed` DLLs, using Harmony (ships with BepInEx). How the loader and Harmony work: [How BepInEx and Harmony work](52-bepinex-and-harmony.md).
 - Hooks (candidates, untested): `GameEngine.Adv/AdvStartUpAsset.cs` and `Zero.Live2d/Live2dCommandJsonProvider.cs` for story JSON, the battle start JSON for navigation lines ([Battle start format](35-battle-start-format.md)), the Timeline `CaptionClip` for movie captions.
 - Reads a local translation file keyed by story id and line id, with a reload while the game runs.
 

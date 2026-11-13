@@ -39,6 +39,7 @@
 
 - [Tools](50-tools.md)
 - [Our CLI and scripts](51-cli.md)
+- [How BepInEx and Harmony work](52-bepinex-and-harmony.md)
 - [Tooling reference (for Claude)](02-tooling-reference.md)
 
 # Project

@@ -40,6 +40,7 @@ Notes on the PC version of Code Geass: Lost Stories (ロススト): how the game
 | **Tooling** | |
 | [Tools](50-tools.md) | Installed and chosen tools, candidates, what exists online |
 | [Our CLI and scripts](51-cli.md) | Our own tooling and what each part does |
+| [How BepInEx and Harmony work](52-bepinex-and-harmony.md) | How the loader gets our plugin into the game and how Harmony patches methods in memory |
 | [Tooling reference](02-tooling-reference.md) | Short paths and commands (for Claude) |
 | **Project** | |
 | [Project log](90-log.md) | Dated history |
