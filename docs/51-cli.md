@@ -54,6 +54,7 @@ Dependencies: `cyclopts` 5.4, `UnityPy` 1.25.4, `Pillow` 13, `brotli` 1.2 (the v
 | **media** | | |
 | `cgls media voice SOUND` | Voice banks to FLAC, resumable (needs vgmstream in `tools/` and ffmpeg) | `work/voice` |
 | `cgls media textures OUT SPEC...` | Texture list and contact sheets per bundle group | `OUT` |
+| `cgls server certs [--host NAME...]` | Local CA (made once, then reused) and a TLS certificate for our server, default name `app.lost-stories.net`. Uses the OpenSSL from Git for Windows with its own minimal config (the bundled default config has a broken `v3_ca` section). Server certificate valid 397 days (Chromium limit 398) | `work/certs/` (private): `cgls-ca.crt` (import in the VM only), `cgls-ca.key`, `server.crt`, `server.key` |
 
 ## Checked on 2026-11-13
 
@@ -100,4 +101,6 @@ Run from `offline-server/`:
 | `hatch fmt --linter` / `--formatter` | Only one of the two |
 | `uv lock` | Update `uv.lock` after a dependency change |
 
-Use hatch, not `uv sync` or `uv run`: uv would expect a single environment at `.venv/` itself. Design, status and run command: [Design and status](40-our-server.md).
+Use hatch, not `uv sync` or `uv run`: uv would expect a single environment at `.venv/` itself.
+
+Server settings live in `offline-server/server.toml` (2026-11-13), see [Our server: design](40-our-server.md). With `cert` and `key` the server speaks HTTPS (TLS 1.2+, ALPN `http/1.1` only, handshake in the request thread). Certificates: `cgls server certs`. Design, status and run command: [Design and status](40-our-server.md).

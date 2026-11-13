@@ -1,6 +1,6 @@
 # Tutorial flow (what the server must do)
 
-Updated 2026-11-10. Audience: you and Claude. Related: [Our server: design](40-our-server.md), [Account models](32-account-models.md), [Actions and state updates](33-actions.md).
+Updated 2026-11-13. Audience: you and Claude. Related: [Our server: design](40-our-server.md), [Account models](32-account-models.md), [Actions and state updates](33-actions.md).
 
 Read from the web app code (`js/tutorial/*`, `js/user/TopPage.js`, `js/quest/QuestBackground.js`, `js/common/backboneCommon.js`). Nothing was seen on the wire. **Verified** = read in the code, **inferred** = what the server must do because the client does not, **unknown** = the code does not show it.
 
@@ -54,6 +54,24 @@ Notes:
 - **Step 13 (verified):** the `sex` and `name` come from Unity's prologue input (`tutorialPlayer`), not from the web app.
 - **Tutorial gacha:** the serif says a star-4 card is guaranteed ("★4が、必ずひとりはでるよー"). The popup shows a 10-draw when `beanKind` contains `10`. Which cards come out is decided by the server (unknown).
 - **Models are named differently on tutorial pages:** they request `cardList`, `knightmareFrameList`, `knightmareFrameCustomizeList` and `charaList` (master lists) and not the per-account `userCardList` and so on. The per-account rows come back in the action responses.
+
+## Seen with the real client (2026-11-13)
+
+First run of the unmodified game against our server, in the test VM ([Testing in a Hyper-V VM](42-testing-in-a-vm.md)). Only login was built; every other call got `200 {}`. Request paths from the server log, in order:
+
+| # | Request | Our answer | Note |
+|---|---|---|---|
+| 1 | `GET catalog.hash`, `HEAD Json_catalog.json`, `GET Json_catalog.hash`, `HEAD Binary_catalog.json`, `GET Binary_catalog.hash` | Files | Boot, as in [Boot sequence](31-boot-sequence.md) |
+| 2 | Title page images, `GET page/TopPage`, `POST user/create` | Login | Works |
+| 3 | **`POST user/terms/read`** | `200 {}` | Terms accepted on the title page. **Belongs to the first start too**, was missing from the call sequence above |
+| 4 | Catalogs again, `GET filelist.json` (twice) | Files | |
+| 5 | Prologue in Unity, about 6 minutes, no server calls | | Name and gender entry included |
+| 6 | `GET page/TutorialMyPage` | `user` with `OP0000` | |
+| 7 | `POST prologue/set/name`, `POST tutorial/start` | `200 {}` | **No `user` with a new `tutorialId`** |
+| 8 | `POST system/logger` | `200 {}` | The client reports an error. Our server discards the body |
+| 9 | `GET page/TopPage`, then a full reload of the web app (`index.html`), `GET page/TopPage` again, title page | | **Loop:** the client gives up and restarts at the title |
+
+Confirms steps 1 to 3 of the call sequence above and that the client depends on the `user` in the action responses. Not seen yet: everything from `TU0100` on.
 
 ## Deck payload (verified)
 
