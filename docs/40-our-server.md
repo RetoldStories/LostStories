@@ -1,8 +1,8 @@
 # Our server: design and status
 
-Updated 2026-11-10. Audience: you and Claude. Related: [Tutorial flow](41-tutorial-flow.md), [Replacing the server](30-replacing-the-server.md), [Account models](32-account-models.md), [Actions and state updates](33-actions.md), [Our CLI and scripts](51-cli.md).
+Updated 2026-11-13. Audience: you and Claude. Related: [Tutorial flow](41-tutorial-flow.md), [Replacing the server](30-replacing-the-server.md), [Account models](32-account-models.md), [Actions and state updates](33-actions.md), [Our CLI and scripts](51-cli.md).
 
-The server we are building lives in `offline-server/` (Python, hatch and uv). The pages 40 to 46 describe the real server; this page describes ours.
+The server we are building lives in `offline-server/` (Python; hatch with uv as installer, `uv.lock`, ruff; commands in [Our CLI and scripts](51-cli.md#our-server-offline-server)). The pages 40 to 46 describe the real server; this page describes ours.
 
 ## Status
 
