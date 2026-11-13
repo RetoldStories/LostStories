@@ -34,6 +34,7 @@
 
 - [Design and status](40-our-server.md)
 - [Tutorial flow](41-tutorial-flow.md)
+- [Testing in a Hyper-V VM](42-testing-in-a-vm.md)
 
 # Tooling
 
