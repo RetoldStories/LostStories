@@ -10,7 +10,7 @@ from typing import Annotated
 
 from cyclopts import App, Parameter
 
-from cgls.paths import RAW_DATA, WORK
+from cgls.paths import RAW_DATA, ROOT, TOOLS, WORK
 
 app = App(name="cgls", help="Analysis tools for Code Geass: Lost Stories.", version=version("cgls-tools"))
 game = app.command(App(name="game", help="Catalogs, bundles and files of the installed game."))
@@ -21,6 +21,7 @@ quests = app.command(App(name="quests", help="Quest definitions and event tables
 code = app.command(App(name="code", help="Tables read from the decompiled game code in work/src."))
 media = app.command(App(name="media", help="Voices and textures."))
 server = app.command(App(name="server", help="Helpers for running our offline server."))
+vm = app.command(App(name="vm", help="Push files into the Hyper-V test VM (needs it running)."))
 
 OFFLINE = WORK / "offline"
 BUNDLES_TSV = WORK / "index" / "bundles.tsv"
@@ -218,6 +219,61 @@ def server_certs(out: Path = WORK / "certs",
     """
     from cgls.server import certs
     certs.main(out, host)
+
+
+# vm ---------------------------------------------------------------------------------------------
+
+VM_NAME = "CGLS Test VM"
+
+
+@vm.command(name="scripts")
+def vm_scripts(name: str = VM_NAME, guest_user: str = "Test"):
+    """Copy the guest scripts to C:\\cgls-transfer, the start script and a desktop launcher.
+
+    Parameters
+    ----------
+    name
+        Hyper-V name of the VM.
+    guest_user
+        Windows user in the VM whose desktop gets the launcher.
+    """
+    from cgls.vm import push
+    push.scripts(name, guest_user)
+
+
+@vm.command(name="game")
+def vm_game(name: str = VM_NAME, out: Path = WORK / "vm-transfer", repack: bool = False):
+    """Pack the game copy as three zips (reused if present) and copy them into the VM.
+
+    Parameters
+    ----------
+    repack
+        Pack again even if the zips exist (after a game update).
+    """
+    from cgls.vm import push
+    push.game(name, out, repack)
+
+
+@vm.command(name="cert")
+def vm_cert(name: str = VM_NAME, ca: Path = WORK / "certs" / "cgls-ca.crt"):
+    """Copy our CA certificate into the VM (import it there as admin)."""
+    from cgls.vm import push
+    push.cert(name, ca)
+
+
+@vm.command(name="bepinex")
+def vm_bepinex(name: str = VM_NAME, bepinex: Path = TOOLS / "BepInEx",
+               plugin: Path = ROOT / "plugins" / "CglsRedirect" / "bin" / "CglsRedirect.dll"):
+    """Copy BepInEx and the redirect plugin into the VM's game copy (never this PC's install)."""
+    from cgls.vm import push
+    push.bepinex(name, bepinex, plugin)
+
+
+@vm.command(name="gpu-driver")
+def vm_gpu_driver(name: str = VM_NAME):
+    """Stage this PC's NVIDIA driver in the VM for GPU partitioning."""
+    from cgls.vm import push
+    push.gpu_driver(name)
 
 
 def main():
