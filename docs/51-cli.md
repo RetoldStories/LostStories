@@ -75,4 +75,29 @@ Dropped: `catalog_resolve.py`, `read_cri_prefab.py`, `wav_check.py` (one-off che
 
 ## Our server (`offline-server/`)
 
-A separate hatch and uv project with a `src` layout. Dependencies (installed with your OK): `cyclopts` 5.4.0, `loguru` 0.7.3, `pydantic` 2.14.3. Environment in `offline-server/.venv/`. Design, status and run command: [Design and status](40-our-server.md).
+A separate hatch and uv project with a `src` layout. Dependencies (installed with your OK): `cyclopts` 5.4.0, `loguru` 0.7.3, `pydantic` 2.14.3. `uv.lock` records the resolved versions.
+
+| File | Holds |
+|---|---|
+| `pyproject.toml` | Project metadata and dependencies only |
+| `hatch.toml` | Build target and environments. Hatch installs with uv |
+| `ruff.toml` | Code style: ruff defaults, except line length 80 and two-space indents (your choice, 2026-11-13) |
+
+Every hatch environment has its own folder under `offline-server/.venv/` (your choice, 2026-11-13):
+
+| Environment | Folder | Used by |
+|---|---|---|
+| `default` | `.venv/default` | `hatch run ...`, the server |
+| `hatch-static-analysis` | `.venv/hatch-static-analysis` | `hatch fmt`, with `ruff` 0.17.5 pinned in `hatch.toml` |
+| `hatch-test` | `.venv/hatch-test` | `hatch test` (not used yet; pytest is not installed) |
+
+Run from `offline-server/`:
+
+| Command | What it does |
+|---|---|
+| `hatch fmt` | Lint with fixes, then format |
+| `hatch fmt --check` | Lint and format check, changes nothing |
+| `hatch fmt --linter` / `--formatter` | Only one of the two |
+| `uv lock` | Update `uv.lock` after a dependency change |
+
+Use hatch, not `uv sync` or `uv run`: uv would expect a single environment at `.venv/` itself. Design, status and run command: [Design and status](40-our-server.md).
