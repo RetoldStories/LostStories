@@ -23,11 +23,23 @@ The server we are building lives in `offline-server/` (Python; hatch with uv as 
 
 | Section | Keys |
 |---|---|
-| `[server]` | `host`, `port`, `cert` and `key` (both or neither; then HTTPS), `db`, `log` (JSON lines request log) |
+| `[server]` | `host`, `port`, `cert` and `key` (both or neither; then HTTPS), `db` |
+| `[logging]` | `file` (default `data/server.log`, `""` for none), `console_level` (default `INFO`), `file_level` (default `DEBUG`), `rotation` (`10 MB`), `retention` (10 files), `json_lines` |
 | `[content]` | `web` (list of web app folders, searched in order), `master`, `models`, `addressables`, `filelist`, `raw_data` |
 | `[login]` | `always_user`: a missing or unknown `X-User-Identity` gets the **default account** (`snsUserId` `00000000-0000-4000-8000-000000000001`, tutorial finished, created on first use) instead of no `user`. So the client skips account creation and the tutorial and takes the existing-account path. Known ids still get their own account |
 
-Unknown keys or sections are rejected at start. The file as checked in serves the test VM (`192.168.250.1:443`, TLS). Local tests: `hatch run offline-server --host 127.0.0.1 --port 18080 --http`.
+Unknown keys or sections are rejected at start.
+
+**Logging** (2026-11-13, `src/offline_server/logs.py`): always to the console and, unless switched off, to the log file (rotated, UTF-8, text or JSON lines). One line per request: method, path, status, duration, details (`account=known|default|none` and placeholder count for pages, `unhandled=yes`), and in the file also the client address. Levels:
+
+| Level | What |
+|---|---|
+| DEBUG | Static files and downloads (file only by default) |
+| INFO | API calls, start-up (config file, log file, listen address) |
+| WARNING | Unhandled calls, 404s, failed TLS handshakes, and **the client's own error reports**: `POST system/logger` carries `{"error": "<text> page:<page>"}`, logged as `client error report: <text>` (cut at 2,000 characters) |
+| ERROR | A request that failed inside the server, with traceback (no local variable values), answered with 500 |
+
+Never logged: headers, other request bodies, tokens, account ids. The file as checked in serves the test VM (`192.168.250.1:443`, TLS). Local tests: `hatch run offline-server --host 127.0.0.1 --port 18080 --http`.
 
 **For the test VM** (route A, [Testing in a Hyper-V VM](42-testing-in-a-vm.md)) `server.toml` sets `192.168.250.1:443` with the certificates from `cgls server certs`. Tested 2026-11-13 on this PC: TLS 1.3, login over HTTPS, a client without our CA is rejected, listening on `192.168.250.1` works.
 
