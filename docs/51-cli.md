@@ -54,6 +54,7 @@ Dependencies: `cyclopts` 5.4, `UnityPy` 1.25.4, `Pillow` 13, `brotli` 1.2 (the v
 | **media** | | |
 | `cgls media voice SOUND` | Voice banks to FLAC, resumable (needs vgmstream in `tools/` and ffmpeg) | `work/voice` |
 | `cgls media textures OUT SPEC...` | Texture list and contact sheets per bundle group | `OUT` |
+| `cgls vm scripts`, `game`, `cert`, `bepinex`, `gpu-driver` | Push files into the Hyper-V test VM with `Copy-VMFile` (VM running, Hyper-V Administrators). Guest scripts are package data in `cgls/vm/guest/`. Details: [Testing in a Hyper-V VM](42-testing-in-a-vm.md#tooling) | Guest `C:\cgls-transfer\`, `C:\Games\codegeass\`; zips in `work/vm-transfer/` |
 | `cgls server certs [--host NAME...]` | Local CA (made once, then reused) and a TLS certificate for our server, default name `app.lost-stories.net`. Uses the OpenSSL from Git for Windows with its own minimal config (the bundled default config has a broken `v3_ca` section). Server certificate valid 397 days (Chromium limit 398) | `work/certs/` (private): `cgls-ca.crt` (import in the VM only), `cgls-ca.key`, `server.crt`, `server.key` |
 
 ## Checked on 2026-11-13

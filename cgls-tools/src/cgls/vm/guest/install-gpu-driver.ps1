@@ -1,4 +1,4 @@
-# Moves the NVIDIA driver files staged by copy-gpu-driver.ps1 into place (run
+# Moves the NVIDIA driver files staged by `cgls vm gpu-driver` into place (run
 # in the VM as admin, then restart the VM). Layout of the staging folder:
 #   HostDriverStore\FileRepository\<driver folder>  ->  C:\Windows\System32\HostDriverStore\FileRepository
 #   System32\nv*                                    ->  C:\Windows\System32
@@ -7,7 +7,7 @@ $stage = 'C:\cgls-transfer\gpu-driver'
 
 $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $admin) { Write-Host 'Run this in an ADMIN PowerShell.' -ForegroundColor Red; exit 1 }
-if (-not (Test-Path -LiteralPath $stage)) { Write-Host "Nothing staged in $stage. Run copy-gpu-driver.ps1 on the host first." -ForegroundColor Red; exit 1 }
+if (-not (Test-Path -LiteralPath $stage)) { Write-Host "Nothing staged in $stage. Run cgls vm gpu-driver on the host first." -ForegroundColor Red; exit 1 }
 
 $targets = @(
   @{ From = "$stage\HostDriverStore"; To = 'C:\Windows\System32\HostDriverStore' },
