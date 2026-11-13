@@ -8,3 +8,4 @@ __pycache__/
 .venv/
 dist/
 /offline-server/data/
+/offline-server/plugin/bin/
