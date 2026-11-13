@@ -1,0 +1,41 @@
+# Login against our offline server, for the VS Code REST Client extension
+# (humao.rest-client). Start the server locally first, from offline-server/:
+#   hatch run offline-server --host 127.0.0.1 --port 18080 --http
+# and run the requests from top to bottom: "Send Request" above each one.
+# With [login] always_user = true, requests 1 and 4 get the default account.
+# Never point @base at the real game server.
+
+@base = http://127.0.0.1:18080
+@viewerId = 1
+@topPage = {{base}}/api/page/TopPage?value=user,gameUser,userItemList
+
+### 1. New client: no X-User-Identity, so the answer has no `user`
+GET {{topPage}}
+X-Viewer-Identity: {{viewerId}}
+X-PlatForm: dmm
+
+### 2. Create the account (the client sends an empty text body)
+# @name create
+POST {{base}}/api/user/create
+Content-Type: text/plain
+X-Viewer-Identity: {{viewerId}}
+X-PlatForm: dmm
+X-Client-Model-Name: rest-client
+X-Client-OS-Ver: test
+
+### 3. Known client: sends the snsUserId from request 2, gets `user` back
+GET {{topPage}}
+X-User-Identity: {{create.response.body.$.user.snsUserId}}
+X-Viewer-Identity: {{viewerId}}
+X-PlatForm: dmm
+
+### 4. Unknown id: treated like a new client, no `user`
+GET {{topPage}}
+X-User-Identity: 00000000-0000-0000-0000-000000000000
+X-Viewer-Identity: {{viewerId}}
+X-PlatForm: dmm
+
+### 5. Any other page also carries the account's `user`
+GET {{base}}/api/page/MyPage?value=user,gameUser
+X-User-Identity: {{create.response.body.$.user.snsUserId}}
+X-Viewer-Identity: {{viewerId}}

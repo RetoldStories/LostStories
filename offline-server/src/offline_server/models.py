@@ -34,6 +34,9 @@ class User(BaseModel):
   start_dash_campaign_expired_at: str
   start_dash_gacha_expired_at: str
   start_dash_login_bonus_expired_at: str
+  # Not in the cached responses (that account had finished the tutorial).
+  # Null or missing means finished, see docs/41-tutorial-flow.md.
+  tutorial_id: str | None = None
   total_purchase: int
   transfer_id: str
 

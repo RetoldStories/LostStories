@@ -1,0 +1,28 @@
+# Settings for offline-server. Relative paths are resolved against this file's
+# folder. Start with `hatch run offline-server` from offline-server/ (or pass
+# --config). --host, --port and --log on the command line override [server].
+
+[server]
+# 192.168.250.1:443 with TLS serves the test VM (docs/42-testing-in-a-vm.md).
+# For local tests with REST Client: --host 127.0.0.1 --port 18080, and drop
+# cert/key or use https in requests/login.http.
+host = "192.168.250.1"
+port = 443
+cert = "../work/certs/server.crt"
+key = "../work/certs/server.key"
+db = "data/server.sqlite3"
+# log = "data/requests.jsonl"
+
+[content]
+web = ["../work/webapp/app/web", "../work/fetched/web", "../work/cache-web/web"]
+master = "../work/webapp/master"
+models = "../work/offline/models.tsv"
+addressables = "C:/Users/<user>/AppData/LocalLow/dmm/ロススト/com.unity.addressables"
+filelist = "../work/offline/filelist.json"
+raw_data = "C:/Users/<user>/AppData/LocalLow/dmm/ロススト/raw_data"
+
+[login]
+# true: a missing or unknown account id gets the default account (tutorial
+# finished) instead of no user, so the game skips account creation and the
+# tutorial and takes the existing-account path.
+always_user = false
