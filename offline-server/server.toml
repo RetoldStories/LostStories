@@ -11,7 +11,19 @@ port = 443
 cert = "../work/certs/server.crt"
 key = "../work/certs/server.key"
 db = "data/server.sqlite3"
-# log = "data/requests.jsonl"
+
+[logging]
+# Always to the console; also to this file ("" for no file). --log overrides it.
+file = "data/server.log"
+# DEBUG adds every static file and download; INFO shows API calls, WARNING
+# unhandled calls, missing files and the client's own error reports.
+console_level = "INFO"
+file_level = "DEBUG"
+# loguru rotation: a size ("10 MB") or a time ("1 day"); retention: files to keep.
+rotation = "10 MB"
+retention = 10
+# true: one JSON object per line instead of text.
+json_lines = false
 
 [content]
 web = ["../work/webapp/app/web", "../work/fetched/web", "../work/cache-web/web"]

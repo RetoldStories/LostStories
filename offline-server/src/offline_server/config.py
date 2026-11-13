@@ -21,8 +21,6 @@ class ServerSettings(Settings):
   cert: Path | None = None
   key: Path | None = None
   db: Path = Path("data/server.sqlite3")
-  # Optional JSON lines file with one record per request.
-  log: Path | None = None
 
 
 class ContentSettings(Settings):
@@ -35,6 +33,20 @@ class ContentSettings(Settings):
   raw_data: Path | None = None
 
 
+class LoggingSettings(Settings):
+  # Log file next to the console output; "" for none.
+  file: Path | None = Path("data/server.log")
+  console_level: str = "INFO"
+  # DEBUG also records every static file and download.
+  file_level: str = "DEBUG"
+  # loguru values: a size ("10 MB") or a time ("1 day").
+  rotation: str = "10 MB"
+  # Number of rotated files to keep, or an age ("1 week").
+  retention: int | str = 10
+  # One JSON object per line instead of text.
+  json_lines: bool = False
+
+
 class LoginSettings(Settings):
   # Answer a missing or unknown X-User-Identity with the default account
   # (tutorial finished) instead of no user, so the client takes the
@@ -45,6 +57,7 @@ class LoginSettings(Settings):
 class Config(Settings):
   server: ServerSettings = ServerSettings()
   content: ContentSettings
+  logging: LoggingSettings = LoggingSettings()
   login: LoginSettings = LoginSettings()
 
 
@@ -58,9 +71,12 @@ def load(path):
     config = Config.model_validate(tomllib.load(f))
   base = path.parent
   s, c = config.server, config.content
+  if config.logging.file == Path():
+    config.logging.file = None
   for section, names in (
-    (s, ("cert", "key", "db", "log")),
+    (s, ("cert", "key", "db")),
     (c, ("master", "models", "addressables", "filelist", "raw_data")),
+    (config.logging, ("file",)),
   ):
     for name in names:
       setattr(section, name, resolve(base, getattr(section, name)))
