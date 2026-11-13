@@ -20,15 +20,16 @@ Serves:  /web/<path>         static files from the [content] web folders, in ord
            filelist.json                                                  from filelist
            <any other path>                                               from raw_data
          everything else     answered with 200 {} and logged
-Every request path (never headers, bodies, tokens or account ids) is logged through
-loguru, so the real set of requests a client makes can be collected. With a log file
-the same records are also written as JSON lines. Unknown files answer 404.
+Every request is logged to the console and a log file ([logging], see logs.py):
+method, path, status, duration and client address, never headers, bodies, tokens
+or account ids. The client's own error reports (system/logger) are logged with
+their text. Unknown files answer 404.
 """
 
 import json
 import mimetypes
 import ssl
-import sys
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -37,6 +38,7 @@ from cyclopts import App
 from loguru import logger
 
 from offline_server import config as settings
+from offline_server import logs
 from offline_server.store import Store, now
 
 TYPES = {
@@ -60,6 +62,9 @@ CATALOG_FILES = {
   "Binary_catalog.json",
 }
 CHUNK = 1024 * 1024
+# The client reports its JavaScript errors here as {"error": "<text> page:<page>"}.
+CLIENT_ERROR_PATH = "/api/system/logger"
+CLIENT_ERROR_MAX = 2000
 
 
 def load_models(path):
@@ -98,10 +103,21 @@ class Handler(BaseHTTPRequestHandler):
     if self.command != "HEAD":
       self.wfile.write(body)
 
-  def note(self, code, **extra):
+  def note(self, code, level="INFO", **extra):
+    """One log line per request: method, path, status, duration, details."""
     path = urlsplit(self.path).path
-    logger.bind(method=self.command, path=path, code=code, **extra).info(
-      "{} {} -> {}", self.command, path, code
+    ms = (time.perf_counter() - self.started) * 1000
+    details = " ".join(f"{k}={v}" for k, v in extra.items())
+    self.log.bind(
+      method=self.command, path=path, code=code, ms=round(ms), **extra
+    ).log(
+      level,
+      "{} {} -> {} {:.0f} ms{}",
+      self.command,
+      path,
+      code,
+      ms,
+      f" {details}" if details else "",
     )
 
   def send_file(self, target):
@@ -121,14 +137,15 @@ class Handler(BaseHTTPRequestHandler):
           while chunk := f.read(CHUNK):
             self.wfile.write(chunk)
       except ConnectionError:
-        logger.warning(
-          "client closed the connection while sending {}", target.name
+        # Messages are pre-built: loguru leaves text without arguments as is.
+        self.log.warning(
+          f"client closed the connection while sending {target.name}"
         )
-    self.note(200, bytes=size)
+    self.note(200, "DEBUG", bytes=size)
 
   def not_found(self):
     self.reply(404, b"not found", "text/plain")
-    self.note(404)
+    self.note(404, "WARNING")
 
   def static(self, rel):
     for root in self.server.web_roots:
@@ -174,10 +191,9 @@ class Handler(BaseHTTPRequestHandler):
     self.reply_json(out)
     self.note(
       200,
-      page=name,
-      models=len(ids),
-      placeholder=missing,
       account="default" if default else "known" if user else "none",
+      models=len(ids),
+      placeholders=len(missing),
     )
 
   def user_create(self):
@@ -191,13 +207,42 @@ class Handler(BaseHTTPRequestHandler):
     self.reply_json({"user": user})
     self.note(200, account="created")
 
+  def client_error(self, body):
+    """Log the client's own error report, then answer like any action."""
+    try:
+      text = str(json.loads(body).get("error", ""))
+    except (ValueError, AttributeError):
+      text = body.decode("utf-8", "replace")
+    if len(text) > CLIENT_ERROR_MAX:
+      text = text[:CLIENT_ERROR_MAX] + " ..."
+    self.log.warning(f"client error report: {text or '(empty)'}")
+    self.reply_json({})
+    self.note(200)
+
   def handle_any(self):
+    self.started = time.perf_counter()
+    self.log = logger.bind(client="{}:{}".format(*self.client_address[:2]))
+    try:
+      self.route()
+    except ConnectionError:
+      self.log.debug(f"client closed the connection: {self.path}")
+    except Exception:  # noqa: BLE001 - log any failure, keep serving
+      self.log.opt(exception=True).error(
+        "{} {} failed", self.command, self.path
+      )
+      try:
+        self.reply(500, b"server error", "text/plain")
+      except OSError:
+        pass
+
+  def route(self):
     parts = urlsplit(self.path)
     path = unquote(parts.path)
+    body = b""
     if self.command == "POST":
       length = int(self.headers.get("Content-Length") or 0)
       if length:
-        self.rfile.read(length)
+        body = self.rfile.read(length)
     if path in ("/", "/web", "/web/"):
       path = "/web/index.html"
     if path.startswith("/web/"):
@@ -208,14 +253,24 @@ class Handler(BaseHTTPRequestHandler):
       self.page(path.split("/")[3], parse_qs(parts.query))
     elif path == "/api/user/create" and self.command == "POST":
       self.user_create()
+    elif path == CLIENT_ERROR_PATH and self.command == "POST":
+      self.client_error(body)
     else:
       self.reply(200, b"{}")
-      self.note(200, unhandled=True)
+      self.note(200, "WARNING", unhandled="yes")
 
   do_GET = do_HEAD = do_POST = handle_any
 
 
-class TlsServer(ThreadingHTTPServer):
+class Server(ThreadingHTTPServer):
+  def handle_error(self, request, client_address):
+    """Errors outside a request handler (the default prints to stderr)."""
+    logger.bind(client="{}:{}".format(*client_address[:2])).opt(
+      exception=True
+    ).error("connection failed")
+
+
+class TlsServer(Server):
   """Does the TLS handshake in the request thread, so a slow or failing client
   never blocks accepting the next connection."""
 
@@ -227,7 +282,9 @@ class TlsServer(ThreadingHTTPServer):
     try:
       request = self.context.wrap_socket(request, server_side=True)
     except (ssl.SSLError, OSError) as e:
-      logger.warning("TLS handshake failed: {}", e)
+      logger.bind(client="{}:{}".format(*client_address[:2])).warning(
+        "TLS handshake failed: {}", e
+      )
       return
     super().finish_request(request, client_address)
 
@@ -265,24 +322,19 @@ def serve(
   http
       Plain HTTP even if the config names cert and key.
   log
-      JSON lines request log, overrides [server] log.
+      Log file, overrides [logging] file.
   """
   conf = settings.load(config)
   s, c = conf.server, conf.content
   host = host or s.host
   port = port or s.port
-  log = log or s.log
   tls = s.cert is not None and not http
-  logger.remove()
-  logger.add(
-    sys.stderr, format="<green>{time:HH:mm:ss}</green> {level:<7} {message}"
-  )
-  if log:
-    logger.add(log, serialize=True)
+  log = logs.setup(conf.logging, log)
+  logger.info("config {}, log file {}", Path(config).resolve(), log or "none")
   if tls:
     srv = TlsServer((host, port), Handler, tls_context(s.cert, s.key))
   else:
-    srv = ThreadingHTTPServer((host, port), Handler)
+    srv = Server((host, port), Handler)
   srv.web_roots = c.web
   srv.master = c.master
   srv.kinds = load_models(c.models)
