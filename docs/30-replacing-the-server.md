@@ -39,7 +39,7 @@ Added 2026-11-13. Read from the code, **untested in the game**.
 | The web app calls the API with relative paths (`/api/page/...`), so it follows the page's origin | Yes | `ajaxControl.js` |
 | **One hardcoded host in the web app:** `window.chatURI = "wss://chat.lost-stories.net"` | Yes | `js/system/replacement.js` |
 
-**How:** patch `Domain`, `CDNDomain` and `Scheme` (or `GetServerConnectionData` plus `Scheme`) so they give `http://127.0.0.1:<port>`. With plain HTTP there is no certificate at all, which also removes the catch with the bundle downloader's own certificate list ([Boot sequence](31-boot-sequence.md#certificates)). Our server serves the web app, so it can rewrite `chatURI` in `replacement.js`.
+**How** ([how Harmony patches work](52-bepinex-and-harmony.md)): patch `Domain`, `CDNDomain` and `Scheme` (or `GetServerConnectionData` plus `Scheme`) so they give `http://127.0.0.1:<port>`. With plain HTTP there is no certificate at all, which also removes the catch with the bundle downloader's own certificate list ([Boot sequence](31-boot-sequence.md#certificates)). Our server serves the web app, so it can rewrite `chatURI` in `replacement.js`.
 
 **Risks, need a live test:**
 - Mono's JIT can inline tiny getters such as `Scheme`, which would make a Harmony patch on them miss. Fallback: patch the callers (`URL`, `WebEntryURL`) or `GetServerConnectionData`.
