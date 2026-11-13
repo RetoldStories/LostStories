@@ -37,6 +37,7 @@ Notes on the PC version of Code Geass: Lost Stories (ロススト): how the game
 | **Our server** | |
 | [Design and status](40-our-server.md) | Status, design, build order |
 | [Tutorial flow](41-tutorial-flow.md) | The tutorial states and calls our server must handle |
+| [Testing in a Hyper-V VM](42-testing-in-a-vm.md) | Set up: run a copy of the game in an isolated VM against our server |
 | **Tooling** | |
 | [Tools](50-tools.md) | Installed and chosen tools, candidates, what exists online |
 | [Our CLI and scripts](51-cli.md) | Our own tooling and what each part does |
