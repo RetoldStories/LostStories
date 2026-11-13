@@ -5,7 +5,7 @@ Updated 2026-11-12. Audience: you and Claude. Related: [Translation plan](20-tra
 ## In short
 
 - **Decided 2026-11-12:** story and event translation goes into the game through **BepInEx with a plugin of our own** ([Story text](21-story-text.md#two-routes-into-the-game-2026-11-12)).
-- **Nothing is installed.** Installing BepInEx changes `D:\Games\codegeass`, so it needs your OK. The first test: does the game still start through DMM with BepInEx?
+- **Downloaded 2026-11-13 (your OK), installed only in the test VM's game copy** for the server redirect ([Testing in a Hyper-V VM](42-testing-in-a-vm.md#6b-route-b-bepinex-plugin-no-hosts-file)). `D:\Games\codegeass` is untouched; installing it there still needs your OK. Open: does the game start through DMM with BepInEx?
 - XUnity.AutoTranslator is an **optional** extra for the Unity UI strings and textures. It is not needed for the story.
 
 ## BepInEx (the loader)
@@ -13,7 +13,7 @@ Updated 2026-11-12. Audience: you and Claude. Related: [Translation plan](20-tra
 | | |
 |---|---|
 | Version | 5.4.23.6, x64 (newest 5.x; BepInEx 6 is a pre-release and does not load 5.x plugins) |
-| Source | <https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6> (seen 2026-11-06, not downloaded) |
+| Source | <https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6>, `BepInEx_win_x64_5.4.23.6.zip`, SHA-256 `6c57a714a892efb4e9e1fef63d608a3391f30ec984031c465404e4ee381a0755` (matches the digest GitHub lists). Downloaded 2026-11-13 to `tools/bepinex-download/`, unpacked to `tools/BepInEx/` |
 | Why it fits | Mono build (`mono-2.0-bdwgc.dll`, no `GameAssembly.dll`). No `winhttp.dll` or `version.dll` in the game folder, so the loader file does not clash. No integrity checks in the managed code ([Game code](12-game-code.md)) |
 | Install | Unpack next to `ロススト.exe`. Remove the files to undo |
 | Untested | Start through the DMM launcher; whether game updates overwrite the loader; whether DMM or the server notice a modded client |

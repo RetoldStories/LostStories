@@ -30,7 +30,8 @@ Installing anything new needs your OK (`AGENTS.md`). Tools go under `<repo>\tool
 
 | Tool | For | Note |
 |---|---|---|
-| BepInEx 5, XUnity.AutoTranslator | Loading translations into the game | Changes the game folder. See [Loading into the game](23-loading-into-the-game.md) |
+| BepInEx 5.4.23.6 (x64) | In `tools/BepInEx/` (2026-11-13). Our plugins, first the server redirect | Only in the test VM's game copy so far. See [Loading into the game](23-loading-into-the-game.md) |
+| XUnity.AutoTranslator | Loading translations into the game | Not downloaded. Changes the game folder |
 | UnityExplorer | Inspecting the running game | BepInEx plugin |
 | dnSpyEx | Editing and debugging the game DLL | |
 | AssetRipper, AssetStudio, UABEA | Browsing, exporting and editing assets | UnityPy covers our needs so far |

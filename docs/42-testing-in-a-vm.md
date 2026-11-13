@@ -126,9 +126,16 @@ Two mistakes seen while setting up: a typo in the guest's hosts line (`192.168.2
 
 Tests at once whether the unmodified client works and whether the web view (Chromium) trusts the local CA (both open questions).
 
-### 6b. Route B: BepInEx plugin (no hosts file, no certificate)
+### 6b. Route B: BepInEx plugin (no hosts file)
 
-Install BepInEx into the **VM's copy** of the game, plus our redirect plugin that sets the host to `http://192.168.250.1:18080` ([How BepInEx and Harmony work](52-bepinex-and-harmony.md)). Plain HTTP, so no certificate. The original install on this PC is not touched.
+Prepared 2026-11-13, **not tested in the game yet**. BepInEx goes into the **VM's copy** of the game only, plus our redirect plugin ([How BepInEx and Harmony work](52-bepinex-and-harmony.md)). The original install on this PC is not touched.
+
+- **Plugin** `offline-server/plugin/CglsRedirect.cs`: a Harmony postfix on `Zero.Config.Environment.GetServerConnectionData` replaces the host in its result. Every host the game uses comes from there (web app, API, catalogs, bundles). A larger method was chosen over the one-line getters, which the JIT may inline. After patching, the plugin calls `Environment.SetServerConnectionType` again in case the game set its connection data before the plugin loaded. The host is a BepInEx setting (`BepInEx\config\cgls.redirect.cfg`, `[Server] Host`, default `192.168.250.1`, may carry `:port`).
+- **HTTPS stays** (your decision, 2026-11-13: move to HTTP only if needed). The server certificate also names `IP:192.168.250.1` (`cgls server certs --host app.lost-stories.net 192.168.250.1`); the CA is the same, so no new import in the guest. HTTP would need the one-line `Scheme` getter patched too and would add a second unknown.
+- **Build** `offline-server/plugin/build.ps1`: the .NET SDK's own C# compiler (`csc.dll`) against `work/managed` and `tools/BepInEx`, no NuGet, no project file. Output `offline-server/plugin/bin/CglsRedirect.dll` (not in git).
+- **Push** (host, VM running): `offline-server/vm/push-bepinex.ps1` copies BepInEx (22 files) and the plugin into `C:\Games\codegeass`, and refreshes the helper scripts.
+- **Guest:** `check-net.ps1 -NoHosts` (admin) removes the hosts line, checks that `app.lost-stories.net` no longer resolves, and tests `https://192.168.250.1/web/index.html`.
+- **Undo** in the guest: `enabled = false` in `C:\Games\codegeass\doorstop_config.ini`, or delete `winhttp.dll` there. BepInEx logs to `C:\Games\codegeass\BepInEx\LogOutput.log`.
 
 ### 7. Watch
 
@@ -143,7 +150,8 @@ In `offline-server/vm/`, plain ASCII (the Japanese name is built from character 
 |---|---|---|
 | `unpack.ps1` | Guest, as the playing user | Unpacks the three zips from `C:\cgls-transfer\` through ASCII staging folders, checks file counts, skips parts already complete |
 | `start-cgls.ps1` | Guest (`C:\Games\`) | Starts the game with `/access_token=x /viewer_id=1 /onetime_token=y`. A desktop `Start CGLS test.cmd` runs it. A `.lnk` made by script failed on the Japanese exe name |
-| `check-net.ps1` | Guest, admin | Backs up and rewrites the hosts file with one line for `app.lost-stories.net`, then tests name lookup, TCP 443 and HTTPS |
+| `check-net.ps1` | Guest, admin | Backs up and rewrites the hosts file with one line for `app.lost-stories.net`, then tests name lookup, TCP 443 and HTTPS. `-NoHosts`: removes the line instead and tests HTTPS against the IP (route B) |
+| `push-bepinex.ps1` | **Host**, VM running | Copies BepInEx and the redirect plugin into the guest's game copy, refreshes the helper scripts |
 | `show-log.ps1` | Guest | Shows the end of the game's `Player.log` |
 | `copy-gpu-driver.ps1` | **Host**, VM running | Stages the host's NVIDIA driver in the guest |
 | `install-gpu-driver.ps1` | Guest, admin | Moves the staged driver into the system folders |
