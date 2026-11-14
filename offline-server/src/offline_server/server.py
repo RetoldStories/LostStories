@@ -15,6 +15,9 @@ Serves:  /web/<path>         static files from the [content] web folders, in ord
                              out, other user models as empty placeholders ([] for
                              collections, {} for models)
          /api/user/create    new account in the store (db), answered with its `user`
+         /cgls/log           POST: the game's log, forwarded by our BepInEx plugin
+                             (lines of time, level, source, message; tab separated),
+                             written to [logging] game_file
          /ab/release/latest/StandaloneWindows64/   the game's CDN root (GET and HEAD):
            catalog.hash, catalog.json, Json_catalog.*, Binary_catalog.*   from addressables
            filelist.json                                                  from filelist
@@ -65,6 +68,19 @@ CHUNK = 1024 * 1024
 # The client reports its JavaScript errors here as {"error": "<text> page:<page>"}.
 CLIENT_ERROR_PATH = "/api/system/logger"
 CLIENT_ERROR_MAX = 2000
+# Log entries from our BepInEx plugin (plugins/CglsRedirect).
+GAME_LOG_PATH = "/cgls/log"
+GAME_LOG_MAX = 8 * 1024 * 1024
+# BepInEx log levels to loguru levels.
+GAME_LEVELS = {
+  "Fatal": "CRITICAL",
+  "Error": "ERROR",
+  "Warning": "WARNING",
+  "Message": "INFO",
+  "Info": "INFO",
+  "Debug": "DEBUG",
+}
+UNESCAPES = {"n": "\n", "t": "\t", "\\": "\\"}
 
 
 def load_models(path):
@@ -74,6 +90,17 @@ def load_models(path):
     if len(cols) >= 2:
       kinds[cols[0]] = cols[1]
   return kinds
+
+
+def unescape(text):
+  """Undo the plugin's escaping of backslash, tab and line breaks."""
+  out, chars = [], iter(text)
+  for c in chars:
+    if c == "\\":
+      n = next(chars, "")
+      c = UNESCAPES.get(n, "\\" + n)
+    out.append(c)
+  return "".join(out)
 
 
 def inside(root, rel):
@@ -219,7 +246,33 @@ class Handler(BaseHTTPRequestHandler):
     self.reply_json({})
     self.note(200)
 
+  def game_log(self, body):
+    """Write the forwarded game log entries to the game log."""
+    entries = 0
+    for line in body.decode("utf-8", "replace").splitlines():
+      cols = line.split("\t", 3)
+      if len(cols) != 4:
+        continue
+      game_time, level, source, message = cols
+      self.log.bind(
+        game=True, tag="game: ", game_time=game_time, source=unescape(source)
+      ).log(GAME_LEVELS.get(level, "INFO"), unescape(message))
+      entries += 1
+    self.reply(204, b"")
+    self.note(204, "DEBUG", entries=entries)
+
+  def handle(self):
+    """Also notes connections that end without a request, e.g. a client
+    that rejected our certificate after the TLS handshake."""
+    self.requests = 0
+    super().handle()
+    if not self.requests:
+      logger.bind(client="{}:{}".format(*self.client_address[:2])).debug(
+        "connection closed without a request"
+      )
+
   def handle_any(self):
+    self.requests += 1
     self.started = time.perf_counter()
     self.log = logger.bind(client="{}:{}".format(*self.client_address[:2]))
     try:
@@ -241,6 +294,10 @@ class Handler(BaseHTTPRequestHandler):
     body = b""
     if self.command == "POST":
       length = int(self.headers.get("Content-Length") or 0)
+      if length > GAME_LOG_MAX:
+        self.reply(413, b"too large", "text/plain")
+        self.note(413, "WARNING")
+        return
       if length:
         body = self.rfile.read(length)
     if path in ("/", "/web", "/web/"):
@@ -255,6 +312,8 @@ class Handler(BaseHTTPRequestHandler):
       self.user_create()
     elif path == CLIENT_ERROR_PATH and self.command == "POST":
       self.client_error(body)
+    elif path == GAME_LOG_PATH and self.command == "POST":
+      self.game_log(body)
     else:
       self.reply(200, b"{}")
       self.note(200, "WARNING", unhandled="yes")
