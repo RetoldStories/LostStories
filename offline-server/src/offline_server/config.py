@@ -45,6 +45,9 @@ class LoggingSettings(Settings):
   retention: int | str = 10
   # One JSON object per line instead of text.
   json_lines: bool = False
+  # The game's own log, forwarded by the BepInEx plugin (POST /cgls/log);
+  # "" for none. Same rotation and retention as file.
+  game_file: Path | None = Path("data/game.log")
 
 
 class LoginSettings(Settings):
@@ -71,12 +74,13 @@ def load(path):
     config = Config.model_validate(tomllib.load(f))
   base = path.parent
   s, c = config.server, config.content
-  if config.logging.file == Path():
-    config.logging.file = None
+  for name in ("file", "game_file"):
+    if getattr(config.logging, name) == Path():
+      setattr(config.logging, name, None)
   for section, names in (
     (s, ("cert", "key", "db")),
     (c, ("master", "models", "addressables", "filelist", "raw_data")),
-    (config.logging, ("file",)),
+    (config.logging, ("file", "game_file")),
   ):
     for name in names:
       setattr(section, name, resolve(base, getattr(section, name)))

@@ -1,0 +1,17 @@
+# The game log as our BepInEx plugin forwards it, for the VS Code REST Client
+# extension (humao.rest-client). Start the server locally first, from
+# offline-server/:
+#   hatch run offline-server --host 127.0.0.1 --port 18080 --http
+# One entry per line: time, level, source, message, separated by tabs. In the
+# message \n, \t and \\ stand for a line break, a tab and a backslash. The
+# entries land in data/game.log; the error also on the console, marked "game:".
+
+@base = http://127.0.0.1:18080
+
+### A batch of three entries
+POST {{base}}/cgls/log
+Content-Type: text/plain; charset=utf-8
+
+2026-11-14 12:00:00.123	Info	Unity Log	Title scene loaded
+2026-11-14 12:00:01.456	Error	Unity Log	NullReferenceException: test\n  at Foo.Bar () [0x00000]
+2026-11-14 12:00:02.000	Message	CGLS server redirect	Server 192.168.250.1

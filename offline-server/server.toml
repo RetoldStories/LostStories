@@ -24,6 +24,9 @@ rotation = "10 MB"
 retention = 10
 # true: one JSON object per line instead of text.
 json_lines = false
+# The game's own log, forwarded live by the BepInEx plugin ("" for none). Its
+# errors also show on the console and in the server log.
+game_file = "data/game.log"
 
 [content]
 web = ["../work/webapp/app/web", "../work/fetched/web", "../work/cache-web/web"]
