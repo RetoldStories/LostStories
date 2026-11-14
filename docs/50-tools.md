@@ -1,15 +1,19 @@
 # Tools
 
-Updated 2026-11-10. Audience: you. Related: [Our CLI and scripts](51-cli.md), [Tooling reference](02-tooling-reference.md).
+Updated 2026-11-14. Audience: you. Related: [Our CLI and scripts](51-cli.md), [Tooling reference](02-tooling-reference.md).
 
-Installing anything new needs your OK (`AGENTS.md`). Tools go under `<repo>\tools\`, never into the game folder (except BepInEx, if you approve it).
+Installing anything new needs your OK (`AGENTS.md`). Tools go under `<repo>\tools\`, never into the game folder. BepInEx is so far only in the test VM's game copy. NuGet and PyPI packages in our projects are fine, but each new one needs your OK.
 
 ## Installed
 
 | Tool | Version | Used for |
 |---|---|---|
 | ILSpy (GUI) and `ilspycmd` | 11.2.0.10050 | Decompiling the game code (needs .NET SDK 10) |
-| .NET SDK | 10.0.403 (default), 8.0.427 and older | `ilspycmd`, later BepInEx plugins |
+| .NET SDK | 10.0.404 (default), 8.0.428 and older | `ilspycmd`, our BepInEx plugins |
+| BepInEx 5.4.23.6 (x64) | In `tools/BepInEx/` (2026-11-13) | Loader for our plugins, only in the test VM's game copy ([Loading into the game](23-loading-into-the-game.md)) |
+| Complete Unity 2021.3.5 core libraries | `tools/corlib-2021.3/` (copied from another program on this PC, 2026-11-14) | BepInEx in the game, whose own are stripped ([Our BepInEx plugin](53-our-bepinex-plugin.md#the-games-stripped-core-libraries)). Not to be passed on |
+| `BepInEx.Templates` 1.4.0 | dotnet template cache (`nuget.bepinex.dev`) | The plugin template; `dotnet new bepinex5plugin` crashes, copy `plugins/CglsRedirect` instead |
+| BepInEx, Unity and .NET reference packages | NuGet cache, for `plugins/` ([Our BepInEx plugin](53-our-bepinex-plugin.md#build)) | Building our plugins |
 | Python, uv | 3.12.10 | Scripts |
 | UnityPy | 1.25.4 in `tools\unitypy\.venv` (<https://github.com/K0lb3/UnityPy>) | Reading bundles and assets |
 | vgmstream | `tools\vgmstream-win64` (downloaded by you) | Decoding CRI audio |
@@ -30,7 +34,6 @@ Installing anything new needs your OK (`AGENTS.md`). Tools go under `<repo>\tool
 
 | Tool | For | Note |
 |---|---|---|
-| BepInEx 5.4.23.6 (x64) | In `tools/BepInEx/` (2026-11-13). Our plugins, first the server redirect | Only in the test VM's game copy so far. See [Loading into the game](23-loading-into-the-game.md) |
 | XUnity.AutoTranslator | Loading translations into the game | Not downloaded. Changes the game folder |
 | UnityExplorer | Inspecting the running game | BepInEx plugin |
 | dnSpyEx | Editing and debugging the game DLL | |

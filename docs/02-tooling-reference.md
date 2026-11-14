@@ -17,7 +17,7 @@ Paths, commands and facts. Updated 2026-11-13. Details live in the linked pages;
 - Bash heredocs mangle `\\u` in Python sources: write a script file instead.
 - 7-Zip: `-sccUTF-8 -scsUTF-8` for Japanese names.
 - `ilspycmd` runs from PowerShell (`C:\Users\<user>\.dotnet\tools\ilspycmd.cmd`), not Git Bash.
-- BepInEx plugins: `dotnet build plugins\<Name> -c Release` → `plugins\<Name>\bin\<Name>.dll`. csproj from the BepInEx 5 template (`BepInEx.Templates` 1.4.0 installed in the user's template cache, but `dotnet new bepinex5plugin` crashes on SDK 8 and 10: copy `plugins\CglsRedirect` instead). New NuGet packages and restores of new packages: ask first (AGENTS.md section 3). Bash heredocs also mangle `\n`, `\t` in sources: same fix.
+- BepInEx plugins: `dotnet build plugins\<Name> -c Release` → `plugins\<Name>\bin\<Name>.dll`. csproj from the BepInEx 5 template (`BepInEx.Templates` 1.4.0 installed in the user's template cache, but `dotnet new bepinex5plugin` crashes on SDK 8 and 10: copy `plugins\CglsRedirect` instead). In the VM BepInEx needs `tools\corlib-2021.3` (complete mscorlib, System.Core, System; game's are stripped), pushed by `cgls vm bepinex`. Check members a plugin uses against `work\managed` (stripped), the build does not ([53](53-our-bepinex-plugin.md)). New NuGet packages and restores of new packages: ask first (AGENTS.md section 3). Bash heredocs also mangle `\n`, `\t` in sources: same fix.
 
 ## Paths
 
