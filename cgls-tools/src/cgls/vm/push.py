@@ -56,18 +56,18 @@ def tree(root, guest_root):
 
 
 def scripts(vm, guest_user):
-    """The guest scripts, the start script and a desktop launcher for it."""
-    pairs = [(GUEST / name, f"{TRANSFER}\\{name}")
-             for name in ("unpack.ps1", "check-net.ps1", "show-log.ps1", "install-gpu-driver.ps1")]
-    pairs.append((GUEST / "start-cgls.ps1", "C:\\Games\\start-cgls.ps1"))
+    """Every guest script (guest/*.ps1) to C:\\cgls-transfer, and a desktop launcher for start-cgls.ps1."""
+    found = sorted(GUEST.glob("*.ps1"))
+    pairs = [(f, f"{TRANSFER}\\{f.name}") for f in found]
     with tempfile.TemporaryDirectory() as tmp:
         launcher = Path(tmp) / "start.cmd"
         launcher.write_text("@echo off\r\nrem Starts the CGLS test copy. Only use it once our server is reachable.\r\n"
-                            "powershell -NoProfile -ExecutionPolicy Bypass -File C:\\Games\\start-cgls.ps1\r\n",
+                            f"powershell -NoProfile -ExecutionPolicy Bypass -File {TRANSFER}\\start-cgls.ps1\r\n",
                             encoding="ascii")
         pairs.append((launcher, f"C:\\Users\\{guest_user}\\Desktop\\Start CGLS test.cmd"))
         copy(vm, pairs)
-    print(f"Guest: run scripts from {TRANSFER}, start the game with 'Start CGLS test.cmd' on the desktop.")
+    print(f"Copied {len(found)} scripts: {', '.join(f.name for f in found)}")
+    print(f"Guest: run them from {TRANSFER}, start the game with 'Start CGLS test.cmd' on the desktop.")
 
 
 def pack(out, repack):
