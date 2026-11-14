@@ -12,7 +12,9 @@ $ErrorActionPreference = 'Stop'
 $state = (Get-VM -Name $VMName).State
 if ($state -ne 'Running') { Write-Host "VM '$VMName' is $state. Start it first." -ForegroundColor Red; exit 2 }
 
-$files = @([IO.File]::ReadAllText($List, [Text.Encoding]::UTF8) | ConvertFrom-Json)
+# Windows PowerShell 5.1 passes a JSON array on as one object; ForEach-Object
+# unrolls it (PowerShell 7 already does).
+$files = @([IO.File]::ReadAllText($List, [Text.Encoding]::UTF8) | ConvertFrom-Json | ForEach-Object { $_ })
 $i = 0; $failed = 0
 foreach ($f in $files) {
   $i++
