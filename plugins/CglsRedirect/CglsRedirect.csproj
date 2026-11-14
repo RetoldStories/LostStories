@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    From the official BepInEx 5 plugin template (BepInEx.Templates 1.4.0,
+    bepinex5plugin; applied by hand because the template crashes on SDK 8 and
+    10). Build: dotnet build plugins\CglsRedirect -c Release
+    Output: bin\CglsRedirect.dll. Packages come from NuGet.Config next to this
+    file. The game's own code (Assembly-CSharp) is not a package: it comes from
+    work/managed, override with -p:GameManaged=...\
+  -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>CglsRedirect</AssemblyName>
+    <Description>Test VM: redirects the game to our offline server and forwards its log</Description>
+    <Version>0.2.0</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Cgls.Redirect</RootNamespace>
+    <!-- PluginInfo (BepInEx.PluginInfoProps). The GUID also names the config
+         file: BepInEx\config\cgls.redirect.cfg. -->
+    <BepInExPluginGuid>cgls.redirect</BepInExPluginGuid>
+    <BepInExPluginName>CGLS server redirect</BepInExPluginName>
+    <!-- bin\CglsRedirect.dll, without configuration and framework folders. -->
+    <OutputPath>bin\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GameManaged>$(MSBuildThisFileDirectory)..\..\work\managed\</GameManaged>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Analyzers" Version="1.*" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.Core" Version="5.*" />
+    <PackageReference Include="BepInEx.PluginInfoProps" Version="1.*" />
+    <!-- The game's Unity version (UnityPlayer.dll: 2021.3.45f2). -->
+    <PackageReference Include="UnityEngine.Modules" Version="2021.3.45" IncludeAssets="compile" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework.TrimEnd(`0123456789`))' == 'net'">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.2" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp" HintPath="$(GameManaged)Assembly-CSharp.dll" Private="false" />
+  </ItemGroup>
+
+</Project>
