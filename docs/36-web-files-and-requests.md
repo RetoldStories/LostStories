@@ -35,6 +35,21 @@ All were plain anonymous `GET` requests to `https://app.lost-stories.net/web/...
 | 2026-11-12 | Remaining 198 announcement images (26.4 MB), 3 to 4 s apart, 22:17 to 22:31. Log: `work/offline/announcement_fetch_log.tsv` | 198 | all 200 |
 | | **Total** | **about 1,500** | |
 
+## Capturing the game's traffic (2026-11-14)
+
+With your OK, one session of normal play through DMM was captured with mitmproxy ([Tools](50-tools.md)): one battle of story event 1740 (quest `917001`), plus gacha pulls on the way.
+
+**How:**
+
+1. Once: start `tools\mitmproxy\.venv\Scripts\mitmdump.exe` and stop it (creates its CA in `%USERPROFILE%\.mitmproxy`), then trust the CA for your user only: `Import-Certificate -FilePath "$env:USERPROFILE\.mitmproxy\mitmproxy-ca-cert.cer" -CertStoreLocation Cert:\CurrentUser\Root`.
+2. Admin PowerShell, from the project root: `tools\mitmproxy\.venv\Scripts\mitmweb.exe --mode "local:Vuplex WebView" --allow-hosts "app\.lost-stories\.net" --save-stream-file "work\captures\<name>.flows"`. Local mode catches only the web view processes; Unity, its bundle downloader and DMM stay untouched, and only the game host is decrypted.
+3. Play normally through DMM Game Player. Close the game, stop mitmweb.
+4. Remove the CA: `certutil -user -delstore Root <thumbprint>` and confirm the dialog (thumbprint: `Get-ChildItem Cert:\CurrentUser\Root | Where-Object Subject -like '*mitmproxy*'`). `Remove-Item` on the store fails: Windows needs a confirmation dialog to delete a root certificate, which PowerShell cannot show.
+
+**Result (verified):** the web view accepted the CA from the user store, and `local:Vuplex WebView` matched the web view. 45 requests, all to `app.lost-stories.net`, 22 of them API calls: `page/TopPage`, `MyPage`, `money/init`, `chat/list`, `GachaTop`, `gacha/draw` (twice), `GachaAnimation`, `GachaResult`, `QuestTop`, `EventStoryTop`, `DeckFormation`, `QuestBackground`, **`battle/start`** (41,867 bytes), **`battle/end`**, `QuestResult`. Capture: `work/captures/event1740.flows`; the `battle/start` and `battle/end` request and answer bodies: `work/captures/event1740/` (all private). Findings: [Battle start format](35-battle-start-format.md), [Events, quests and battle data](34-events-and-quests.md).
+
+No requests were sent or changed by us: the capture only recorded what the game sent.
+
 ## Notes
 
 - **HTTP 403 means "does not exist".** 21 images and the debug files answered with a 111-byte `AccessDenied` body. Their names (`XXX`, `dummy`, `temp`) are placeholders. List: `work/offline/image_403.txt`.

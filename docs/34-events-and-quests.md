@@ -10,7 +10,7 @@ Updated 2026-11-13. Audience: you and Claude. Related: [Replacing the server](30
 - **Every story scene that a quest names is local** (935 of 935).
 - **The game ships two complete battle start files** (the prologue battles). They show the real `battle/start` format offline, waves included.
 - **Battle contents of normal quests are never local:** their waves, enemy stats and enemy skills come only from the server's `battle/start` answer. Player-side skills and the enemy AI behaviour trees are local.
-- **An old event could be rebuilt** if someone supplies the waves and the enemy values. A captured `battle/start` (your OK, mitmproxy) would still show real values for a normal quest.
+- **An old event could be rebuilt** if someone supplies the waves and the enemy values. One real `battle/start` of event quest `917001` was [captured 2026-11-14](36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14): its enemy values are exactly those of `npcList`.
 
 ## Asking the server for old events (read from the code, unverified against the server)
 
@@ -55,7 +55,7 @@ The prologue plays two battles without the server (`Prologue/PlayBattle.cs`). It
 - **Same format as `battle/start`:** top level `questData`, `playerData`, `affiliationData`. `questData` holds everything the server would send: map, bases, win condition, missions, `waveData`, `npcStatusData`, `npcAttackRangeData`, `npcPriorityData`, `npcSkillData`, `npcAffectorData`, traps, `npcKnightmareSkillData`, `advData`. Field by field: [Battle start format](35-battle-start-format.md).
 - **Waves:** one wave each, 21 and 27 events. Types used: `ENEMY_AT_BASE_LOCATION`, `PLAY_ADV`, and six navigation types (serif window, focus arrow, mask, unit placement, one-on-one skill).
 - **The navigator's lines are text inside the wave events** (`SHOW_NAVIGATION_SERIF_WINDOW`, `parameters3`), with a voice cue (`parameters4`). For translation: battle navigation text is not in the story JSON.
-- **Enemy stats differ from `npcList`:** enemy 130602 has HP 1,800, attack 80, defense 20 in the prologue, but 6,988, 692 and 236 in `npcList`. Enemy 130101 is not in `npcList` at all. So `npcList` values cannot simply be copied into a battle; whether the server's `battle/start` uses them for normal quests stays open.
+- **Enemy stats differ from `npcList`:** enemy 130602 has HP 1,800, attack 80, defense 20 in the prologue, but 6,988, 692 and 236 in `npcList`. Enemy 130101 is not in `npcList` at all. So the prologue does not use `npcList` values. **A real event battle does** ([captured 2026-11-14](36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14), quest `917001`): enemy 110398 has HP 300, attack 50, defense 25 in both `battle/start` and `npcList`. One sample, but it suggests the server copies `npcList` for normal quests.
 - `npcStatusData` also carries `aiType` (for example `OFFENSE_UNIT_NEAR_TYPE_AI`), `attackIntervalMilliSeconds`, `moveSpeedMilliSeconds` and `targetNum`.
 
 ### Enemy AI is local
@@ -78,7 +78,7 @@ The prologue plays two battles without the server (`Prologue/PlayBattle.cs`). It
 | Waves: time, event type, parameters, NPC, drop, story scene | **No** (`waveData`). Only the wave ids and start seconds are in the quest |
 | Traps placed on the map | No (`placedGimmickData`), trap types are local (`gimmickList`) |
 
-`npcList` field names differ from `NpcStatusData` (`attack` vs `attackPoint`, `hitAccuracy` vs `attackAccuracy`, `avoidRate` vs `avoidance`). In the prologue files the values differ too (see above). For normal quests this stays open until a `battle/start` is captured.
+`npcList` field names differ from `NpcStatusData` (`attack` vs `attackPoint`, `hitAccuracy` vs `attackAccuracy`, `avoidRate` vs `avoidance`). In the prologue files the values differ too (see above); in the captured event battle they are the same (see above).
 
 ## What only the server has (summary, 2026-11-13)
 
@@ -89,7 +89,7 @@ Only the contents of each battle must come from the server. The format is known 
 | Part of `questData` | Local? | Note |
 |---|---|---|
 | `waveData`: spawns, timing, routes, defeat triggers, drops, story scenes | **No** | The biggest gap |
-| `npcStatusData`: real HP, attack, defence, speed, attack interval, `aiType`, `priorityId` | **No** | `npcList` differs from the prologue battle values |
+| `npcStatusData`: real HP, attack, defence, speed, attack interval, `aiType`, `priorityId` | **Partly** | HP, attack and defence match `npcList` in the captured event battle; speed, interval, `aiType`, `priorityId` are not in `npcList` |
 | `npcSkillData`, `npcAffectorData`: enemy pilot skills and their effects | **No** | |
 | `npcPriorityData`: target logic per enemy | Partly | The 14 codes are known, the choice per enemy is not |
 | `placedGimmickData`: traps on the map | No | Trap types are local (`gimmickList`) |
@@ -122,9 +122,9 @@ The client plays whatever `battle/start` returns, so our server could serve old 
 |---|---|
 | Event screens, story episodes, quest list | Web app code local; quest objects of old expeditions local; story episodes local; episode quest lists for old story events must be written (pattern from 1720 and 1740: 3 battles, 10 episodes) |
 | Map per battle | Local, candidates per event in `event_map_groups.tsv` |
-| Enemy units and base stats | `npcList` (probably) |
+| Enemy units and base stats | `npcList` (matches in the one captured event battle) |
 | Waves | **You** |
-| Enemy skills, attack interval, speed, AI | Derivable in part from the enemy's KMF; pilot skills and timings must be guessed or captured |
+| Enemy skills, attack interval, speed, AI | Derivable in part from the enemy's KMF; pilot skills and timings must be guessed or captured. The captured battle has one enemy pilot skill: `720000` 近接ダメージ軽減(大), affector `7210` with `500` (melee damage halved) |
 | Rewards, event shop, missions | Written by hand (item list local) |
 
-**Time-limited:** story event 1740 runs until 2026-11-18. A captured `battle/start` of one of its battles (`917001` to `917003`) would show the real format and values.
+**Story event 1740** (runs until 2026-11-18): one battle, quest `917001`, was [captured 2026-11-14](36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14). Answer in `work/captures/event1740/` (private).

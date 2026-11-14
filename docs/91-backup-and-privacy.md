@@ -58,6 +58,7 @@ The Chromium web cache was cleared by accident. Everything else was unharmed. Th
 | `backup/` | Contains the web view's cookies, local storage and cached responses with account data |
 | `work/webapp/`, `work/webcache-raw/` | Taken from the web cache. Account lists are filtered out of `work/webapp/`, but it is not fully reviewed |
 | `LocalLow\dmm\ロススト\Vuplex.WebView` | The original source |
+| `work/captures/` | Traffic captures of the real game (2026-11-14): tokens, account ids, the account's deck and items |
 
 Git ignores `work/`, `tools/`, `backup/` and `book/`.
 
