@@ -99,14 +99,38 @@ def cert(vm, ca):
           "-CertStoreLocation Cert:\\LocalMachine\\Root")
 
 
-def bepinex(vm, bepinex_dir, plugin):
-    """BepInEx and the redirect plugin into the guest's game copy (never this PC's install)."""
+def doorstop_config(text, search_path):
+    """doorstop_config.ini with dll_search_path_override set (empty: unset)."""
+    lines = [f"dll_search_path_override = {search_path}" if line.strip().startswith("dll_search_path_override") else line
+             for line in text.splitlines()]
+    return "\r\n".join(lines) + "\r\n"
+
+
+def bepinex(vm, bepinex_dir, plugin, corlib):
+    """BepInEx, the redirect plugin and a complete corlib into the guest's game copy (never this PC's install).
+
+    The game's mscorlib is stripped (BepInEx's preloader needs functions it lacks), so the
+    corlib folder goes to BepInEx\\corlib and Doorstop searches it before the game's Managed.
+    """
     bepinex_dir = Path(bepinex_dir)
     if not (bepinex_dir / "winhttp.dll").is_file():
         raise SystemExit(f"BepInEx not found in {bepinex_dir}")
-    pairs = tree(bepinex_dir, GAME)
+    pairs = [(src, dst) for src, dst in tree(bepinex_dir, GAME) if Path(src).name != "doorstop_config.ini"]
     pairs.append((plugin, f"{GAME}\\BepInEx\\plugins\\{Path(plugin).name}"))
-    copy(vm, pairs)
+    search_path = ""
+    if corlib:
+        corlib = Path(corlib)
+        if not (corlib / "mscorlib.dll").is_file():
+            raise SystemExit(f"no mscorlib.dll in {corlib} (see docs/42-testing-in-a-vm.md, route B)")
+        pairs += [(f, f"{GAME}\\BepInEx\\corlib\\{f.name}") for f in sorted(corlib.glob("*.dll"))]
+        search_path = "BepInEx\\corlib"
+    with tempfile.TemporaryDirectory() as tmp:
+        ini = Path(tmp) / "doorstop_config.ini"
+        ini.write_text(doorstop_config((bepinex_dir / "doorstop_config.ini").read_text(encoding="utf-8"), search_path),
+                       encoding="utf-8", newline="")
+        pairs.append((ini, f"{GAME}\\doorstop_config.ini"))
+        copy(vm, pairs)
+    print(f"dll_search_path_override = {search_path or '(empty)'}")
     print(f"Guest: BepInEx log in {GAME}\\BepInEx\\LogOutput.log; "
           f"to switch it off set enabled = false in {GAME}\\doorstop_config.ini.")
 

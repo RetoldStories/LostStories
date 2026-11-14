@@ -263,10 +263,19 @@ def vm_cert(name: str = VM_NAME, ca: Path = WORK / "certs" / "cgls-ca.crt"):
 
 @vm.command(name="bepinex")
 def vm_bepinex(name: str = VM_NAME, bepinex: Path = TOOLS / "BepInEx",
-               plugin: Path = ROOT / "plugins" / "CglsRedirect" / "bin" / "CglsRedirect.dll"):
-    """Copy BepInEx and the redirect plugin into the VM's game copy (never this PC's install)."""
+               plugin: Path = ROOT / "plugins" / "CglsRedirect" / "bin" / "CglsRedirect.dll",
+               corlib: Path = TOOLS / "corlib-2021.3", no_corlib: bool = False):
+    """Copy BepInEx, the redirect plugin and a complete mscorlib into the VM's game copy (never this PC's install).
+
+    Parameters
+    ----------
+    corlib
+        Folder with a complete mscorlib.dll of Unity 2021.3; the game's own is stripped.
+    no_corlib
+        Leave the corlib out and clear Doorstop's dll_search_path_override.
+    """
     from cgls.vm import push
-    push.bepinex(name, bepinex, plugin)
+    push.bepinex(name, bepinex, plugin, None if no_corlib else corlib)
 
 
 @vm.command(name="gpu-driver")
