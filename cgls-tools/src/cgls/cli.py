@@ -228,7 +228,7 @@ VM_NAME = "CGLS Test VM"
 
 @vm.command(name="scripts")
 def vm_scripts(name: str = VM_NAME, guest_user: str = "Test"):
-    """Copy the guest scripts to C:\\cgls-transfer, the start script and a desktop launcher.
+    """Copy every guest PowerShell script to C:\\cgls-transfer, plus a desktop launcher for the game.
 
     Parameters
     ----------
