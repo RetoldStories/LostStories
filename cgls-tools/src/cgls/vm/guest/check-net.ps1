@@ -19,7 +19,7 @@ $bytes = [IO.File]::ReadAllBytes($hosts)
 $utf16 = $bytes.Length -ge 2 -and $bytes[0] -eq 0xFF -and $bytes[1] -eq 0xFE
 Write-Host ('--- hosts encoding: {0}' -f $(if ($utf16) { 'UTF-16 (BROKEN, will be fixed)' } else { 'ANSI/UTF-8 (ok)' }))
 $lines = if ($utf16) { [Text.Encoding]::Unicode.GetString($bytes, 2, $bytes.Length - 2) -split "`r?`n" } else { [IO.File]::ReadAllLines($hosts) }
-Write-Host '--- Lines mentioning lost-stories now ---'
+Write-Host '--- Lines mentioning lost-stories before this run ---'
 $lines | Where-Object { $_ -match 'lost-stories' } | ForEach-Object { "  [$_]" }
 
 $backup = Join-Path $etc 'hosts.cgls-backup'
