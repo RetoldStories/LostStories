@@ -40,7 +40,7 @@ Unknown keys or sections are rejected at start.
 | INFO | API calls, start-up (config file, log file, listen address) |
 | WARNING | Unhandled calls, 404s, failed TLS handshakes, and **the client's own error reports**: `POST system/logger` carries `{"error": "<text> page:<page>"}`, logged as `client error report: <text>` (cut at 2,000 characters) |
 
-**The game's own log** (2026-11-14): our BepInEx plugin posts it to `POST /cgls/log` (format in [Testing in a Hyper-V VM](42-testing-in-a-vm.md#6b-route-b-bepinex-plugin-no-hosts-file)). The server writes every entry to `game_file` with the game's time, level and source (BepInEx levels mapped: Fatal to CRITICAL, Message and Info to INFO). The game's errors also go to the console and the server log, marked `game:`. Answers `204`; bodies over 8 MB get `413`. Connections that end without any request are logged at DEBUG (`connection closed without a request`), e.g. a client that rejected our certificate after the handshake. Tested 2026-11-14 with a sample batch over local HTTP.
+**The game's own log** (2026-11-14): our BepInEx plugin posts it to `POST /cgls/log` (format in [Our BepInEx plugin](53-our-bepinex-plugin.md#log-forwarding)). The server writes every entry to `game_file` with the game's time, level and source (BepInEx levels mapped: Fatal to CRITICAL, Message and Info to INFO). The game's errors also go to the console and the server log, marked `game:`. Answers `204`; bodies over 8 MB get `413`. Connections that end without any request are logged at DEBUG (`connection closed without a request`), e.g. a client that rejected our certificate after the handshake. Tested 2026-11-14 with a sample batch over local HTTP.
 | ERROR | A request that failed inside the server, with traceback (no local variable values), answered with 500 |
 
 Never logged: headers, other request bodies, tokens, account ids. The file as checked in serves the test VM (`192.168.250.1:443`, TLS). Local tests: `hatch run offline-server --host 127.0.0.1 --port 18080 --http`.
@@ -114,10 +114,10 @@ Steps 1 to 3 are built (2026-11-13).
 | 3 | Tutorial handlers and starter data | Not started |
 | 4 | Page route reads from the store | Not started |
 | 5 | Scripted offline test: new account, tutorial, restart (`127.0.0.1` only) | Not started |
-| 6 | Live test with the real game: hosts entry, local certificate, start arguments | Needs your OK |
+| 6 | Live test with the real game in the test VM | Done 2026-11-13/14 on both routes ([Testing in a Hyper-V VM](42-testing-in-a-vm.md)); repeat after each step |
 
 ## Risks
 
 - The real response bodies are unknown. The client code shows what it reads, not what the server sends.
 - The real server may add fields that only its own checks produce.
-- TLS trust and the launcher are untested ([Boot sequence and transport](31-boot-sequence.md)).
+- Bundle downloads from our server are untested: the VM has the bundle cache, and the bundle downloader keeps its own certificate list ([Boot sequence and transport](31-boot-sequence.md#certificates)). TLS trust of the web view and Unity's requests and the dummy start arguments work (VM, 2026-11-13/14).

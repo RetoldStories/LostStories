@@ -20,15 +20,15 @@ Updated 2026-11-12. Audience: you and Claude. Related: [Boot sequence and transp
 
 | Host | Used for | Offline |
 |---|---|---|
-| `app.lost-stories.net` | `/web/*`, `/api/*`, `/ab/...` (catalog, file list, bundles) | **Redirect to our server** (hosts file plus a local certificate) |
+| `app.lost-stories.net` | `/web/*`, `/api/*`, `/ab/...` (catalog, file list, bundles) | **Redirect to our server**: hosts file or our BepInEx plugin, both with a local certificate (both work, [Testing in a Hyper-V VM](42-testing-in-a-vm.md)) |
 | the SDK host | Hourly login check | Not needed. Its callbacks are empty, so a failure changes nothing |
 | `submit.backtrace.io`, AWS | Crash reports, push notifications | Not needed. Nothing at boot waits for them |
 
 ## Redirect without the hosts file (BepInEx)
 
-Added 2026-11-13. Read from the code, **untested in the game**.
+Added 2026-11-13 from the code. **Works in the game** since 2026-11-14 ([Our BepInEx plugin](53-our-bepinex-plugin.md)).
 
-**A BepInEx plugin can send all game traffic to our server, so no hosts entry and no certificate are needed.** The same plugin can also remove the start argument check ([below](#start-arguments)).
+**A BepInEx plugin sends all game traffic to our server, so no hosts entry is needed.** We kept HTTPS, so the local certificate stays (it also names the server's IP address).
 
 | Fact | Verified | Where |
 |---|---|---|
@@ -39,21 +39,18 @@ Added 2026-11-13. Read from the code, **untested in the game**.
 | The web app calls the API with relative paths (`/api/page/...`), so it follows the page's origin | Yes | `ajaxControl.js` |
 | **One hardcoded host in the web app:** `window.chatURI = "wss://chat.lost-stories.net"` | Yes | `js/system/replacement.js` |
 
-**How** ([how Harmony patches work](52-bepinex-and-harmony.md)): patch `Domain`, `CDNDomain` and `Scheme` (or `GetServerConnectionData` plus `Scheme`) so they give `http://127.0.0.1:<port>`. With plain HTTP there is no certificate at all, which also removes the catch with the bundle downloader's own certificate list ([Boot sequence](31-boot-sequence.md#certificates)). Our server serves the web app, so it can rewrite `chatURI` in `replacement.js`.
+**How** ([how Harmony patches work](52-bepinex-and-harmony.md)): our plugin patches `GetServerConnectionData` and replaces the host in its result; `Scheme` stays `https://`. The larger method avoids the risk that Mono's JIT inlines the tiny getters (`Domain`, `Scheme`). Verified 2026-11-14: the web view, the API calls and the catalogs all follow it. Our server serves the web app, so it can rewrite `chatURI` in `replacement.js` (not done).
 
-**Risks, need a live test:**
-- Mono's JIT can inline tiny getters such as `Scheme`, which would make a Harmony patch on them miss. Fallback: patch the callers (`URL`, `WebEntryURL`) or `GetServerConnectionData`.
-- Whether the Vuplex web view (Chromium) runs the web app normally from an `http://` origin (secure-context features, cookies).
-- Whether `UnityWebRequest` and the bundle downloader allow plain HTTP (Unity's "insecure HTTP" player setting).
+**Plain HTTP** (not used, your decision 2026-11-13: only if HTTPS fails) would also need `Scheme` patched, and it is unknown whether the web view runs the web app normally from an `http://` origin and whether `UnityWebRequest` and the bundle downloader allow it.
 
 **Hosts file versus plugin:**
 
 | | Hosts file + local certificate | BepInEx plugin |
 |---|---|---|
 | Changes to the system | Hosts file, certificate store (admin rights) | None outside the game folder |
-| Changes to the game folder | None | BepInEx files (`winhttp.dll`, `BepInEx/`) |
+| Changes to the game folder | None | BepInEx files (`winhttp.dll`, `BepInEx/`, complete core libraries) |
 | Risk of hitting the real server by mistake | Real server unreachable while the entry is set | Removing the plugin restores the real server |
-| Bundle downloader certificate problem | Remains | Gone with HTTP |
+| Bundle downloader certificate problem ([Boot sequence](31-boot-sequence.md#certificates)) | Remains | Remains (HTTPS kept) |
 | Also needed for the translation plugin | No | Yes, same BepInEx install |
 
 ## Start arguments
