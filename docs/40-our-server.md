@@ -8,7 +8,7 @@ The server we are building lives in `offline-server/` (Python; hatch with uv as 
 
 - **Built:** static files, boot routes, page data replay, and **login** (2026-11-13): the sqlite store with accounts, `user/create`, and `user` on every page for a known account. Tested with a script on `127.0.0.1` only.
 - **Not built:** other per-account rows, the action helper and handlers, the tutorial.
-- **Never tested with the real game.**
+- **Tested with the real game** in the test VM (route A, 2026-11-13): boot, login and prologue work, then the client loops at `tutorial/start` ([Testing in a Hyper-V VM](42-testing-in-a-vm.md)).
 
 | Route | What it does today |
 |---|---|
@@ -16,6 +16,8 @@ The server we are building lives in `offline-server/` (Python; hatch with uv as 
 | `/web/*` | The complete web app from the local folders |
 | `/api/page/<Page>` | Master lists from `work/webapp/master`. `user` from the store for a known `X-User-Identity`, left out otherwise. `gameUser` left out (created later in the tutorial). Other per-account models are empty placeholders |
 | `POST /api/user/create` | Stores a new account and returns its `user` |
+| `POST /api/system/logger` | The client's own error reports, logged (see Logging below) |
+| `POST /cgls/log` | The game's log from our BepInEx plugin, written to `data/game.log` (see Logging below). Not a game route |
 | all API answers | Carry `currentTime` and `resultCode: "success"` (the client only checks for `error` and `maintenance`) |
 | everything else | `200 {}`, logged |
 
@@ -24,7 +26,7 @@ The server we are building lives in `offline-server/` (Python; hatch with uv as 
 | Section | Keys |
 |---|---|
 | `[server]` | `host`, `port`, `cert` and `key` (both or neither; then HTTPS), `db` |
-| `[logging]` | `file` (default `data/server.log`, `""` for none), `console_level` (default `INFO`), `file_level` (default `DEBUG`), `rotation` (`10 MB`), `retention` (10 files), `json_lines` |
+| `[logging]` | `file` (default `data/server.log`, `""` for none), `console_level` (default `INFO`), `file_level` (default `DEBUG`), `rotation` (`10 MB`), `retention` (10 files), `json_lines`, `game_file` (default `data/game.log`, `""` for none) |
 | `[content]` | `web` (list of web app folders, searched in order), `master`, `models`, `addressables`, `filelist`, `raw_data` |
 | `[login]` | `always_user`: a missing or unknown `X-User-Identity` gets the **default account** (`snsUserId` `00000000-0000-4000-8000-000000000001`, tutorial finished, created on first use) instead of no `user`. So the client skips account creation and the tutorial and takes the existing-account path. Known ids still get their own account |
 
@@ -37,6 +39,8 @@ Unknown keys or sections are rejected at start.
 | DEBUG | Static files and downloads (file only by default) |
 | INFO | API calls, start-up (config file, log file, listen address) |
 | WARNING | Unhandled calls, 404s, failed TLS handshakes, and **the client's own error reports**: `POST system/logger` carries `{"error": "<text> page:<page>"}`, logged as `client error report: <text>` (cut at 2,000 characters) |
+
+**The game's own log** (2026-11-14): our BepInEx plugin posts it to `POST /cgls/log` (format in [Testing in a Hyper-V VM](42-testing-in-a-vm.md#6b-route-b-bepinex-plugin-no-hosts-file)). The server writes every entry to `game_file` with the game's time, level and source (BepInEx levels mapped: Fatal to CRITICAL, Message and Info to INFO). The game's errors also go to the console and the server log, marked `game:`. Answers `204`; bodies over 8 MB get `413`. Connections that end without any request are logged at DEBUG (`connection closed without a request`), e.g. a client that rejected our certificate after the handshake. Tested 2026-11-14 with a sample batch over local HTTP.
 | ERROR | A request that failed inside the server, with traceback (no local variable values), answered with 500 |
 
 Never logged: headers, other request bodies, tokens, account ids. The file as checked in serves the test VM (`192.168.250.1:443`, TLS). Local tests: `hatch run offline-server --host 127.0.0.1 --port 18080 --http`.
