@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from offline_server import actions, gacha
+from offline_server import actions, gacha, presents
 from offline_server.store import Store
 
 
@@ -347,15 +347,48 @@ class GachaTest(unittest.TestCase):
     answer = self.run_action(
       "gacha/exchange", {"gachaExchangeId": 900101, "num": 1}
     )
-    self.assertEqual(answer["userCardList"][0]["cardId"], 403)  # limited
+    # The reward waits in the present box; nothing else changes yet.
+    self.assertNotIn("userCardList", answer)
+    self.assertNotIn("presentList", answer)
     self.assertEqual(answer["userGachaPointList"][0]["point"], 100)
     with self.assertRaises(actions.ActionError):  # 100 left, 200 needed
       self.run_action("gacha/exchange", {"gachaExchangeId": 900101, "num": 1})
     self.run_action("gacha/exchange", {"gachaExchangeId": 900102, "num": 1})
+    self.assertEqual(self.rows("userGachaPointList")[9001]["point"], 0)
+    box = self.run_action("page/PresentList", {"page": 1})
+    self.assertEqual(box["presentCount"], 2)
+    kinds = {r["presentType"]: r for r in box["presentList"]}
+    self.assertEqual(
+      (kinds["CARD"]["cardId"], kinds["CARD"]["quantity"]), (403, 1)
+    )
+    self.assertEqual(kinds["ITEM"]["displayName"], "★4確定スカウトチケット")
+    self.assertEqual(
+      presents.count(lambda m: self.store.load_rows(self.user["snsUserId"], m)),
+      2,
+    )
+    # Receive one, then the rest.
+    answer = self.run_action(
+      "present/receive", {"presentIds": [kinds["CARD"]["id"]]}
+    )
+    self.assertEqual(answer["receivedIds"], [kinds["CARD"]["id"]])
+    self.assertEqual(
+      answer["userCardList"][0]["cardId"], 403
+    )  # the limited pilot
+    answer = self.run_action("present/receive/all", {"total": 1})
+    self.assertEqual(answer["receivedIds"], [kinds["ITEM"]["id"]])
     self.assertEqual(
       self.rows("userItemList")["GACHA_RANK_4_TICKET"]["quantity"], 1
     )
-    self.assertEqual(self.rows("userGachaPointList")[9001]["point"], 0)
+    self.assertEqual(
+      self.run_action("page/PresentList", {"page": 1})["presentCount"], 0
+    )
+    history = self.run_action("page/PresentHistory", {"page": 1})["presentList"]
+    self.assertEqual(len(history), 2)
+    # Gone from the box: receiving it again fails.
+    answer = self.run_action(
+      "present/receive", {"presentIds": [kinds["CARD"]["id"]]}
+    )
+    self.assertTrue(answer["expired"])
 
   def test_exchanged_pilot_already_owned_becomes_rockets(self):
     def points(act):
@@ -371,6 +404,10 @@ class GachaTest(unittest.TestCase):
       }
     )
     self.run_action("gacha/exchange", {"gachaExchangeId": 7, "num": 1})
+    box = self.run_action("page/PresentList", {"page": 1})["presentList"]
+    self.assertTrue(box[0]["convertedToUserCardLimitBreak"])  # flagged ahead
+    self.assertEqual(box[0]["userCardLimitBreakNum"], 15)
+    self.run_action("present/receive/all", {"total": 1})
     self.assertEqual(self.rows("userCardLimitBreakList")[101]["quantity"], 15)
 
   def test_pages_carry_banners_and_choices(self):
