@@ -64,7 +64,11 @@ ACCOUNT_MODELS = {"user", "gameUser"}
 # Models a page answer carries even when not requested (seen in the capture).
 PAGE_ALWAYS = {"MyPage": ["gameUser"]}
 # Page fields that are not models (seen in the capture), answered empty for
-# now (your decision, 2026-11-15).
+# now (your decision, 2026-11-15). MyPage's login bonus fields (loginBonusList,
+# loginBonusTotalList, loginBonusPeriod and the other *LoginBonus*List) are
+# left out: the client opens a bonus popup for any such list present, even an
+# empty one, and that popup cannot render without days (black screen, VM test
+# 2026-11-15). The real server leaves out the bonuses that are not due.
 PAGE_EXTRAS = {
   "TopPage": {"eventList": [], "campaignList": [], "viewIconList": []},
   "MyPage": {
@@ -73,11 +77,8 @@ PAGE_EXTRAS = {
     "campaignList": [],
     "roomId": "",
     "openedFreeGacha": False,
-    "loginBonusPeriod": "",
-    "loginBonusTotalList": [],
     "viewIconList": [],
     "presentCount": 0,
-    "loginBonusList": [],
   },
 }
 

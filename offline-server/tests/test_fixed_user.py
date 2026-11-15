@@ -28,6 +28,9 @@ MASTER = {
   "knightmareFrameCustomizeList": [
     {"knightmareFrameCustomizeId": k * 10 + 1, "knightmareFrameId": k}
     for k in (100, 200, 300)
+  ]
+  + [
+    {"knightmareFrameCustomizeId": 1002, "knightmareFrameId": 100, "sortKey": 9}
   ],
   "backgroundGroupList": [{"backgroundGroupId": 1001}],
   "levelList": [{"id": 1, "experience": 0}, {"id": 2, "experience": 50}],
@@ -37,7 +40,10 @@ KINDS = {
   "gameUser": "model",
   "userArena": "model",
   "userCardList": "collection",
+  "userCardAttributeRankList": "collection",
+  "userEmblemList": "collection",
   "userItemList": "collection",
+  "userKnightmareFrameCustomizeList": "collection",
   "userTotalChallengeList": "collection",
   "cardList": "collection",
   "eventThing": "model",
@@ -143,7 +149,38 @@ class PageTest(Base):
     # Not requested, but the real menu page carries it.
     self.assertEqual(data["gameUser"]["myPageCardId"], 1)
     self.assertEqual(data["presentCount"], 0)
-    self.assertEqual(data["loginBonusList"], [])
+    # Present, even empty, it would open the login bonus popup.
+    self.assertNotIn("loginBonusList", data)
+
+  def test_profile_with_the_fixed_user(self):
+    # The profile template reads both without checks (blank page otherwise).
+    self.start(fixed_user=True)
+    data = self.page(
+      "MyProfileTop",
+      ["gameUser", "userEmblemList", "userCardAttributeRankList"],
+    )
+    self.assertEqual(data["gameUser"]["emblemId"], seed.EMBLEM)
+    self.assertEqual(data["userEmblemList"][0]["emblemId"], seed.EMBLEM)
+    ranks = data["userCardAttributeRankList"]
+    self.assertEqual(
+      sorted(r["attribute"] for r in ranks), sorted(seed.ATTRIBUTES)
+    )
+    self.assertTrue(all(r["level"] == 1 for r in ranks))
+
+  def test_every_kmf_owns_all_its_parts(self):
+    # The client drops a KMF's weapon list when a master part is missing.
+    self.start(fixed_user=True)
+    parts = self.page("MyPage", ["userKnightmareFrameCustomizeList"])[
+      "userKnightmareFrameCustomizeList"
+    ]
+    owned = sorted(p["knightmareFrameCustomizeId"] for p in parts)
+    wanted = [
+      p["knightmareFrameCustomizeId"]
+      for p in MASTER["knightmareFrameCustomizeList"]
+    ]
+    self.assertEqual(owned, sorted(wanted))
+    selected = [p["knightmareFrameCustomizeId"] for p in parts if p["selected"]]
+    self.assertEqual(sorted(selected), [1001, 2001, 3001])
 
   def test_fixed_user_ignores_the_client_id(self):
     self.start(fixed_user=True)
