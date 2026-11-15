@@ -202,8 +202,8 @@ class RouteTest(ActionTest):
 
 class MoneyTest(ActionTest):
   def test_money_init_lists_no_products(self):
-    from offline_server import money  # noqa: F401 (registers the action)
-
+    # Registered by the server itself (its import of money), not by a test.
+    self.assertTrue(actions.known("money/init"))
     answer = self.run_action("money/init")
     self.assertEqual(answer, {"commonMoneyInitInfo": []})
 
