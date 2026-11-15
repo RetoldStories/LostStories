@@ -69,6 +69,7 @@ KEYS = {
   "userGachaKindList": "gachaKindId",
   "userGachaPointList": "gachaScheduleId",
   "userGachaGroupPointList": "gachaGroupId",
+  "userGachaGroupList": "gachaGroupId",
   "userDeckList": "deckType",
   "userDailyChallengeList": "challengeId",
   "userWeeklyChallengeList": "challengeId",

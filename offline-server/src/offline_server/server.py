@@ -46,7 +46,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from cyclopts import App
 from loguru import logger
 
-from offline_server import actions, logs, seed, training
+from offline_server import actions, gacha, logs, seed, training
 from offline_server import config as settings
 from offline_server.store import FIXED_SNS_USER_ID, Store, now
 
@@ -294,6 +294,11 @@ class Handler(BaseHTTPRequestHandler):
         missing.append(key)
     for key, value in PAGE_EXTRAS.get(name, {}).items():
       out.setdefault(key, json.loads(json.dumps(value)))
+    rows = partial(self.server.store.load_rows, sns_user_id)
+    for key, value in gacha.page_fields(
+      name, rows if user else lambda m: []
+    ).items():
+      out.setdefault(key, value)
     self.reply_json(out)
     self.note(
       200,
@@ -499,6 +504,7 @@ def serve(
   srv.fixed_user = conf.login.fixed_user
   srv.seed = partial(seed.minimal_account, master=c.master)
   training.configure(c.training, c.master)
+  gacha.configure(c.master, c.gacha)
   if not training.enabled():
     logger.warning("no training data ({}): rooms not offered", c.training)
   if reset_fixed_user:
