@@ -1,6 +1,6 @@
 # Game data: where it lives and what is missing
 
-Updated 2026-11-12. Audience: you and Claude. Related: [Audio and video](11-audio-and-video.md), [Boot sequence](../offline-server/docs/31-boot-sequence.md), [Backup and private data](91-backup-and-privacy.md).
+Updated 2026-11-12. Audience: you and Claude. Related: [Audio and video](11-audio-and-video.md), [Boot sequence](../../offline-server/docs/31-boot-sequence.md), [Backup and private data](../project/91-backup-and-privacy.md).
 
 ## In short
 
@@ -17,7 +17,7 @@ Updated 2026-11-12. Audience: you and Claude. Related: [Audio and video](11-audi
 | `C:\Users\<user>\AppData\LocalLow\dmm\ロススト` | 7.1 GB | CRIWARE media in `raw_data` (sound 6 GB, video 1.1 GB), the Addressables catalogs, the web view's cache (`Vuplex.WebView`, **private**), logs |
 | `C:\Users\<user>\AppData\LocalLow\Unity\dmm_ロススト` | 19.8 GB | Unity's bundle cache, 68,600 files named `<name hash>_<content hash>` |
 
-- Every media file in `raw_data` has a `<name>.info` file beside it (`type;hash;size;labels`). The game rebuilds its local file list from them ([Boot sequence](../offline-server/docs/31-boot-sequence.md)).
+- Every media file in `raw_data` has a `<name>.info` file beside it (`type;hash;size;labels`). The game rebuilds its local file list from them ([Boot sequence](../../offline-server/docs/31-boot-sequence.md)).
 - Sound by folder: story voices (`Voice\Adv\Main`, 3 GB), character voices (`Voice\Chara\<id>`, 1.5 GB), BGM (0.2 GB), sound effects (0.1 GB).
 - To move the data to another drive: close the game, move the folder, and create a junction at the old path (`mklink /J "<old path>" "<new path>"`).
 
@@ -48,7 +48,7 @@ Compared every file in the three locations with the 2026-11-06 backup (size, the
 - The other differences are not part of the update: the web view's cache (private), logs, Unity analytics files, and the 3 BGM banks downloaded on 2026-11-08. Rechecked with the game closed: same result.
 - **Web app (checked with the game closed):** no JS, template or CSS file changed. 43 images were in no earlier copy: 28 affiliation icons, main story chapter panels and buttons `0652` to `0655`, entangle chapter `205`, gacha `1804` banner and title, event mission tab `1528`, a ticket item. `announcement_digest.json` has one new announcement (id 2769). Whether these images are new on the server or just newly cached is not known. Merged into `work/cache-web` (source label `live-2026-11-12`); raw copy in `work/webcache-raw/live-2026-11-12` (**private**).
 - Story JSON did not change (`Json_catalog.json` has the same bundles), so the new chapter panels do not come with new story text in the cache.
-- Backed up by the supplement archive `backup/codegeass-update-2026-11-12.7z` ([Backup](91-backup-and-privacy.md)).
+- Backed up by the supplement archive `backup/codegeass-update-2026-11-12.7z` ([Backup](../project/91-backup-and-privacy.md)).
 - `work/index/bundles.tsv` was rebuilt from the new catalogs. `advfontmaterialdata.bundle` is still the only catalog bundle not in the cache.
 
 ## Stale cache files (report only, nothing deleted)

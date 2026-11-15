@@ -1,0 +1,71 @@
+# Agent handoff
+
+Updated 2026-11-15. Audience: AI agents (Claude and others). Terse. Humans: [Status and next steps](../introduction/00-progress.md).
+
+## Start here
+
+1. `AGENTS.md` (repo root): the rules. MUSTs: never delete game data; no tool installs, package downloads, game host contact or game start without the user's OK; commit only when asked, Conventional Commits, no attribution footer.
+2. This page, then [Tooling reference](02-tooling-reference.md) (paths, commands, facts).
+3. Server work: `offline-server/docs/README.md` and the spec page of the screen at hand.
+4. Status for humans and the user's pending decisions: [Status and next steps](../introduction/00-progress.md).
+
+## Current state (2026-11-15)
+
+- All work committed (last: deck formation, `81e55d2`, plus `docs` reorganisation after it).
+- Real game runs against our server in the Hyper-V VM, route B (BepInEx plugin, live game log in `offline-server/data/game.log`). Fixed user on (`[login] fixed_user`).
+- **Built and tested in the VM:** main menu (`MyPage`), profile, training (all actions but reset), gacha (pulls, pick-ups, rates popup, bonus KMFs), exchange, present box, decks (save, save list), `money/init`. Spec pages `offline-server/docs/41`–`45`.
+- **Built, not tested in the game:** training reset; ★4 and normal ticket banners; receiving a single present; a present pilot not yet owned; menu present badge; deck rename; reopening the deck screen.
+- **Next:** quests and battles (suggested; ask the user first). Data: quest definitions `work/offline/quests/`, battle format `offline-server/docs/35-battle-start-format.md`, one real `battle/start`/`battle/end` (`work/captures/event1740/`), events `docs/server/34-events-and-quests.md`.
+
+## Building a screen (the loop used so far)
+
+1. Client code: page in `work/webapp/app/web/js/<area>/<Page>.js` (`needModelIdObj`, page fields from `getPageJson()`), views in `js/view/<area>/`, templates in `template/`, action paths in `js/system/apiPathMapping.js`. Unity side: `work/src` (decompiled).
+2. Real data: split captures in `work/captures/*/` (`NN_<path>.request.json`/`.response.json`); split a new `.flows` with a script reading it via `tools\mitmproxy\.venv\Scripts\python.exe` (`mitmproxy.io.FlowReader`). Master lists `work/webapp/master/`.
+3. Spec page `offline-server/docs/NN-<screen>.md` (verified / inferred / unknown), listed in `offline-server/docs/README.md` and `docs/server/40-server-docs.md`.
+4. Module in `offline-server/src/offline_server/`, actions via `@action("group/name")`; import in `server.py` with `# noqa: F401` if only imported for registration. Tests in `offline-server/tests/`, standard library `unittest`; check registration through the server.
+5. `hatch fmt` then `hatch run python -m unittest discover tests` (from `offline-server/`). Read what "N fixed" changed.
+6. Compare with captures where possible (field by field, every entry, not just the first).
+7. User tests in the VM; check the logs (below). Record the result in the spec page (`### VM test YYYY-MM-DD`), `docs/project/90-log.md`, this page.
+8. Commit only when asked, in topic chunks. For files mixing topics: stage per-commit versions with `git hash-object -w --stdin` + `git update-index --cacheinfo`, test each staged state from `git checkout-index -a --prefix=<scratch>/`.
+
+## Checking a VM test
+
+- Server calls since the last start: `data/server.log` after the last `listening on` line; filter `/api/`, `-> [45]\d\d`, `unhandled`, `client error report`, `game:`.
+- Game errors: `data/game.log` lines at `ERROR`/`CRITICAL` with stack traces; Unity class names map to `work/src`.
+- Account state: sqlite `offline-server/data/server.sqlite3`, table `account_rows` (`sns_user_id`, `model`, `row_key`, `row_json`); fixed user `00000000-0000-4000-8000-000000000001`.
+- A pull/action the account cannot afford is often stopped by the client before any request (no server log line).
+- `--reset-fixed-user` only when the fixed user's starting data (`seed.py`) must change; it wipes pulls and progress. Say whether it is needed.
+
+## Pitfalls
+
+- `hatch fmt` (ruff F401 fix) deletes imports used only for side effects; use `# noqa: F401` (happened with `money`, 2026-11-15).
+- Never run `hatch check` (hatch 1.18): it creates its own envs with hatch's default ruff and ignores `ruff.toml` (happened once, 2026-11-15). Keep `hatch fmt` (user's decision).
+- `hatch run python -c "..."` mangles `{...}` (hatch context fields): write a script file.
+- Bash heredocs with apostrophes inside a quoted `-c` or nested quotes break; Python with `\\u`, `\n` in heredocs gets mangled: write a script file with the Write tool.
+- PowerShell `Cert:` drive does not exist when `powershell.exe` is started from Git Bash: use the PowerShell tool.
+- mitmproxy local mode: `flow.request.host` is the IP; the name is `pretty_host`. mitmproxy has a built-in addon called `export`: do not name a class `Export`.
+- The mitmproxy CA stays in the user Root store (user's decision); captures still need the user's OK each time.
+- Contributor-guide rule (remove the CA) is for other people's PCs, not this one.
+- Real server answers leave out empty fields (deck slots) and bonus lists that are not due (`loginBonusList`): send fields the client tests for presence only when they have content.
+
+## Open technical questions
+
+| Topic | Open | Settled by |
+|---|---|---|
+| Training | Bonus factor in the experience (inferred), GREAT/EXCELLENT odds, drop rule | Collect with a room bonus ≥ 1; many collects |
+| Gacha | `PICKUP` and step-up rates and steps; new pilot of an unowned character; new bonus KMF; paid Sakuradite; ticket pulls; piece-animation `NullReferenceException` (1 in 18, likely client timing) | Captures; watching a crash |
+| Gacha | Newer banner list (free event pull 1804, daily pull), history (`GachaHistory`, `gacha/result/<id>`, captured, not analysed) | Build from `work/captures/gacha-rates/` |
+| Exchange, present box | Real answers, present comment text | One exchange + receive, captured |
+| Battles | `npcList` stats always the battle values? Enemy skills only from `battle/start` | More battle captures (event 1740 ends 2026-11-18) |
+| Expeditions | 5 old expedition ids without a story event | Capture or research |
+| Tutorial | All answers | Capture with a new account |
+| Translation (on hold) | Text hooks work? Fetched `advfontmaterialdata.bundle` accepted? | Live test |
+
+Settled offline (2026-11-12, [Events, quests and battle data](../server/34-events-and-quests.md)): player skills local, enemy skills only from `battle/start`; no story text from the server (935 scenes local); 42 of 47 old expedition ids map to story events; quest definitions in `work/offline/quests/` (4,902).
+
+## Keeping docs current
+
+- When work pauses or a step finishes: update this page (current state, next), `docs/project/90-log.md`, the spec page.
+- When status or plans change for the user: `00-progress.md` (plain language, no implementation detail).
+- New page: in the folder of its section (`introduction/` (status, commands, contributor guide), `game/`, `server/`, `tooling/`, `agents/`, `project/`), then `docs/SUMMARY.md` + `docs/README.md` table, then `mdbook build`. Never run `mdbook build` with a `SUMMARY.md` that names missing files: mdBook creates empty placeholders for them (happened 2026-11-15); server pages: `offline-server/docs/README.md` + `docs/server/40-server-docs.md` (not in the book).
+- "Open issues" from the user = this page's open questions + `00-progress.md` "Waiting on you", as tables grouped into sections.

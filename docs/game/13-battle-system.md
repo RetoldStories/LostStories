@@ -1,6 +1,6 @@
 # Battle system
 
-Updated 2026-11-10. Audience: you and Claude. Related: [Game code overview](12-game-code.md), [Actions and state updates](../offline-server/docs/33-actions.md).
+Updated 2026-11-10. Audience: you and Claude. Related: [Game code overview](12-game-code.md), [Actions and state updates](../../offline-server/docs/33-actions.md).
 
 Read from `work/src` (`Zero.Battle*`, `Zero.Unit*`). Nothing was run. Verified from code unless marked *inferred* or *heuristic*.
 
@@ -17,7 +17,7 @@ Read from `work/src` (`Zero.Battle*`, `Zero.Unit*`). Nothing was run. Verified f
 
 - States: `INITIALIZE`, `START`, `LOOP`, `WIN`, `LOSE`, `RETRY`, `INITIALIZE_ERROR`. During `LOOP`, 43 sub-states describe what the player does (placing units, skills, pause, tutorial hints, boss entry).
 - Start: parse the start JSON (`QuestBattleStartData` or `ArenaBattleStartData`), build the map, load enemy resources, then report `BattleLoadedData` to the web page.
-- Waves come from the quest data (35 event types, parameters in [Battle start format](../offline-server/docs/35-battle-start-format.md): spawns, boss entries, story scenes, defeat-count triggers, tutorial hints). The whole start data is the server's `battle/start` answer, passed through unchanged; which parts exist locally: [Events, quests and battle data](34-events-and-quests.md#where-the-battle-data-comes-from-verified-from-the-code-2026-11-12).
+- Waves come from the quest data (35 event types, parameters in [Battle start format](../../offline-server/docs/35-battle-start-format.md): spawns, boss entries, story scenes, defeat-count triggers, tutorial hints). The whole start data is the server's `battle/start` answer, passed through unchanged; which parts exist locally: [Events, quests and battle data](../server/34-events-and-quests.md#where-the-battle-data-comes-from-verified-from-the-code-2026-11-12).
 - Win and lose: destroy the main tower, being invaded, destroy all bosses, plus timed boss variants.
 - End: `Retry`, `Retire` or `RetryWeakened`. The result (`QuestBattleResultData` or `ArenaBattleResultData`) goes back to the web page, which posts it to `battle/end`.
 

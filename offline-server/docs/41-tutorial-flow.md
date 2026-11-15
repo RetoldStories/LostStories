@@ -57,7 +57,7 @@ Notes:
 
 ## Seen with the real client (2026-11-13)
 
-First run of the unmodified game against our server, in the test VM ([Testing in a Hyper-V VM](../../docs/42-testing-in-a-vm.md)). Only login was built; every other call got `200 {}`. Request paths from the server log, in order:
+First run of the unmodified game against our server, in the test VM ([Testing in a Hyper-V VM](../../docs/server/42-testing-in-a-vm.md)). Only login was built; every other call got `200 {}`. Request paths from the server log, in order:
 
 | # | Request | Our answer | Note |
 |---|---|---|---|

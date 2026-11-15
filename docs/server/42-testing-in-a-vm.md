@@ -1,10 +1,10 @@
 # Testing the game in a Hyper-V VM
 
-Written 2026-11-13, updated 2026-11-14. Audience: you. Related: [Replacing the server](../offline-server/docs/30-replacing-the-server.md), [Boot sequence and transport](../offline-server/docs/31-boot-sequence.md), [Our server: design](../offline-server/docs/40-our-server.md), [Our BepInEx plugin](53-our-bepinex-plugin.md).
+Written 2026-11-13, updated 2026-11-14. Audience: you. Related: [Replacing the server](../../offline-server/docs/30-replacing-the-server.md), [Boot sequence and transport](../../offline-server/docs/31-boot-sequence.md), [Our server: design](../../offline-server/docs/40-our-server.md), [BepInEx and our plugin](../tooling/53-our-bepinex-plugin.md).
 
 How a copy of the game runs against our server without touching this PC's game install, hosts file or certificate store.
 
-**State 2026-11-14: the game runs in the VM against our server, on both routes.** Boot, login and the prologue work; it then loops back to the title because the tutorial calls are not built ([Tutorial flow](../offline-server/docs/41-tutorial-flow.md#seen-with-the-real-client-2026-11-13)). With BepInEx, the game's log arrives live on this PC.
+**State 2026-11-14: the game runs in the VM against our server, on both routes.** Boot, login and the prologue work; it then loops back to the title because the tutorial calls are not built ([Tutorial flow](../../offline-server/docs/41-tutorial-flow.md#seen-with-the-real-client-2026-11-13)). With BepInEx, the game's log arrives live on this PC.
 
 | Part | State |
 |---|---|
@@ -12,7 +12,7 @@ How a copy of the game runs against our server without touching this PC's game i
 | Network | Internal switch `cgls-internal`, host `192.168.250.1/24`, guest `192.168.250.2/24`, no gateway |
 | Game copy | `C:\Games\codegeass` plus the caches, unpacked in the guest, file counts match |
 | Route A (hosts entry, unmodified game) | Works since 2026-11-13 |
-| Route B (our BepInEx plugin, no hosts entry) | Works since 2026-11-14, with complete core libraries for BepInEx ([Our BepInEx plugin](53-our-bepinex-plugin.md)) |
+| Route B (our BepInEx plugin, no hosts entry) | Works since 2026-11-14, with complete core libraries for BepInEx ([BepInEx and our plugin](../tooling/53-our-bepinex-plugin.md)) |
 | Graphics | GPU partitioning of the host's RTX 3080 (about half), host NVIDIA driver 32.0.16.2114 copied into the guest. Without it the screen stays black |
 | Tooling | `cgls vm ...` on the host, guest scripts in `C:\cgls-transfer` ([below](#tooling)) |
 
@@ -52,7 +52,7 @@ New-NetIPAddress -InterfaceAlias "vEthernet (cgls-internal)" -IPAddress 192.168.
 
 Give the VM only this one network adapter. In the guest, set a static address `192.168.250.2/24` with no gateway and no DNS server. Then open the host firewall ([below](#host-firewall)).
 
-**Why internal:** the real server, the SDK host, crash reports and push notifications are all unreachable from the VM. The game does not need them: the login check fails without effect, and nothing at boot waits for the others (verified in the VM; [Replacing the server](../offline-server/docs/30-replacing-the-server.md#hosts)).
+**Why internal:** the real server, the SDK host, crash reports and push notifications are all unreachable from the VM. The game does not need them: the login check fails without effect, and nothing at boot waits for the others (verified in the VM; [Replacing the server](../../offline-server/docs/30-replacing-the-server.md#hosts)).
 
 ### 2. The VM and its graphics
 
@@ -81,7 +81,7 @@ Windows 10 or 11 guest (needs its own licence), generation 2, about 100 GB disk 
 
 **Not copied:** `Vuplex.WebView` (the web view's browser profile with your account's cookies and storage, private), `backtrace` (crash reports), `Unity` (analytics), the `Player*.log` files, and the registry. The VM starts as a new install.
 
-Without the caches the game would download everything again from our server, and bundle downloads use a client with its own certificate list ([Boot sequence](../offline-server/docs/31-boot-sequence.md#certificates)). With them only one bundle is missing.
+Without the caches the game would download everything again from our server, and bundle downloads use a client with its own certificate list ([Boot sequence](../../offline-server/docs/31-boot-sequence.md#certificates)). With them only one bundle is missing.
 
 **How:** `cgls vm game` packs the three parts as uncompressed zips in `work/vm-transfer/` and copies them into the guest's `C:\cgls-transfer\`; `unpack.ps1` unpacks them there. `tar.exe` cannot open a Japanese folder given with `-C` ("could not chdir"), so the script unpacks into ASCII staging folders and then moves them. The zips are copies and may be deleted.
 
@@ -91,7 +91,7 @@ Without the caches the game would download everything again from our server, and
 C:\Games\codegeass\ロススト.exe /access_token=x /viewer_id=1 /onetime_token=y
 ```
 
-Always use the **same `viewer_id`**, or the client forgets its account ([Our server](../offline-server/docs/40-our-server.md#how-the-client-tells-a-new-account-from-an-existing-one)). `C:\cgls-transfer\start-cgls.ps1` starts the game this way, and `Start CGLS test.cmd` on the desktop runs it (a shortcut made by script failed on the Japanese exe name).
+Always use the **same `viewer_id`**, or the client forgets its account ([Our server](../../offline-server/docs/40-our-server.md#how-the-client-tells-a-new-account-from-an-existing-one)). `C:\cgls-transfer\start-cgls.ps1` starts the game this way, and `Start CGLS test.cmd` on the desktop runs it (a shortcut made by script failed on the Japanese exe name).
 
 ### 5. Checkpoint
 
@@ -112,7 +112,7 @@ Guest, admin: `check-net.ps1` writes `192.168.250.1  app.lost-stories.net` into 
 
 ### 7b. Route B: BepInEx plugin
 
-1. Host, game closed in the VM: `cgls vm bepinex` copies BepInEx, our plugin, the complete core libraries and Doorstop's setting into `C:\Games\codegeass` ([Our BepInEx plugin](53-our-bepinex-plugin.md#installing-and-checking-in-the-vm)).
+1. Host, game closed in the VM: `cgls vm bepinex` copies BepInEx, our plugin, the complete core libraries and Doorstop's setting into `C:\Games\codegeass` ([BepInEx and our plugin](../tooling/53-our-bepinex-plugin.md#installing-and-checking-in-the-vm)).
 2. Guest, admin: `check-net.ps1 -NoHosts` removes the hosts line, checks that `app.lost-stories.net` no longer resolves, and tests `https://192.168.250.1/web/index.html`.
 3. Start the game. Guest: `check-bepinex.ps1` shows whether BepInEx and the plugin run.
 
@@ -141,13 +141,13 @@ Symptom of a blocked port: TCP 443 times out (not "refused") while the server is
 ## Watching a run
 
 - **Server console and `offline-server/data/server.log`:** every path the client asks for. Unknown calls answer `200 {}` and are logged.
-- **`offline-server/data/game.log` (route B):** the game's log, live: BepInEx, our plugin and Unity's own messages ([Our BepInEx plugin](53-our-bepinex-plugin.md#log-forwarding)). The game's errors also show on the server console, marked `game:`.
+- **`offline-server/data/game.log` (route B):** the game's log, live: BepInEx, our plugin and Unity's own messages ([BepInEx and our plugin](../tooling/53-our-bepinex-plugin.md#log-forwarding)). The game's errors also show on the server console, marked `game:`.
 - **In the guest:** Unity's log `%USERPROFILE%\AppData\LocalLow\dmm\ロススト\Player.log` (`show-log.ps1` shows its end) and BepInEx's `C:\Games\codegeass\BepInEx\LogOutput.log` (`check-bepinex.ps1`). `Copy-VMFile` only copies into the guest, so on route A these stay there; ways out would be an upload script over the HTTPS route (not built), an SMB share, or mounting the VM disk while it is off.
 - **Backtrace is no log source** (read from `Zero.BackTrace/BackTraceService.cs`, 2026-11-14): it sends only error reports (exceptions with stack traces, device data) to `https://submit.backtrace.io/f4samurai/<token>/json`, and in release builds only a sample (code default `samplingRateOnRelease = 0.001`; the actual value comes from the bundle `backtraceondemandconfigurerelease`, not read). Unsent reports stay in a local `backtrace` folder. `Player.log` already holds every error.
 
 ## Tooling
 
-The host side is part of our CLI ([Our CLI and scripts](51-cli.md)): `cgls vm <command>`, run from the project root while the VM is running. All of them copy with `Copy-VMFile` in one PowerShell run (`cgls/vm/host/copy-files.ps1`), need membership in Hyper-V Administrators but no admin rights, and only read the game folders. Defaults: VM `CGLS Test VM`, `--name` for another. A file the running game holds open cannot be replaced (`0x800704C8`): close the game first.
+The host side is part of our CLI ([Our CLI and scripts](../tooling/51-cli.md)): `cgls vm <command>`, run from the project root while the VM is running. All of them copy with `Copy-VMFile` in one PowerShell run (`cgls/vm/host/copy-files.ps1`), need membership in Hyper-V Administrators but no admin rights, and only read the game folders. Defaults: VM `CGLS Test VM`, `--name` for another. A file the running game holds open cannot be replaced (`0x800704C8`): close the game first.
 
 | Command | Copies into the guest |
 |---|---|
@@ -177,7 +177,7 @@ Checked on this PC, read-only:
 | The game's PlayerPrefs are in the registry under `HKCU\Software\dmm\ロススト` (company `dmm`, product `ロススト` from `ロススト_Data/app.info`). They hold the encrypted `snsUserId` of **the real account** and the stored `viewer_id` hash | Key exists. Contents not read |
 | The web view runs as a second program: `ロススト_Data/Plugins/x86_64/VuplexWebViewChromium/Vuplex WebView.vuplex` (a renamed Chromium helper) | Yes |
 | The only other programs are `ロススト.exe` and `UnityCrashHandler64.exe` | Yes |
-| The registry key is **not** in the backup ([Backup](91-backup-and-privacy.md)) | Yes |
+| The registry key is **not** in the backup ([Backup](../project/91-backup-and-privacy.md)) | Yes |
 
 **Starting the real game on this PC against our server would change real game data.** Dummy start arguments give a different `viewer_id`, so at once the client forgets the real account's stored `snsUserId`, and after `user/create` it stores ours instead. The download cache in `LocalLow` is shared too. So any test of the game on this PC needs your OK and a registry export first, or a separate Windows user (own `HKCU` and `LocalLow`) with a copy of the game.
 
@@ -196,6 +196,6 @@ If the real game is ever run on this PC: take the PC offline (loopback still wor
 |---|---|
 | Does Unity run on the VM's software renderer? | Unity yes, but the web view stays black. GPU partitioning works (2026-11-13) |
 | Does the web view trust a CA in the VM's Windows store? | Yes, by name and by IP (2026-11-13/14) |
-| Does BepInEx run in this game? | Only with complete core libraries ([Our BepInEx plugin](53-our-bepinex-plugin.md#the-games-stripped-core-libraries)), then yes (2026-11-14) |
+| Does BepInEx run in this game? | Only with complete core libraries ([BepInEx and our plugin](../tooling/53-our-bepinex-plugin.md#the-games-stripped-core-libraries)), then yes (2026-11-14) |
 
-Still open: the tutorial calls on our server ([Tutorial flow](../offline-server/docs/41-tutorial-flow.md)).
+Still open: the tutorial calls on our server ([Tutorial flow](../../offline-server/docs/41-tutorial-flow.md)).
