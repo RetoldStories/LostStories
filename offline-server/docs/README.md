@@ -21,6 +21,7 @@ Same rules as the project's notes (`AGENTS.md` in the repository root): numbered
 | [Tutorial flow](41-tutorial-flow.md) | The tutorial states and calls the server must handle |
 | [Training](42-training.md) | The training screen: rooms, row states, actions, bonus level-ups, card levels, our implementation |
 | [Gacha](43-gacha.md) | Banners, pick-ups, what a pull costs and answers, our implementation |
+| [Present box](44-presents.md) | The inbox for rewards: its pages, receiving, our implementation |
 
 ## Related pages that stay in `docs/`
 
