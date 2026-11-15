@@ -61,6 +61,7 @@ From `<repo>`. Full list: [Our CLI and scripts](51-cli.md).
 | Set up or update its environment | `cd cgls-tools`, then `uv sync` (only with new dependencies: ask first) |
 | Server certificate (once; reuses the CA) | `cgls server certs --host app.lost-stories.net 192.168.250.1` |
 | Training data for the server (after a new capture) | `cgls server training-data` |
+| Gacha pools and rates for the server (after a rates capture) | `cgls server gacha-data` |
 | Push into the VM | `cgls vm scripts`, `cgls vm cert`, `cgls vm bepinex`, `cgls vm game [--repack]`, `cgls vm gpu-driver` |
 
 ## Our BepInEx plugin
@@ -87,4 +88,5 @@ These contact the real game server or record account data ([Web files and reques
 
 | What | Command |
 |---|---|
+| Trust mitmproxy's CA | Already done: it stays in your user store since 2026-11-15 (your decision), see [Web files and request log](36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14) |
 | Traffic capture (admin, project root) | `tools\mitmproxy\.venv\Scripts\mitmweb.exe --mode "local:Vuplex WebView" --allow-hosts "app\.lost-stories\.net" --save-stream-file "work\captures\<name>.flows"` |
