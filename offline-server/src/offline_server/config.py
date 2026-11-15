@@ -51,10 +51,10 @@ class LoggingSettings(Settings):
 
 
 class LoginSettings(Settings):
-  # Answer a missing or unknown X-User-Identity with the default account
-  # (tutorial finished) instead of no user, so the client takes the
-  # existing-account path on the title page.
-  always_user: bool = False
+  # Serve every request with one fixed account (tutorial finished, minimal
+  # made-up data from seed.py), whatever X-User-Identity says. For testing
+  # the game past the title; new accounts and the tutorial need it off.
+  fixed_user: bool = False
 
 
 class Config(Settings):

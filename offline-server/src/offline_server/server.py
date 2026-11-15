@@ -8,12 +8,12 @@ an internal switch). With cert and key it speaks HTTPS. Never contacts any
 other host.
 Serves:  /web/<path>         static files from the [content] web folders, in order
          /api/page/<Page>    one JSON object keyed by the requested model ids (value=a,b,c):
-                             master lists replayed from master, `user` from the store for
-                             the account in X-User-Identity (left out for a missing or
-                             unknown id, so the client creates one; with [login]
-                             always_user the default account instead), `gameUser` left
-                             out, other user models as empty placeholders ([] for
-                             collections, {} for models)
+                             master lists replayed from master; account models from the
+                             store for the account (X-User-Identity, or the fixed account
+                             with [login] fixed_user): `user` and `gameUser` left out
+                             while missing, so the client creates an account, other
+                             objects {} and lists [] when empty; other models as empty
+                             placeholders; page fields of its own (PAGE_EXTRAS) empty
          /api/user/create    new account in the store (db), answered with its `user`
          /api/<action>       POST: an action registered in actions.py, for the
                              account in X-User-Identity; answers with the rows it
@@ -36,6 +36,7 @@ import json
 import mimetypes
 import ssl
 import time
+from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -43,9 +44,9 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from cyclopts import App
 from loguru import logger
 
-from offline_server import actions, logs
+from offline_server import actions, logs, seed
 from offline_server import config as settings
-from offline_server.store import Store, now
+from offline_server.store import FIXED_SNS_USER_ID, Store, now
 
 TYPES = {
   ".js": "application/javascript",
@@ -55,9 +56,34 @@ TYPES = {
   ".webp": "image/webp",
   ".hash": "text/plain",
 }
-# Account models the store owns. They are left out until they exist, because
-# the client treats a present model as an existing account.
+# Account models left out while the account has none, because the client
+# treats a present model as an existing account.
 ACCOUNT_MODELS = {"user", "gameUser"}
+# Models a page answer carries even when not requested (seen in the capture).
+PAGE_ALWAYS = {"MyPage": ["gameUser"]}
+# Page fields that are not models (seen in the capture), answered empty for
+# now (your decision, 2026-11-15).
+PAGE_EXTRAS = {
+  "TopPage": {"eventList": [], "campaignList": [], "viewIconList": []},
+  "MyPage": {
+    "guildMemberNum": 0,
+    "eventList": [],
+    "campaignList": [],
+    "roomId": "",
+    "openedFreeGacha": False,
+    "loginBonusPeriod": "",
+    "loginBonusTotalList": [],
+    "viewIconList": [],
+    "presentCount": 0,
+    "loginBonusList": [],
+  },
+}
+
+
+def is_account_model(key):
+  return key == "gameUser" or key.startswith("user")
+
+
 CDN_PREFIX = "/ab/release/latest/StandaloneWindows64/"
 CATALOG_FILES = {
   "catalog.hash",
@@ -129,9 +155,7 @@ class Handler(BaseHTTPRequestHandler):
   def run_action(self, name, body):
     """A registered action (actions.py) for the account in X-User-Identity."""
     store = self.server.store
-    sns_user_id = self.headers.get("X-User-Identity")
-    if store.find_user(sns_user_id) is None and self.server.always_user:
-      sns_user_id = store.default_user()["snsUserId"]
+    sns_user_id, _ = self.account()
     try:
       content_type = self.headers.get("Content-Type", "").lower()
       text = body.decode("utf-8")
@@ -223,30 +247,56 @@ class Handler(BaseHTTPRequestHandler):
     else:
       self.not_found()
 
+  def account(self):
+    """(snsUserId, user) of this request: the fixed account with [login]
+    fixed_user, else the one in X-User-Identity (user None if unknown)."""
+    store = self.server.store
+    if self.server.fixed_user:
+      user = store.fixed_user(self.server.seed)
+      return user["snsUserId"], user
+    sns_user_id = self.headers.get("X-User-Identity")
+    return sns_user_id, store.find_user(sns_user_id)
+
+  def account_model(self, sns_user_id, user, key):
+    """An account model from the store; None to leave it out."""
+    store = self.server.store
+    collection = self.server.kinds.get(key) == "collection"
+    if user is None:
+      return None if key in ACCOUNT_MODELS else [] if collection else {}
+    if key == "user":
+      return user
+    if collection:
+      return store.load_rows(sns_user_id, key)
+    obj = store.load_object(sns_user_id, key)
+    if obj is None and key in ACCOUNT_MODELS:
+      return None
+    return obj or {}
+
   def page(self, name, query):
     ids = [x for x in (query.get("value", [""])[0]).split(",") if x]
-    store = self.server.store
-    user = store.find_user(self.headers.get("X-User-Identity"))
-    default = user is None and self.server.always_user
-    if default:
-      user = store.default_user()
+    sns_user_id, user = self.account()
     out, missing = {}, []
-    for key in ids:
+    for key in dict.fromkeys(ids + PAGE_ALWAYS.get(name, [])):
       master = self.server.master / (key + ".json")
       if master.is_file():
         out[key] = json.loads(master.read_text(encoding="utf-8"))
-      elif key == "user":
-        if user:
-          out[key] = user
-      elif key in ACCOUNT_MODELS:
-        pass
+      elif is_account_model(key):
+        value = self.account_model(sns_user_id, user, key)
+        if value is not None:
+          out[key] = value
       else:
         out[key] = [] if self.server.kinds.get(key) == "collection" else {}
         missing.append(key)
+    for key, value in PAGE_EXTRAS.get(name, {}).items():
+      out.setdefault(key, json.loads(json.dumps(value)))
     self.reply_json(out)
     self.note(
       200,
-      account="default" if default else "known" if user else "none",
+      account="fixed"
+      if self.server.fixed_user
+      else "known"
+      if user
+      else "none",
       models=len(ids),
       placeholders=len(missing),
     )
@@ -401,6 +451,7 @@ def serve(
   port: int | None = None,
   http: bool = False,
   log: Path | None = None,
+  reset_fixed_user: bool = False,
 ):
   """Start the server with the settings from CONFIG.
 
@@ -416,6 +467,8 @@ def serve(
       Plain HTTP even if the config names cert and key.
   log
       Log file, overrides [logging] file.
+  reset_fixed_user
+      Delete the fixed account first, so it is made again from seed.py.
   """
   conf = settings.load(config)
   s, c = conf.server, conf.content
@@ -435,13 +488,17 @@ def serve(
   srv.filelist = c.filelist
   srv.raw_data = c.raw_data
   srv.store = Store(s.db)
-  srv.always_user = conf.login.always_user
+  srv.fixed_user = conf.login.fixed_user
+  srv.seed = partial(seed.minimal_account, master=c.master)
+  if reset_fixed_user:
+    srv.store.delete_account(FIXED_SNS_USER_ID)
+    logger.info("fixed account deleted, it is made again on first use")
   logger.info(
     "listening on {}://{}:{}{}",
     "https" if tls else "http",
     host,
     port,
-    " (always_user)" if srv.always_user else "",
+    " (fixed_user)" if srv.fixed_user else "",
   )
   try:
     srv.serve_forever()

@@ -37,7 +37,9 @@ filelist = "../work/offline/filelist.json"
 raw_data = "C:/Users/<user>/AppData/LocalLow/dmm/ロススト/raw_data"
 
 [login]
-# true: a missing or unknown account id gets the default account (tutorial
-# finished) instead of no user, so the game skips account creation and the
-# tutorial and takes the existing-account path.
-always_user = false
+# true: every request gets one fixed account (tutorial finished, minimal
+# made-up data from src/offline_server/seed.py), whatever account id the
+# client sends. For testing past the title. Start with --reset-fixed-user to
+# make it again after a change to seed.py. false: normal accounts, the client
+# creates one and plays the tutorial.
+fixed_user = true
