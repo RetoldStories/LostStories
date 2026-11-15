@@ -8,6 +8,7 @@ Read from the web app code and the C# data classes. The real server's rules (cos
 
 1. **An action returns only the rows it changed**, and the app merges them into its stored models by each model's unique key (replace or add, never remove). An object model such as `user` is replaced.
 2. **Deletions** use a separate key `deleted: {<model>: [keys]}` (seen for decks).
+   **Real answers** (captured 2026-11-14: `money/init`, `chat/list`, `gacha/draw`, `battle/start`, `battle/end`) start with `resultCode` and `currentTime`, then the changed rows and objects, then fields of the action's own (`gachaAnimation`, `battle`, `userQuestResultId`, `battleResult`). For example `battle/end` returned `gameUser`, `userCardList`, `userStatusList`, `userItemList`, `userQuestList` and six challenge lists. The client posts JSON as `application/JSON`. Our server builds answers this way ([Our server](40-our-server.md#actions)).
 3. **A generic rule covers most actions:** return the changed rows of the models the calling page uses. Costs and rewards are our server's choice.
 4. **Battles are decided by the client.** `battle/start` returns a `battle` object, Unity plays it, the app posts the result (`result`, `clearRank`, mission flags, `dropIdList`) to `battle/end`. The server only computes rewards.
 5. **The hard part is the `battle` object:** about 683 fields (pilot and KMF stats, skills, enemies, quest data). Field trees: `work/offline/schema_*.json` (private).

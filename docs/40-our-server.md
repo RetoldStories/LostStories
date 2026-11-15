@@ -1,21 +1,24 @@
 # Our server: design and status
 
-Updated 2026-11-13. Audience: you and Claude. Related: [Tutorial flow](41-tutorial-flow.md), [Replacing the server](30-replacing-the-server.md), [Account models](32-account-models.md), [Actions and state updates](33-actions.md), [Our CLI and scripts](51-cli.md).
+Updated 2026-11-15. Audience: you and Claude. Related: [Tutorial flow](41-tutorial-flow.md), [Replacing the server](30-replacing-the-server.md), [Account models](32-account-models.md), [Actions and state updates](33-actions.md), [Our CLI and scripts](51-cli.md).
 
 The server we are building lives in `offline-server/` (Python; hatch with uv as installer, `uv.lock`, ruff; commands in [Our CLI and scripts](51-cli.md#our-server-offline-server)). The pages 40 to 46 describe the real server; this page describes ours.
 
 ## Status
 
 - **Built:** static files, boot routes, page data replay, and **login** (2026-11-13): the sqlite store with accounts, `user/create`, and `user` on every page for a known account. Tested with a script on `127.0.0.1` only.
-- **Not built:** other per-account rows, the action helper and handlers, the tutorial.
+- **Built 2026-11-14: the generic action helper** (`src/offline_server/actions.py`, [below](#actions)): per-account rows in the store, handlers registered by path, one transaction per action, answers with only the changed rows. Tested with unit tests (`tests/test_actions.py`). No real action uses it yet.
+- **Built 2026-11-15: the fixed user** ([below](#fixed-user)) and **pages read account models from the store.** Goal: reach the main menu with a ready-made account first; creating new accounts and the tutorial come last (your decision, 2026-11-15). Not tested in the game yet.
+- **Not built:** the action handlers themselves, the tutorial.
 - **Tested with the real game** in the test VM (route A, 2026-11-13): boot, login and prologue work, then the client loops at `tutorial/start` ([Testing in a Hyper-V VM](42-testing-in-a-vm.md)).
 
 | Route | What it does today |
 |---|---|
 | `/ab/release/latest/StandaloneWindows64/*` | Boot files: hash files, catalogs, `filelist.json`, raw files (GET and HEAD) |
 | `/web/*` | The complete web app from the local folders |
-| `/api/page/<Page>` | Master lists from `work/webapp/master`. `user` from the store for a known `X-User-Identity`, left out otherwise. `gameUser` left out (created later in the tutorial). Other per-account models are empty placeholders |
+| `/api/page/<Page>` | Master lists from `work/webapp/master`. Account models from the store for the account (`X-User-Identity`, or the fixed user): `user` and `gameUser` left out while missing (so a new client creates an account), other objects `{}` and lists `[]` when empty. `MyPage` also carries `gameUser` unasked, as the real one does. Page fields that are no models (`eventList`, `loginBonusList`, `presentCount`, ...) are answered empty (`PAGE_EXTRAS`, your decision 2026-11-15). Other models are empty placeholders |
 | `POST /api/user/create` | Stores a new account and returns its `user` |
+| `POST /api/<action>` | An action registered in `actions.py` (none yet besides the tests), for the account in `X-User-Identity` ([Actions](#actions)) |
 | `POST /api/system/logger` | The client's own error reports, logged (see Logging below) |
 | `POST /cgls/log` | The game's log from our BepInEx plugin, written to `data/game.log` (see Logging below). Not a game route |
 | all API answers | Carry `currentTime` and `resultCode: "success"` (the client only checks for `error` and `maintenance`) |
@@ -28,7 +31,7 @@ The server we are building lives in `offline-server/` (Python; hatch with uv as 
 | `[server]` | `host`, `port`, `cert` and `key` (both or neither; then HTTPS), `db` |
 | `[logging]` | `file` (default `data/server.log`, `""` for none), `console_level` (default `INFO`), `file_level` (default `DEBUG`), `rotation` (`10 MB`), `retention` (10 files), `json_lines`, `game_file` (default `data/game.log`, `""` for none) |
 | `[content]` | `web` (list of web app folders, searched in order), `master`, `models`, `addressables`, `filelist`, `raw_data` |
-| `[login]` | `always_user`: a missing or unknown `X-User-Identity` gets the **default account** (`snsUserId` `00000000-0000-4000-8000-000000000001`, tutorial finished, created on first use) instead of no `user`. So the client skips account creation and the tutorial and takes the existing-account path. Known ids still get their own account |
+| `[login]` | `fixed_user` (2026-11-15, **on** in `server.toml`): every request gets the **fixed account**, whatever `X-User-Identity` says ([Fixed user](#fixed-user)). `false`: normal accounts (new client, `user/create`, tutorial). Replaces the earlier `always_user` |
 
 Unknown keys or sections are rejected at start.
 
@@ -57,12 +60,12 @@ A new account starts empty, plays the tutorial, and is stored in sqlite. Every l
 
 ### Store
 
-One sqlite file, `offline-server/data/server.sqlite3` (`src/offline_server/store.py`). Only `accounts` exists so far, as `sns_user_id`, `viewer_id`, `created_at`, `user_json`; `tutorialId` lives inside `user_json`. Planned:
+One sqlite file, `offline-server/data/server.sqlite3` (`src/offline_server/store.py`):
 
 | Table | Columns | Purpose |
 |---|---|---|
-| `accounts` | `sns_user_id` (key), `viewer_id`, `created_at`, `user_json`, `game_user_json`, `tutorial_id` | One row per account. `tutorial_id` null means finished |
-| `rows` | `sns_user_id`, `model`, `row_key`, `json` | All per-account rows, keyed like the client keys them ([Actions and state updates](33-actions.md)) |
+| `accounts` | `sns_user_id` (key), `viewer_id`, `created_at`, `user_json` | One row per account; the `user` model with `tutorialId` (null means finished) |
+| `account_rows` (2026-11-14) | `sns_user_id`, `model`, `row_key`, `row_json` (key: the first three) | Every other per-account model. Collection rows under their unique key, the field the client merges by ([Actions and state updates](33-actions.md)); object models such as `gameUser` under the empty key |
 
 ### How the client tells a new account from an existing one
 
@@ -101,18 +104,47 @@ Steps 1 to 3 are built (2026-11-13).
 ### Requests
 
 - **Pages:** per-account models from the store, master lists from `work/webapp/master`.
-- **Actions:** a handler changes rows in one transaction and returns the changed rows plus `currentTime`. One shared helper builds the response for all of them.
+- **Actions:** see [below](#actions).
 - **Starter data** after the tutorial (cards, deck, items, action points, the first chapter): the real values are unknown, so plausible values from the master lists.
 - **Debug endpoints are out of scope** (your decision, 2026-11-09). If a debug function helps testing, it is written by hand.
+
+### Fixed user
+
+Built 2026-11-15 for testing past the title. With `[login] fixed_user = true` every page and action uses one account (`snsUserId` `00000000-0000-4000-8000-000000000001`, tutorial finished), created on first use and filled by `src/offline_server/seed.py` with a **minimal made-up account** from the master lists (your decision, 2026-11-15: try a minimal one first, your real account only if that fails):
+
+| Model | Content |
+|---|---|
+| `gameUser` | Name テストユーザー, rank 1, sex `MALE`, the first card on the menu (`myPageCard` = its master row), the first KMF part at home, background 1001, dates now or empty |
+| `userCardList` | 3 cards at level 1: the first playable card of the first three characters (101001, 102001, 103001), stats from the master row |
+| `userCharaList`, `userCostumeList` | Their characters and default costumes |
+| `userKnightmareFrameList`, `userKnightmareFrameCustomizeList` | KMFs 1001 to 1003, each with its first part |
+| `userDeckList` | `MAIN1` with the three cards and KMFs |
+| `userStatusList` | `ACP` 50/50, `BTP` 5/5, `UEP` 0/100, `MAX_FRIEND` 30, `MAX_DECK` 10 (ids from the real menu, values guessed) |
+| `userArena`, `userBackgroundGroupList` | An empty arena entry, background 1001 |
+
+Everything else (challenges, items, quests) is empty. The client's own stored account id is ignored, so the VM's game copy needs no reset. After a change to `seed.py`, start once with `hatch run offline-server --reset-fixed-user`, which deletes the fixed account so it is made again.
+
+### Actions
+
+Built 2026-11-14 in `src/offline_server/actions.py`. The answer shape follows the client code ([Actions and state updates](33-actions.md)) and the real answers in the capture of 2026-11-14 ([Web files and request log](36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14)).
+
+- **A handler** is a function `(act, body)` registered with `@action("group/name")` for `POST /api/group/name`. `body` is the parsed JSON (the client sends `application/JSON`), or the text for a text body. Unregistered `POST` calls still answer `200 {}` and are logged.
+- **Through `act` it reads and changes the account:** `get`, `set`, `update` for object models (`user`, `gameUser`), `list`, `find`, `put`, `delete` for collection models (rows must carry the model's key, from the table in `KEYS`), and `act.extra[...]` for fields of the action's own (`battle`, `battleResult`, `gachaAnimation`, `userQuestResultId`). Reads see the action's own changes.
+- **One transaction:** the store lock is held for the whole action, and all changes are written at its end. A handler that raises leaves the account unchanged.
+- **The answer** has `resultCode` and `currentTime` first (as the real server sends them), then only the changed objects and rows, `deleted: {model: [keys]}` for removed rows (keys with the type the handler gave them), then the extra fields.
+- **Errors:** `raise ActionError(title, text)` answers HTTP 409 with `resultCode: "error"`, `title` and `errorTxt`, which the client shows in a popup. The real server's status code is unknown; the client shows the popup for any status but 200, 400, 404, 429 and 502 (`ajaxControl.js`). A missing or unknown account is such an error (with `[login] fixed_user` every action works on the fixed account).
+- **Log:** one line per action with the changed model names, never values.
+
+**Tests:** `hatch run python -m unittest discover tests` from `offline-server/` (standard library only; `hatch test` would first download pytest, which needs your OK). 18 tests: `tests/test_actions.py` (answer shape, merging by key, reads, deletion, object models, extra fields, rollback, unknown account, misuse, the HTTP route) and `tests/test_fixed_user.py` (seed, reset, pages with and without the fixed user, with a tiny made-up master folder).
 
 ## Build order
 
 | # | Step | State |
 |---|---|---|
 | 1 | Tutorial state machine from the code | Done 2026-11-09 |
-| 2 | sqlite store, account lifecycle, generic action helper | **Login done 2026-11-13** (store with accounts, `user/create`, `user` on pages). Action helper not started |
+| 2 | sqlite store, account lifecycle, generic action helper | Done: login 2026-11-13, action helper 2026-11-14 |
 | 3 | Tutorial handlers and starter data | Not started |
-| 4 | Page route reads from the store | Not started |
+| 4 | Page route reads from the store | Done 2026-11-15 (with the fixed user) |
 | 5 | Scripted offline test: new account, tutorial, restart (`127.0.0.1` only) | Not started |
 | 6 | Live test with the real game in the test VM | Done 2026-11-13/14 on both routes ([Testing in a Hyper-V VM](42-testing-in-a-vm.md)); repeat after each step |
 
