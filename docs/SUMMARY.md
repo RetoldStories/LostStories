@@ -3,6 +3,7 @@
 [Introduction](README.md)
 
 - [Progress and next steps](00-progress.md)
+- [Commands](01-commands.md)
 
 # Game
 

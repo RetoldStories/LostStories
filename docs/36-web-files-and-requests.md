@@ -46,9 +46,11 @@ With your OK, one session of normal play through DMM was captured with mitmproxy
 3. Play normally through DMM Game Player. Close the game, stop mitmweb.
 4. Remove the CA: `certutil -user -delstore Root <thumbprint>` and confirm the dialog (thumbprint: `Get-ChildItem Cert:\CurrentUser\Root | Where-Object Subject -like '*mitmproxy*'`). `Remove-Item` on the store fails: Windows needs a confirmation dialog to delete a root certificate, which PowerShell cannot show.
 
-**Result (verified):** the web view accepted the CA from the user store, and `local:Vuplex WebView` matched the web view. 45 requests, all to `app.lost-stories.net`, 22 of them API calls: `page/TopPage`, `MyPage`, `money/init`, `chat/list`, `GachaTop`, `gacha/draw` (twice), `GachaAnimation`, `GachaResult`, `QuestTop`, `EventStoryTop`, `DeckFormation`, `QuestBackground`, **`battle/start`** (41,867 bytes), **`battle/end`**, `QuestResult`. Capture: `work/captures/event1740.flows`; the `battle/start` and `battle/end` request and answer bodies: `work/captures/event1740/` (all private). Findings: [Battle start format](35-battle-start-format.md), [Events, quests and battle data](34-events-and-quests.md).
+**Result (verified):** the web view accepted the CA from the user store, and `local:Vuplex WebView` matched the web view. 45 requests, all to `app.lost-stories.net`, 22 of them API calls: `page/TopPage`, `MyPage`, `money/init`, `chat/list`, `GachaTop`, `gacha/draw` (twice), `GachaAnimation`, `GachaResult`, `QuestTop`, `EventStoryTop`, `DeckFormation`, `QuestBackground`, **`battle/start`** (41,867 bytes), **`battle/end`**, `QuestResult`. Capture: `work/captures/event1740.flows`; the `battle/start` and `battle/end` request and answer bodies: `work/captures/event1740/` (all private). Findings: [Battle start format](../offline-server/docs/35-battle-start-format.md), [Events, quests and battle data](34-events-and-quests.md).
 
 No requests were sent or changed by us: the capture only recorded what the game sent.
+
+**Second capture, training (2026-11-15, your OK, same steps):** `work/captures/training1.flows` (private), with requests and answers split into `work/captures/training1/`. 14 API calls: `TopPage`, `MyPage`, `money/init`, `chat/list`, `TrainingTop`, then `training/start`, `immediate` and `complete` for 1, 3 and 12 hours. The CA was imported for it and removed afterwards. Findings: [Training](../offline-server/docs/42-training.md).
 
 ## Notes
 
