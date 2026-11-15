@@ -82,6 +82,9 @@ MASTER = {
   ],
   "gachaScheduleList": [SELECTABLE, TICKET, PICKUP],
   "gachaExchangeList": [],
+  "itemList": [
+    {"itemId": "GACHA_RANK_4_TICKET", "name": "★4確定スカウトチケット"}
+  ],
   "knightmareFrameList": [{"knightmareFrameId": 50}],
   "knightmareFrameCustomizeList": [
     {"knightmareFrameCustomizeId": 5002, "knightmareFrameId": 50, "sortKey": 2},
@@ -320,6 +323,55 @@ class GachaTest(unittest.TestCase):
       [(5001, True), (5002, False)],
     )
     self.assertEqual(self.rows("userKnightmareFrameKeyList")[50]["quantity"], 1)
+
+  def test_exchange_spends_the_banners_points(self):
+    house = [
+      {
+        "id": 9001,
+        "template": 1004,
+        "rateUp": [403],
+        "description": "x",
+        "exchange": [("CARD_403_1", 200), ("ITEM_GACHA_RANK_4_TICKET_1", 100)],
+      }
+    ]
+    gacha.configure(Path(self.tmp.name) / "master", house=house)
+    offers = [
+      x for x in gacha.DATA["exchange"] if x["gachaScheduleIds"] == "9001"
+    ]
+    self.assertEqual([x["gachaExchangeId"] for x in offers], [900101, 900102])
+
+    def points(act):
+      act.put("userGachaPointList", {"gachaScheduleId": 9001, "point": 300})
+
+    actions.apply(self.store, self.user, points)
+    answer = self.run_action(
+      "gacha/exchange", {"gachaExchangeId": 900101, "num": 1}
+    )
+    self.assertEqual(answer["userCardList"][0]["cardId"], 403)  # limited
+    self.assertEqual(answer["userGachaPointList"][0]["point"], 100)
+    with self.assertRaises(actions.ActionError):  # 100 left, 200 needed
+      self.run_action("gacha/exchange", {"gachaExchangeId": 900101, "num": 1})
+    self.run_action("gacha/exchange", {"gachaExchangeId": 900102, "num": 1})
+    self.assertEqual(
+      self.rows("userItemList")["GACHA_RANK_4_TICKET"]["quantity"], 1
+    )
+    self.assertEqual(self.rows("userGachaPointList")[9001]["point"], 0)
+
+  def test_exchanged_pilot_already_owned_becomes_rockets(self):
+    def points(act):
+      act.put("userGachaPointList", {"gachaScheduleId": 1001, "point": 100})
+
+    actions.apply(self.store, self.user, points)
+    gacha.DATA["exchange"].append(
+      {
+        "gachaExchangeId": 7,
+        "gachaScheduleIds": "1001",
+        "rewardCodes": "CARD_101_1",
+        "needGachaPoint": 100,
+      }
+    )
+    self.run_action("gacha/exchange", {"gachaExchangeId": 7, "num": 1})
+    self.assertEqual(self.rows("userCardLimitBreakList")[101]["quantity"], 15)
 
   def test_pages_carry_banners_and_choices(self):
     self.run_action(
