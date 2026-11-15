@@ -1,2 +1,3 @@
+# Ruff defaults, except line length and indent (your choice, 2026-11-13).
 line-length = 80
 indent-width = 2

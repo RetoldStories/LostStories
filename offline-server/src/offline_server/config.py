@@ -1,7 +1,10 @@
 """Server settings from a TOML file (default: server.toml).
 
 Relative paths are resolved against the folder of the config file, so the
-server can be started from anywhere.
+server can be started from anywhere. Unknown keys or sections are rejected at
+start. The command line overrides only [server] host and port, [logging] file
+(--log), and the certificate (--http). Each setting is explained below and in
+server.toml.
 """
 
 import tomllib

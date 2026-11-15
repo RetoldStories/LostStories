@@ -1,6 +1,6 @@
 # Our CLI and scripts
 
-Updated 2026-11-13. Audience: you and Claude. Related: [Tools](50-tools.md), [Tooling reference](02-tooling-reference.md), [Our server](40-our-server.md).
+Updated 2026-11-13. Audience: you and Claude. Related: [Tools](50-tools.md), [Tooling reference](02-tooling-reference.md), [Our server](../offline-server/docs/40-our-server.md).
 
 ## In short
 
@@ -77,32 +77,12 @@ Dropped: `catalog_resolve.py`, `read_cri_prefab.py`, `wav_check.py` (one-off che
 
 ## Our server (`offline-server/`)
 
-A separate hatch and uv project with a `src` layout. Dependencies (installed with your OK): `cyclopts` 5.4.0, `loguru` 0.7.3, `pydantic` 2.14.3. `uv.lock` records the resolved versions.
-
-| File | Holds |
-|---|---|
-| `pyproject.toml` | Project metadata and dependencies only |
-| `hatch.toml` | Build target and environments. Hatch installs with uv |
-| `ruff.toml` | Code style: ruff defaults, except line length 80 and two-space indents (your choice, 2026-11-13) |
-
-Every hatch environment has its own folder under `offline-server/.venv/` (your choice, 2026-11-13):
-
-| Environment | Folder | Used by |
-|---|---|---|
-| `default` | `.venv/default` | `hatch run ...`, the server |
-| `hatch-static-analysis` | `.venv/hatch-static-analysis` | `hatch fmt`, with `ruff` 0.17.5 pinned in `hatch.toml` |
-| `hatch-test` | `.venv/hatch-test` | `hatch test` (not used: it would download pytest first, which needs your OK; the tests run with `unittest` in `default`) |
-
-Run from `offline-server/`:
+A separate hatch and uv project (Python prototype). Its commands, environments and code style are explained where they are set: `offline-server/pyproject.toml` (commands, at the top), `hatch.toml` and `ruff.toml`. The most used, from `offline-server/`:
 
 | Command | What it does |
 |---|---|
+| `hatch run offline-server` | Start the server with `server.toml` |
+| `hatch run python -m unittest discover tests` | The tests |
 | `hatch fmt` | Lint with fixes, then format |
-| `hatch fmt --check` | Lint and format check, changes nothing |
-| `hatch fmt --linter` / `--formatter` | Only one of the two |
-| `hatch run python -m unittest discover tests` | The tests (standard library `unittest`, no extra package) |
-| `uv lock` | Update `uv.lock` after a dependency change |
 
-Use hatch, not `uv sync` or `uv run`: uv would expect a single environment at `.venv/` itself.
-
-Server settings live in `offline-server/server.toml` (2026-11-13), see [Our server: design](40-our-server.md). With `cert` and `key` the server speaks HTTPS (TLS 1.2+, ALPN `http/1.1` only, handshake in the request thread). Certificates: `cgls server certs`. Design, status and run command: [Design and status](40-our-server.md).
+Its documentation (the server specification and design) is in [`offline-server/docs/`](../offline-server/docs/README.md); certificates come from `cgls server certs`.

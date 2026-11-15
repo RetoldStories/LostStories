@@ -6,11 +6,31 @@ changed, keyed by model name, plus fields of its own (for example `battle`).
 The client merges collection rows by each model's unique key and replaces
 object models as a whole; removed rows go in `deleted: {model: [keys]}`.
 
-A handler is a function (Action, body) registered with @action("group/name").
-It reads and changes the account through the Action. run() holds the store
-lock for the whole action and writes every change in one transaction, so a
-handler that fails leaves the account as it was. Raise ActionError for an
-answer the client shows as an error popup.
+A handler is a function (Action, body) registered with @action("group/name")
+for POST /api/group/name. body is the parsed JSON (the client posts
+`application/JSON`), or the text of a text body. Unregistered POST calls are
+not actions: the server answers them 200 {} and logs them.
+
+The handler reads and changes the account through the Action:
+
+  get(model), set(model, obj), update(model, **fields)
+      object models (OBJECT_MODELS: user, gameUser, userArena); update takes
+      wire names, e.g. update("user", tutorialId="TU0100")
+  list(model), find(model, key), put(model, row), delete(model, key)
+      collection models; rows carry the model's unique key (KEYS), delete
+      takes the key with its wire type, which goes back as is in `deleted`
+  extra[name] = value
+      fields of the action's own, e.g. battle, battleResult, gachaAnimation,
+      userQuestResultId
+
+Reads see the action's own changes. run() holds the store lock for the whole
+action and writes every change in one transaction at its end, so a handler
+that fails leaves the account as it was.
+
+Errors: raise ActionError(title, text). The server answers ERROR_STATUS (409)
+with resultCode "error", title and errorTxt, which the client shows in a popup.
+An unknown account is such an error. The server logs one line per action with
+the changed model names, never values.
 """
 
 from offline_server.store import now
