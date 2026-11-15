@@ -3,7 +3,7 @@
 # --config). --host, --port and --log on the command line override [server].
 
 [server]
-# 192.168.250.1:443 with TLS serves the test VM (docs/42-testing-in-a-vm.md).
+# 192.168.250.1:443 with TLS serves the test VM (docs/server/42-testing-in-a-vm.md).
 # For local tests with REST Client: --host 127.0.0.1 --port 18080, and drop
 # cert/key or use https in requests/login.http.
 host = "192.168.250.1"

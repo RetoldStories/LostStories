@@ -5,7 +5,7 @@ Reads: work/cache-web/web/image and work/fetched/web/image (a file in both count
 Writes: <out dir>/<group>_NN.png (30 images per sheet, 5 columns, index number in the corner)
 and <out dir>/<group>_NN.txt (index, file name, size). Groups: jp, text, ttl, banner, number,
 btn, icon, bg, none (no keyword in the name). The sample is drawn with a fixed seed, so the same
-inventory gives the same sheets. Used for the survey in docs/25-text-in-images.md: look at the
+inventory gives the same sheets. Used for the survey in docs/game/24-text-in-images.md: look at the
 sheets and count by eye, the script does no text recognition.
 """
 import os
