@@ -103,6 +103,17 @@ def house_offers(entry):
   ]
 
 
+def web_alias(rel):
+  """A web file path, with our own banners' images replaced by their
+  template banner's (the client asks for e.g.
+  image/gacha/title/attention_scout_<banner id>.webp)."""
+  for entry in HOUSE_BANNERS:
+    own, template = f"_{entry['id']}.", f"_{entry['template']}."
+    if rel.startswith("image/gacha/") and own in rel:
+      return rel.replace(own, template)
+  return rel
+
+
 def house_banner(entry, schedules):
   """A PICKUP banner from a template banner, or None if it is missing."""
   template = schedules.get(entry["template"])

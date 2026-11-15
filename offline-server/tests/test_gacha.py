@@ -410,6 +410,15 @@ class GachaTest(unittest.TestCase):
     self.run_action("present/receive/all", {"total": 1})
     self.assertEqual(self.rows("userCardLimitBreakList")[101]["quantity"], 15)
 
+  def test_house_banner_images_use_the_template(self):
+    self.assertEqual(
+      gacha.web_alias("image/gacha/title/attention_scout_9001.webp"),
+      "image/gacha/title/attention_scout_1001.webp",
+    )
+    self.assertEqual(
+      gacha.web_alias("image/other_9001.webp"), "image/other_9001.webp"
+    )
+
   def test_pages_carry_banners_and_choices(self):
     self.run_action(
       "gacha/selectCard", {"gachaScheduleId": 1795, "cardIds": [401, 402]}

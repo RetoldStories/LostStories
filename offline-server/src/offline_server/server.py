@@ -230,6 +230,7 @@ class Handler(BaseHTTPRequestHandler):
     self.note(404, "WARNING")
 
   def static(self, rel):
+    rel = gacha.web_alias(rel)
     for root in self.server.web_roots:
       target = inside(root, rel)
       if target:
