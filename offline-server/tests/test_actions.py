@@ -200,5 +200,13 @@ class RouteTest(ActionTest):
     self.assertEqual(data["resultCode"], "error")
 
 
+class MoneyTest(ActionTest):
+  def test_money_init_lists_no_products(self):
+    from offline_server import money  # noqa: F401 (registers the action)
+
+    answer = self.run_action("money/init")
+    self.assertEqual(answer, {"commonMoneyInitInfo": []})
+
+
 if __name__ == "__main__":
   unittest.main()
