@@ -2,17 +2,24 @@
 
 Picked from the master lists, not copied from any real account: three
 starter cards at level 1 with their characters and default costumes, three
-KMFs with their first part, a MAIN1 deck, the eight statuses, an empty arena
-entry, one background, and a gameUser. Values the master lists do not give
+KMFs with all their parts, a MAIN1 deck, the eight statuses, an empty arena
+entry, one background, the first emblem, the six pilot type ranks at level 1,
+and a gameUser. Values the master lists do not give
 (points, names, dates) are guesses. Fields come from the wire models in
 models.py and the field lists in work/offline/model_schemas.json.
 
 Picks: the cards are the first playable card (one with a rarity) of each of
 the first three characters (in today's master lists 101001, 102001, 103001),
 with stats from their master rows; the KMFs are the first three (1001 to 1003)
-with their first part. gameUser shows the first card on the menu (myPageCard
+with all their parts, the first by sortKey selected: the client drops a KMF's
+weapon list when the account lacks any of its master parts, and the profile
+page then fails (every KMF of the real account owns all its parts, exactly one
+selected). gameUser shows the first card on the menu (myPageCard
 is its master row) and the first KMF part at home. Status ids are those of the
-real menu page; their points (STATUSES) are guesses.
+real menu page; their points (STATUSES) are guesses. The profile page needs
+an emblem that exists (EMBLEM, the first in emblemList, which the real account
+also wears) and a rank row for every pilot type (ATTRIBUTES); the exp to rank 2
+is a guess (real rows: 1 at rank 3, 2 at ranks 4 to 8).
 
 The fixed account is made once, on first use. After a change here, start the
 server once with --reset-fixed-user so it is made again.
@@ -39,6 +46,8 @@ STATUSES = {
   "MAX_FRIEND": 30,
   "MAX_DECK": 10,
 }
+EMBLEM = 10000
+ATTRIBUTES = ["KING", "QUEEN", "ROOK", "BISHOP", "KNIGHT", "STAR"]
 # Card stats copied from the master card row into the account's card.
 CARD_STATS = [
   "avoidRate",
@@ -130,7 +139,7 @@ def user_kmf(kmf, created):
   }
 
 
-def user_customize(part, user_kmf_id, created):
+def user_customize(part, user_kmf_id, created, selected):
   return {
     "attack": part.get("attack", 0),
     "attackType": part.get("attackType", ""),
@@ -145,7 +154,7 @@ def user_customize(part, user_kmf_id, created):
     "locked": False,
     "revision": 0,
     "revisionClass": 0,
-    "selected": True,
+    "selected": selected,
     "strength": part.get("strength", 0),
     "userKnightmareFrameCustomizeId": new_row_id(),
     "userKnightmareFrameId": user_kmf_id,
@@ -169,7 +178,7 @@ def game_user(user, card, user_card_id, part_ids, background, levels, created):
     comment="",
     continuous_login_day_count=1,
     created_at=created,
-    emblem_id=0,
+    emblem_id=EMBLEM,
     experience=0,
     favorite_user_card_id=user_card_id,
     force_top_transition=False,
@@ -228,12 +237,14 @@ def minimal_account(user, master):
   for kmf in kmfs:
     row = user_kmf(kmf, created)
     user_kmfs.append(row)
-    part = next(
-      p for p in parts if p["knightmareFrameId"] == kmf["knightmareFrameId"]
+    own = sorted(
+      (p for p in parts if p["knightmareFrameId"] == kmf["knightmareFrameId"]),
+      key=lambda p: p.get("sortKey", 0),
     )
-    user_parts.append(
-      user_customize(part, row["userKnightmareFrameId"], created)
-    )
+    for i, part in enumerate(own):
+      user_parts.append(
+        user_customize(part, row["userKnightmareFrameId"], created, i == 0)
+      )
   background = load(master, "backgroundGroupList")[0]["backgroundGroupId"]
   deck = UserDeck(created_at=created, deck_type="MAIN1").model_dump(
     by_alias=True
@@ -277,7 +288,7 @@ def minimal_account(user, master):
       user_cards[0]["userCardId"],
       [
         (p["knightmareFrameCustomizeId"], p["userKnightmareFrameCustomizeId"])
-        for p in user_parts[:1]
+        for p in user_parts[:1]  # the selected part of the first KMF
       ],
       background,
       load(master, "levelList"),
@@ -312,6 +323,19 @@ def minimal_account(user, master):
     "userStatusList": {s["statusId"]: s for s in statuses},
     "userBackgroundGroupList": {
       background: {"backgroundGroupId": background, "createdAt": created}
+    },
+    "userEmblemList": {
+      EMBLEM: {"createdAt": created, "emblemId": EMBLEM, "userId": user["id"]}
+    },
+    "userCardAttributeRankList": {
+      a: {
+        "attribute": a,
+        "createdAt": created,
+        "exp": 0,
+        "level": 1,
+        "nextCardAttributeRank": {"exp": 1, "id": 2},
+      }
+      for a in ATTRIBUTES
     },
   }
   return objects, rows
