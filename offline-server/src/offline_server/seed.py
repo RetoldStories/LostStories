@@ -1,0 +1,307 @@
+"""A minimal made-up account for the fixed user ([login] fixed_user).
+
+Picked from the master lists, not copied from any real account: three
+starter cards at level 1 with their characters and default costumes, three
+KMFs with their first part, a MAIN1 deck, the eight statuses, an empty arena
+entry, one background, and a gameUser. Values the master lists do not give
+(points, names, dates) are guesses. Fields come from the wire models in
+models.py and the field lists in work/offline/model_schemas.json.
+"""
+
+import json
+import random
+from pathlib import Path
+
+from offline_server.models import GameUser, UserCard, UserDeck, UserStatus
+from offline_server.store import new_row_id, now
+
+CARD_COUNT = 3
+KMF_COUNT = 3
+NAME = "テストユーザー"
+# statusId: (point, max). Ids from the real menu page; values are guesses.
+STATUSES = {
+  "ACP": 50,
+  "MAX_ACP": 50,
+  "BTP": 5,
+  "MAX_BTP": 5,
+  "UEP": 0,
+  "MAX_UEP": 100,
+  "MAX_FRIEND": 30,
+  "MAX_DECK": 10,
+}
+# Card stats copied from the master card row into the account's card.
+CARD_STATS = [
+  "avoidRate",
+  "blockNum",
+  "cost",
+  "defenseAdjust",
+  "farAttackAdjust",
+  "farAttackInterval",
+  "farHitAccuracy",
+  "hp",
+  "nearAttackAdjust",
+  "nearAttackInterval",
+  "nearHitAccuracy",
+  "relocationTime",
+  "strength",
+]
+
+
+def load(master, name):
+  return json.loads((Path(master) / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def starter_cards(cards):
+  """The first playable cards of different characters."""
+  picked, charas = [], set()
+  for card in cards:
+    if "rarity" in card and card["charaId"] not in charas:
+      picked.append(card)
+      charas.add(card["charaId"])
+    if len(picked) == CARD_COUNT:
+      break
+  return picked
+
+
+def user_card(card, created):
+  row = UserCard(
+    avoid_rate=0,
+    block_num=0,
+    bonds_level=0,
+    bonds_point=0,
+    bonus_list=[],
+    card_id=card["cardId"],
+    card_skill_level1=1,
+    card_skill_level2=1,
+    card_skill_locked1=card.get("cardSkillLocked1", False),
+    card_skill_locked2=card.get("cardSkillLocked2", True),
+    cost=0,
+    costume_id=card.get("defaultCostumeId"),
+    created_at=created,
+    defense_adjust=0,
+    expedition_dead_flg=False,
+    experience=0,
+    far_attack_adjust=0,
+    far_attack_interval=0,
+    far_hit_accuracy=0,
+    favorite=False,
+    hp=0,
+    is_archive_new=False,
+    is_new=False,
+    lb_count=0,
+    level=1,
+    near_attack_adjust=0,
+    near_attack_interval=0,
+    near_hit_accuracy=0,
+    relocation_time=0,
+    revision=0,
+    revision_class=0,
+    strength=0,
+    unlocked_feature_id_list=[],
+    user_card_id=new_row_id(),
+  ).model_dump(by_alias=True)
+  row.update({k: card[k] for k in CARD_STATS if k in card})
+  return row
+
+
+def user_kmf(kmf, created):
+  return {
+    "createdAt": created,
+    "expeditionDeadFlg": False,
+    "favorite": False,
+    "first": False,
+    "isInStorage": False,
+    "isNew": False,
+    "knightmareFrameId": kmf["knightmareFrameId"],
+    "protection": False,
+    "skillPoint": 0,
+    "useCustomColor": False,
+    "userKnightmareFrameId": new_row_id(),
+  }
+
+
+def user_customize(part, user_kmf_id, created):
+  return {
+    "attack": part.get("attack", 0),
+    "attackType": part.get("attackType", ""),
+    "attackTypeDescription": part.get("attackTypeDescription", ""),
+    "blockNum": part.get("blockNum", 0),
+    "bonusList": [],
+    "cost": part.get("cost", 0),
+    "createdAt": created,
+    "defense": part.get("defense", 0),
+    "knightmareFrameCustomizeId": part["knightmareFrameCustomizeId"],
+    "knightmareFrameSkillLevel": 1,
+    "locked": False,
+    "revision": 0,
+    "revisionClass": 0,
+    "selected": True,
+    "strength": part.get("strength", 0),
+    "userKnightmareFrameCustomizeId": new_row_id(),
+    "userKnightmareFrameId": user_kmf_id,
+  }
+
+
+def game_user(user, card, user_card_id, part_ids, background, levels, created):
+  """gameUser with the first card on the menu and the first KMF at home."""
+  home = {}
+  for i in range(1, 7):
+    master_id, user_id = part_ids[i - 1] if i <= len(part_ids) else (0, "")
+    home[f"home_knightmare_frame_customize_id{i}"] = master_id
+    home[f"home_user_knightmare_frame_customize_id{i}"] = user_id
+  return GameUser(
+    announcement_view_at=created,
+    background_group_id=background,
+    birth_day=1,
+    birth_month=1,
+    cleared_native_cache_at="",
+    close_functions="",
+    comment="",
+    continuous_login_day_count=1,
+    created_at=created,
+    emblem_id=0,
+    experience=0,
+    favorite_user_card_id=user_card_id,
+    force_top_transition=False,
+    free_gacha_at="",
+    guild_greeting_at="",
+    guild_id="",
+    guild_member_id="",
+    last_access_date=created,
+    last_login_date=created,
+    login_bonus_birthday_get_at="",
+    login_bonus_comeback_get_at="",
+    login_bonus_comeback_get_day=0,
+    login_bonus_comeback_limit_at="",
+    login_bonus_comeback_pattern="",
+    login_bonus_count=0,
+    login_bonus_get_at=created,
+    login_bonus_pattern="",
+    login_bonus_pattern_set_at="",
+    login_bonus_start_dash_get_at="",
+    login_bonus_start_dash_get_day=0,
+    login_bonus_start_dash_pattern="",
+    login_bonus_total_get_at="",
+    login_bonus_total_get_day=0,
+    login_day_count=1,
+    max_sortie_count=1,
+    my_page_card=card,
+    my_page_card_id=card["cardId"],
+    name=NAME,
+    password_notice=False,
+    player_id=str(random.randrange(100_000_000, 1_000_000_000)),
+    rank=1,
+    received_guild_greeting_reward_at="",
+    second_last_login_date=created,
+    sex="MALE",
+    sortie_count=0,
+    sortie_started_at="",
+    subscription_free_trial_count=0,
+    total_exp_for_current_level=levels[0]["experience"],
+    total_exp_for_next_level=levels[1]["experience"],
+    use_money_daily_ap_cure_count=0,
+    used_player_skill_at="",
+    user_id=user["id"],
+    user_review_status="",
+    **home,
+  ).model_dump(by_alias=True)
+
+
+def minimal_account(user, master):
+  """(objects, rows) for Store.save_changes: {model: object}, {model: {key: row}}."""
+  created = now()
+  cards = starter_cards(load(master, "cardList"))
+  user_cards = [user_card(card, created) for card in cards]
+  kmfs = load(master, "knightmareFrameList")[:KMF_COUNT]
+  parts = load(master, "knightmareFrameCustomizeList")
+  user_kmfs, user_parts = [], []
+  for kmf in kmfs:
+    row = user_kmf(kmf, created)
+    user_kmfs.append(row)
+    part = next(
+      p for p in parts if p["knightmareFrameId"] == kmf["knightmareFrameId"]
+    )
+    user_parts.append(
+      user_customize(part, row["userKnightmareFrameId"], created)
+    )
+  background = load(master, "backgroundGroupList")[0]["backgroundGroupId"]
+  deck = UserDeck(created_at=created, deck_type="MAIN1").model_dump(
+    by_alias=True
+  )
+  for i, (card, kmf) in enumerate(zip(user_cards, user_kmfs, strict=False), 1):
+    deck[f"userCardId{i}"] = card["userCardId"]
+    deck[f"userKnightmareFrameId{i}"] = kmf["userKnightmareFrameId"]
+  statuses = [
+    UserStatus(
+      check_period=0,
+      checked_at=created,
+      created_at=created,
+      periodic_point=0,
+      point=point,
+      status_id=status_id,
+    ).model_dump(by_alias=True)
+    for status_id, point in STATUSES.items()
+  ]
+  arena = {
+    "arenaRank": "",
+    "battleCount": 0,
+    "createdAt": created,
+    "defensePosition": "",
+    "defensePositionEnterAt": "",
+    "entryDate": "",
+    "gimmickPosition": "",
+    "lastPoint": 0,
+    "maxBattleCount": 0,
+    "point": 0,
+    "searchCount": 0,
+    "sex": "MALE",
+    "strength": 0,
+    "userArenaId": new_row_id(),
+    **{f"userKnightmareFrameCustomizeId{i}": "" for i in range(1, 11)},
+  }
+  objects = {
+    "userArena": arena,
+    "gameUser": game_user(
+      user,
+      cards[0],
+      user_cards[0]["userCardId"],
+      [
+        (p["knightmareFrameCustomizeId"], p["userKnightmareFrameCustomizeId"])
+        for p in user_parts[:1]
+      ],
+      background,
+      load(master, "levelList"),
+      created,
+    ),
+  }
+  rows = {
+    "userCardList": {c["userCardId"]: c for c in user_cards},
+    "userCharaList": {
+      c["charaId"]: {
+        "bookmarkCostume": False,
+        "charaId": c["charaId"],
+        "createdAt": created,
+      }
+      for c in cards
+    },
+    "userCostumeList": {
+      c["defaultCostumeId"]: {
+        "costumeId": c["defaultCostumeId"],
+        "createdAt": created,
+      }
+      for c in cards
+      if c.get("defaultCostumeId")
+    },
+    "userKnightmareFrameList": {
+      k["userKnightmareFrameId"]: k for k in user_kmfs
+    },
+    "userKnightmareFrameCustomizeList": {
+      p["userKnightmareFrameCustomizeId"]: p for p in user_parts
+    },
+    "userDeckList": {"MAIN1": deck},
+    "userStatusList": {s["statusId"]: s for s in statuses},
+    "userBackgroundGroupList": {
+      background: {"backgroundGroupId": background, "createdAt": created}
+    },
+  }
+  return objects, rows

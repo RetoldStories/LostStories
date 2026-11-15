@@ -16,10 +16,9 @@ answer the client shows as an error popup.
 from offline_server.store import now
 
 # Unique key of each collection model, the field the client merges rows by
-# (js/common/storageSearchKey.js, verified; docs/33-actions.md). `user` and
-# `gameUser` are object models and need no key.
+# (js/common/storageSearchKey.js, verified; docs/33-actions.md). Object
+# models (OBJECT_MODELS) are replaced as a whole and need no key.
 KEYS = {
-  "userArena": "userArenaId",
   "userStatusList": "statusId",
   "userCharaList": "charaId",
   "userCardList": "userCardId",
@@ -63,7 +62,8 @@ KEYS = {
   "userCommonMoneyBonusList": "moneyCode",
   "userBackgroundGroupList": "backgroundGroupId",
 }
-OBJECT_MODELS = {"user", "gameUser"}
+# The client stores these as one object each (`model` in models.tsv).
+OBJECT_MODELS = {"user", "gameUser", "userArena"}
 # HTTP status of an error answer. The client shows `title` and `errorTxt` in
 # a popup for any status but 200, 400, 404, 429 and 502; the real server's
 # status is unknown.

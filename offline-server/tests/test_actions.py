@@ -150,7 +150,7 @@ class RouteTest(ActionTest):
     super().setUp()
     self.server = Server(("127.0.0.1", 0), Handler)
     self.server.store = self.store
-    self.server.always_user = False
+    self.server.fixed_user = False
     self.thread = threading.Thread(target=self.server.serve_forever)
     self.thread.start()
 

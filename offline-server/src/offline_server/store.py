@@ -42,8 +42,8 @@ SCHEMA = [
 OBJECT_KEY = ""
 # The client starts the prologue for this state (UserInfo.DefaultPrologueState).
 FIRST_TUTORIAL_ID = "OP0000"
-# The account served with [login] always_user. Its tutorial is finished.
-DEFAULT_SNS_USER_ID = "00000000-0000-4000-8000-000000000001"
+# The account served with [login] fixed_user. Its tutorial is finished.
+FIXED_SNS_USER_ID = "00000000-0000-4000-8000-000000000001"
 CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 
 
@@ -181,9 +181,27 @@ class Store:
             (sns_user_id, model, str(key)),
           )
 
-  def default_user(self):
-    """The default account for [login] always_user, created on first use."""
+  def fixed_user(self, seed=None):
+    """The fixed account for [login] fixed_user, created on first use.
+
+    Its tutorial is finished. seed(user) returns (objects, rows) for
+    save_changes and fills the new account (seed.minimal_account).
+    """
     with self.lock:
-      return self.find_user_locked(DEFAULT_SNS_USER_ID) or self.create_user(
-        sns_user_id=DEFAULT_SNS_USER_ID, tutorial_id=None
+      user = self.find_user_locked(FIXED_SNS_USER_ID)
+      if user is None:
+        user = self.create_user(sns_user_id=FIXED_SNS_USER_ID, tutorial_id=None)
+        if seed:
+          objects, rows = seed(user)
+          self.save_changes(FIXED_SNS_USER_ID, objects, rows, {})
+      return user
+
+  def delete_account(self, sns_user_id):
+    """Remove an account and all its rows."""
+    with self.lock, self.db:
+      self.db.execute(
+        "delete from account_rows where sns_user_id = ?", (sns_user_id,)
+      )
+      self.db.execute(
+        "delete from accounts where sns_user_id = ?", (sns_user_id,)
       )
