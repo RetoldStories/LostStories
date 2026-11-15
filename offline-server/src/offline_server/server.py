@@ -48,6 +48,7 @@ from loguru import logger
 
 from offline_server import (
   actions,
+  deck,  # noqa: F401 (registers the deck actions)
   gacha,
   logs,
   money,  # noqa: F401 (registers money/init)
