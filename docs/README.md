@@ -14,6 +14,7 @@ Notes on the PC version of Code Geass: Lost Stories (ロススト): how the game
 | Page | Content |
 |---|---|
 | [Progress and next steps](00-progress.md) | **Start here.** Status, next steps, open questions, decisions |
+| [Commands](01-commands.md) | The commands used most: run the server, a VM test session, CLI, plugin build, the book |
 | **Game** | |
 | [Game data](10-game-layout.md) | Where the data lives, bundles and catalogs, updates, stale and missing files |
 | [Audio and video](11-audio-and-video.md) | The key, decoding (not needed, low priority), the voice batch |

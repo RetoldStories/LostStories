@@ -1,10 +1,10 @@
 # Testing the game in a Hyper-V VM
 
-Written 2026-11-13, updated 2026-11-14. Audience: you. Related: [Replacing the server](30-replacing-the-server.md), [Boot sequence and transport](31-boot-sequence.md), [Our server: design](40-our-server.md), [Our BepInEx plugin](53-our-bepinex-plugin.md).
+Written 2026-11-13, updated 2026-11-14. Audience: you. Related: [Replacing the server](../offline-server/docs/30-replacing-the-server.md), [Boot sequence and transport](../offline-server/docs/31-boot-sequence.md), [Our server: design](../offline-server/docs/40-our-server.md), [Our BepInEx plugin](53-our-bepinex-plugin.md).
 
 How a copy of the game runs against our server without touching this PC's game install, hosts file or certificate store.
 
-**State 2026-11-14: the game runs in the VM against our server, on both routes.** Boot, login and the prologue work; it then loops back to the title because the tutorial calls are not built ([Tutorial flow](41-tutorial-flow.md#seen-with-the-real-client-2026-11-13)). With BepInEx, the game's log arrives live on this PC.
+**State 2026-11-14: the game runs in the VM against our server, on both routes.** Boot, login and the prologue work; it then loops back to the title because the tutorial calls are not built ([Tutorial flow](../offline-server/docs/41-tutorial-flow.md#seen-with-the-real-client-2026-11-13)). With BepInEx, the game's log arrives live on this PC.
 
 | Part | State |
 |---|---|
@@ -52,7 +52,7 @@ New-NetIPAddress -InterfaceAlias "vEthernet (cgls-internal)" -IPAddress 192.168.
 
 Give the VM only this one network adapter. In the guest, set a static address `192.168.250.2/24` with no gateway and no DNS server. Then open the host firewall ([below](#host-firewall)).
 
-**Why internal:** the real server, the SDK host, crash reports and push notifications are all unreachable from the VM. The game does not need them: the login check fails without effect, and nothing at boot waits for the others (verified in the VM; [Replacing the server](30-replacing-the-server.md#hosts)).
+**Why internal:** the real server, the SDK host, crash reports and push notifications are all unreachable from the VM. The game does not need them: the login check fails without effect, and nothing at boot waits for the others (verified in the VM; [Replacing the server](../offline-server/docs/30-replacing-the-server.md#hosts)).
 
 ### 2. The VM and its graphics
 
@@ -81,7 +81,7 @@ Windows 10 or 11 guest (needs its own licence), generation 2, about 100 GB disk 
 
 **Not copied:** `Vuplex.WebView` (the web view's browser profile with your account's cookies and storage, private), `backtrace` (crash reports), `Unity` (analytics), the `Player*.log` files, and the registry. The VM starts as a new install.
 
-Without the caches the game would download everything again from our server, and bundle downloads use a client with its own certificate list ([Boot sequence](31-boot-sequence.md#certificates)). With them only one bundle is missing.
+Without the caches the game would download everything again from our server, and bundle downloads use a client with its own certificate list ([Boot sequence](../offline-server/docs/31-boot-sequence.md#certificates)). With them only one bundle is missing.
 
 **How:** `cgls vm game` packs the three parts as uncompressed zips in `work/vm-transfer/` and copies them into the guest's `C:\cgls-transfer\`; `unpack.ps1` unpacks them there. `tar.exe` cannot open a Japanese folder given with `-C` ("could not chdir"), so the script unpacks into ASCII staging folders and then moves them. The zips are copies and may be deleted.
 
@@ -91,7 +91,7 @@ Without the caches the game would download everything again from our server, and
 C:\Games\codegeass\ロススト.exe /access_token=x /viewer_id=1 /onetime_token=y
 ```
 
-Always use the **same `viewer_id`**, or the client forgets its account ([Our server](40-our-server.md#how-the-client-tells-a-new-account-from-an-existing-one)). `C:\cgls-transfer\start-cgls.ps1` starts the game this way, and `Start CGLS test.cmd` on the desktop runs it (a shortcut made by script failed on the Japanese exe name).
+Always use the **same `viewer_id`**, or the client forgets its account ([Our server](../offline-server/docs/40-our-server.md#how-the-client-tells-a-new-account-from-an-existing-one)). `C:\cgls-transfer\start-cgls.ps1` starts the game this way, and `Start CGLS test.cmd` on the desktop runs it (a shortcut made by script failed on the Japanese exe name).
 
 ### 5. Checkpoint
 
@@ -127,6 +127,14 @@ Two things are needed on this PC (admin PowerShell):
 2. **The VM network must be Private.** The server runs under the base interpreter `C:\Users\<user>\AppData\Local\Python\pythoncore-3.12-64\python.exe` (the venv's `python.exe` only starts it). Windows created an Allow (Private) and a Block (Public) rule for it, and a Block rule wins over the port rule. Fix: `Set-NetConnectionProfile -InterfaceAlias "vEthernet (cgls-internal)" -NetworkCategory Private` (or disable that interpreter's Block rules).
 
 **The Private setting does not last** (seen 2026-11-14): the internal switch has no gateway, so Windows sees an unidentified network ("Nicht identifiziertes Netzwerk") and resets it to Public, probably on a host restart (not checked when exactly). **Check it first whenever the VM cannot reach the server** (no admin needed): `Get-NetConnectionProfile -InterfaceAlias "vEthernet (cgls-internal)"` must say `Private`.
+
+**Before each VM session, set it by hand** (your decision, 2026-11-15; admin PowerShell):
+
+```powershell
+Set-NetConnectionProfile -InterfaceAlias 'vEthernet (cgls-internal)' -NetworkCategory Private
+```
+
+Not used, for reference (both unverified): a scheduled task running as SYSTEM could run that command on every `Microsoft-Windows-NetworkProfile/Operational` event 10000 (network connected) and at startup. The local security policy (`secpol.msc`, Network List Manager Policies, Unidentified Networks, Location type Private) would also work, but it makes every unidentified network Private, not only this switch.
 
 Symptom of a blocked port: TCP 443 times out (not "refused") while the server is listening. A non-admin shell on this PC sees no firewall rules at all, so rule checks need an admin shell.
 
@@ -190,4 +198,4 @@ If the real game is ever run on this PC: take the PC offline (loopback still wor
 | Does the web view trust a CA in the VM's Windows store? | Yes, by name and by IP (2026-11-13/14) |
 | Does BepInEx run in this game? | Only with complete core libraries ([Our BepInEx plugin](53-our-bepinex-plugin.md#the-games-stripped-core-libraries)), then yes (2026-11-14) |
 
-Still open: the tutorial calls on our server ([Tutorial flow](41-tutorial-flow.md)).
+Still open: the tutorial calls on our server ([Tutorial flow](../offline-server/docs/41-tutorial-flow.md)).
