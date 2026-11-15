@@ -6,6 +6,16 @@ KMFs with their first part, a MAIN1 deck, the eight statuses, an empty arena
 entry, one background, and a gameUser. Values the master lists do not give
 (points, names, dates) are guesses. Fields come from the wire models in
 models.py and the field lists in work/offline/model_schemas.json.
+
+Picks: the cards are the first playable card (one with a rarity) of each of
+the first three characters (in today's master lists 101001, 102001, 103001),
+with stats from their master rows; the KMFs are the first three (1001 to 1003)
+with their first part. gameUser shows the first card on the menu (myPageCard
+is its master row) and the first KMF part at home. Status ids are those of the
+real menu page; their points (STATUSES) are guesses.
+
+The fixed account is made once, on first use. After a change here, start the
+server once with --reset-fixed-user so it is made again.
 """
 
 import json

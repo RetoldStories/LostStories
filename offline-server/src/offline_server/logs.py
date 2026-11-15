@@ -1,13 +1,25 @@
 """Logging to the console and a rotating log file (loguru).
 
-Levels: DEBUG for static files and downloads, INFO for API calls, WARNING for
-unhandled calls, missing files and the client's own error reports, ERROR with a
-traceback for failures in the server. Never logged: headers, request bodies
-(except the client's error text), tokens and account ids.
+One line per request (Handler.note in server.py): method, path, status,
+duration and details (account=fixed|known|none and the placeholder count for
+pages, the action and its changed models, unhandled=yes); the file also has
+the client address. Connections that end without a request are noted at DEBUG,
+for example a client that rejected our certificate after the handshake.
 
-The game's own log (records bound with game=True) goes to its own file with
-the game's time and source; errors from it also to the console and server log,
-marked "game:".
+Levels: DEBUG for static files and downloads (file only by default), INFO for
+API calls and start-up (config file, log file, listen address), WARNING for
+unhandled calls, 404s, failed TLS handshakes, action errors and the client's
+own error reports (POST system/logger, `{"error": "<text> page:<page>"}`,
+logged as `client error report: <text>`, cut at 2,000 characters), ERROR with
+a traceback but no local variable values for failures in the server (answered
+500). Never logged: headers, request bodies (except the client's error text),
+tokens and account ids.
+
+The game's own log (POST /cgls/log from our BepInEx plugin, records bound
+with game=True) goes to [logging] game_file with the game's time, level and
+source, BepInEx levels mapped by server.GAME_LEVELS (Fatal to CRITICAL,
+Message and Info to INFO). Its errors also go to the console and the server
+log, marked "game:".
 """
 
 import logging

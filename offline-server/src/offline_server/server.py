@@ -1,8 +1,10 @@
 """Local stand-in for the game's web server (prototype).
 
 Usage: offline-server [--config server.toml] [--host H] [--port P] [--http] [--log F]
+                      [--reset-fixed-user]
 Settings come from the TOML config (see server.toml); --host, --port and --log
 override its [server] section, --http ignores its cert and key.
+--reset-fixed-user deletes the fixed account, so it is made again from seed.py.
 Binds to 127.0.0.1 unless host names another local address (for a test VM on
 an internal switch). With cert and key it speaks HTTPS. Never contacts any
 other host.
@@ -433,6 +435,8 @@ class TlsServer(Server):
 
 
 def tls_context(cert, key):
+  """TLS 1.2 or newer (Python's default) with our certificate (made by
+  `cgls server certs`, valid for app.lost-stories.net and 192.168.250.1)."""
   context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
   context.load_cert_chain(cert, key)
   # HTTP/1.1 only: the game's bundle downloader would otherwise try HTTP/2.
@@ -440,7 +444,8 @@ def tls_context(cert, key):
   return context
 
 
-app = App(name="offline-server", help=__doc__)
+# Only the first docstring line: the rest documents the module for readers.
+app = App(name="offline-server", help=__doc__.splitlines()[0])
 
 
 @app.default
