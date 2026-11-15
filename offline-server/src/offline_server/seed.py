@@ -264,7 +264,7 @@ def minimal_account(user, master):
       )
   background = load(master, "backgroundGroupList")[0]["backgroundGroupId"]
   deck = UserDeck(created_at=created, deck_type="MAIN1").model_dump(
-    by_alias=True
+    by_alias=True, exclude_none=True
   )
   for i, (card, kmf) in enumerate(zip(user_cards, user_kmfs, strict=False), 1):
     deck[f"userCardId{i}"] = card["userCardId"]
@@ -336,7 +336,15 @@ def minimal_account(user, master):
     "userKnightmareFrameCustomizeList": {
       p["userKnightmareFrameCustomizeId"]: p for p in user_parts
     },
-    "userDeckList": {"MAIN1": deck},
+    # Every deck a real account has, MAIN1 filled, the rest empty (empty
+    # slots left out, as the real server does).
+    "userDeckList": {
+      "MAIN1": deck,
+      **{
+        d: {"deckType": d, "createdAt": created}
+        for d in [f"MAIN{i}" for i in range(2, 16)] + ["ARENA", "MULTI_FRONT"]
+      },
+    },
     "userStatusList": {s["statusId"]: s for s in statuses},
     "userBackgroundGroupList": {
       background: {"backgroundGroupId": background, "createdAt": created}
