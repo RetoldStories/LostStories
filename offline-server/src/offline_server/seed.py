@@ -25,7 +25,8 @@ is a guess (real rows: 1 at rank 3, 2 at ranks 4 to 8).
 RANK and QUESTS open training rooms 1 and 2 by their real conditions (room 3
 needs rank 40 and stays locked, to test that state too); ITEMS are skip
 tickets and the first training notes, to try finishing early and a bonus
-level-up (docs/42-training.md).
+level-up (docs/42-training.md), and free gacha currency (Sakuradite, 1,000,000:
+over 300 10-pulls) and gacha tickets (docs/43-gacha.md).
 
 The fixed account is made once, on first use. After a change here, start the
 server once with --reset-fixed-user so it is made again.
@@ -59,6 +60,9 @@ ITEMS = {
   "SKIP_TRAINING": 10,
   "TRAINING_NOTE_TYPE_BRONZE": 50,
   "TRAINING_NOTE_RARITY_BRONZE": 50,
+  "PRESENTED_MONEY": 1_000_000,
+  "GACHA_TICKET": 100,
+  "GACHA_RANK_4_TICKET": 10,
 }
 ATTRIBUTES = ["KING", "QUEEN", "ROOK", "BISHOP", "KNIGHT", "STAR"]
 # Card stats copied from the master card row into the account's card.

@@ -36,6 +36,8 @@ class ContentSettings(Settings):
   raw_data: Path | None = None
   # Training rooms and card tables (cgls server training-data).
   training: Path | None = None
+  # Gacha pools and rates (cgls server gacha-data).
+  gacha: Path | None = None
 
 
 class LoggingSettings(Settings):
@@ -86,7 +88,15 @@ def load(path):
     (s, ("cert", "key", "db")),
     (
       c,
-      ("master", "models", "addressables", "filelist", "raw_data", "training"),
+      (
+        "master",
+        "models",
+        "addressables",
+        "filelist",
+        "raw_data",
+        "training",
+        "gacha",
+      ),
     ),
     (config.logging, ("file", "game_file")),
   ):
