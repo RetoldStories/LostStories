@@ -16,6 +16,7 @@ Paths, commands and facts. Updated 2026-11-13. Details live in the linked pages;
 
 - Windows 10 Pro, PowerShell 7 and Git Bash, German locale: format sizes with `[Globalization.CultureInfo]::InvariantCulture`. Paths contain Japanese: quote them.
 - Python with UnityPy: the `cgls-tools` venv (`cgls-tools\.venv\Scripts\python.exe`), or the older `tools\unitypy\.venv` (UnityPy 1.25.4, Pillow). `-I` ignores `PYTHONIOENCODING`: call `sys.stdout.reconfigure(encoding="utf-8")`. UnityPy locks files: pass bytes to `UnityPy.load` (except install `.assets`, whose pixels sit in `.resS`: load by path).
+- mitmproxy CA **stays installed** in the user Root store since 2026-11-15 (user's decision): skip import and removal steps for captures. Captures still need the user's OK each time.
 - **Never run `hatch check`** (hatch 1.18) in our projects: it does not use `hatch-static-analysis` but creates its own `hatch-check-code`/`hatch-check-fmt` envs with hatch's default ruff (0.13.2) and rules, i.e. installs packages without asking and ignores `ruff.toml`. Happened once, 2026-11-15 (envs deleted, one wrong import fix undone). Keep `hatch fmt` until it is removed (your decision, 2026-11-15); switching needs those envs defined in `hatch.toml` first, with your OK.
 - Bash heredocs mangle `\\u` in Python sources: write a script file instead.
 - 7-Zip: `-sccUTF-8 -scsUTF-8` for Japanese names.
