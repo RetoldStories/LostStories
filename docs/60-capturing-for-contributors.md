@@ -157,9 +157,10 @@ These are the recordings that help most right now (updated 2026-11-15). Check [P
 | Medium | **A main story battle**, from the quest screen to the result screen | One event battle is all we have |
 | Medium | **Actions on other screens:** levelling up or limit-breaking a pilot or KMF, buying in the shop, sending out and collecting an expedition, collecting mission rewards, an arena battle | Each action we see once tells us how the server changes an account |
 | Low | **Training: collecting a room that has a bonus level of 1 or more**, with pilots whose rarity or type the bonus covers | Settles how the room bonuses enter the experience. Collect, collect all, finish early and reset themselves are not needed any more |
+| Low | **Gacha:** a pull that gives a pilot of a character you do not have yet, a single pull, a pull with paid currency or a ticket, an exchange with gacha points | We have only seen 10-pulls with free currency |
 | Low | Anything else you do anyway, including ordinary training collects | Training results and item drops are random: many collects help us learn the odds |
 
-**Already covered, no need to record again:** opening the screens of a normal account (47 screens), gacha pulls, one event battle, starting, finishing early and collecting trainings without room bonuses.
+**Already covered, no need to record again:** opening the screens of a normal account (47 screens), gacha 10-pulls with free premium currency (duplicates and one new pilot of an owned character), one event battle, starting, finishing early and collecting trainings without room bonuses.
 
 ## If something goes wrong
 

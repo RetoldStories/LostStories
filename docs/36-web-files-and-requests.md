@@ -52,6 +52,8 @@ No requests were sent or changed by us: the capture only recorded what the game 
 
 **Second capture, training (2026-11-15, your OK, same steps):** `work/captures/training1.flows` (private), with requests and answers split into `work/captures/training1/`. 14 API calls: `TopPage`, `MyPage`, `money/init`, `chat/list`, `TrainingTop`, then `training/start`, `immediate` and `complete` for 1, 3 and 12 hours. The CA was imported for it and removed afterwards. Findings: [Training](../offline-server/docs/42-training.md).
 
+**Third capture, gacha (2026-11-15, your OK, same steps):** `work/captures/gacha1.flows` (private), split into `work/captures/gacha1/`. 31 API calls: `GachaTop`, then ten `gacha/draw` (`SELECTABLE10` on banner 1795), each followed by `GachaAnimation` and `GachaResult`. One new pilot (103028). CA imported for it and removed afterwards (checked). Findings: [Gacha](../offline-server/docs/43-gacha.md).
+
 ## Notes
 
 - **HTTP 403 means "does not exist".** 21 images and the debug files answered with a 111-byte `AccessDenied` body. Their names (`XXX`, `dummy`, `temp`) are placeholders. List: `work/offline/image_403.txt`.
