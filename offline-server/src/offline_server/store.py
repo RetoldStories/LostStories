@@ -1,7 +1,11 @@
-"""sqlite store for accounts (login only so far).
+"""sqlite store for accounts and their rows.
 
-One row per account, keyed by the snsUserId the client sends back in the
-X-User-Identity header. The `user` model is stored as JSON in its wire form.
+One row per account in `accounts`, keyed by the snsUserId the client sends
+back in the X-User-Identity header; the `user` model is stored there as JSON
+in its wire form. Every other per-account model lives in `account_rows`:
+collection rows under their unique key (docs/33-actions.md), object models
+such as `gameUser` under the empty key. Actions write through save_changes,
+one transaction each.
 """
 
 import json
@@ -15,14 +19,27 @@ from pathlib import Path
 
 from offline_server.models import User
 
-SCHEMA = """
-create table if not exists accounts (
-  sns_user_id text primary key,
-  viewer_id text,
-  created_at text not null,
-  user_json text not null
-)
-"""
+SCHEMA = [
+  """
+  create table if not exists accounts (
+    sns_user_id text primary key,
+    viewer_id text,
+    created_at text not null,
+    user_json text not null
+  )
+  """,
+  """
+  create table if not exists account_rows (
+    sns_user_id text not null,
+    model text not null,
+    row_key text not null,
+    row_json text not null,
+    primary key (sns_user_id, model, row_key)
+  )
+  """,
+]
+# row_key of an object model (one row per account).
+OBJECT_KEY = ""
 # The client starts the prologue for this state (UserInfo.DefaultPrologueState).
 FIRST_TUTORIAL_ID = "OP0000"
 # The account served with [login] always_user. Its tutorial is finished.
@@ -50,7 +67,8 @@ class Store:
     self.db = sqlite3.connect(path, check_same_thread=False)
     self.lock = threading.RLock()
     with self.lock, self.db:
-      self.db.execute(SCHEMA)
+      for statement in SCHEMA:
+        self.db.execute(statement)
 
   def find_user(self, sns_user_id):
     """The stored `user` model, or None for a missing or unknown id."""
@@ -105,6 +123,63 @@ class Store:
         (user["snsUserId"], viewer_id, created, json.dumps(user)),
       )
     return user
+
+  def load_rows(self, sns_user_id, model):
+    """The stored rows of a collection model, in the order first stored."""
+    with self.lock:
+      cursor = self.db.execute(
+        "select row_json from account_rows"
+        " where sns_user_id = ? and model = ? and row_key != ? order by rowid",
+        (sns_user_id, model, OBJECT_KEY),
+      )
+      return [json.loads(row[0]) for row in cursor]
+
+  def load_object(self, sns_user_id, model):
+    """A stored object model (`user` included), or None."""
+    with self.lock:
+      if model == "user":
+        return self.find_user_locked(sns_user_id)
+      row = self.db.execute(
+        "select row_json from account_rows"
+        " where sns_user_id = ? and model = ? and row_key = ?",
+        (sns_user_id, model, OBJECT_KEY),
+      ).fetchone()
+      return json.loads(row[0]) if row else None
+
+  def save_changes(self, sns_user_id, objects, rows, deleted):
+    """Write one action's changes in one transaction.
+
+    objects: {model: object}; rows: {model: {key: row}};
+    deleted: {model: [keys]}. Keys are stored as text.
+    """
+    upsert = (
+      "insert into account_rows values (?, ?, ?, ?)"
+      " on conflict (sns_user_id, model, row_key)"
+      " do update set row_json = excluded.row_json"
+    )
+    with self.lock, self.db:
+      for model, obj in objects.items():
+        if model == "user":
+          self.db.execute(
+            "update accounts set user_json = ? where sns_user_id = ?",
+            (json.dumps(obj), sns_user_id),
+          )
+        else:
+          self.db.execute(
+            upsert, (sns_user_id, model, OBJECT_KEY, json.dumps(obj))
+          )
+      for model, by_key in rows.items():
+        for key, row in by_key.items():
+          self.db.execute(
+            upsert, (sns_user_id, model, str(key), json.dumps(row))
+          )
+      for model, keys in deleted.items():
+        for key in keys:
+          self.db.execute(
+            "delete from account_rows"
+            " where sns_user_id = ? and model = ? and row_key = ?",
+            (sns_user_id, model, str(key)),
+          )
 
   def default_user(self):
     """The default account for [login] always_user, created on first use."""
