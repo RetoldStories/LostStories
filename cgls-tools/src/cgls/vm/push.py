@@ -1,4 +1,4 @@
-"""Push files into the Hyper-V test VM (docs/42-testing-in-a-vm.md).
+"""Push files into the Hyper-V test VM (docs/server/42-testing-in-a-vm.md).
 
 Commands: cgls vm scripts | game | cert | bepinex | gpu-driver
 Every command copies from this PC into the running VM with Copy-VMFile (through
@@ -121,7 +121,7 @@ def bepinex(vm, bepinex_dir, plugin, corlib):
     if corlib:
         corlib = Path(corlib)
         if not (corlib / "mscorlib.dll").is_file():
-            raise SystemExit(f"no mscorlib.dll in {corlib} (see docs/42-testing-in-a-vm.md, route B)")
+            raise SystemExit(f"no mscorlib.dll in {corlib} (see docs/server/42-testing-in-a-vm.md, route B)")
         pairs += [(f, f"{GAME}\\BepInEx\\corlib\\{f.name}") for f in sorted(corlib.glob("*.dll"))]
         search_path = "BepInEx\\corlib"
     with tempfile.TemporaryDirectory() as tmp:

@@ -1,4 +1,4 @@
-// BepInEx 5 plugin for the test VM (docs/42-testing-in-a-vm.md). Entry point:
+// BepInEx 5 plugin for the test VM (docs/server/42-testing-in-a-vm.md). Entry point:
 // reads the settings and switches the two parts on.
 // - Redirect (ServerConnectionPatch): game traffic goes to our offline server
 //   instead of app.lost-stories.net, so the VM needs no hosts entry.
