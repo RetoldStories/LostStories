@@ -221,6 +221,23 @@ def server_certs(out: Path = WORK / "certs",
     certs.main(out, host)
 
 
+@server.command(name="training-data")
+def server_training_data(captures: Annotated[list[Path], Parameter(consume_multiple=True)] = [WORK / "captures"],
+                         card_util: Path = WORK / "webapp" / "app" / "web" / "js" / "util" / "CardUtil.js",
+                         out: Path = OFFLINE / "training.json"):
+    """Collect the training rooms from captured answers and the card tables from the client, for our server.
+
+    Parameters
+    ----------
+    captures
+        Folders searched for *.response.json files (split captures; private, only room objects are kept).
+    card_util
+        The web app's CardUtil.js (exp and growth tables).
+    """
+    from cgls.server import training
+    training.main(captures, card_util, out)
+
+
 # vm ---------------------------------------------------------------------------------------------
 
 VM_NAME = "CGLS Test VM"
