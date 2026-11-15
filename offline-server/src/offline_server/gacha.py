@@ -28,7 +28,8 @@ Guesses, marked as such in the docs:
     pieces are the pilots' attributes and colours (verified), without
     promotions (PROMOTION_CHANCE, your decision).
 Our own banners (HOUSE_BANNERS): a test PICKUP banner with a limited pilot.
-Not built: the exchange, the gacha history. Bonus KMFs only for pilots whose
+Exchange: gacha/exchange spends a banner's points on its offers.
+Not built: the gacha history. Bonus KMFs only for pilots whose
 bonus is captured (gacha.json bonusKmf).
 """
 
@@ -76,10 +77,28 @@ HOUSE_BANNERS = [
     "template": 1001,
     "rateUp": [103048],  # Kallen, ナイトオブイレヴン (Knight of Eleven)
     "description": "期間限定パイロット「ナイトオブイレヴン」紅月カレン ピックアップ！",
+    # Its exchange: the limited pilot for 200 points as on the selectable
+    # banners, and the template banner's 4-star ticket for 100 (your
+    # decision, 2026-11-15).
+    "exchange": [("CARD_103048_1", 200), ("ITEM_GACHA_RANK_4_TICKET_1", 100)],
   },
 ]
 
 DATA = None
+
+
+def house_offers(entry):
+  """A house banner's exchange offers, in the form of gachaExchangeList."""
+  return [
+    {
+      "gachaExchangeId": entry["id"] * 100 + i,
+      "gachaScheduleIds": str(entry["id"]),
+      "rewardCodes": reward,
+      "needGachaPoint": points,
+      "sortKey": i,
+    }
+    for i, (reward, points) in enumerate(entry.get("exchange", []), 1)
+  ]
 
 
 def house_banner(entry, schedules):
@@ -156,11 +175,13 @@ def configure(master, data=None, house=HOUSE_BANNERS):
   cards = {c["cardId"]: c for c in load("cardList")}
   schedules = {s["id"]: s for s in load("gachaScheduleList")}
   limited = set()
+  exchange = load("gachaExchangeList")
   for entry in house:
     banner = house_banner(entry, schedules)
     if banner and all(c in cards for c in entry["rateUp"]):
       schedules[banner["id"]] = banner
       limited |= set(entry["rateUp"])
+      exchange += house_offers(entry)
   captured, standard_id, bonus = load_captured(data, cards)
   parts = {}
   for part in load("knightmareFrameCustomizeList"):
@@ -170,8 +191,9 @@ def configure(master, data=None, house=HOUSE_BANNERS):
     "cards": cards,
     "charas": {c["charaId"]: c for c in load("charaList")},
     "schedules": schedules,
-    "exchange": load("gachaExchangeList"),
+    "exchange": exchange,
     "kmfs": {k["knightmareFrameId"]: k for k in load("knightmareFrameList")},
+    "items": {i["itemId"]: i for i in load("itemList")},
     "parts": parts,
     "bonusKmf": bonus,
     "captured": captured,
@@ -365,9 +387,16 @@ def give_kmf(act, card_id, entry, created):
   entry, verified); a new one is added with all its parts, the first
   selected, like a new pilot (your decision, 2026-11-15; not seen)."""
   kmf_id = DATA["bonusKmf"].get(card_id, {}).get("knightmareFrameId")
+  if kmf_id is not None and add_kmf(act, kmf_id, created) == "key":
+    entry["keyNum"] = 1
+
+
+def add_kmf(act, kmf_id, created):
+  """Give a KMF: "key" (+1 core luminous, already owned), "new" (added with
+  all its parts, the first by sortKey selected) or None (unknown KMF)."""
   kmf = DATA["kmfs"].get(kmf_id)
   if kmf is None:
-    return
+    return None
   owned = any(
     k["knightmareFrameId"] == kmf_id
     for k in act.list("userKnightmareFrameList")
@@ -380,8 +409,7 @@ def give_kmf(act, card_id, entry, created):
     }
     row["quantity"] += 1
     act.put("userKnightmareFrameKeyList", row)
-    entry["keyNum"] = 1
-    return
+    return "key"
   row = seed.user_kmf(kmf, created)
   row["isNew"] = True
   act.put("userKnightmareFrameList", row)
@@ -391,6 +419,7 @@ def give_kmf(act, card_id, entry, created):
       "userKnightmareFrameCustomizeList",
       seed.user_customize(part, row["userKnightmareFrameId"], created, i == 0),
     )
+  return "new"
 
 
 def give(act, card_id, created):
@@ -539,3 +568,63 @@ def select_card(act, body):
   }
   row["cardIds"] = list(ids)
   act.put("userGachaGroupList", row)
+
+
+# Exchange ------------------------------------------------------------------
+
+
+def give_reward(act, code, times, created):
+  """Give a reward code (ITEM_<itemId>_<n>, CARD_<cardId>_<n>,
+  KMF_<kmfId>_<n>) times over. Pilots and KMFs as in a pull: a pilot owned
+  already becomes limit-break quantity, a KMF owned already core luminous."""
+  kind, _, rest = code.partition("_")
+  target, _, num = rest.rpartition("_")
+  count = int(num) * times
+  if kind == "ITEM":
+    row = act.find("userItemList", target) or {
+      "itemId": target,
+      "environmentId": "COMMON",
+      "quantity": 0,
+      "total": 0,
+      "createdAt": created,
+    }
+    row["quantity"] += count
+    act.put("userItemList", row)
+  elif kind == "CARD" and int(target) in DATA["cards"]:
+    for _ in range(count):
+      give(act, int(target), created)
+  elif kind == "KMF" and int(target) in DATA["kmfs"]:
+    for _ in range(count):
+      add_kmf(act, int(target), created)
+  else:
+    raise ActionError("エラー", "この商品は交換できません。")
+
+
+@action("gacha/exchange")
+def exchange(act, body):
+  """Spend a banner's gacha points on an offer of gachaExchangeList
+  ({gachaExchangeId, num}, verified in GachaShopPopupView.js). The answer
+  holds the changed rows; the client shows its own result popup. The real
+  answer was never captured."""
+  if DATA is None:
+    raise ActionError("エラー", "スカウトは準備中です。")
+  body = body if isinstance(body, dict) else {}
+  offer = next(
+    (
+      x
+      for x in DATA["exchange"]
+      if x["gachaExchangeId"] == body.get("gachaExchangeId")
+    ),
+    None,
+  )
+  times = body.get("num") or 1
+  if offer is None or not isinstance(times, int) or times < 1:
+    raise ActionError("エラー", "この商品は交換できません。")
+  schedule_id = int(offer["gachaScheduleIds"].split(",")[0])
+  points = act.find("userGachaPointList", schedule_id)
+  cost = offer["needGachaPoint"] * times
+  if points is None or points["point"] < cost:
+    raise ActionError("エラー", "交換ポイントが足りません。")
+  points["point"] -= cost
+  act.put("userGachaPointList", points)
+  give_reward(act, offer["rewardCodes"], times, now())
