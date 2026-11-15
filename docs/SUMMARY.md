@@ -36,6 +36,10 @@
 - [Our BepInEx plugin](53-our-bepinex-plugin.md)
 - [Tooling reference (for Claude)](02-tooling-reference.md)
 
+# Contributing
+
+- [Capturing game data](60-capturing-for-contributors.md)
+
 # Project
 
 - [Project log](90-log.md)

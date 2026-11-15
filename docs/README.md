@@ -38,6 +38,8 @@ Notes on the PC version of Code Geass: Lost Stories (ロススト): how the game
 | [How BepInEx and Harmony work](52-bepinex-and-harmony.md) | How the loader gets our plugin into the game and how Harmony patches methods in memory |
 | [Our BepInEx plugin](53-our-bepinex-plugin.md) | The server redirect and log forwarding: settings, build, and the game's stripped core libraries |
 | [Tooling reference](02-tooling-reference.md) | Short paths and commands (for Claude) |
+| **Contributing** | |
+| [Capturing game data](60-capturing-for-contributors.md) | For contributors: record the game's traffic while playing, clean it of personal data, send it in |
 | **Project** | |
 | [Project log](90-log.md) | Dated history |
 | [Backup and private data](91-backup-and-privacy.md) | The backups, how to restore, what must not be shared |
