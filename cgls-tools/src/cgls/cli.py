@@ -238,6 +238,20 @@ def server_training_data(captures: Annotated[list[Path], Parameter(consume_multi
     training.main(captures, card_util, out)
 
 
+@server.command(name="gacha-data")
+def server_gacha_data(captures: Annotated[list[Path], Parameter(consume_multiple=True)] = [WORK / "captures"],
+                      out: Path = OFFLINE / "gacha.json"):
+    """Collect gacha pools and rates from captured rates popups (gacha/probability), for our server.
+
+    Parameters
+    ----------
+    captures
+        Folders searched for split gacha/probability answers (private; only card ids and rates are kept).
+    """
+    from cgls.server import gacha
+    gacha.main(captures, out)
+
+
 # vm ---------------------------------------------------------------------------------------------
 
 VM_NAME = "CGLS Test VM"
