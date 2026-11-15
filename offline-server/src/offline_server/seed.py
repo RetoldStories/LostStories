@@ -4,7 +4,8 @@ Picked from the master lists, not copied from any real account: three
 starter cards at level 1 with their characters and default costumes, three
 KMFs with all their parts, a MAIN1 deck, the eight statuses, an empty arena
 entry, one background, the first emblem, the six pilot type ranks at level 1,
-and a gameUser. Values the master lists do not give
+a gameUser at rank RANK, main story 2-22 cleared (QUESTS) and a few items
+(ITEMS). Values the master lists do not give
 (points, names, dates) are guesses. Fields come from the wire models in
 models.py and the field lists in work/offline/model_schemas.json.
 
@@ -20,6 +21,11 @@ real menu page; their points (STATUSES) are guesses. The profile page needs
 an emblem that exists (EMBLEM, the first in emblemList, which the real account
 also wears) and a rank row for every pilot type (ATTRIBUTES); the exp to rank 2
 is a guess (real rows: 1 at rank 3, 2 at ranks 4 to 8).
+
+RANK and QUESTS open training rooms 1 and 2 by their real conditions (room 3
+needs rank 40 and stays locked, to test that state too); ITEMS are skip
+tickets and the first training notes, to try finishing early and a bonus
+level-up (docs/42-training.md).
 
 The fixed account is made once, on first use. After a change here, start the
 server once with --reset-fixed-user so it is made again.
@@ -47,6 +53,13 @@ STATUSES = {
   "MAX_DECK": 10,
 }
 EMBLEM = 10000
+RANK = 20
+QUESTS = [102022]
+ITEMS = {
+  "SKIP_TRAINING": 10,
+  "TRAINING_NOTE_TYPE_BRONZE": 50,
+  "TRAINING_NOTE_RARITY_BRONZE": 50,
+}
 ATTRIBUTES = ["KING", "QUEEN", "ROOK", "BISHOP", "KNIGHT", "STAR"]
 # Card stats copied from the master card row into the account's card.
 CARD_STATS = [
@@ -179,7 +192,7 @@ def game_user(user, card, user_card_id, part_ids, background, levels, created):
     continuous_login_day_count=1,
     created_at=created,
     emblem_id=EMBLEM,
-    experience=0,
+    experience=levels[RANK - 1]["experience"],
     favorite_user_card_id=user_card_id,
     force_top_transition=False,
     free_gacha_at="",
@@ -209,15 +222,15 @@ def game_user(user, card, user_card_id, part_ids, background, levels, created):
     name=NAME,
     password_notice=False,
     player_id=str(random.randrange(100_000_000, 1_000_000_000)),
-    rank=1,
+    rank=RANK,
     received_guild_greeting_reward_at="",
     second_last_login_date=created,
     sex="MALE",
     sortie_count=0,
     sortie_started_at="",
     subscription_free_trial_count=0,
-    total_exp_for_current_level=levels[0]["experience"],
-    total_exp_for_next_level=levels[1]["experience"],
+    total_exp_for_current_level=levels[RANK - 1]["experience"],
+    total_exp_for_next_level=levels[RANK]["experience"],
     use_money_daily_ap_cure_count=0,
     used_player_skill_at="",
     user_id=user["id"],
@@ -326,6 +339,26 @@ def minimal_account(user, master):
     },
     "userEmblemList": {
       EMBLEM: {"createdAt": created, "emblemId": EMBLEM, "userId": user["id"]}
+    },
+    "userQuestList": {
+      q: {
+        "questId": q,
+        "questStatus": "CLEARED",
+        "bestQuestRank": "NONE",
+        "clearedAt": created,
+        "createdAt": created,
+      }
+      for q in QUESTS
+    },
+    "userItemList": {
+      i: {
+        "itemId": i,
+        "environmentId": "COMMON",
+        "quantity": n,
+        "total": 0,
+        "createdAt": created,
+      }
+      for i, n in ITEMS.items()
     },
     "userCardAttributeRankList": {
       a: {

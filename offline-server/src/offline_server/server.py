@@ -46,7 +46,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from cyclopts import App
 from loguru import logger
 
-from offline_server import actions, logs, seed
+from offline_server import actions, logs, seed, training
 from offline_server import config as settings
 from offline_server.store import FIXED_SNS_USER_ID, Store, now
 
@@ -278,6 +278,8 @@ class Handler(BaseHTTPRequestHandler):
   def page(self, name, query):
     ids = [x for x in (query.get("value", [""])[0]).split(",") if x]
     sns_user_id, user = self.account()
+    if user is not None and "userTrainingList" in ids:
+      actions.apply(self.server.store, user, training.refresh)
     out, missing = {}, []
     for key in dict.fromkeys(ids + PAGE_ALWAYS.get(name, [])):
       master = self.server.master / (key + ".json")
@@ -496,6 +498,9 @@ def serve(
   srv.store = Store(s.db)
   srv.fixed_user = conf.login.fixed_user
   srv.seed = partial(seed.minimal_account, master=c.master)
+  training.configure(c.training, c.master)
+  if not training.enabled():
+    logger.warning("no training data ({}): rooms not offered", c.training)
   if reset_fixed_user:
     srv.store.delete_account(FIXED_SNS_USER_ID)
     logger.info("fixed account deleted, it is made again on first use")

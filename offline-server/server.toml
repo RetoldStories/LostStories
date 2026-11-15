@@ -35,6 +35,9 @@ models = "../work/offline/models.tsv"
 addressables = "C:/Users/<user>/AppData/LocalLow/dmm/ロススト/com.unity.addressables"
 filelist = "../work/offline/filelist.json"
 raw_data = "C:/Users/<user>/AppData/LocalLow/dmm/ロススト/raw_data"
+# Training rooms and card tables, made by `cgls server training-data`. Without
+# it the training rooms are not offered.
+training = "../work/offline/training.json"
 
 [login]
 # true: every request gets one fixed account (tutorial finished, minimal

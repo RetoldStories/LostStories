@@ -19,6 +19,7 @@ Same rules as the project's notes (`AGENTS.md` in the repository root): numbered
 | **Our server** | |
 | [Design and status](40-our-server.md) | The prototype: status, routes, settings, logging, store, accounts, actions, fixed user, build order, tests |
 | [Tutorial flow](41-tutorial-flow.md) | The tutorial states and calls the server must handle |
+| [Training](42-training.md) | The training screen: rooms, row states, actions, bonus level-ups, card levels, our implementation |
 
 ## Related pages that stay in `docs/`
 
