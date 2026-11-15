@@ -82,7 +82,13 @@ KEYS = {
   "userSubscriptionList": "moneyCode",
   "userCommonMoneyBonusList": "moneyCode",
   "userBackgroundGroupList": "backgroundGroupId",
+  # Our own, not client models (HIDDEN_MODELS): the present box.
+  "presentList": "id",
+  "presentHistoryList": "id",
 }
+# Rows the server stores per account but never answers as models: the
+# client sees presents only through the present box pages (presents.py).
+HIDDEN_MODELS = {"presentList", "presentHistoryList"}
 # The client stores these as one object each (`model` in models.tsv).
 OBJECT_MODELS = {"user", "gameUser", "userArena"}
 # HTTP status of an error answer. The client shows `title` and `errorTxt` in
@@ -199,10 +205,12 @@ class Action:
     for model in sorted(self.changed_objects):
       out[model] = self.objects[model]
     for model, by_key in self.rows.items():
-      if by_key:
+      if by_key and model not in HIDDEN_MODELS:
         out[model] = list(by_key.values())
     deleted = {
-      model: list(keys.values()) for model, keys in self.deleted.items() if keys
+      model: list(keys.values())
+      for model, keys in self.deleted.items()
+      if keys and model not in HIDDEN_MODELS
     }
     if deleted:
       out["deleted"] = deleted

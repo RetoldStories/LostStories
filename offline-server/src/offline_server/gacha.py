@@ -64,6 +64,8 @@ NORMAL_FOUR_STARS = 3.0
 # bonusCardIdList (GachaTop.js shows them as the banner's pick-ups).
 RATE_UP_TYPES = ("PICKUP", "NONSELECTABLE_STEPUP")
 DUPLICATE_LIMIT_BREAK = 15
+# The present box comment of an exchanged reward (made up).
+EXCHANGE_COMMENT = "スカウト交換所での交換報酬です。"
 FREE_FIRST = ["PRESENTED_MONEY", "EXTRA_MONEY", "MONEY"]
 PAID = {"PURCHASED_MONEY": ["MONEY"]}
 
@@ -603,9 +605,9 @@ def give_reward(act, code, times, created):
 @action("gacha/exchange")
 def exchange(act, body):
   """Spend a banner's gacha points on an offer of gachaExchangeList
-  ({gachaExchangeId, num}, verified in GachaShopPopupView.js). The answer
-  holds the changed rows; the client shows its own result popup. The real
-  answer was never captured."""
+  ({gachaExchangeId, num}, verified in GachaShopPopupView.js); the reward
+  goes to the present box. The answer holds the changed rows; the client
+  shows its own result popup. The real answer was never captured."""
   if DATA is None:
     raise ActionError("エラー", "スカウトは準備中です。")
   body = body if isinstance(body, dict) else {}
@@ -627,4 +629,8 @@ def exchange(act, body):
     raise ActionError("エラー", "交換ポイントが足りません。")
   points["point"] -= cost
   act.put("userGachaPointList", points)
-  give_reward(act, offer["rewardCodes"], times, now())
+  # The reward goes to the present box (your decision, 2026-11-15: that is
+  # where the real game puts it).
+  from offline_server import presents
+
+  presents.add(act, offer["rewardCodes"], times, EXCHANGE_COMMENT)

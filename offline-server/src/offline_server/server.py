@@ -46,7 +46,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from cyclopts import App
 from loguru import logger
 
-from offline_server import actions, gacha, logs, seed, training
+from offline_server import actions, gacha, logs, presents, seed, training
 from offline_server import config as settings
 from offline_server.store import FIXED_SNS_USER_ID, Store, now
 
@@ -294,11 +294,11 @@ class Handler(BaseHTTPRequestHandler):
         missing.append(key)
     for key, value in PAGE_EXTRAS.get(name, {}).items():
       out.setdefault(key, json.loads(json.dumps(value)))
+    # Page fields that depend on the account (they replace PAGE_EXTRAS).
     rows = partial(self.server.store.load_rows, sns_user_id)
-    for key, value in gacha.page_fields(
-      name, rows if user else lambda m: []
-    ).items():
-      out.setdefault(key, value)
+    rows = rows if user else lambda m: []
+    for hook in (gacha.page_fields, presents.page_fields):
+      out.update(hook(name, rows))
     self.reply_json(out)
     self.note(
       200,
