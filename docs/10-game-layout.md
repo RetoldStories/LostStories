@@ -1,6 +1,6 @@
 # Game data: where it lives and what is missing
 
-Updated 2026-11-12. Audience: you and Claude. Related: [Audio and video](11-audio-and-video.md), [Boot sequence](31-boot-sequence.md), [Backup and private data](91-backup-and-privacy.md).
+Updated 2026-11-12. Audience: you and Claude. Related: [Audio and video](11-audio-and-video.md), [Boot sequence](../offline-server/docs/31-boot-sequence.md), [Backup and private data](91-backup-and-privacy.md).
 
 ## In short
 
@@ -17,7 +17,7 @@ Updated 2026-11-12. Audience: you and Claude. Related: [Audio and video](11-audi
 | `C:\Users\<user>\AppData\LocalLow\dmm\ロススト` | 7.1 GB | CRIWARE media in `raw_data` (sound 6 GB, video 1.1 GB), the Addressables catalogs, the web view's cache (`Vuplex.WebView`, **private**), logs |
 | `C:\Users\<user>\AppData\LocalLow\Unity\dmm_ロススト` | 19.8 GB | Unity's bundle cache, 68,600 files named `<name hash>_<content hash>` |
 
-- Every media file in `raw_data` has a `<name>.info` file beside it (`type;hash;size;labels`). The game rebuilds its local file list from them ([Boot sequence](31-boot-sequence.md)).
+- Every media file in `raw_data` has a `<name>.info` file beside it (`type;hash;size;labels`). The game rebuilds its local file list from them ([Boot sequence](../offline-server/docs/31-boot-sequence.md)).
 - Sound by folder: story voices (`Voice\Adv\Main`, 3 GB), character voices (`Voice\Chara\<id>`, 1.5 GB), BGM (0.2 GB), sound effects (0.1 GB).
 - To move the data to another drive: close the game, move the folder, and create a junction at the old path (`mklink /J "<old path>" "<new path>"`).
 

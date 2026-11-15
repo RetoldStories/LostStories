@@ -20,13 +20,13 @@ Updated 2026-11-12. Audience: you and Claude. Related: [Boot sequence and transp
 
 | Host | Used for | Offline |
 |---|---|---|
-| `app.lost-stories.net` | `/web/*`, `/api/*`, `/ab/...` (catalog, file list, bundles) | **Redirect to our server**: hosts file or our BepInEx plugin, both with a local certificate (both work, [Testing in a Hyper-V VM](42-testing-in-a-vm.md)) |
+| `app.lost-stories.net` | `/web/*`, `/api/*`, `/ab/...` (catalog, file list, bundles) | **Redirect to our server**: hosts file or our BepInEx plugin, both with a local certificate (both work, [Testing in a Hyper-V VM](../../docs/42-testing-in-a-vm.md)) |
 | the SDK host | Hourly login check | Not needed. Its callbacks are empty, so a failure changes nothing |
 | `submit.backtrace.io`, AWS | Crash reports, push notifications | Not needed. Nothing at boot waits for them |
 
 ## Redirect without the hosts file (BepInEx)
 
-Added 2026-11-13 from the code. **Works in the game** since 2026-11-14 ([Our BepInEx plugin](53-our-bepinex-plugin.md)).
+Added 2026-11-13 from the code. **Works in the game** since 2026-11-14 ([Our BepInEx plugin](../../docs/53-our-bepinex-plugin.md)).
 
 **A BepInEx plugin sends all game traffic to our server, so no hosts entry is needed.** We kept HTTPS, so the local certificate stays (it also names the server's IP address).
 
@@ -39,7 +39,7 @@ Added 2026-11-13 from the code. **Works in the game** since 2026-11-14 ([Our Bep
 | The web app calls the API with relative paths (`/api/page/...`), so it follows the page's origin | Yes | `ajaxControl.js` |
 | **One hardcoded host in the web app:** `window.chatURI = "wss://chat.lost-stories.net"` | Yes | `js/system/replacement.js` |
 
-**How** ([how Harmony patches work](52-bepinex-and-harmony.md)): our plugin patches `GetServerConnectionData` and replaces the host in its result; `Scheme` stays `https://`. The larger method avoids the risk that Mono's JIT inlines the tiny getters (`Domain`, `Scheme`). Verified 2026-11-14: the web view, the API calls and the catalogs all follow it. Our server serves the web app, so it can rewrite `chatURI` in `replacement.js` (to do later, see [Progress](00-progress.md#later-to-do)).
+**How** ([how Harmony patches work](../../docs/52-bepinex-and-harmony.md)): our plugin patches `GetServerConnectionData` and replaces the host in its result; `Scheme` stays `https://`. The larger method avoids the risk that Mono's JIT inlines the tiny getters (`Domain`, `Scheme`). Verified 2026-11-14: the web view, the API calls and the catalogs all follow it. Our server serves the web app, so it can rewrite `chatURI` in `replacement.js` (to do later, see [Progress](../../docs/00-progress.md#later-to-do)).
 
 **Plain HTTP** (not used, your decision 2026-11-13: only if HTTPS fails) would also need `Scheme` patched, and it is unknown whether the web view runs the web app normally from an `http://` origin and whether `UnityWebRequest` and the bundle downloader allow it.
 
@@ -81,10 +81,10 @@ Verified in `ajaxControl.js`, `apiPathMapping.js`, `TopPage.js`:
 
 ## Events and quests
 
-Moved to [Events, quests and battle data](34-events-and-quests.md): what the server hands out for old and running events, the 4,902 local quest definitions, the maps of old events, and where battle data comes from.
+Moved to [Events, quests and battle data](../../docs/34-events-and-quests.md): what the server hands out for old and running events, the 4,902 local quest definitions, the maps of old events, and where battle data comes from.
 
-## Still open (needs a live test, your OK)
+## Still open (needs a capture, your OK)
 
-1. Start the game against our server: hosts entry, local certificate, start arguments.
-2. The real `POST` responses: only a traffic capture of the live server would show them.
-3. Whether the web view (Chromium) trusts a local certificate.
+- The real `POST` responses: only a traffic capture of the live server would show them. One battle (`battle/start`, `battle/end`) is captured so far ([Web files and request log](../../docs/36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14)).
+
+Settled by the live test in the VM (2026-11-13/14, [Testing in a Hyper-V VM](../../docs/42-testing-in-a-vm.md)): the game starts against our server with a hosts entry or our BepInEx plugin, the web view and Unity's requests trust a local certificate, and dummy start arguments are accepted.

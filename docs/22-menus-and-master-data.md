@@ -1,6 +1,6 @@
 # Menus and master data (web app)
 
-Updated 2026-11-10. Audience: you and Claude. Related: [Translation plan](20-translation-plan.md), [Replacing the server](30-replacing-the-server.md), [Backup and private data](91-backup-and-privacy.md). **`work/webapp/` is private.**
+Updated 2026-11-10. Audience: you and Claude. Related: [Translation plan](20-translation-plan.md), [Replacing the server](../offline-server/docs/30-replacing-the-server.md), [Backup and private data](91-backup-and-privacy.md). **`work/webapp/` is private.**
 
 ## In short
 

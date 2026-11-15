@@ -24,7 +24,7 @@ Updated 2026-11-14. Audience: you and Claude. Related: [Translation plan](20-tra
 Our BepInEx plugins live in `plugins/<Name>/` at the project root, separate from the server (one folder each with a `<Name>.csproj` from the official BepInEx 5 template, a `NuGet.Config` for the BepInEx feed, and the sources in `src/`, one class per file; built with `dotnet build plugins\<Name> -c Release`, output in `bin/`, `bin/` and `obj/` not in git). The first one is the server redirect with log forwarding, `plugins/CglsRedirect/` ([Our BepInEx plugin](53-our-bepinex-plugin.md)). The story translation plugin (planned):
 
 - C#, built like the first one (template csproj, NuGet packages for BepInEx and Unity, the game's `Assembly-CSharp.dll` from `work/managed`), using Harmony (ships with BepInEx). How the loader and Harmony work: [How BepInEx and Harmony work](52-bepinex-and-harmony.md).
-- Hooks (candidates, untested): `GameEngine.Adv/AdvStartUpAsset.cs` and `Zero.Live2d/Live2dCommandJsonProvider.cs` for story JSON, the battle start JSON for navigation lines ([Battle start format](35-battle-start-format.md)), the Timeline `CaptionClip` for movie captions.
+- Hooks (candidates, untested): `GameEngine.Adv/AdvStartUpAsset.cs` and `Zero.Live2d/Live2dCommandJsonProvider.cs` for story JSON, the battle start JSON for navigation lines ([Battle start format](../offline-server/docs/35-battle-start-format.md)), the Timeline `CaptionClip` for movie captions.
 - Reads a local translation file keyed by story id and line id, with a reload while the game runs.
 
 ## XUnity.AutoTranslator (optional)

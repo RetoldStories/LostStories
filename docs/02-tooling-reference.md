@@ -12,6 +12,8 @@ Paths, commands and facts. Updated 2026-11-13. Details live in the linked pages;
 
 ## Environment
 
+- Server docs (spec + prototype design, pages 30-33, 35, 40, 41): `offline-server/docs/`, index `README.md`, not in the mdBook. Link checks must cover both folders.
+
 - Windows 10 Pro, PowerShell 7 and Git Bash, German locale: format sizes with `[Globalization.CultureInfo]::InvariantCulture`. Paths contain Japanese: quote them.
 - Python with UnityPy: the `cgls-tools` venv (`cgls-tools\.venv\Scripts\python.exe`), or the older `tools\unitypy\.venv` (UnityPy 1.25.4, Pillow). `-I` ignores `PYTHONIOENCODING`: call `sys.stdout.reconfigure(encoding="utf-8")`. UnityPy locks files: pass bytes to `UnityPy.load` (except install `.assets`, whose pixels sit in `.resS`: load by path).
 - Bash heredocs mangle `\\u` in Python sources: write a script file instead.

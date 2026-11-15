@@ -1,6 +1,6 @@
 # Events, quests and battle data
 
-Updated 2026-11-13. Audience: you and Claude. Related: [Replacing the server](30-replacing-the-server.md), [Actions and state updates](33-actions.md), [Battle system](13-battle-system.md), [Story text](21-story-text.md), [Game data](10-game-layout.md).
+Updated 2026-11-13. Audience: you and Claude. Related: [Replacing the server](../offline-server/docs/30-replacing-the-server.md), [Actions and state updates](../offline-server/docs/33-actions.md), [Battle system](13-battle-system.md), [Story text](21-story-text.md), [Game data](10-game-layout.md).
 
 ## In short
 
@@ -52,7 +52,7 @@ Story events have an id; reruns reuse the old story (event 1720 replays story 11
 
 The prologue plays two battles without the server (`Prologue/PlayBattle.cs`). It loads `Data/BattleStartData/Prologue/prologue_01` and `_02` from the bundles `data_assets_data/battlestartdata/prologue/prologue_0N.bundle` and passes the text to the same battle scene as `battle/start`. Extracted with `cgls game textassets` to `work/battlestart/` (34 and 36 KB).
 
-- **Same format as `battle/start`:** top level `questData`, `playerData`, `affiliationData`. `questData` holds everything the server would send: map, bases, win condition, missions, `waveData`, `npcStatusData`, `npcAttackRangeData`, `npcPriorityData`, `npcSkillData`, `npcAffectorData`, traps, `npcKnightmareSkillData`, `advData`. Field by field: [Battle start format](35-battle-start-format.md).
+- **Same format as `battle/start`:** top level `questData`, `playerData`, `affiliationData`. `questData` holds everything the server would send: map, bases, win condition, missions, `waveData`, `npcStatusData`, `npcAttackRangeData`, `npcPriorityData`, `npcSkillData`, `npcAffectorData`, traps, `npcKnightmareSkillData`, `advData`. Field by field: [Battle start format](../offline-server/docs/35-battle-start-format.md).
 - **Waves:** one wave each, 21 and 27 events. Types used: `ENEMY_AT_BASE_LOCATION`, `PLAY_ADV`, and six navigation types (serif window, focus arrow, mask, unit placement, one-on-one skill).
 - **The navigator's lines are text inside the wave events** (`SHOW_NAVIGATION_SERIF_WINDOW`, `parameters3`), with a voice cue (`parameters4`). For translation: battle navigation text is not in the story JSON.
 - **Enemy stats differ from `npcList`:** enemy 130602 has HP 1,800, attack 80, defense 20 in the prologue, but 6,988, 692 and 236 in `npcList`. Enemy 130101 is not in `npcList` at all. So the prologue does not use `npcList` values. **A real event battle does** ([captured 2026-11-14](36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14), quest `917001`): enemy 110398 has HP 300, attack 50, defense 25 in both `battle/start` and `npcList`. One sample, but it suggests the server copies `npcList` for normal quests.
@@ -82,7 +82,7 @@ The prologue plays two battles without the server (`Prologue/PlayBattle.cs`). It
 
 ## What only the server has (summary, 2026-11-13)
 
-Only the contents of each battle must come from the server. The format is known ([Battle start format](35-battle-start-format.md)); the values per quest are not.
+Only the contents of each battle must come from the server. The format is known ([Battle start format](../offline-server/docs/35-battle-start-format.md)); the values per quest are not.
 
 **Battles: per quest, only in the `battle/start` answer**
 

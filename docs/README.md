@@ -26,17 +26,10 @@ Notes on the PC version of Code Geass: Lost Stories (ロススト): how the game
 | [Menus and master data](22-menus-and-master-data.md) | The web app and the data the server sends |
 | [Loading into the game](23-loading-into-the-game.md) | BepInEx and our plugins, optional XUnity (BepInEx only in the test VM) |
 | [Text baked into images](24-text-in-images.md) | Web images and Unity textures with Japanese text |
-| **Real server** | |
-| [Replacing the server](30-replacing-the-server.md) | Can a local server replace the real one? Hosts, login, API |
-| [Boot sequence and transport](31-boot-sequence.md) | What the game requests at start, native commands, certificates |
-| [Account models](32-account-models.md) | Field lists of the per-account data |
-| [Actions and state updates](33-actions.md) | How actions update state, every endpoint, rewards |
+| **Server** | |
 | [Events, quests and battle data](34-events-and-quests.md) | Old and running events, local quest definitions, event maps, what a battle needs |
-| [Battle start format](35-battle-start-format.md) | The `battle/start` JSON field by field, all wave event types |
-| [Web files and request log](36-web-files-and-requests.md) | Where the web files came from, every request sent to the server |
-| **Our server** | |
-| [Design and status](40-our-server.md) | Status, design, build order |
-| [Tutorial flow](41-tutorial-flow.md) | The tutorial states and calls our server must handle |
+| [Web files and request log](36-web-files-and-requests.md) | Where the web files came from, every request sent to the server, the traffic capture |
+| [Server documentation](40-server-docs.md) | Pointer: the server's specification and design live outside this book, in `offline-server/docs/` |
 | [Testing in a Hyper-V VM](42-testing-in-a-vm.md) | Run a copy of the game in an isolated VM against our server, both routes, tooling |
 | **Tooling** | |
 | [Tools](50-tools.md) | Installed and chosen tools, candidates, what exists online |

@@ -1,6 +1,6 @@
 # Our BepInEx plugin
 
-Written 2026-11-14. Audience: you. Related: [How BepInEx and Harmony work](52-bepinex-and-harmony.md) (the mechanism), [Loading into the game](23-loading-into-the-game.md) (BepInEx version and source), [Testing in a Hyper-V VM](42-testing-in-a-vm.md) (where it runs), [Our server](40-our-server.md) (the log route).
+Written 2026-11-14. Audience: you. Related: [How BepInEx and Harmony work](52-bepinex-and-harmony.md) (the mechanism), [Loading into the game](23-loading-into-the-game.md) (BepInEx version and source), [Testing in a Hyper-V VM](42-testing-in-a-vm.md) (where it runs), [Our server](../offline-server/docs/40-our-server.md) (the log route).
 
 ## In short
 
@@ -13,7 +13,7 @@ Written 2026-11-14. Audience: you. Related: [How BepInEx and Harmony work](52-be
 
 ### Redirect
 
-A Harmony postfix on `Zero.Config.Environment.GetServerConnectionData` replaces the host in its result with ours (`Host` setting, default `192.168.250.1`). Every host the game uses comes from there: the web app, the API, catalogs and bundles ([Replacing the server](30-replacing-the-server.md#redirect-without-the-hosts-file-bepinex)). This larger method was chosen over the one-line getters (`Domain`, `Scheme`), which Mono's JIT may inline. After patching, the plugin calls `Environment.SetServerConnectionType` once more, in case the game read its connection data before the plugin loaded.
+A Harmony postfix on `Zero.Config.Environment.GetServerConnectionData` replaces the host in its result with ours (`Host` setting, default `192.168.250.1`). Every host the game uses comes from there: the web app, the API, catalogs and bundles ([Replacing the server](../offline-server/docs/30-replacing-the-server.md#redirect-without-the-hosts-file-bepinex)). This larger method was chosen over the one-line getters (`Domain`, `Scheme`), which Mono's JIT may inline. After patching, the plugin calls `Environment.SetServerConnectionType` once more, in case the game read its connection data before the plugin loaded.
 
 **HTTPS stays** (your decision, 2026-11-13). The server certificate also names `IP:192.168.250.1` (`cgls server certs --host app.lost-stories.net 192.168.250.1`); the CA is the same as for the hosts route, so the VM needs no new import. Verified 2026-11-14: the web view (Chromium) and Unity's requests accept it.
 
@@ -22,7 +22,7 @@ A Harmony postfix on `Zero.Config.Environment.GetServerConnectionData` replaces 
 The plugin adds a listener to BepInEx's log. That log also receives the game's own Unity log (BepInEx setting `UnityLogListening`, on by default; those lines carry the source `Unity Log`). BepInEx does not write Unity's lines into `LogOutput.log` by default (`WriteUnityLog`), but the listener gets them.
 
 - **Sending:** once a second, the new entries go to `https://<Host>/cgls/log` with `UnityWebRequest`, which trusts the Windows certificate store like the game's own requests.
-- **Format:** plain text, one entry per line: the game's time, level, source and message, separated by tabs. Backslash, tab and line breaks inside a field are written as `\\`, `\t` and `\n`. The server reads it back ([Our server](40-our-server.md)).
+- **Format:** plain text, one entry per line: the game's time, level, source and message, separated by tabs. Backslash, tab and line breaks inside a field are written as `\\`, `\t` and `\n`. The server reads it back ([Our server](../offline-server/docs/40-our-server.md)).
 - **Server down:** entries wait (up to 20,000; when full, the oldest go first and a note says how many) and are sent later, retrying less often (up to every 30 s). Entries from before the server was up still arrive.
 - **Runs on a GameObject of its own**, hidden and kept across scene loads. On BepInEx's manager object it never sent anything in this game; on its own object it works (seen 2026-11-14; that the manager object is the cause is inferred, not checked).
 - **Status lines in `LogOutput.log`:** started, first batch sent, failing (with Unity's error and HTTP code), working again, stopped. One line per change of state.
