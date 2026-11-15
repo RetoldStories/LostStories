@@ -91,7 +91,7 @@ Every hatch environment has its own folder under `offline-server/.venv/` (your c
 |---|---|---|
 | `default` | `.venv/default` | `hatch run ...`, the server |
 | `hatch-static-analysis` | `.venv/hatch-static-analysis` | `hatch fmt`, with `ruff` 0.17.5 pinned in `hatch.toml` |
-| `hatch-test` | `.venv/hatch-test` | `hatch test` (not used yet; pytest is not installed) |
+| `hatch-test` | `.venv/hatch-test` | `hatch test` (not used: it would download pytest first, which needs your OK; the tests run with `unittest` in `default`) |
 
 Run from `offline-server/`:
 
@@ -100,6 +100,7 @@ Run from `offline-server/`:
 | `hatch fmt` | Lint with fixes, then format |
 | `hatch fmt --check` | Lint and format check, changes nothing |
 | `hatch fmt --linter` / `--formatter` | Only one of the two |
+| `hatch run python -m unittest discover tests` | The tests (standard library `unittest`, no extra package) |
 | `uv lock` | Update `uv.lock` after a dependency change |
 
 Use hatch, not `uv sync` or `uv run`: uv would expect a single environment at `.venv/` itself.
