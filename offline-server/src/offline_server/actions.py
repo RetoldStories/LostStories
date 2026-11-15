@@ -221,6 +221,15 @@ def known(name):
   return name in HANDLERS
 
 
+def apply(store, user, change):
+  """Run change(Action) for an account outside a request's action, e.g.
+  to make rows a page reads; the changes are saved, nothing is answered."""
+  with store.lock:
+    act = Action(store, user)
+    change(act)
+    act.save()
+
+
 def run(store, name, sns_user_id, body):
   """Run a registered action for an account; returns the answer fields.
 

@@ -34,6 +34,8 @@ class ContentSettings(Settings):
   addressables: Path | None = None
   filelist: Path | None = None
   raw_data: Path | None = None
+  # Training rooms and card tables (cgls server training-data).
+  training: Path | None = None
 
 
 class LoggingSettings(Settings):
@@ -82,7 +84,10 @@ def load(path):
       setattr(config.logging, name, None)
   for section, names in (
     (s, ("cert", "key", "db")),
-    (c, ("master", "models", "addressables", "filelist", "raw_data")),
+    (
+      c,
+      ("master", "models", "addressables", "filelist", "raw_data", "training"),
+    ),
     (config.logging, ("file", "game_file")),
   ):
     for name in names:

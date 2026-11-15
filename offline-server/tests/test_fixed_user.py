@@ -33,7 +33,7 @@ MASTER = {
     {"knightmareFrameCustomizeId": 1002, "knightmareFrameId": 100, "sortKey": 9}
   ],
   "backgroundGroupList": [{"backgroundGroupId": 1001}],
-  "levelList": [{"id": 1, "experience": 0}, {"id": 2, "experience": 50}],
+  "levelList": [{"id": i, "experience": (i - 1) * 50} for i in range(1, 42)],
 }
 KINDS = {
   "user": "model",
@@ -82,7 +82,9 @@ class FixedUserTest(Base):
     self.assertEqual(game_user["userId"], user["id"])
     self.assertEqual(game_user["myPageCardId"], 1)
     self.assertEqual(game_user["favoriteUserCardId"], cards[0]["userCardId"])
-    self.assertEqual(game_user["totalExpForNextLevel"], 50)
+    # Rank 20 (seed.RANK) opens training room 2; the fixture adds 50 a rank.
+    self.assertEqual(game_user["rank"], seed.RANK)
+    self.assertEqual(game_user["totalExpForNextLevel"], seed.RANK * 50)
     deck = self.store.load_rows(FIXED_SNS_USER_ID, "userDeckList")[0]
     self.assertEqual(deck["userCardId1"], cards[0]["userCardId"])
     parts = self.store.load_rows(
