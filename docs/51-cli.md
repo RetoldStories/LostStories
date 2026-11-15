@@ -71,6 +71,10 @@ Every command was run into a scratch folder and compared with the output of the 
 
 Dropped: `catalog_resolve.py`, `read_cri_prefab.py`, `wav_check.py` (one-off checks with fixed test paths, in git history).
 
+## Capture export (`cgls/capture/export_capture.py`)
+
+Not a `cgls` command: a mitmproxy script for contributors, run with their own mitmproxy as `mitmdump -q -nr <file>.flows -s export_capture.py --set export_dir=<folder>`. Writes request and answer bodies of `app.lost-stories.net/api/` calls, drops all headers and the chat, money, friend, guild and system calls, and masks account ids, player name and comment. Tested 2026-11-15 on `work/captures/training1.flows`: no header token, user id, player id, name or chat room id left in the export. Guide: [Capturing game data](60-capturing-for-contributors.md).
+
 ## Later
 
 - **Textual TUI** on top of the CLI (your decision 2026-11-06, not installed, needs your OK).
