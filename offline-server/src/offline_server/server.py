@@ -15,6 +15,9 @@ Serves:  /web/<path>         static files from the [content] web folders, in ord
                              out, other user models as empty placeholders ([] for
                              collections, {} for models)
          /api/user/create    new account in the store (db), answered with its `user`
+         /api/<action>       POST: an action registered in actions.py, for the
+                             account in X-User-Identity; answers with the rows it
+                             changed, or 409 with title and errorTxt
          /cgls/log           POST: the game's log, forwarded by our BepInEx plugin
                              (lines of time, level, source, message; tab separated),
                              written to [logging] game_file
@@ -40,8 +43,8 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from cyclopts import App
 from loguru import logger
 
+from offline_server import actions, logs
 from offline_server import config as settings
-from offline_server import logs
 from offline_server.store import Store, now
 
 TYPES = {
@@ -118,9 +121,34 @@ class Handler(BaseHTTPRequestHandler):
     pass
 
   def reply_json(self, data):
-    """Answer 200 with the envelope fields every API response carries."""
-    data = {**data, "currentTime": now(), "resultCode": "success"}
+    """Answer 200 with the envelope fields every API response carries,
+    first, as the real server does."""
+    data = {"resultCode": "success", "currentTime": now(), **data}
     self.reply(200, json.dumps(data, ensure_ascii=False).encode("utf-8"))
+
+  def run_action(self, name, body):
+    """A registered action (actions.py) for the account in X-User-Identity."""
+    store = self.server.store
+    sns_user_id = self.headers.get("X-User-Identity")
+    if store.find_user(sns_user_id) is None and self.server.always_user:
+      sns_user_id = store.default_user()["snsUserId"]
+    try:
+      content_type = self.headers.get("Content-Type", "").lower()
+      text = body.decode("utf-8")
+      payload = json.loads(text) if text and "json" in content_type else text
+    except ValueError:
+      self.reply(400, b"bad request", "text/plain")
+      self.note(400, "WARNING", action=name)
+      return
+    try:
+      answer = actions.run(store, name, sns_user_id, payload)
+    except actions.ActionError as e:
+      body = json.dumps(e.answer(), ensure_ascii=False).encode("utf-8")
+      self.reply(actions.ERROR_STATUS, body)
+      self.note(actions.ERROR_STATUS, "WARNING", action=name, error=e.title)
+      return
+    self.reply_json(answer)
+    self.note(200, action=name, changed=",".join(answer) or "-")
 
   def reply(self, code, body, ctype="application/json; charset=utf-8"):
     self.send_response(code)
@@ -314,6 +342,12 @@ class Handler(BaseHTTPRequestHandler):
       self.client_error(body)
     elif path == GAME_LOG_PATH and self.command == "POST":
       self.game_log(body)
+    elif (
+      self.command == "POST"
+      and path.startswith("/api/")
+      and actions.known(path[len("/api/") :])
+    ):
+      self.run_action(path[len("/api/") :], body)
     else:
       self.reply(200, b"{}")
       self.note(200, "WARNING", unhandled="yes")

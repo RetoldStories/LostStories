@@ -1,0 +1,216 @@
+"""Actions: the game's POST calls that change account data.
+
+An action answers like the real server (docs/33-actions.md, and the answers
+in the 2026-11-14 capture): resultCode and currentTime, then only the rows it
+changed, keyed by model name, plus fields of its own (for example `battle`).
+The client merges collection rows by each model's unique key and replaces
+object models as a whole; removed rows go in `deleted: {model: [keys]}`.
+
+A handler is a function (Action, body) registered with @action("group/name").
+It reads and changes the account through the Action. run() holds the store
+lock for the whole action and writes every change in one transaction, so a
+handler that fails leaves the account as it was. Raise ActionError for an
+answer the client shows as an error popup.
+"""
+
+from offline_server.store import now
+
+# Unique key of each collection model, the field the client merges rows by
+# (js/common/storageSearchKey.js, verified; docs/33-actions.md). `user` and
+# `gameUser` are object models and need no key.
+KEYS = {
+  "userArena": "userArenaId",
+  "userStatusList": "statusId",
+  "userCharaList": "charaId",
+  "userCardList": "userCardId",
+  "userCardLimitBreakList": "cardId",
+  "userCardAttributeRankList": "attribute",
+  "userCostumeList": "costumeId",
+  "userEmblemList": "emblemId",
+  "userKnightmareFrameList": "userKnightmareFrameId",
+  "userKnightmareFrameCustomizeList": "userKnightmareFrameCustomizeId",
+  "userKnightmareFrameKeyList": "knightmareFrameId",
+  "userKnightmareFrameDevelopmentList": "frameNo",
+  "userKnightmareFrameCollectionList": "knightmareFrameId",
+  "userItemList": "itemId",
+  "userChapterList": "chapterId",
+  "userStoryList": "storyId",
+  "userQuestList": "questId",
+  "userDailyQuestList": "dailyTypeName",
+  "userChallengeQuestDetailList": "challengeQuestDetailId",
+  "userExpeditionAreaList": "areaId",
+  "userEventExpeditionAreaList": "eventId",
+  "userEventMultiFrontMapList": "mapId",
+  "userEventMultiFrontGimmickList": "gimmickId",
+  "userEventMultiFrontUsedGimmickList": "gimmickId",
+  "userEventMultiFrontTotalRewardList": "clearNum",
+  "userEventHighStrategicCommandList": "areaId",
+  "userEventHighStrategicCommandRewardList": "viewUniqueKey",
+  "userTrainingList": "trainingRoomId",
+  "userGachaKindList": "gachaKindId",
+  "userGachaPointList": "gachaScheduleId",
+  "userGachaGroupPointList": "gachaGroupId",
+  "userDeckList": "deckType",
+  "userDailyChallengeList": "challengeId",
+  "userWeeklyChallengeList": "challengeId",
+  "userTotalChallengeList": "challengeId",
+  "userBeginnerChallengeList": "challengeId",
+  "userLimitedChallengeList": "challengeId",
+  "userSideTotalChallengeList": "challengeId",
+  "userEntangleTotalChallengeList": "challengeId",
+  "userShopItemList": "shopItemId",
+  "userSubscriptionList": "moneyCode",
+  "userCommonMoneyBonusList": "moneyCode",
+  "userBackgroundGroupList": "backgroundGroupId",
+}
+OBJECT_MODELS = {"user", "gameUser"}
+# HTTP status of an error answer. The client shows `title` and `errorTxt` in
+# a popup for any status but 200, 400, 404, 429 and 502; the real server's
+# status is unknown.
+ERROR_STATUS = 409
+
+HANDLERS = {}
+
+
+class ActionError(Exception):
+  """An error the client shows in a popup (title, text)."""
+
+  def __init__(self, title, text):
+    super().__init__(f"{title}: {text}")
+    self.title = title
+    self.text = text
+
+  def answer(self):
+    return {
+      "resultCode": "error",
+      "currentTime": now(),
+      "title": self.title,
+      "errorTxt": self.text,
+    }
+
+
+def action(name):
+  """Register a handler for POST /api/<name>."""
+
+  def register(handler):
+    HANDLERS[name] = handler
+    return handler
+
+  return register
+
+
+class Action:
+  """One account during one action: reads see this action's own changes."""
+
+  def __init__(self, store, user):
+    self.store = store
+    self.sns_user_id = user["snsUserId"]
+    self.objects = {"user": user}
+    self.changed_objects = set()
+    self.rows = {}
+    self.deleted = {}
+    self.extra = {}
+
+  # Object models -----------------------------------------------------------
+
+  def get(self, model):
+    """The current object model (a copy), or None if the account has none."""
+    if model not in OBJECT_MODELS:
+      raise ValueError(f"{model} is not an object model")
+    if model not in self.objects:
+      self.objects[model] = self.store.load_object(self.sns_user_id, model)
+    obj = self.objects[model]
+    return dict(obj) if obj is not None else None
+
+  def set(self, model, obj):
+    """Replace an object model."""
+    if model not in OBJECT_MODELS:
+      raise ValueError(f"{model} is not an object model")
+    self.objects[model] = dict(obj)
+    self.changed_objects.add(model)
+
+  def update(self, model, **fields):
+    """Change fields of an object model (wire names); returns the result."""
+    obj = self.get(model) or {}
+    obj.update(fields)
+    self.set(model, obj)
+    return obj
+
+  # Collection models -------------------------------------------------------
+
+  def list(self, model):
+    """The current rows of a collection model, with this action's changes."""
+    key = KEYS[model]
+    rows = {
+      str(row[key]): row
+      for row in self.store.load_rows(self.sns_user_id, model)
+    }
+    for k in self.deleted.get(model, {}):
+      rows.pop(k, None)
+    rows.update(self.rows.get(model, {}))
+    return [dict(row) for row in rows.values()]
+
+  def find(self, model, key):
+    """One row by its unique key, or None."""
+    field = KEYS[model]
+    return next(
+      (row for row in self.list(model) if str(row[field]) == str(key)), None
+    )
+
+  def put(self, model, row):
+    """Add or replace a row (it must carry the model's unique key)."""
+    key = str(row[KEYS[model]])
+    self.rows.setdefault(model, {})[key] = dict(row)
+    self.deleted.get(model, {}).pop(key, None)
+
+  def delete(self, model, key):
+    """Remove a row by its unique key (given with its wire type)."""
+    if model not in KEYS:
+      raise KeyError(model)
+    self.rows.get(model, {}).pop(str(key), None)
+    self.deleted.setdefault(model, {})[str(key)] = key
+
+  # Answer ------------------------------------------------------------------
+
+  def answer(self):
+    """Only what changed, in the client's wire form, plus extra fields."""
+    out = {}
+    for model in sorted(self.changed_objects):
+      out[model] = self.objects[model]
+    for model, by_key in self.rows.items():
+      if by_key:
+        out[model] = list(by_key.values())
+    deleted = {
+      model: list(keys.values()) for model, keys in self.deleted.items() if keys
+    }
+    if deleted:
+      out["deleted"] = deleted
+    out.update(self.extra)
+    return out
+
+  def save(self):
+    self.store.save_changes(
+      self.sns_user_id,
+      {m: self.objects[m] for m in self.changed_objects},
+      self.rows,
+      {model: list(keys) for model, keys in self.deleted.items()},
+    )
+
+
+def known(name):
+  return name in HANDLERS
+
+
+def run(store, name, sns_user_id, body):
+  """Run a registered action for an account; returns the answer fields.
+
+  Raises ActionError for an unknown account or a refusal by the handler.
+  """
+  with store.lock:
+    user = store.find_user(sns_user_id)
+    if user is None:
+      raise ActionError("エラー", "アカウントが見つかりません。")
+    act = Action(store, user)
+    HANDLERS[name](act, body)
+    act.save()
+  return act.answer()
