@@ -10,7 +10,7 @@ The pages 30 to 35 in this folder describe what the real server does. This page 
 - **Built 2026-11-14: the generic action handling** ([below](#actions)): per-account rows in the store, handlers by path, one transaction per action, answers with only the changed rows. No real action uses it yet.
 - **Built 2026-11-15: the fixed user** ([below](#fixed-user)) and **pages read account models from the store.** Goal: reach the main menu with a ready-made account first; creating new accounts and the tutorial come last (your decision, 2026-11-15). Not tested in the game yet.
 - **Not built:** most action handlers, the tutorial. Built since: training, gacha, exchange, present box, `money/init` (2026-11-15).
-- **Tested with the real game** in the test VM (2026-11-13/14, both routes): boot, login and prologue work, then the client loops at `tutorial/start` ([Testing in a Hyper-V VM](../../docs/42-testing-in-a-vm.md)). Over HTTPS: TLS 1.3, a client without our CA is rejected.
+- **Tested with the real game** in the test VM (2026-11-13/14, both routes): boot, login and prologue work, then the client loops at `tutorial/start` ([Testing in a Hyper-V VM](../../docs/server/42-testing-in-a-vm.md)). Over HTTPS: TLS 1.3, a client without our CA is rejected.
 
 ## Routes
 
@@ -22,7 +22,7 @@ The pages 30 to 35 in this folder describe what the real server does. This page 
 | `POST /api/user/create` | Stores a new account and returns its `user` ([below](#account-lifecycle)) |
 | `POST /api/<action>` | A handled action for the request's account ([below](#actions)) |
 | `POST /api/system/logger` | The client's own error reports (`{"error": "<text> page:<page>"}`), logged |
-| `POST /cgls/log` | Not a game route: the game's log from our BepInEx plugin, written to its own log file; answers `204`, `413` over 8 MB ([format](../../docs/53-our-bepinex-plugin.md#log-forwarding)) |
+| `POST /cgls/log` | Not a game route: the game's log from our BepInEx plugin, written to its own log file; answers `204`, `413` over 8 MB ([format](../../docs/tooling/53-our-bepinex-plugin.md#log-forwarding)) |
 | all API answers | Carry `resultCode: "success"` and `currentTime` first (the client only checks for `error` and `maintenance`) |
 | everything else | `200 {}`, logged |
 
@@ -90,7 +90,7 @@ Its data is a **minimal made-up account** from the master lists (your decision, 
 
 ### Actions
 
-Built 2026-11-14. The answer shape follows the client code ([Actions and state updates](33-actions.md)) and the real answers in the capture of 2026-11-14 ([Web files and request log](../../docs/36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14)). The contract any implementation must keep:
+Built 2026-11-14. The answer shape follows the client code ([Actions and state updates](33-actions.md)) and the real answers in the capture of 2026-11-14 ([Web files and request log](../../docs/server/36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14)). The contract any implementation must keep:
 
 - **One handler per action path** (`POST /api/group/name`). The request body is JSON (`application/JSON`) or text. Unhandled `POST` calls answer `200 {}` and are logged.
 - **All or nothing:** an action's changes are written together at its end, and two actions on one account never interleave. A failing action leaves the account unchanged.
@@ -106,7 +106,7 @@ Built 2026-11-14. The answer shape follows the client code ([Actions and state u
 | 3 | Tutorial handlers and starter data | Not started |
 | 4 | Pages read from the store | Done 2026-11-15 (with the fixed user) |
 | 5 | Scripted offline test: new account, tutorial, restart (`127.0.0.1` only) | Not started |
-| 6 | Live test with the real game in the test VM | Done 2026-11-13/14 on both routes ([Testing in a Hyper-V VM](../../docs/42-testing-in-a-vm.md)); repeat after each step |
+| 6 | Live test with the real game in the test VM | Done 2026-11-13/14 on both routes ([Testing in a Hyper-V VM](../../docs/server/42-testing-in-a-vm.md)); repeat after each step |
 
 ## Risks
 
@@ -116,7 +116,7 @@ Built 2026-11-14. The answer shape follows the client code ([Actions and state u
 
 ## The prototype
 
-Python 3.12, hatch with uv, ruff ([how to run, lint and test](../../docs/51-cli.md#our-server-offline-server)). Where its details are documented:
+Python 3.12, hatch with uv, ruff ([how to run, lint and test](../../docs/tooling/51-cli.md#our-server-offline-server)). Where its details are documented:
 
 | Topic | Where |
 |---|---|

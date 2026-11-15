@@ -1,6 +1,6 @@
 # Backup and private data
 
-Updated 2026-11-12. Audience: you and Claude. Related: [Game data](10-game-layout.md), [Web files and request log](36-web-files-and-requests.md).
+Updated 2026-11-12. Audience: you and Claude. Related: [Game data](../game/10-game-layout.md), [Web files and request log](../server/36-web-files-and-requests.md).
 
 ## Backup of the game files
 
@@ -13,7 +13,7 @@ The backup covers **all three game locations**: the installed game and all downl
 | `codegeass-update-2026-11-12.tsv` | Every difference to the full backup, including removed files |
 | `README.txt` | Instructions for a user: contents, test, restore |
 
-**Restore** = unpack the full backup, then each supplement in date order into the same folder with overwrite (`-aoa`), then move the three folders to their places. Step by step in `backup/README.txt`, locations in [Game data](10-game-layout.md#the-three-locations).
+**Restore** = unpack the full backup, then each supplement in date order into the same folder with overwrite (`-aoa`), then move the three folders to their places. Step by step in `backup/README.txt`, locations in [Game data](../game/10-game-layout.md#the-three-locations).
 
 **After a game update** (close the game first, no locked files allowed):
 
@@ -34,7 +34,7 @@ Each supplement is relative to the full backup, so it also holds the files of ea
 
 ### Update of 2026-11-12
 
-The game update changed only downloaded content: 11 small bundles, 1 new movie and the catalogs ([Game updates](10-game-layout.md#game-updates)). The program is identical to the full backup. Backed up in the supplement (made with the game closed):
+The game update changed only downloaded content: 11 small bundles, 1 new movie and the catalogs ([Game updates](../game/10-game-layout.md#game-updates)). The program is identical to the full backup. Backed up in the supplement (made with the game closed):
 
 | Item | Value |
 |---|---|
@@ -49,7 +49,7 @@ The Chromium web cache was cleared by accident. Everything else was unharmed. Th
 
 - `work/webcache-raw/` holds raw copies of the cache from the backup and from after the clear (**private**, account data).
 - `work/cache-web/web/` holds every web file from both copies.
-- The 661 images that existed nowhere else were fetched again from the server with your OK ([Request log](36-web-files-and-requests.md)).
+- The 661 images that existed nowhere else were fetched again from the server with your OK ([Request log](../server/36-web-files-and-requests.md)).
 
 ## Private data (do not share)
 

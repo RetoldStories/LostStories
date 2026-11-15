@@ -40,7 +40,7 @@ Either way works:
 
   Then the commands are `mitmproxy-env\Scripts\mitmweb.exe` and `mitmproxy-env\Scripts\mitmdump.exe`. Use those full paths in the steps below.
 
-You also need the export script, [`export_capture.py`](../cgls-tools/src/cgls/capture/export_capture.py), from this project (folder `cgls-tools/src/cgls/capture/`). Save it next to your recordings. It is short; you can read it to see exactly what it keeps and removes.
+You also need the export script, [`export_capture.py`](../../cgls-tools/src/cgls/capture/export_capture.py), from this project (folder `cgls-tools/src/cgls/capture/`). Save it next to your recordings. It is short; you can read it to see exactly what it keeps and removes.
 
 ## The steps
 
@@ -174,5 +174,5 @@ These are the recordings that help most right now (updated 2026-11-15). Check [P
 
 ## Background for the curious
 
-- How we captured our own sessions and what came out: [Web files and request log](36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14).
-- What the captures taught us so far, for example how training experience works: [Training](../offline-server/docs/42-training.md) (in the server's documentation).
+- How we captured our own sessions and what came out: [Web files and request log](../server/36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14).
+- What the captures taught us so far, for example how training experience works: [Training](../../offline-server/docs/42-training.md) (in the server's documentation).

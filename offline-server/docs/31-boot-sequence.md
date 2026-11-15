@@ -1,6 +1,6 @@
 # Boot sequence and transport
 
-Updated 2026-11-10. Audience: you and Claude. Related: [Replacing the server](30-replacing-the-server.md), [Game data](../../docs/10-game-layout.md), [Story engine and scenes](../../docs/14-story-engine.md).
+Updated 2026-11-10. Audience: you and Claude. Related: [Replacing the server](30-replacing-the-server.md), [Game data](../../docs/game/10-game-layout.md), [Story engine and scenes](../../docs/game/14-story-engine.md).
 
 Read from the decompiled code and the files on this PC. The game was not started and no request was sent.
 
@@ -46,14 +46,14 @@ Query strings are cache busters and can be ignored (*inferred*).
 |---|---|
 | Hash files and catalogs | `LocalLow\dmm\ロススト\com.unity.addressables` (saved 2026-10-27). If the hashes match, nothing is downloaded |
 | `filelist.json` | Rebuilt from the `.info` files: `work/offline/filelist.json` (`cgls game filelist`, 4,387 records, 7.46 GB, all files present with the right size) |
-| Bundles | Not needed: the game loads a bundle straight from the cache when the file exists and is large enough. 67,584 of 67,585 catalog bundles pass this check. The exception is `advfontmaterialdata.bundle` ([Game data](../../docs/10-game-layout.md)) |
+| Bundles | Not needed: the game loads a bundle straight from the cache when the file exists and is large enough. 67,584 of 67,585 catalog bundles pass this check. The exception is `advfontmaterialdata.bundle` ([Game data](../../docs/game/10-game-layout.md)) |
 | Web app | `work/webapp/app/web`, `work/fetched/web`, `work/cache-web/web` |
 
 The served catalogs must match the saved ones exactly, or the cache names no longer match and the game tries to download everything.
 
 ## Native commands
 
-The web app sends `zero://<COMMAND>?commandParam=<json>`, and Unity answers by running JavaScript in the page. 224 handlers exist. Groups: `Scene` 51 (open native screens, see [Story engine and scenes](../../docs/14-story-engine.md)), backgrounds 20, data 16, Live2D 16, KMF 16, display 15, sound 14, downloads 6, purchases 6, and smaller groups.
+The web app sends `zero://<COMMAND>?commandParam=<json>`, and Unity answers by running JavaScript in the page. 224 handlers exist. Groups: `Scene` 51 (open native screens, see [Story engine and scenes](../../docs/game/14-story-engine.md)), backgrounds 20, data 16, Live2D 16, KMF 16, display 15, sound 14, downloads 6, purchases 6, and smaller groups.
 
 Commands that matter for the first start:
 

@@ -21,7 +21,7 @@ Stop it with `Ctrl+C`. It reads `server.toml`. That file is set up for the test 
 | Make the fixed account again from scratch | `hatch run offline-server --reset-fixed-user` |
 | All options | `hatch run offline-server --help` |
 
-`192.168.250.1` exists only while the VM's internal switch is up. If the server cannot bind to it, use `127.0.0.1`. Details: [Design and status](../offline-server/docs/40-our-server.md), the docstring of `offline-server/src/offline_server/server.py`, and the comments in `server.toml`.
+`192.168.250.1` exists only while the VM's internal switch is up. If the server cannot bind to it, use `127.0.0.1`. Details: [Design and status](../../offline-server/docs/40-our-server.md), the docstring of `offline-server/src/offline_server/server.py`, and the comments in `server.toml`.
 
 ### Tests and code style
 
@@ -35,11 +35,11 @@ From `offline-server/`:
 
 ## A test session in the VM
 
-In this order. Background: [Testing in a Hyper-V VM](42-testing-in-a-vm.md).
+In this order. Background: [Testing in a Hyper-V VM](../server/42-testing-in-a-vm.md).
 
 | # | Where | Command |
 |---|---|---|
-| 1 | Host, admin | `Set-NetConnectionProfile -InterfaceAlias 'vEthernet (cgls-internal)' -NetworkCategory Private` (Windows resets it to Public, [Host firewall](42-testing-in-a-vm.md#host-firewall)) |
+| 1 | Host, admin | `Set-NetConnectionProfile -InterfaceAlias 'vEthernet (cgls-internal)' -NetworkCategory Private` (Windows resets it to Public, [Host firewall](../server/42-testing-in-a-vm.md#host-firewall)) |
 | 2 | Host | Check: `Get-NetConnectionProfile -InterfaceAlias 'vEthernet (cgls-internal)'` must say `Private` |
 | 3 | Host | Start the VM: `Start-VM 'CGLS Test VM'`, window: `vmconnect localhost 'CGLS Test VM'` (or Hyper-V Manager) |
 | 4 | Host, `offline-server/` | `hatch run offline-server` |
@@ -52,7 +52,7 @@ Guest scripts run as `powershell -ExecutionPolicy Bypass -File C:\cgls-transfer\
 
 ## Our CLI (`cgls`)
 
-From `<repo>`. Full list: [Our CLI and scripts](51-cli.md).
+From `<repo>`. Full list: [Our CLI and scripts](../tooling/51-cli.md).
 
 | What | Command |
 |---|---|
@@ -71,7 +71,7 @@ From `<repo>`. Full list: [Our CLI and scripts](51-cli.md).
 | Build | `dotnet build plugins\CglsRedirect -c Release` (gives `plugins\CglsRedirect\bin\CglsRedirect.dll`) |
 | Into the VM | `cgls vm bepinex` (game closed in the VM) |
 
-Details: [Our BepInEx plugin](53-our-bepinex-plugin.md).
+Details: [BepInEx and our plugin](../tooling/53-our-bepinex-plugin.md).
 
 ## These notes
 
@@ -84,9 +84,9 @@ From `<repo>`:
 
 ## Needs your OK every time
 
-These contact the real game server or record account data ([Web files and request log](36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14)):
+These contact the real game server or record account data ([Web files and request log](../server/36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14)):
 
 | What | Command |
 |---|---|
-| Trust mitmproxy's CA | Already done: it stays in your user store since 2026-11-15 (your decision), see [Web files and request log](36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14) |
+| Trust mitmproxy's CA | Already done: it stays in your user store since 2026-11-15 (your decision), see [Web files and request log](../server/36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14) |
 | Traffic capture (admin, project root) | `tools\mitmproxy\.venv\Scripts\mitmweb.exe --mode "local:Vuplex WebView" --allow-hosts "app\.lost-stories\.net" --save-stream-file "work\captures\<name>.flows"` |
