@@ -1,6 +1,6 @@
 # Story engine and scenes
 
-Updated 2026-11-10. Audience: you and Claude. Related: [Game code overview](12-game-code.md), [Story text](21-story-text.md), [Boot sequence and transport](31-boot-sequence.md).
+Updated 2026-11-10. Audience: you and Claude. Related: [Game code overview](12-game-code.md), [Story text](21-story-text.md), [Boot sequence and transport](../offline-server/docs/31-boot-sequence.md).
 
 Read from `work/src` and the story JSON. Nothing was run.
 
@@ -63,4 +63,4 @@ The 51 commands are 24 push and pop pairs, `PUSH_ADVENTURE_IN_BULK`, and two swi
 | `PUSH_HOME`, `PUSH_GACHA_TOP`, `PUSH_DEVELOPMENT`, `PUSH_KMF_COLORING`, `PUSH_PROLOGUE` | Live2D home, gacha top, KMF screens, prologue | No |
 | `PUSH_TITLE` and 7 variants, `PUSH_INFORMATION_TITLE` | Title screens, maintenance and ban screens | No. `user.partId` picks the title (1 to 5, 6 or more for the sixth). A server time between 2024-05-17 and 2024-05-30 picks the anniversary title |
 
-**For our server:** it must return valid battle start data and valid `gachaAnimation` data. It needs no knowledge of the scenes. The tutorial uses the prologue, title, story, gacha and battle commands ([Tutorial flow](41-tutorial-flow.md)).
+**For our server:** it must return valid battle start data and valid `gachaAnimation` data. It needs no knowledge of the scenes. The tutorial uses the prologue, title, story, gacha and battle commands ([Tutorial flow](../offline-server/docs/41-tutorial-flow.md)).

@@ -1,6 +1,6 @@
 # Actions and state updates
 
-Updated 2026-11-10. Audience: you and Claude. Related: [Replacing the server](30-replacing-the-server.md), [Account models](32-account-models.md), [Battle system](13-battle-system.md).
+Updated 2026-11-10. Audience: you and Claude. Related: [Replacing the server](30-replacing-the-server.md), [Account models](32-account-models.md), [Battle system](../../docs/13-battle-system.md).
 
 Read from the web app code and the C# data classes. The real server's rules (costs, rewards, drop rates, validation) cannot be seen.
 

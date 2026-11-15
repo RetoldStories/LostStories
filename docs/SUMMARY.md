@@ -20,20 +20,11 @@
 - [Loading into the game](23-loading-into-the-game.md)
 - [Text baked into images](24-text-in-images.md)
 
-# Real server
+# Server
 
-- [Replacing the server](30-replacing-the-server.md)
-- [Boot sequence and transport](31-boot-sequence.md)
-- [Account models](32-account-models.md)
-- [Actions and state updates](33-actions.md)
 - [Events, quests and battle data](34-events-and-quests.md)
-- [Battle start format](35-battle-start-format.md)
 - [Web files and request log](36-web-files-and-requests.md)
-
-# Our server
-
-- [Design and status](40-our-server.md)
-- [Tutorial flow](41-tutorial-flow.md)
+- [Server documentation](40-server-docs.md)
 - [Testing in a Hyper-V VM](42-testing-in-a-vm.md)
 
 # Tooling
