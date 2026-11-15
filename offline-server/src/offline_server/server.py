@@ -46,7 +46,15 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from cyclopts import App
 from loguru import logger
 
-from offline_server import actions, gacha, logs, presents, seed, training
+from offline_server import (
+  actions,
+  gacha,
+  logs,
+  money,  # noqa: F401 (registers money/init)
+  presents,
+  seed,
+  training,
+)
 from offline_server import config as settings
 from offline_server.store import FIXED_SNS_USER_ID, Store, now
 
