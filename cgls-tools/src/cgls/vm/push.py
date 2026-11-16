@@ -11,6 +11,10 @@ import json
 import subprocess
 import tempfile
 from pathlib import Path
+from typing import Any
+
+# (file on this PC, path in the guest)
+type Pair = tuple[Path, str]
 
 from cgls.paths import BUNDLE_CACHE, INSTALL, LOCALLOW, WORK
 
@@ -22,21 +26,21 @@ DEFAULT_VM = "CGLS Test VM"
 VM_TRANSFER = WORK / "vm-transfer"
 # The three parts of the game copy (docs/42, step 3). Not copied: the web
 # view's browser profile with the account's cookies, crash reports, analytics, logs.
-PARTS = {
+# zip name: (folder, items to pack, excluded names, expected file count)
+PARTS: dict[str, tuple[Path, list[str], list[str], int]] = {
     "install.zip": (INSTALL, ["."], ["debug.log"], 257),
     "dmm-locallow.zip": (LOCALLOW, ["raw_data", "com.unity.addressables", "asset-bundle"], [], 8783),
     "unity-cache.zip": (BUNDLE_CACHE, ["."], [], 68621),
 }
 
 
-def powershell(*args, capture=False):
+def powershell(*args: str, capture: bool = False) -> subprocess.CompletedProcess[Any]:
     return subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", *args],
                           capture_output=capture, text=capture, check=False)
 
 
-def copy(vm, pairs):
+def copy(vm: str, pairs: list[Pair]) -> None:
     """Copy (host path, guest path) pairs into the VM in one PowerShell run."""
-    pairs = [(Path(src), dst) for src, dst in pairs]
     missing = [str(src) for src, _ in pairs if not src.is_file()]
     if missing:
         raise SystemExit("missing on this PC:\n  " + "\n  ".join(missing))
@@ -49,13 +53,12 @@ def copy(vm, pairs):
         raise SystemExit(done.returncode)
 
 
-def tree(root, guest_root):
+def tree(root: Path, guest_root: str) -> list[Pair]:
     """Every file below root, mapped to the same relative path below guest_root."""
-    root = Path(root)
     return [(f, guest_root + "\\" + str(f.relative_to(root))) for f in sorted(root.rglob("*")) if f.is_file()]
 
 
-def scripts(vm, guest_user):
+def scripts(vm: str, guest_user: str) -> None:
     """Every guest script (guest/*.ps1) to C:\\cgls-transfer, and a desktop launcher for start-cgls.ps1."""
     found = sorted(GUEST.glob("*.ps1"))
     pairs = [(f, f"{TRANSFER}\\{f.name}") for f in found]
@@ -70,9 +73,8 @@ def scripts(vm, guest_user):
     print(f"Guest: run them from {TRANSFER}, start the game with 'Start CGLS test.cmd' on the desktop.")
 
 
-def pack(out, repack):
+def pack(out: Path, repack: bool) -> None:
     """Pack the three parts as uncompressed zips (needs 7z on PATH)."""
-    out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     for name, (root, items, excludes, files) in PARTS.items():
         target = out / name
@@ -86,40 +88,38 @@ def pack(out, repack):
         subprocess.run(args, cwd=root, check=True)
 
 
-def game(vm, out, repack):
+def game(vm: str, out: Path, repack: bool) -> None:
     """Pack the game copy (if needed) and copy the zips into the VM."""
     pack(out, repack)
-    copy(vm, [(Path(out) / name, f"{TRANSFER}\\{name}") for name in PARTS])
+    copy(vm, [(out / name, f"{TRANSFER}\\{name}") for name in PARTS])
     print(f"Guest: powershell -ExecutionPolicy Bypass -File {TRANSFER}\\unpack.ps1 (as the playing user).")
 
 
-def cert(vm, ca):
+def cert(vm: str, ca: Path) -> None:
     copy(vm, [(ca, f"{TRANSFER}\\cgls-ca.crt")])
     print("Guest (admin): Import-Certificate -FilePath C:\\cgls-transfer\\cgls-ca.crt "
           "-CertStoreLocation Cert:\\LocalMachine\\Root")
 
 
-def doorstop_config(text, search_path):
+def doorstop_config(text: str, search_path: str) -> str:
     """doorstop_config.ini with dll_search_path_override set (empty: unset)."""
     lines = [f"dll_search_path_override = {search_path}" if line.strip().startswith("dll_search_path_override") else line
              for line in text.splitlines()]
     return "\r\n".join(lines) + "\r\n"
 
 
-def bepinex(vm, bepinex_dir, plugin, corlib):
+def bepinex(vm: str, bepinex_dir: Path, plugin: Path, corlib: Path | None) -> None:
     """BepInEx, the redirect plugin and a complete corlib into the guest's game copy (never this PC's install).
 
     The game's mscorlib is stripped (BepInEx's preloader needs functions it lacks), so the
     corlib folder goes to BepInEx\\corlib and Doorstop searches it before the game's Managed.
     """
-    bepinex_dir = Path(bepinex_dir)
     if not (bepinex_dir / "winhttp.dll").is_file():
         raise SystemExit(f"BepInEx not found in {bepinex_dir}")
-    pairs = [(src, dst) for src, dst in tree(bepinex_dir, GAME) if Path(src).name != "doorstop_config.ini"]
-    pairs.append((plugin, f"{GAME}\\BepInEx\\plugins\\{Path(plugin).name}"))
+    pairs = [(src, dst) for src, dst in tree(bepinex_dir, GAME) if src.name != "doorstop_config.ini"]
+    pairs.append((plugin, f"{GAME}\\BepInEx\\plugins\\{plugin.name}"))
     search_path = ""
     if corlib:
-        corlib = Path(corlib)
         if not (corlib / "mscorlib.dll").is_file():
             raise SystemExit(f"no mscorlib.dll in {corlib} (see docs/server/42-testing-in-a-vm.md, route B)")
         pairs += [(f, f"{GAME}\\BepInEx\\corlib\\{f.name}") for f in sorted(corlib.glob("*.dll"))]
@@ -135,11 +135,12 @@ def bepinex(vm, bepinex_dir, plugin, corlib):
           f"to switch it off set enabled = false in {GAME}\\doorstop_config.ini.")
 
 
-def gpu_driver(vm):
+def gpu_driver(vm: str) -> None:
     """Stage this PC's NVIDIA driver in the guest for GPU partitioning."""
     done = powershell("-Command", "(Get-CimInstance Win32_VideoController | Where-Object Name -like '*NVIDIA*' "
                       "| Select-Object -First 1).InstalledDisplayDrivers", capture=True)
-    first = done.stdout.strip().split(",")[0]
+    output: str = done.stdout
+    first = output.strip().split(",")[0]
     if not first:
         raise SystemExit("no NVIDIA driver found on this PC")
     repo = Path(first).parent

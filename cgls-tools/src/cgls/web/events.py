@@ -11,27 +11,32 @@ import csv
 import json
 import os
 import re
+from pathlib import Path
+from typing import Any
 
 
-def main(quests_path, master, bundles, out):
+def main(quests_path: Path, master: Path, bundles: Path, out: Path) -> None:
     with open(quests_path, encoding="utf-8") as file:
-        quests = json.load(file).values()
-    events = []
+        by_id: dict[str, dict[str, Any]] = json.load(file)
+    quests = by_id.values()
+    events: list[dict[str, Any]] = []
     for name in ("endEventList.json", "eventList.json"):
         with open(os.path.join(master, name), encoding="utf-8") as file:
             events += json.load(file)
-    stories = {}
+    # story id: [event name, event ids, first start date]
+    stories: dict[int, list[Any]] = {}
     for event in events:
         if event["eventType"] != "STORY":
             continue
-        story = int(event["initStoryId"].rsplit("_", 1)[1]) if event.get("initStoryId") else event["eventId"]
-        entry = stories.setdefault(story, [event["name"], [], (event.get("schedule") or {}).get("startDate", "")[:10]])
+        story: int = int(event["initStoryId"].rsplit("_", 1)[1]) if event.get("initStoryId") else event["eventId"]
+        schedule: dict[str, Any] = event.get("schedule") or {}
+        entry = stories.setdefault(story, [event["name"], [], schedule.get("startDate", "")[:10]])
         entry[1].append(str(event["eventId"]))
     with open(bundles, encoding="utf-8") as file:
         maps = sorted(row["bundle_id"].rsplit("battlemapdata_", 1)[1].split(".")[0]
                       for row in csv.DictReader(file, delimiter="\t") if "/battlemapdata_" in row["bundle_id"])
-    used = collections.defaultdict(set)
-    expedition = collections.defaultdict(list)
+    used: collections.defaultdict[str, set[str]] = collections.defaultdict(set)
+    expedition: collections.defaultdict[int, list[dict[str, Any]]] = collections.defaultdict(list)
     for quest in quests:
         if quest.get("mapDataNo"):
             used[str(quest["mapDataNo"])].add(quest["questType"])

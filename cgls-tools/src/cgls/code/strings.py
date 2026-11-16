@@ -14,10 +14,10 @@ from pathlib import Path
 JP = re.compile(r'"[^"\n]*[぀-ヿ一-鿿][^"\n]*"')
 SKIP = re.compile(r'throw |Log(?:Error|Warning|Info|Exception|Facade)|Debug\.Log|\bLog\(|Console\.Write|^\s*//')
 
-def main(src, out):
+def main(src: Path, out: Path) -> None:
     """Scan <src>/**/*.cs and write the literal table to <out>."""
     SRC, OUT = Path(src), Path(out)
-    rows = []
+    rows: list[tuple[str, str, int, str, str, str]] = []
     for p in SRC.rglob('*.cs'):
         folder = p.parent.name
         for i, line in enumerate(p.read_text(encoding='utf-8', errors='replace').splitlines(), 1):

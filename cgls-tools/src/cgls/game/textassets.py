@@ -5,15 +5,18 @@ Example: the prologue battle start files (Data/BattleStartData/Prologue/prologue
 whose cache file names are in work/index/bundles.tsv. Writes <out dir>/<asset name>.json.
 """
 import os
+from pathlib import Path
+from typing import Any
 
 import UnityPy
 
 
-def main(out, *bundles):
+def main(out: Path, *bundles: Path) -> None:
     os.makedirs(out, exist_ok=True)
     for path in bundles:
         with open(path, "rb") as file:
-            env = UnityPy.load(file.read())
+            # UnityPy has no type information: its objects are Any.
+            env: Any = UnityPy.load(file.read())
         for obj in env.objects:
             if obj.type.name != "TextAsset":
                 continue

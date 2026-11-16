@@ -13,32 +13,33 @@ ones say anything.
 import collections
 import csv
 import re
+from pathlib import Path
 
 
-def norm(t):
+def norm(t: str | None) -> str:
     return re.sub(r"<[^>]*>|\s|\\n|[「」『』]", "", t or "")
 
 
-def main(cap_tsv, story_tsv, out_tsv):
+def main(cap_tsv: Path, story_tsv: Path, out_tsv: Path) -> None:
     csv.field_size_limit(10**8)
     with open(cap_tsv, encoding="utf-8") as f:
         caps = list(csv.DictReader(f, delimiter="\t"))
-    story = collections.defaultdict(list)
+    story: collections.defaultdict[str, list[str]] = collections.defaultdict(list)
     with open(story_tsv, encoding="utf-8") as f:
         for r in csv.DictReader(f, delimiter="\t"):
             n = norm(r["text"])
             if n:
                 story[n].append(r["file"])
     big = "\x00".join(story)
-    rows = []
+    rows: list[tuple[str, str, str, str, str, str, int]] = []
     for c in caps:
         n = norm(c["caption_text"])
         length = len(re.sub(r"[…！？、。!?・ー]", "", n))
         kind = ("empty" if not n else "exact" if n in story
                 else "substring" if n in big else "none")
-        rows.append([kind, c["bundle"], c["speaker"], c["cue_sheet"],
+        rows.append((kind, c["bundle"], c["speaker"], c["cue_sheet"],
                      c["caption_text"].replace("\n", "\\n"),
-                     story[n][0] if kind == "exact" else "", length])
+                     story[n][0] if kind == "exact" else "", length))
     with open(out_tsv, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
         w.writerow(["match", "bundle", "speaker", "cue_sheet", "caption",

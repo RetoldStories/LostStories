@@ -16,15 +16,15 @@ from cgls.paths import GAME_ROOTS
 PARENTS = {name: root.parent for name, root in GAME_ROOTS.items()}
 
 
-def main(diff, out):
-    diff, out = Path(diff).resolve(), Path(out).resolve()
+def main(diff: Path, out: Path) -> None:
+    diff, out = diff.resolve(), out.resolve()
     with open(diff, encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f, delimiter="\t"))
     if locked := [r["path"] for r in rows if r["status"] == "unreadable"]:
         sys.exit(f"{len(locked)} files were locked when the list was made, close the game and rerun compare_backup.py")
     if out.exists():
         sys.exit(f"{out} exists, refusing to add to it")
-    by_root = {}
+    by_root: dict[str, list[str]] = {}
     for r in rows:
         if r["status"] in ("added", "changed"):
             by_root.setdefault(r["path"].split("\\")[0], []).append(r["path"])

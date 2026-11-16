@@ -26,17 +26,17 @@ GROUPS = [
 ]
 
 
-def group(name):
+def group(name: str) -> str:
     for g, rx in GROUPS:
         if re.search(rx, name):
             return g
     return 'Other'
 
 
-def main(src, out):
+def main(src: Path, out: Path) -> None:
     """Scan the battle UI and Timeline folders of <src> and write the class table to <out>."""
     SRC, OUT = Path(src), Path(out)
-    rows = []
+    rows: list[tuple[str, str, str, int, bool, str]] = []
     for d in sorted(SRC.iterdir()):
         if not d.is_dir():
             continue

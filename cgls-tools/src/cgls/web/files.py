@@ -9,21 +9,22 @@ or printed. Run it on a copy of the Cache folder, not on the live one.
 """
 import csv
 import os
+from pathlib import Path
 
 from cgls.web import cache as w
 
 IMAGE_MAGIC = (b"RIFF", b"GIF8", b"\x89PNG", b"\xff\xd8\xff")
 
 
-def body_of(cache, addrs, size):
+def body_of(cache: w.Cache, addrs: tuple[int, int, int, int], size: int) -> bytes:
     raw = cache.read(addrs[1], size)
     return raw if raw[:4] in IMAGE_MAGIC else w.decode(raw)
 
 
-def main(folder, out, label):
+def main(folder: Path, out: Path, label: str) -> None:
     os.makedirs(out, exist_ok=True)
     manifest = os.path.join(out, "_manifest.tsv")
-    known = {}
+    known: dict[str, int] = {}
     if os.path.exists(manifest):
         with open(manifest, encoding="utf-8", newline="") as file:
             for row in csv.reader(file, delimiter="\t"):

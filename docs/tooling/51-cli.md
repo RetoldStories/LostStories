@@ -16,7 +16,9 @@
 
 Run it from the project root: relative defaults such as `work/offline` are resolved there, or against `CGLS_ROOT` if that is set. The game locations are fixed in `cgls/paths.py`.
 
-Dependencies: `cyclopts` 5.4, `UnityPy` 1.25.4, `Pillow` 13, `brotli` 1.2 (the versions already in use before, nothing new).
+Dependencies: `cyclopts` 5.4, `UnityPy` 1.25.4, `Pillow` 13, `brotli` 1.2 (the versions already in use before, nothing new). Development: `basedpyright` 1.40.2 (since 2026-11-16, your OK).
+
+**Type checking** (since 2026-11-16): `cgls-tools\.venv\Scripts\basedpyright` from `cgls-tools/`, strict, settings in `pyproject.toml`. Every function has types. UnityPy and brotli have no type information, so their objects are typed `Any` where our code receives them. Two folders have their own settings: `contrib/` is checked as Python 3.8 (the contributor script runs on other people's Python), and `capture/` finds mitmproxy in `tools/mitmproxy` (its HTTP classes read as unknown to Pyright, so that file switches off only the three unknown-type rules).
 
 ## Commands
 

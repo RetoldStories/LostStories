@@ -11,11 +11,18 @@ and whole calls with other players' or payment data (SKIP).
 Masked: account ids, player id, player name and comment, guild and chat
 room ids (MASK), wherever they appear.
 """
+# mitmproxy is typed, but Pyright cannot resolve its HTTP classes fully from
+# outside its own environment (tools/mitmproxy): their attributes read as
+# unknown. Only the unknown-type rules are off; the rest stays strict.
+# pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false
+
 
 import json
 from pathlib import Path
+from typing import Any, cast
 
-from mitmproxy import ctx
+from mitmproxy import ctx, http
+from mitmproxy.addonmanager import Loader
 
 # Calls left out completely: chat (other players), money (payments),
 # friend and guild (other players), system (device reports).
@@ -35,21 +42,22 @@ MASK = {
 ACCOUNT_MASK = {"id", "name", "comment"}
 
 
-def clean(value, account=False):
+def clean(value: Any, account: bool = False) -> Any:
+  """A copy of a JSON value with the MASK fields replaced."""
   if isinstance(value, dict):
-    out = {}
-    for k, v in value.items():
+    out: dict[str, Any] = {}
+    for k, v in cast(dict[str, Any], value).items():
       if k in MASK or (account and k in ACCOUNT_MASK):
         out[k] = "MASKED"
       else:
         out[k] = clean(v, k in ("user", "gameUser"))
     return out
   if isinstance(value, list):
-    return [clean(v) for v in value]
+    return [clean(v) for v in cast(list[Any], value)]
   return value
 
 
-def body(message):
+def body(message: http.Message) -> Any:
   try:
     return clean(json.loads(message.get_text() or "null"))
   except ValueError:
@@ -57,25 +65,29 @@ def body(message):
 
 
 class LostStoriesExport:
-  def __init__(self):
+  def __init__(self) -> None:
     self.count = 0
 
-  def load(self, loader):
+  def load(self, loader: Loader) -> None:
     loader.add_option("export_dir", str, "shared", "Folder for the export")
 
-  def response(self, flow):
-    path = flow.request.path.split("?")[0]
-    if flow.request.pretty_host != "app.lost-stories.net" or not path.startswith("/api/"):
+  def response(self, flow: http.HTTPFlow) -> None:
+    request = flow.request
+    response = flow.response
+    path = request.path.split("?")[0]
+    if request.pretty_host != "app.lost-stories.net" or not path.startswith("/api/"):
       return
-    if path.startswith(SKIP):
+    if path.startswith(SKIP) or response is None:
       return
     self.count += 1
     out = Path(ctx.options.export_dir)
     out.mkdir(parents=True, exist_ok=True)
     name = f"{self.count:02d}_" + path[5:].replace("/", "_")
-    query = flow.request.path.partition("?")[2]
-    pairs = [("request", body(flow.request) if flow.request.content else None),
-             ("response", body(flow.response))]
+    query = request.path.partition("?")[2]
+    pairs: list[tuple[str, Any]] = [
+      ("request", body(request) if request.content else None),
+      ("response", body(response)),
+    ]
     for kind, data in pairs:
       if kind == "request" and data is None and not query:
         continue

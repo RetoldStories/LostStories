@@ -13,8 +13,9 @@ from pathlib import Path
 from cgls.paths import GAME_ROOTS
 
 
-def read_listing(listing):
-    backup, cur = {}, {}
+def read_listing(listing: Path) -> dict[str, tuple[int, str, str]]:
+    backup: dict[str, tuple[int, str, str]] = {}
+    cur: dict[str, str] = {}
     for line in Path(listing).read_text(encoding="utf-8", errors="replace").splitlines():
         if line.startswith("Path = "):
             cur = {"path": line[7:]}
@@ -28,8 +29,8 @@ def read_listing(listing):
     return backup
 
 
-def live_files():
-    live = {}
+def live_files() -> dict[str, Path]:
+    live: dict[str, Path] = {}
     for top, root in GAME_ROOTS.items():
         for folder, _, names in os.walk(root):
             for name in names:
@@ -38,7 +39,7 @@ def live_files():
     return live
 
 
-def crc(path):
+def crc(path: Path) -> str | None:
     value = 0
     try:
         with open(path, "rb") as file:
@@ -49,9 +50,9 @@ def crc(path):
     return f"{value:08X}"
 
 
-def main(listing, out):
+def main(listing: Path, out: Path) -> None:
     backup, live = read_listing(listing), live_files()
-    rows = []
+    rows: list[tuple[str, str, int | str, int | str, str, str]] = []
     for rel in sorted(set(backup) | set(live)):
         if rel not in live:
             size, _, mtime = backup[rel]
