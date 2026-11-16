@@ -1,6 +1,6 @@
 # Events, quests and battle data
 
-Updated 2026-11-13. Audience: you and Claude. Related: [Replacing the server](../../offline-server/docs/30-replacing-the-server.md), [Actions and state updates](../../offline-server/docs/33-actions.md), [Battle system](../game/13-battle-system.md), [Story text](../game/21-story-text.md), [Game data](../game/10-game-layout.md).
+Updated 2026-11-13. Audience: you and Claude. Related: [Replacing the server](../../offline-server/docs/30-replacing-the-server.md), [Actions and state updates](../../offline-server/docs/33-actions.md), [Battle system](../game/13-battle-system.md), [Story text](../game/20-translation.md#story-text), [Game data](../game/10-game-layout.md).
 
 ## In short
 
@@ -10,7 +10,7 @@ Updated 2026-11-13. Audience: you and Claude. Related: [Replacing the server](..
 - **Every story scene that a quest names is local** (935 of 935).
 - **The game ships two complete battle start files** (the prologue battles). They show the real `battle/start` format offline, waves included.
 - **Battle contents of normal quests are never local:** their waves, enemy stats and enemy skills come only from the server's `battle/start` answer. Player-side skills and the enemy AI behaviour trees are local.
-- **An old event could be rebuilt** if someone supplies the waves and the enemy values. One real `battle/start` of event quest `917001` was [captured 2026-11-14](36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14): its enemy values are exactly those of `npcList`.
+- **An old event could be rebuilt** if someone supplies the waves and the enemy values. One real `battle/start` of event quest `917001` was [captured 2026-11-14](36-web-app.md#captures-of-the-games-traffic): its enemy values are exactly those of `npcList`.
 
 ## Asking the server for old events (read from the code, unverified against the server)
 
@@ -55,7 +55,7 @@ The prologue plays two battles without the server (`Prologue/PlayBattle.cs`). It
 - **Same format as `battle/start`:** top level `questData`, `playerData`, `affiliationData`. `questData` holds everything the server would send: map, bases, win condition, missions, `waveData`, `npcStatusData`, `npcAttackRangeData`, `npcPriorityData`, `npcSkillData`, `npcAffectorData`, traps, `npcKnightmareSkillData`, `advData`. Field by field: [Battle start format](../../offline-server/docs/35-battle-start-format.md).
 - **Waves:** one wave each, 21 and 27 events. Types used: `ENEMY_AT_BASE_LOCATION`, `PLAY_ADV`, and six navigation types (serif window, focus arrow, mask, unit placement, one-on-one skill).
 - **The navigator's lines are text inside the wave events** (`SHOW_NAVIGATION_SERIF_WINDOW`, `parameters3`), with a voice cue (`parameters4`). For translation: battle navigation text is not in the story JSON.
-- **Enemy stats differ from `npcList`:** enemy 130602 has HP 1,800, attack 80, defense 20 in the prologue, but 6,988, 692 and 236 in `npcList`. Enemy 130101 is not in `npcList` at all. So the prologue does not use `npcList` values. **A real event battle does** ([captured 2026-11-14](36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14), quest `917001`): enemy 110398 has HP 300, attack 50, defense 25 in both `battle/start` and `npcList`. One sample, but it suggests the server copies `npcList` for normal quests.
+- **Enemy stats differ from `npcList`:** enemy 130602 has HP 1,800, attack 80, defense 20 in the prologue, but 6,988, 692 and 236 in `npcList`. Enemy 130101 is not in `npcList` at all. So the prologue does not use `npcList` values. **A real event battle does** ([captured 2026-11-14](36-web-app.md#captures-of-the-games-traffic), quest `917001`): enemy 110398 has HP 300, attack 50, defense 25 in both `battle/start` and `npcList`. One sample, but it suggests the server copies `npcList` for normal quests.
 - `npcStatusData` also carries `aiType` (for example `OFFENSE_UNIT_NEAR_TYPE_AI`), `attackIntervalMilliSeconds`, `moveSpeedMilliSeconds` and `targetNum`.
 
 ### Enemy AI is local
@@ -127,4 +127,4 @@ The client plays whatever `battle/start` returns, so our server could serve old 
 | Enemy skills, attack interval, speed, AI | Derivable in part from the enemy's KMF; pilot skills and timings must be guessed or captured. The captured battle has one enemy pilot skill: `720000` 近接ダメージ軽減(大), affector `7210` with `500` (melee damage halved) |
 | Rewards, event shop, missions | Written by hand (item list local) |
 
-**Story event 1740** (runs until 2026-11-18): one battle, quest `917001`, was [captured 2026-11-14](36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14). Answer in `work/captures/event1740/` (private).
+**Story event 1740** (runs until 2026-11-18): one battle, quest `917001`, was [captured 2026-11-14](36-web-app.md#captures-of-the-games-traffic). Answer in `work/captures/event1740/` (private).

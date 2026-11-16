@@ -51,7 +51,7 @@ Mapped by script (`cgls code affectors`, `cgls code affectors`), output `work/of
 
 ## Battle UI
 
-289 classes in `Zero.Battle.UI*` (unit panels, skill buttons, placement, gauges, popups, arena, raid, tutorial hints). They only display what the battle objects hold, so our server does not depend on them. Only three carry their own text (the retry, retire and trap hint popups, see [Translation plan](20-translation-plan.md)).
+289 classes in `Zero.Battle.UI*` (unit panels, skill buttons, placement, gauges, popups, arena, raid, tutorial hints). They only display what the battle objects hold, so our server does not depend on them. Only three carry their own text (the retry, retire and trap hint popups, see [Translation plan](20-translation.md)).
 
 ## For our server
 

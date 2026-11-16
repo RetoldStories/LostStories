@@ -26,7 +26,7 @@ Updated 2026-11-12. Audience: you and Claude. Related: [Boot sequence and transp
 
 ## Redirect without the hosts file (BepInEx)
 
-Added 2026-11-13 from the code. **Works in the game** since 2026-11-14 ([BepInEx and our plugin](../../docs/tooling/53-our-bepinex-plugin.md)).
+Added 2026-11-13 from the code. **Works in the game** since 2026-11-14 ([BepInEx and our plugin](../../docs/tooling/53-bepinex.md)).
 
 **A BepInEx plugin sends all game traffic to our server, so no hosts entry is needed.** We kept HTTPS, so the local certificate stays (it also names the server's IP address). The same plugin could also remove the launcher argument check ([below](#dmm-launcher)).
 
@@ -39,7 +39,7 @@ Added 2026-11-13 from the code. **Works in the game** since 2026-11-14 ([BepInEx
 | The web app calls the API with relative paths (`/api/page/...`), so it follows the page's origin | Yes | `ajaxControl.js` |
 | **One hardcoded host in the web app:** `window.chatURI = "wss://chat.lost-stories.net"` | Yes | `js/system/replacement.js` |
 
-**How** ([how Harmony patches work](../../docs/tooling/53-our-bepinex-plugin.md)): our plugin patches `GetServerConnectionData` and replaces the host in its result; `Scheme` stays `https://`. The larger method avoids the risk that Mono's JIT inlines the tiny getters (`Domain`, `Scheme`). Verified 2026-11-14: the web view, the API calls and the catalogs all follow it. Our server serves the web app, so it can rewrite `chatURI` in `replacement.js` (to do later, see [Progress](../../docs/introduction/00-progress.md#later)).
+**How** ([how Harmony patches work](../../docs/tooling/53-bepinex.md)): our plugin patches `GetServerConnectionData` and replaces the host in its result; `Scheme` stays `https://`. The larger method avoids the risk that Mono's JIT inlines the tiny getters (`Domain`, `Scheme`). Verified 2026-11-14: the web view, the API calls and the catalogs all follow it. Our server serves the web app, so it can rewrite `chatURI` in `replacement.js` (to do later, see [Progress](../../docs/introduction/00-progress.md#later)).
 
 **Plain HTTP** (not used, your decision 2026-11-13: only if HTTPS fails) would also need `Scheme` patched, and it is unknown whether the web view runs the web app normally from an `http://` origin and whether `UnityWebRequest` and the bundle downloader allow it.
 
@@ -86,6 +86,6 @@ Moved to [Events, quests and battle data](../../docs/server/34-events-and-quests
 
 ## Still open (needs a capture, your OK)
 
-- The real `POST` responses: only a traffic capture of the live server would show them. One battle (`battle/start`, `battle/end`) is captured so far ([Web files and request log](../../docs/server/36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14)).
+- The real `POST` responses: only a traffic capture of the live server would show them. One battle (`battle/start`, `battle/end`) is captured so far ([Web files and request log](../../docs/server/36-web-app.md#captures-of-the-games-traffic)).
 
 Settled by the live test in the VM (2026-11-13/14, [Testing in a Hyper-V VM](../../docs/server/42-testing-in-a-vm.md)): the game starts against our server with a hosts entry or our BepInEx plugin, the web view and Unity's requests trust a local certificate, and dummy launcher arguments are accepted.

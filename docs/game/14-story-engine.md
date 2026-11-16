@@ -1,6 +1,6 @@
 # Story engine and scenes
 
-Updated 2026-11-10. Audience: you and Claude. Related: [Game code overview](12-game-code.md), [Story text](21-story-text.md), [Boot sequence and transport](../../offline-server/docs/31-boot-sequence.md).
+Updated 2026-11-10. Audience: you and Claude. Related: [Game code overview](12-game-code.md), [Story text](20-translation.md#story-text), [Boot sequence and transport](../../offline-server/docs/31-boot-sequence.md).
 
 Read from `work/src` and the story JSON. Nothing was run.
 
@@ -38,7 +38,7 @@ Most used (2026-11-09 scan of all 11,404 JSON files, `cgls story fields`): `live
 - Every text command has a line id (`serif.id`, `textId`), so file plus id can key a translation table (uniqueness not checked).
 - `voiceId` names a sound cue and is not text.
 - `monologue` (2,365 uses) has **no text**. It only draws decorative corner frames.
-- More story text sits in **Timeline caption clips**, outside the JSON ([Translation plan](20-translation-plan.md)).
+- More story text sits in **Timeline caption clips**, outside the JSON ([Translation plan](20-translation.md)).
 
 ## Presentation layers
 

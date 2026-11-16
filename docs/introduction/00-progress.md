@@ -14,11 +14,11 @@ Updated 2026-11-15. Audience: you (humans). Where the project stands, what comes
 | Area | State | Page |
 |---|---|---|
 | Game data | Mapped; nothing needed is missing or encrypted in a way that matters. Update of 2026-11-12 checked | [Game data](../game/10-game-layout.md) |
-| Audio and video | Key known; decoding is not needed (the game plays the original files). All voices decoded anyway | [Audio and video](../game/11-audio-and-video.md) |
+| Audio and video | Key known; decoding is not needed (the game plays the original files). All voices decoded anyway | [Audio and video](../game/10-game-layout.md#audio-and-video-criware) |
 | Game code | Decompiled and mapped: battle, story engine, scenes, debug code | [Game code](../game/12-game-code.md) |
-| Story text | Extracted, 110,073 unique strings | [Story text](../game/21-story-text.md) |
-| Menus and master data | Web app complete locally, master data saved | [Menus and master data](../game/22-menus-and-master-data.md) |
-| Translation in the game | Not started (on hold). BepInEx runs in the test VM's game copy | [Loading into the game](../game/23-loading-into-the-game.md) |
+| Story text | Extracted, 110,073 unique strings | [Story text](../game/20-translation.md#story-text) |
+| Menus and master data | Web app complete locally, master data saved | [Menus and master data](../game/20-translation.md#menus-and-game-data) |
+| Translation in the game | Not started (on hold). BepInEx runs in the test VM's game copy | [Loading into the game](../game/20-translation.md#how-a-translation-should-get-in) |
 | The real server | What the game expects, read from its code and from four captures of real play | [Server documentation](../server/40-server-docs.md) |
 | **Our server** | Boot, login, page data, the game's log; **main menu, profile, training, gacha, exchange, present box, decks** work in the VM. Not built: quests and battles, most other screens, new accounts and the tutorial | [Server documentation](../server/40-server-docs.md) |
 | Testing | A Hyper-V VM runs a copy of the game against our server | [Testing in a Hyper-V VM](../server/42-testing-in-a-vm.md) |
