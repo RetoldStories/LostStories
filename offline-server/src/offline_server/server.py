@@ -58,6 +58,7 @@ from offline_server import (
   money,
   presents,
   seed,
+  stamina,
   training,
 )
 from offline_server import config as settings
@@ -68,7 +69,7 @@ if TYPE_CHECKING:
   from loguru import Logger
 
 # Modules imported only to register their actions (@action).
-ACTION_MODULES = (deck, money)
+ACTION_MODULES = (deck, money, stamina)
 
 TYPES = {
   ".js": "application/javascript",
@@ -331,6 +332,8 @@ class Handler(BaseHTTPRequestHandler):
     sns_user_id, user = self.account()
     if user is not None and "userTrainingList" in ids:
       actions.apply(self.site.store, user, training.refresh)
+    if user is not None and "userStatusList" in ids:
+      actions.apply(self.site.store, user, stamina.refresh)
     out: Json = {}
     missing: list[str] = []
     for key in dict.fromkeys(ids + PAGE_ALWAYS.get(name, [])):
