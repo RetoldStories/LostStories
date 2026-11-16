@@ -8,6 +8,8 @@ Run it on copies of the Cache folder, not on the live one.
 """
 import json
 import os
+from pathlib import Path
+from typing import Any, cast
 
 from cgls.web import cache as w
 
@@ -16,22 +18,23 @@ SUMMARY = ("questId", "questType", "eventId", "areaId", "locationId", "name", "s
            "enemyNum", "usedAtp", "recommendedStrength", "onlyStory", "requiredQuestId", "openDate")
 
 
-def collect(value, quests):
+def collect(value: Any, quests: dict[int, dict[str, Any]]) -> None:
     if isinstance(value, dict):
-        if all(key in value for key in QUEST_KEYS):
-            quests[value["questId"]] = value
-        for item in value.values():
+        obj = cast(dict[str, Any], value)
+        if all(key in obj for key in QUEST_KEYS):
+            quests[obj["questId"]] = obj
+        for item in obj.values():
             collect(item, quests)
     elif isinstance(value, list):
-        for item in value:
+        for item in cast(list[Any], value):
             collect(item, quests)
 
 
-def main(out, *folders):
-    quests = {}
+def main(out: Path, *folders: Path) -> None:
+    quests: dict[int, dict[str, Any]] = {}
     for folder in folders:
         cache = w.Cache(folder)
-        for url, created, sizes, addrs in cache.entries():
+        for url, _, sizes, addrs in cache.entries():
             if "/api/" not in url:
                 continue
             try:

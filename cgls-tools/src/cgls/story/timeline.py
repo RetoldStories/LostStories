@@ -11,16 +11,17 @@ work/offline/timeline_captions.tsv (bundle, speaker, caption_text, cue_sheet). N
 import collections
 import csv
 from pathlib import Path
+from typing import Any, cast
 
 import UnityPy
 
 from cgls.paths import BUNDLE_CACHE as CACHE
 
 
-def main(bundles_tsv, out_dir):
+def main(bundles_tsv: Path, out_dir: Path) -> None:
     """Survey the prefab bundles listed in <bundles_tsv>; write two tables to <out_dir>."""
     OUT, OUT_CAP = Path(out_dir) / 'timeline_tracks.tsv', Path(out_dir) / 'timeline_captions.tsv'
-    rows = []
+    rows: list[tuple[str, str]] = []
     with open(bundles_tsv, encoding='utf-8') as f:
         for r in csv.DictReader(f, delimiter='\t'):
             n = r['bundle_id'].replace('{Zero.Config.Environment.URL}/', '')
@@ -28,8 +29,9 @@ def main(bundles_tsv, out_dir):
                 rows.append((n, r['cache_file']))
 
     KINDS = ('Track', 'Clip', 'Marker', 'TimelineAsset', 'PlayableAsset', 'Behaviour')
-    total = collections.Counter()
-    captions = []
+    total: collections.Counter[str] = collections.Counter()
+    # (bundle, the CaptionClip's type tree, or a note that it was unreadable)
+    captions: list[tuple[str, Any]] = []
     with open(OUT, 'w', encoding='utf-8', newline='') as f:
         w = csv.writer(f, delimiter='\t', lineterminator='\n')
         w.writerow(['bundle', 'timeline_assets', 'tracks_and_clips'])
@@ -38,17 +40,18 @@ def main(bundles_tsv, out_dir):
             if not p.exists():
                 continue
             try:
-                env = UnityPy.load(str(p))
+                # UnityPy has no type information: its objects are Any.
+                env: Any = UnityPy.load(str(p))
             except Exception as x:
                 w.writerow([n, 'error', str(x)[:60]])
                 continue
-            c = collections.Counter()
+            c: collections.Counter[str] = collections.Counter()
             for o in env.objects:
                 if o.type.name != 'MonoBehaviour':
                     continue
                 try:
                     d = o.read()
-                    name = d.m_Script.read().m_ClassName
+                    name: str = d.m_Script.read().m_ClassName
                 except Exception:
                     continue
                 if any(name.endswith(k) for k in KINDS):
@@ -65,7 +68,8 @@ def main(bundles_tsv, out_dir):
         w = csv.writer(f, delimiter='\t', lineterminator='\n')
         w.writerow(['bundle', 'speaker', 'caption_text', 'cue_sheet'])
         for n, t in captions:
-            tpl = t.get('template', {}) if isinstance(t, dict) else {}
+            tree = cast(dict[str, Any], t) if isinstance(t, dict) else {}
+            tpl: dict[str, Any] = tree.get('template', {})
             w.writerow([n, tpl.get('speaker', ''), tpl.get('captionText', t if isinstance(t, str) else ''),
                         tpl.get('cueSheetPath', '')])
     print('bundles', len(rows), 'timeline assets', total.get('TimelineAsset', 0))

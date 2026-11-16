@@ -16,8 +16,11 @@ import shutil
 import struct
 import tempfile
 import zlib
+from collections.abc import Callable, Iterator
+from pathlib import Path
+from typing import Any, cast
 
-import brotli
+import brotli  # pyright: ignore[reportMissingTypeStubs] (a C extension without types)
 
 from cgls.paths import WEBVIEW_CACHE as SOURCE
 HOST = "app.lost-stories.net"
@@ -27,12 +30,16 @@ ACCOUNT_DATA = re.compile(r"^(user|closedUser|gameUser|guild|unapproved|deleted|
 ACCOUNT_FIELD = re.compile(r'"(guildMemberId|memberId|userId|gameUserId|viewerId|friendId|playerName|myPageCard|ownFlag)"')
 
 
-class Cache:
-    def __init__(self, folder):
-        self.folder = folder
-        self.blocks = {}
+# (url, created, the four stream sizes, the four stream addresses)
+type Entry = tuple[str, int, tuple[int, int, int, int], tuple[int, int, int, int]]
 
-    def read(self, addr, size):
+
+class Cache:
+    def __init__(self, folder: str | Path) -> None:
+        self.folder = folder
+        self.blocks: dict[str, bytes] = {}
+
+    def read(self, addr: int, size: int) -> bytes:
         if not addr & 0x80000000:
             return b""
         kind = (addr >> 28) & 7
@@ -46,15 +53,17 @@ class Cache:
         start = HEADER_SIZE + (addr & 0xFFFF) * BLOCK_SIZES[kind]
         return self.blocks[name][start:start + size]
 
-    def entries(self):
+    def entries(self) -> Iterator[Entry]:
         with open(os.path.join(self.folder, "data_1"), "rb") as file:
             data = file.read()
         for start in range(HEADER_SIZE, len(data) - 255, 256):
             entry = data[start:start + 256]
-            created = struct.unpack_from("<Q", entry, 24)[0]
+            created: int = struct.unpack_from("<Q", entry, 24)[0]
+            key_len: int
+            long_key: int
             key_len, long_key = struct.unpack_from("<iI", entry, 32)
-            sizes = struct.unpack_from("<4i", entry, 40)
-            addrs = struct.unpack_from("<4I", entry, 56)
+            sizes: tuple[int, int, int, int] = struct.unpack_from("<4i", entry, 40)
+            addrs: tuple[int, int, int, int] = struct.unpack_from("<4I", entry, 56)
             if not created or not 0 < key_len < 8192:
                 continue
             key = self.read(long_key, key_len) if long_key else entry[96:96 + key_len]
@@ -63,8 +72,10 @@ class Cache:
                 yield match.group().decode("ascii", "ignore"), created, sizes, addrs
 
 
-def decode(body):
-    for function in (brotli.decompress, gzip.decompress, zlib.decompress):
+def decode(body: bytes) -> bytes:
+    brotli_decompress = cast(Callable[[bytes], bytes], brotli.decompress)  # pyright: ignore[reportUnknownMemberType]
+    decoders: tuple[Callable[[bytes], bytes], ...] = (brotli_decompress, gzip.decompress, zlib.decompress)
+    for function in decoders:
         try:
             return function(body)
         except Exception:
@@ -72,13 +83,13 @@ def decode(body):
     return body
 
 
-def main(work):
+def main(work: Path) -> None:
     temp = tempfile.mkdtemp()
     copy = os.path.join(temp, "Cache")
     shutil.copytree(SOURCE, copy)
-    newest_list = {}
-    list_pages = collections.defaultdict(set)
-    pages = collections.Counter()
+    newest_list: dict[str, tuple[int, list[Any]]] = {}
+    list_pages: collections.defaultdict[str, set[str]] = collections.defaultdict(set)
+    pages: collections.Counter[str] = collections.Counter()
     app_files = dropped = 0
     try:
         cache = Cache(copy)
@@ -103,7 +114,7 @@ def main(work):
                 page = path.split("/")[2]
                 pages[page] += 1
                 try:
-                    data = json.loads(body)
+                    data: dict[str, Any] = json.loads(body)
                 except ValueError:
                     continue
                 for key, value in data.items():

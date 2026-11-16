@@ -12,15 +12,15 @@ import csv
 import re
 from pathlib import Path
 
-files = {}
+files: dict[str, Path] = {}
 
 
-def index_sources(src):
+def index_sources(src: Path) -> None:
     for p in Path(src).rglob('*.cs'):
         files.setdefault(p.stem, p)
 
 
-def text(cls):
+def text(cls: str) -> str:
     p = files.get(cls)
     return p.read_text(encoding='utf-8', errors='replace') if p else ''
 
@@ -31,7 +31,7 @@ READ_RX = re.compile(r'(?:(\w+)\s*=\s*[^;\n]*?)?[Pp]arameters\[(\d+|\(int\)\s*Pa
 PARSE_RX = re.compile(r'(int|float|bool|double|long)\.TryParse\([\w.]*[Pp]arameters\[([^\]]+)\],\s*out\s+(?:var|\w+)\s+(\w+)\)')
 
 
-def base_of(src, cls):
+def base_of(src: str, cls: str) -> str:
     for m in BASE_RX.finditer(src):
         if m.group(1) == cls:
             first = m.group(2).split(',')[0].strip()
@@ -40,9 +40,9 @@ def base_of(src, cls):
     return ''
 
 
-def chain(cls):
-    out = []
-    seen = set()
+def chain(cls: str) -> list[str]:
+    out: list[str] = []
+    seen: set[str] = set()
     while cls and cls not in seen and cls in files:
         seen.add(cls)
         out.append(cls)
@@ -50,15 +50,15 @@ def chain(cls):
     return out
 
 
-def enum_names(src):
+def enum_names(src: str) -> list[str]:
     m = ENUM_RX.search(src)
     if not m:
         return []
     return [re.sub(r'\s*=.*', '', x).strip() for x in m.group(1).split(',') if x.strip()]
 
 
-def reads(src):
-    found = []
+def reads(src: str) -> list[str]:
+    found: list[str] = []
     for m in PARSE_RX.finditer(src):
         found.append('%s[%s]->%s' % (m.group(1), m.group(2).strip(), m.group(3)))
     for m in re.finditer(r'\w+\s*=\s*[^;\n]*[Pp]arameters\[([^\]]+)\][^;\n]*;', src):
@@ -73,14 +73,15 @@ NUM_RX = re.compile(r'parameterNum\s*=\s*(\d+)')
 VALID_RX = re.compile(r'IsValidParameterNum\((\d+)\)')
 
 
-def keys(src):
-    return list(dict.fromkeys(KEY_RX.findall(src)))
+def keys(src: str) -> list[str]:
+    found: list[str] = KEY_RX.findall(src)
+    return list(dict.fromkeys(found))
 
 
-def describe(cls):
+def describe(cls: str) -> tuple[list[str], list[str], list[str]]:
     ch = chain(cls)
-    names = []
-    rd = []
+    names: list[str] = []
+    rd: list[str] = []
     for c in reversed(ch):  # base first
         s = text(c)
         n = enum_names(s)
@@ -97,7 +98,7 @@ def describe(cls):
     return ch, names, rd
 
 
-def summary(row):
+def summary(row: dict[str, str]) -> tuple[str, str]:
     """Best parameter list for one row of affector_codes.tsv: (text, how)."""
     if row['parameters']:
         return row['parameters'], 'preset'
@@ -106,7 +107,7 @@ def summary(row):
         c = row[k]
         if not c:
             continue
-        ch, names, rd = describe(c)
+        _, names, rd = describe(c)
         enums = [n.split(':', 1)[1] for n in names]
         if enums:
             best = max(enums, key=lambda e: e.count('/'))
@@ -122,12 +123,13 @@ def summary(row):
     return '', 'none'
 
 
-def main(src, offline):
+def main(src: Path, offline: Path) -> None:
     """Read <offline>/affector_codes.tsv and the sources in <src>; write two tables to <offline>."""
     index_sources(src)
     OUT = Path(offline) / 'affector_positions.tsv'
-    rows = list(csv.DictReader(open(Path(offline) / 'affector_codes.tsv', encoding='utf-8'), delimiter='\t'))
-    classes = []
+    with open(Path(offline) / 'affector_codes.tsv', encoding='utf-8') as codes:
+        rows = list(csv.DictReader(codes, delimiter='\t'))
+    classes: list[str] = []
     for r in rows:
         for k in ('creator', 'behaviour'):
             c = r[k]
@@ -147,7 +149,7 @@ def main(src, offline):
     with open(OUT2, 'w', encoding='utf-8', newline='') as f:
         w = csv.writer(f, delimiter='\t', lineterminator='\n')
         w.writerow(['code', 'creator', 'behaviour', 'positions', 'how'])
-        tally = {}
+        tally: dict[str, int] = {}
         for r in rows:
             s, how = summary(r)
             tally[how] = tally.get(how, 0) + 1

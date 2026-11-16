@@ -12,7 +12,9 @@ image_sheets.py: look at the sheets and count by eye, no text recognition.
 """
 import csv
 import random
+from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import UnityPy
 from PIL import Image, ImageDraw
@@ -22,9 +24,11 @@ CW, CH, COLS, PER = 256, 144, 5, 30
 BACKGROUND = (112, 112, 112)
 
 
-def bundles(prefix, sample):
+def bundles(prefix: str, sample: int) -> list[tuple[str, str]]:
+    """(display name, file path) of the install files or of a bundle group."""
+    found: list[tuple[str, str]]
     if prefix == "install":
-        found = sorted(str(p) for p in DATA.iterdir()
+        found = sorted((p.name, str(p)) for p in DATA.iterdir()
                        if p.suffix == ".assets" or p.name.startswith("level") and not p.suffix)
     else:
         found = []
@@ -36,12 +40,13 @@ def bundles(prefix, sample):
     random.seed(17)
     if sample and sample < len(found):
         found = sorted(random.sample(found, sample))
-    return [(Path(x).name, x) if isinstance(x, str) else x for x in found]
+    return found
 
 
-def textures(path):
+def textures(path: str) -> Iterator[tuple[str, int, int, Image.Image]]:
     # install files keep pixels in .resS side files, so they must be loaded by path (read-only)
-    env = UnityPy.load(path if path.startswith(str(DATA)) else Path(path).read_bytes())
+    # UnityPy has no type information: its objects are Any.
+    env: Any = UnityPy.load(path if path.startswith(str(DATA)) else Path(path).read_bytes())
     for o in env.objects:
         if o.type.name == "Texture2D":
             try:
@@ -51,7 +56,7 @@ def textures(path):
                 continue
 
 
-def sheet(items, out, name):
+def sheet(items: list[Image.Image], out: Path, name: str) -> None:
     image = Image.new("RGB", (CW * COLS, CH * ((len(items) + COLS - 1) // COLS)), BACKGROUND)
     draw = ImageDraw.Draw(image)
     for i, thumb in enumerate(items):
@@ -63,14 +68,14 @@ def sheet(items, out, name):
     image.save(out / (name + ".png"))
 
 
-def main(out, specs):
-    out = Path(out)
+def main(out: Path, specs: list[str]) -> None:
     (out / "sheets").mkdir(parents=True, exist_ok=True)
-    rows = []
+    rows: list[list[str | int]] = []
     for spec in specs:
         prefix, _, sample = spec.partition(":")
         group = prefix.replace("/", "_")
-        thumbs, index = [], []
+        thumbs: list[Image.Image] = []
+        index: list[str] = []
         for bundle, path in bundles(prefix, int(sample or 0)):
             try:
                 found = list(textures(path))

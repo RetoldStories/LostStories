@@ -11,6 +11,8 @@ sheets and count by eye, the script does no text recognition.
 import os
 import random
 import re
+from collections.abc import Callable
+from pathlib import Path
 
 from PIL import Image, ImageDraw
 
@@ -30,17 +32,19 @@ TAGS = {
     "bg": r"(^|/)bg|background|frame|line|base|pnl|panel",
 }
 CW, CH, COLS, PER = 256, 144, 5, 30
+# (path below image/, file, width, height, tags)
+type Row = tuple[str, str, int, int, list[str]]
 BACKGROUND = (112, 112, 112)
 
 
-def inventory():
-    seen = {}
+def inventory() -> list[Row]:
+    seen: dict[str, str] = {}
     for root in ROOTS:
         for folder, _, files in os.walk(root):
             for name in files:
                 path = os.path.join(folder, name)
                 seen.setdefault(os.path.relpath(path, root).replace(os.sep, "/"), path)
-    rows = []
+    rows: list[Row] = []
     for rel, path in sorted(seen.items()):
         try:
             width, height = Image.open(path).size
@@ -50,10 +54,10 @@ def inventory():
     return rows
 
 
-def groups_of(rows):
+def groups_of(rows: list[Row]) -> dict[str, list[Row]]:
     random.seed(17)
 
-    def pick(test, count=None):
+    def pick(test: Callable[[Row], bool], count: int | None = None) -> list[Row]:
         chosen = [r for r in rows if test(r)]
         random.shuffle(chosen)
         return chosen if count is None else chosen[:count]
@@ -71,17 +75,17 @@ def groups_of(rows):
     }
 
 
-def sheet(items, out, name):
+def sheet(items: list[Row], out: Path, name: str) -> None:
     height = (len(items) + COLS - 1) // COLS
     image = Image.new("RGB", (CW * COLS, CH * height), BACKGROUND)
     draw = ImageDraw.Draw(image)
-    index = []
+    index: list[str] = []
     for i, (rel, path, width, high, _) in enumerate(items):
         x, y = (i % COLS) * CW, (i // COLS) * CH
         try:
-            thumb = Image.open(path)
-            thumb.seek(0)
-            thumb = thumb.convert("RGBA")
+            source = Image.open(path)
+            source.seek(0)
+            thumb = source.convert("RGBA")
             thumb.thumbnail((CW - 6, CH - 6))
             image.paste(thumb, (x + 3 + (CW - 6 - thumb.width) // 2, y + 3 + (CH - 6 - thumb.height) // 2), thumb)
         except OSError:
@@ -95,7 +99,7 @@ def sheet(items, out, name):
         file.write("\n".join(index))
 
 
-def main(out, wanted):
+def main(out: Path, wanted: list[str]) -> None:
     os.makedirs(out, exist_ok=True)
     groups = groups_of(inventory())
     for group in wanted or groups:

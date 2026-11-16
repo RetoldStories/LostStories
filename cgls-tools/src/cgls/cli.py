@@ -3,6 +3,7 @@
 Run it from the project root (<repo>) or set CGLS_ROOT. Defaults point at the usual places
 under work/. Every command only reads the game folders; outputs go to work/ or backup/.
 """
+import io
 import sys
 from importlib.metadata import version
 from pathlib import Path
@@ -31,14 +32,14 @@ SRC = WORK / "src"
 # game -------------------------------------------------------------------------------------------
 
 @game.command(name="catalog-index")
-def catalog_index(out: Path = BUNDLES_TSV):
+def catalog_index(out: Path = BUNDLES_TSV) -> None:
     """Map every catalog bundle to its file in the Unity cache."""
     from cgls.game import catalog
     catalog.main(out)
 
 
 @game.command(name="extract-json")
-def extract_json(bundles: Path = BUNDLES_TSV, work: Path = WORK / "story", filter: str = ""):
+def extract_json(bundles: Path = BUNDLES_TSV, work: Path = WORK / "story", filter: str = "") -> None:
     """Copy the JSON bundles (story, voice lines) and extract their TextAssets.
 
     Parameters
@@ -51,14 +52,14 @@ def extract_json(bundles: Path = BUNDLES_TSV, work: Path = WORK / "story", filte
 
 
 @game.command(name="textassets")
-def textassets(out: Path, bundle: Annotated[list[Path], Parameter(consume_multiple=True)]):
+def textassets(out: Path, bundle: Annotated[list[Path], Parameter(consume_multiple=True)]) -> None:
     """Write every TextAsset of the given bundle files to OUT (for example the prologue battles)."""
     from cgls.game import textassets as module
     module.main(out, *bundle)
 
 
 @game.command(name="filelist")
-def filelist(raw_data: Path = RAW_DATA, out: Path = OFFLINE / "filelist.json"):
+def filelist(raw_data: Path = RAW_DATA, out: Path = OFFLINE / "filelist.json") -> None:
     """Rebuild the game's local file list from the .info files in raw_data."""
     from cgls.game import filelist as module
     module.main(raw_data, out)
@@ -67,7 +68,7 @@ def filelist(raw_data: Path = RAW_DATA, out: Path = OFFLINE / "filelist.json"):
 # backup -----------------------------------------------------------------------------------------
 
 @backup.command(name="compare")
-def backup_compare(listing: Path, out: Path):
+def backup_compare(listing: Path, out: Path) -> None:
     """Compare the three game folders with a `7z l -slt` listing of the full backup (size, CRC32)."""
     from cgls.game import backup_compare as module
     module.main(listing, out)
@@ -83,7 +84,7 @@ def backup_manifest(out: Path | None = None) -> None:
 
 
 @backup.command(name="supplement")
-def backup_supplement(diff: Path, out: Path):
+def backup_supplement(diff: Path, out: Path) -> None:
     """Pack the added and changed files of a comparison into a supplement archive (needs 7z)."""
     from cgls.game import backup_supplement as module
     module.main(diff, out)
@@ -92,21 +93,21 @@ def backup_supplement(diff: Path, out: Path):
 # story ------------------------------------------------------------------------------------------
 
 @story.command(name="export")
-def story_export(json_dir: Path = WORK / "story" / "json", out: Path = WORK / "story" / "lines.tsv"):
+def story_export(json_dir: Path = WORK / "story" / "json", out: Path = WORK / "story" / "lines.tsv") -> None:
     """Export every story line (text, speaker, place) to one table."""
     from cgls.story import export
     export.main(json_dir, out)
 
 
 @story.command(name="fields")
-def story_fields(json_dir: Path = WORK / "story" / "json", out: Path = OFFLINE / "story_command_fields.tsv"):
+def story_fields(json_dir: Path = WORK / "story" / "json", out: Path = OFFLINE / "story_command_fields.tsv") -> None:
     """Count the story command types and their fields."""
     from cgls.story import fields
     fields.main(json_dir, out)
 
 
 @story.command(name="timeline")
-def story_timeline(bundles: Path = BUNDLES_TSV, out_dir: Path = OFFLINE):
+def story_timeline(bundles: Path = BUNDLES_TSV, out_dir: Path = OFFLINE) -> None:
     """Survey Timeline tracks and caption lines in the prefab bundles."""
     from cgls.story import timeline
     timeline.main(bundles, out_dir)
@@ -114,7 +115,7 @@ def story_timeline(bundles: Path = BUNDLES_TSV, out_dir: Path = OFFLINE):
 
 @story.command(name="caption-match")
 def story_caption_match(captions: Path = OFFLINE / "timeline_captions.tsv", lines: Path = WORK / "story" / "lines.tsv",
-                        out: Path = OFFLINE / "caption_story_match.tsv"):
+                        out: Path = OFFLINE / "caption_story_match.tsv") -> None:
     """Check which movie caption lines also appear in the story JSON."""
     from cgls.story import caption_match
     caption_match.main(captions, lines, out)
@@ -123,28 +124,28 @@ def story_caption_match(captions: Path = OFFLINE / "timeline_captions.tsv", line
 # web --------------------------------------------------------------------------------------------
 
 @web.command(name="extract")
-def web_extract(work: Path = WORK / "webapp"):
+def web_extract(work: Path = WORK / "webapp") -> None:
     """Extract the web app and the game data lists from the live web cache (copies it first). Private output."""
     from cgls.web import cache
     cache.main(work)
 
 
 @web.command(name="files")
-def web_files(cache: Path, out: Path, label: str):
+def web_files(cache: Path, out: Path, label: str) -> None:
     """Extract every /web/ file from a copy of a Chromium cache folder."""
     from cgls.web import files
     files.main(cache, out, label)
 
 
 @web.command(name="endpoints")
-def web_endpoints(js: Path, out: Path = OFFLINE):
+def web_endpoints(js: Path, out: Path = OFFLINE) -> None:
     """Read endpoints, page models and native commands from one merged web app JS folder."""
     from cgls.web import endpoints
     endpoints.main(js, out)
 
 
 @web.command(name="image-sheets")
-def web_image_sheets(out: Path = WORK / "image-review", group: Annotated[list[str] | None, Parameter(consume_multiple=True)] = None):
+def web_image_sheets(out: Path = WORK / "image-review", group: Annotated[list[str] | None, Parameter(consume_multiple=True)] = None) -> None:
     """Draw contact sheets of the web images, per folder group."""
     from cgls.web import image_sheets
     image_sheets.main(out, group or [])
@@ -153,7 +154,7 @@ def web_image_sheets(out: Path = WORK / "image-review", group: Annotated[list[st
 # quests -----------------------------------------------------------------------------------------
 
 @quests.command(name="definitions")
-def quests_definitions(out: Path = OFFLINE / "quests", cache: Annotated[list[Path] | None, Parameter(consume_multiple=True)] = None):
+def quests_definitions(out: Path = OFFLINE / "quests", cache: Annotated[list[Path] | None, Parameter(consume_multiple=True)] = None) -> None:
     """Collect quest objects from cached server answers, without account fields.
 
     Parameters
@@ -168,7 +169,7 @@ def quests_definitions(out: Path = OFFLINE / "quests", cache: Annotated[list[Pat
 
 @quests.command(name="events")
 def quests_events(quests_json: Path = OFFLINE / "quests" / "quests.json", master: Path = WORK / "webapp" / "master",
-                  bundles: Path = BUNDLES_TSV, out: Path = OFFLINE):
+                  bundles: Path = BUNDLES_TSV, out: Path = OFFLINE) -> None:
     """Map expedition quest ids to story events and list each event's battle map group."""
     from cgls.web import events
     events.main(quests_json, master, bundles, out)
@@ -177,7 +178,7 @@ def quests_events(quests_json: Path = OFFLINE / "quests" / "quests.json", master
 # code -------------------------------------------------------------------------------------------
 
 @code.command(name="affectors")
-def code_affectors(src: Path = SRC, out: Path = OFFLINE):
+def code_affectors(src: Path = SRC, out: Path = OFFLINE) -> None:
     """Build the affector code table and the parameter positions of every affector class."""
     from cgls.code import affector_positions, affector_table
     affector_table.main(src, out / "affector_codes.tsv")
@@ -185,14 +186,14 @@ def code_affectors(src: Path = SRC, out: Path = OFFLINE):
 
 
 @code.command(name="battle-ui")
-def code_battle_ui(src: Path = SRC, out: Path = OFFLINE / "battle_ui_classes.tsv"):
+def code_battle_ui(src: Path = SRC, out: Path = OFFLINE / "battle_ui_classes.tsv") -> None:
     """List the battle UI and Timeline classes."""
     from cgls.code import battle_ui
     battle_ui.main(src, out)
 
 
 @code.command(name="strings")
-def code_strings(src: Path = SRC, out: Path = OFFLINE / "code_japanese_strings.tsv"):
+def code_strings(src: Path = SRC, out: Path = OFFLINE / "code_japanese_strings.tsv") -> None:
     """List Japanese string literals in the game code that a player may see."""
     from cgls.code import strings
     strings.main(src, out)
@@ -201,14 +202,14 @@ def code_strings(src: Path = SRC, out: Path = OFFLINE / "code_japanese_strings.t
 # media ------------------------------------------------------------------------------------------
 
 @media.command(name="voice")
-def media_voice(sound: Path, out: Path = WORK / "voice", jobs: int = 4):
+def media_voice(sound: Path, out: Path = WORK / "voice", jobs: int = 4) -> None:
     """Decode the CRI voice banks to FLAC (copies each bank first, resumable). Needs vgmstream and ffmpeg."""
     from cgls.media import voice
     voice.main(sound, out, jobs)
 
 
 @media.command(name="textures")
-def media_textures(out: Path, spec: Annotated[list[str], Parameter(consume_multiple=True)]):
+def media_textures(out: Path, spec: Annotated[list[str], Parameter(consume_multiple=True)]) -> None:
     """List textures and draw contact sheets for bundle groups (`<prefix>[:<sample>]` or `install`)."""
     from cgls.media import textures
     textures.main(out, spec)
@@ -218,7 +219,7 @@ def media_textures(out: Path, spec: Annotated[list[str], Parameter(consume_multi
 
 @server.command(name="certs")
 def server_certs(out: Path = WORK / "certs",
-                 host: Annotated[list[str], Parameter(consume_multiple=True)] = ["app.lost-stories.net"]):
+                 host: Annotated[list[str], Parameter(consume_multiple=True)] = ["app.lost-stories.net"]) -> None:
     """Make a local CA (reused if present) and a TLS certificate for our server.
 
     Parameters
@@ -233,7 +234,7 @@ def server_certs(out: Path = WORK / "certs",
 @server.command(name="training-data")
 def server_training_data(captures: Annotated[list[Path], Parameter(consume_multiple=True)] = [WORK / "captures"],
                          card_util: Path = WORK / "webapp" / "app" / "web" / "js" / "util" / "CardUtil.js",
-                         out: Path = OFFLINE / "training.json"):
+                         out: Path = OFFLINE / "training.json") -> None:
     """Collect the training rooms from captured answers and the card tables from the client, for our server.
 
     Parameters
@@ -249,7 +250,7 @@ def server_training_data(captures: Annotated[list[Path], Parameter(consume_multi
 
 @server.command(name="gacha-data")
 def server_gacha_data(captures: Annotated[list[Path], Parameter(consume_multiple=True)] = [WORK / "captures"],
-                      out: Path = OFFLINE / "gacha.json"):
+                      out: Path = OFFLINE / "gacha.json") -> None:
     """Collect gacha pools and rates from captured rates popups (gacha/probability), for our server.
 
     Parameters
@@ -267,7 +268,7 @@ VM_NAME = "CGLS Test VM"
 
 
 @vm.command(name="scripts")
-def vm_scripts(name: str = VM_NAME, guest_user: str = "Test"):
+def vm_scripts(name: str = VM_NAME, guest_user: str = "Test") -> None:
     """Copy every guest PowerShell script to C:\\cgls-transfer, plus a desktop launcher for the game.
 
     Parameters
@@ -282,7 +283,7 @@ def vm_scripts(name: str = VM_NAME, guest_user: str = "Test"):
 
 
 @vm.command(name="game")
-def vm_game(name: str = VM_NAME, out: Path = WORK / "vm-transfer", repack: bool = False):
+def vm_game(name: str = VM_NAME, out: Path = WORK / "vm-transfer", repack: bool = False) -> None:
     """Pack the game copy as three zips (reused if present) and copy them into the VM.
 
     Parameters
@@ -295,7 +296,7 @@ def vm_game(name: str = VM_NAME, out: Path = WORK / "vm-transfer", repack: bool 
 
 
 @vm.command(name="cert")
-def vm_cert(name: str = VM_NAME, ca: Path = WORK / "certs" / "cgls-ca.crt"):
+def vm_cert(name: str = VM_NAME, ca: Path = WORK / "certs" / "cgls-ca.crt") -> None:
     """Copy our CA certificate into the VM (import it there as admin)."""
     from cgls.vm import push
     push.cert(name, ca)
@@ -304,7 +305,7 @@ def vm_cert(name: str = VM_NAME, ca: Path = WORK / "certs" / "cgls-ca.crt"):
 @vm.command(name="bepinex")
 def vm_bepinex(name: str = VM_NAME, bepinex: Path = TOOLS / "BepInEx",
                plugin: Path = ROOT / "plugins" / "CglsRedirect" / "bin" / "CglsRedirect.dll",
-               corlib: Path = TOOLS / "corlib-2021.3", no_corlib: bool = False):
+               corlib: Path = TOOLS / "corlib-2021.3", no_corlib: bool = False) -> None:
     """Copy BepInEx, the redirect plugin and a complete mscorlib into the VM's game copy (never this PC's install).
 
     Parameters
@@ -319,13 +320,14 @@ def vm_bepinex(name: str = VM_NAME, bepinex: Path = TOOLS / "BepInEx",
 
 
 @vm.command(name="gpu-driver")
-def vm_gpu_driver(name: str = VM_NAME):
+def vm_gpu_driver(name: str = VM_NAME) -> None:
     """Stage this PC's NVIDIA driver in the VM for GPU partitioning."""
     from cgls.vm import push
     push.gpu_driver(name)
 
 
-def main():
-    sys.stdout.reconfigure(encoding="utf-8")
-    sys.stderr.reconfigure(encoding="utf-8")
+def main() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(encoding="utf-8")
     app()

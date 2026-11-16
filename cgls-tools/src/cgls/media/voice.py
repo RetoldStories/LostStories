@@ -21,7 +21,7 @@ from pathlib import Path
 from cgls.paths import VGMSTREAM as VGM
 
 
-def autocorr(path):
+def autocorr(path: Path) -> float:
     """Lag-1 autocorrelation of the first second (speech high, noise near 0)."""
     with wave.open(str(path)) as w:
         if w.getsampwidth() != 2:
@@ -35,7 +35,7 @@ def autocorr(path):
     return a / b if b else float("nan")
 
 
-def bank(awb, src, out):
+def bank(awb: Path, src: Path, out: Path) -> str:
     rel = awb.parent.relative_to(src)
     dest = out / rel / awb.stem
     done = dest / "_done"
@@ -54,7 +54,7 @@ def bank(awb, src, out):
     subsongs = r.stdout.count("stream index:")
     wavs = sorted((tmp / "wav").glob("*.wav"))
     dest.mkdir(parents=True, exist_ok=True)
-    low = []
+    low: list[str] = []
     for w in wavs:
         ac = autocorr(w)
         if ac < 0.5:
@@ -71,10 +71,10 @@ def bank(awb, src, out):
     return row
 
 
-def main(src, out, jobs=4):
-    src, out = Path(src).resolve(), Path(out).resolve()
+def main(src: Path, out: Path, jobs: int = 4) -> None:
+    src, out = src.resolve(), out.resolve()
     awbs = sorted(src.rglob("*.awb"))
-    rows = []
+    rows: list[str] = []
     with cf.ThreadPoolExecutor(jobs) as ex:
         futs = {ex.submit(bank, a, src, out): a for a in awbs}
         for i, f in enumerate(cf.as_completed(futs), 1):

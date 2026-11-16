@@ -7,6 +7,8 @@ goes to <work dir>/json, in the folder layout of the bundle id.
 """
 import os
 import shutil
+from pathlib import Path
+from typing import Any
 
 import UnityPy
 
@@ -14,12 +16,12 @@ from cgls.paths import BUNDLE_CACHE as CACHE_DIR
 PREFIX = "{Zero.Config.Environment.URL}/"
 
 
-def main(tsv, work, needle=""):
+def main(tsv: Path, work: Path, needle: str = "") -> None:
     bundle_dir = os.path.join(work, "bundles")
     json_dir = os.path.join(work, "json")
     os.makedirs(bundle_dir, exist_ok=True)
     done = errors = assets = 0
-    other_types = {}
+    other_types: dict[str, int] = {}
     with open(tsv, encoding="utf-8") as rows:
         next(rows)
         for row in rows:
@@ -32,7 +34,8 @@ def main(tsv, work, needle=""):
             rel = os.path.splitext(bundle_id[len(PREFIX):])[0]
             target = os.path.join(json_dir, *rel.split("/"))
             try:
-                env = UnityPy.load(copy)
+                # UnityPy has no type information: its objects are Any.
+                env: Any = UnityPy.load(copy)
                 for obj in env.objects:
                     kind = obj.type.name
                     if kind == "TextAsset":

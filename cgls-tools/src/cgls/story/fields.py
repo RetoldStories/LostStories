@@ -12,17 +12,24 @@ import csv
 import json
 import re
 from collections import Counter, defaultdict
+from collections.abc import Iterator
 from pathlib import Path
+from typing import Any, cast
+
+# Per field: [value types, count, values with Japanese text]
+type FieldStats = list[Any]
 
 JAPANESE = re.compile(r"[぀-ヿ㐀-䶿一-鿿]")
 
 
-def walk(value, path, found):
+def walk(value: Any, path: list[str], found: dict[str, FieldStats]) -> None:
     if isinstance(value, dict):
-        for key, sub in value.items():
+        obj = cast(dict[str, Any], value)
+        for key, sub in obj.items():
             walk(sub, path + [key], found)
     elif isinstance(value, list):
-        for sub in value:
+        items = cast(list[Any], value)
+        for sub in items:
             walk(sub, path + ["[]"], found)
     else:
         name = ".".join(path).replace(".[]", "[]")
@@ -33,29 +40,41 @@ def walk(value, path, found):
             found[name][2] += 1
 
 
-def command_items(data):
+def command_items(data: Any) -> Iterator[tuple[str, Any]]:
     """Yield (command name, body) for the one-key objects inside the groups of a command file."""
     if not isinstance(data, dict):
         return
-    for group in data.values():
+    groups = cast(dict[str, Any], data)
+    for group in groups.values():
         if not isinstance(group, list):
             continue
-        for item in group:
-            if isinstance(item, dict) and len(item) == 1:
-                yield next(iter(item.items()))
+        items = cast(list[Any], group)
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            command = cast(dict[str, Any], item)
+            if len(command) == 1:
+                yield next(iter(command.items()))
 
 
-def main(root, out):
-    stats = defaultdict(lambda: defaultdict(lambda: [set(), 0, 0]))
-    occurrences = Counter()
-    files = Counter()
+def main(root: Path, out: Path) -> None:
+    def new_field() -> FieldStats:
+        return [set[str](), 0, 0]
+
+    def new_command() -> defaultdict[str, FieldStats]:
+        return defaultdict(new_field)
+
+    stats: defaultdict[tuple[str, str], defaultdict[str, FieldStats]] = defaultdict(new_command)
+    occurrences: Counter[tuple[str, str]] = Counter()
+    files: Counter[str] = Counter()
     for path in sorted(Path(root).rglob("*.json")):
         try:
-            data = json.loads(path.read_text(encoding="utf-8-sig"))
+            data: Any = json.loads(path.read_text(encoding="utf-8-sig"))
         except (ValueError, OSError):
             continue
         parts = path.relative_to(root).parts
-        kind = parts[1] if len(parts) > 2 and parts[0] == "json_assets_json" else parts[0]
+        top = parts[0]
+        kind = parts[1] if len(parts) > 2 and top == "json_assets_json" else top
         seen = False
         for name, body in command_items(data):
             seen = True

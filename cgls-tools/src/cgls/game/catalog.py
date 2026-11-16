@@ -8,13 +8,16 @@ import json
 import os
 import re
 import struct
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
 
 from cgls.paths import BUNDLE_CACHE as CACHE_DIR, CATALOG_DIR
 CATALOGS = ("catalog.json", "Json_catalog.json", "Binary_catalog.json")
 JSON_OBJECT = re.compile(r'\{.*\}', re.S)
 
 
-def read_options(extra, offset):
+def read_options(extra: bytes, offset: int) -> dict[str, Any] | None:
     """Read one JsonObject entry of m_ExtraDataString and return its JSON dict."""
     kind = extra[offset]
     if kind != 7:
@@ -27,13 +30,14 @@ def read_options(extra, offset):
     return json.loads(extra[pos:pos + size].decode("utf-16-le"))
 
 
-def bundles(path):
-    catalog = json.load(open(path, encoding="utf-8"))
-    ids = catalog["m_InternalIds"]
+def bundles(path: str) -> Iterator[tuple[str, str, str]]:
+    with open(path, encoding="utf-8") as file:
+        catalog: dict[str, Any] = json.load(file)
+    ids: list[str] = catalog["m_InternalIds"]
     extra = base64.b64decode(catalog["m_ExtraDataString"])
     data = base64.b64decode(catalog["m_EntryDataString"])
     count = struct.unpack_from("<i", data, 0)[0]
-    seen = set()
+    seen: set[str] = set()
     for i in range(count):
         internal, _, _, _, data_index, _, _ = struct.unpack_from("<7i", data, 4 + 28 * i)
         bundle_id = ids[internal]
@@ -45,7 +49,7 @@ def bundles(path):
             yield bundle_id, options.get("m_BundleName", ""), options.get("m_Hash", "")
 
 
-def main(out_path):
+def main(out_path: Path) -> None:
     cached = set(os.listdir(CACHE_DIR))
     with open(out_path, "w", encoding="utf-8", newline="\n") as out:
         out.write("catalog\tbundle_id\tbundle_name\thash\tcache_file\texists\n")

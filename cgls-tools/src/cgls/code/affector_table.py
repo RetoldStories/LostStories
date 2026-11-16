@@ -22,20 +22,20 @@ FACTORIES = [
 ]
 
 
-def preset_keys(source):
+def preset_keys(source: str) -> dict[str, list[str]]:
     """Map preset name to its list of key names in ParameterMappingKeyNamePresets."""
-    keys = {}
+    keys: dict[str, list[str]] = {}
     constants = dict(re.findall(r'public const string (\w+) = "(\w+)"', source))
     for name, body in re.findall(r"public static readonly string\[\] (\w+) = new string\[\d+\] \{(.*?)\};", source, re.S):
         keys[name] = [constants.get(part.strip().split(".")[-1], part.strip().strip('"')) for part in body.split(",") if part.strip()]
     return keys
 
 
-def class_keys(root, name, cache):
+def class_keys(root: Path, name: str, cache: dict[str, list[str]]) -> list[str]:
     """Parameter names a class mentions in its own source: preset keys and string array literals."""
     if name in cache:
         return cache[name]
-    found = []
+    found: list[str] = []
     for path in root.glob("Zero.Battle.Affector*/%s.cs" % name):
         text = path.read_text(encoding="utf-8-sig", errors="replace")
         found += re.findall(r"ParameterMappingKeyNamePresets\.(\w+)", text)
@@ -45,21 +45,21 @@ def class_keys(root, name, cache):
     return cache[name]
 
 
-def chunks_of(factory, text):
+def chunks_of(factory: str, text: str) -> list[tuple[str, str]]:
     """Yield (code, text of its creator expression) for one factory file."""
     if factory == "arena_active":
         # the arena variant adds creators one line at a time: Creators.Add(AffectorCode.X, ...)
-        return re.findall(r"Creators\.Add\(AffectorCode\.(\w+),(.*)", text)
+        found: list[tuple[str, str]] = re.findall(r"Creators\.Add\(AffectorCode\.(\w+),(.*)", text)
+        return found
     parts = re.split(r"\{\s*\n\s*AffectorCode\.(\w+),", text)
     return [(parts[i], parts[i + 1].split("\n\t\t\t},")[0]) for i in range(1, len(parts), 2)]
 
 
-def main(root, out):
-    root = Path(root)
-    all_codes = re.findall(r"^\t(\w+)[,\s]*$", (root / "Zero.Unit.Skill/AffectorCode.cs").read_text(encoding="utf-8-sig"), re.M)
+def main(root: Path, out: Path) -> None:
+    all_codes: list[str] = re.findall(r"^\t(\w+)[,\s]*$", (root / "Zero.Unit.Skill/AffectorCode.cs").read_text(encoding="utf-8-sig"), re.M)
     presets = preset_keys((root / "Zero.Battle.Affector/ParameterMappingKeyNamePresets.cs").read_text(encoding="utf-8-sig"))
-    rows = {}
-    cache = {}
+    rows: dict[str, list[list[str]]] = {}
+    cache: dict[str, list[str]] = {}
     for factory, rel in FACTORIES:
         path = root / rel
         if not path.exists():
