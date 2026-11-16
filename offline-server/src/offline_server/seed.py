@@ -26,7 +26,9 @@ RANK and QUESTS open training rooms 1 and 2 by their real conditions (room 3
 needs rank 40 and stays locked, to test that state too); ITEMS are skip
 tickets and the first training notes, to try finishing early and a bonus
 level-up (docs/42-training.md), and free gacha currency (Sakuradite, 1,000,000:
-over 300 10-pulls) and gacha tickets (docs/43-gacha.md).
+over 300 10-pulls) and gacha tickets (docs/43-gacha.md), and pizza to refill
+stamina (stamina.py). The ACP row refills like the real one (checkPeriod 6,
+periodicPoint 1); the other statuses do not refill.
 
 The fixed account is made once, on first use. After a change here, start the
 server once with --reset-fixed-user so it is made again.
@@ -37,6 +39,7 @@ import random
 from pathlib import Path
 from typing import Any
 
+from offline_server import stamina
 from offline_server.models import GameUser, UserCard, UserDeck, UserStatus
 from offline_server.store import new_row_id, now
 from offline_server.wire import Json
@@ -65,6 +68,8 @@ ITEMS = {
   "PRESENTED_MONEY": 1_000_000,
   "GACHA_TICKET": 100,
   "GACHA_RANK_4_TICKET": 10,
+  "CURE_AP_50": 10,
+  "CURE_AP_100": 5,
 }
 ATTRIBUTES = ["KING", "QUEEN", "ROOK", "BISHOP", "KNIGHT", "STAR"]
 # Card stats copied from the master card row into the account's card.
@@ -287,10 +292,10 @@ def minimal_account(
     deck[f"userKnightmareFrameId{i}"] = kmf["userKnightmareFrameId"]
   statuses = [
     UserStatus(
-      check_period=0,
+      check_period=stamina.CHECK_PERIOD if status_id == "ACP" else 0,
       checked_at=created,
       created_at=created,
-      periodic_point=0,
+      periodic_point=stamina.PERIODIC_POINT if status_id == "ACP" else 0,
       point=point,
       status_id=status_id,
     ).model_dump(by_alias=True)
