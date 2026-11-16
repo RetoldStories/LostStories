@@ -255,6 +255,17 @@ class GachaTest(unittest.TestCase):
     self.assertGreater(share, 0.23)
     self.assertLess(share, 0.43)
 
+  def test_ten_pull_guarantee_lands_anywhere(self) -> None:
+    # Every 10-pull holds a 3 star or better, not always as the last card.
+    schedule = gacha.data().schedules[1900]
+    kind = schedule["gachaKindList"][0]
+    rng = random.Random(7)
+    cards = gacha.data().cards
+    pulls = [gacha.draw_cards(schedule, kind, [], rng) for _ in range(100)]
+    stars = [[cards[c]["rarity"]["rarityNum"] for c in p] for p in pulls]
+    self.assertTrue(all(max(s) >= 3 for s in stars))
+    self.assertTrue(any(s[9] < 3 for s in stars))
+
   def test_house_banner_with_a_limited_pilot(self) -> None:
     house: list[gacha.HouseBanner] = [
       {"id": 9001, "template": 1004, "rateUp": [403], "description": "x"}
