@@ -52,16 +52,7 @@ Notes for AI agents picking up this project: where the work stands, how a screen
 
 ## Open technical questions
 
-| Topic | Open | Settled by |
-|---|---|---|
-| Training | Bonus factor in the experience (inferred), GREAT/EXCELLENT odds, drop rule | Collect with a room bonus ≥ 1; many collects |
-| Gacha | `PICKUP` and step-up rates and steps; new pilot of an unowned character; new bonus KMF; paid Sakuradite; ticket pulls; piece-animation `NullReferenceException` (1 in 18, likely client timing) | Captures; watching a crash |
-| Gacha | Newer banner list (free event pull 1804, daily pull), history (`GachaHistory`, `gacha/result/<id>`, captured, not analysed) | Build from `work/captures/gacha-rates/` |
-| Exchange, present box | Real answers, present comment text | One exchange + receive, captured |
-| Battles | Drop rates (not sent; `efficiency` meaning unknown); enemy skills only from `battle/start`; mission reward (`LIMIT_BREAK_RANK_3` ×2, inferred); ACP refill unit (minutes, inferred). Settled 2026-11-16: `npcList` = battle values (6 battles), drops decided at start, ACP charged at end | Many runs of one quest; more captures |
-| Expeditions | 5 old expedition ids without a story event | Capture or research |
-| Tutorial | All answers | Capture with a new account |
-| Translation (on hold) | Text hooks work? Fetched `advfontmaterialdata.bundle` accepted? | Live test |
+In the register [Open issues](../project/92-issues.md), with permanent numbers (`I-n`). Never renumber or reuse a number; a settled issue moves to its Closed table with date and outcome; a new one gets the next free number.
 
 Settled offline (2026-11-12, [Events, quests and battle data](../server/34-events-and-quests.md)): player skills local, enemy skills only from `battle/start`; no story text from the server (935 scenes local); 42 of 47 old expedition ids map to story events; quest definitions in `work/offline/quests/` (4,902).
 
@@ -70,4 +61,4 @@ Settled offline (2026-11-12, [Events, quests and battle data](../server/34-event
 - When work pauses or a step finishes: update this page (current state, next), `docs/project/90-log.md`, the spec page.
 - When status or plans change for the user: `00-progress.md` (plain language, no implementation detail).
 - New page: in the folder of its section (`introduction/` (status, commands, contributor guide), `game/`, `server/`, `tooling/`, `agents/`, `project/`), then `docs/SUMMARY.md` + `docs/README.md` table, then `mdbook build`. Never run `mdbook build` with a `SUMMARY.md` that names missing files: mdBook creates empty placeholders for them (happened 2026-11-15); server pages: `offline-server/docs/README.md` + `docs/server/40-server-docs.md` (not in the book).
-- "Open issues" from the user = this page's open questions + `00-progress.md` "Waiting on you", as tables grouped into sections.
+- "Open issues" from the user = `docs/project/92-issues.md`, as tables grouped into sections, always with the `I-n` numbers. Keep it current: add new open items there (next free number), move settled ones to Closed, and keep `00-progress.md` "Waiting on you" and "Later" in step (same numbers).

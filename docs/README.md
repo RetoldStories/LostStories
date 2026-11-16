@@ -51,6 +51,7 @@ Notes on the PC version of Code Geass: Lost Stories (ロススト): how the game
 
 - [Project log](project/90-log.md): the dated history.
 - [Backup and private data](project/91-backup-and-privacy.md): the backups, how to restore them, and what must not be shared.
+- [Open issues](project/92-issues.md): every open decision, task and question, with a permanent number (`I-1`, `I-2`, ...).
 
 ## Building this book
 
