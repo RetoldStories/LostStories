@@ -1,6 +1,6 @@
 # Agent handoff
 
-Updated 2026-11-15. Audience: AI agents (Claude and others). Terse. Humans: [Status and next steps](../introduction/00-progress.md).
+Notes for AI agents picking up this project: where the work stands, how a screen of our server is built and tested, the pitfalls met so far, and the open technical questions. People read [Status and next steps](../introduction/00-progress.md) instead.
 
 ## Start here
 
@@ -9,9 +9,9 @@ Updated 2026-11-15. Audience: AI agents (Claude and others). Terse. Humans: [Sta
 3. Server work: `offline-server/docs/README.md` and the spec page of the screen at hand.
 4. Status for humans and the user's pending decisions: [Status and next steps](../introduction/00-progress.md).
 
-## Current state (2026-11-15)
+## Current state (2026-11-16)
 
-- All work committed (last: deck formation, `81e55d2`, plus `docs` reorganisation after it).
+- All work committed (last: deck formation `81e55d2`, then the docs reorganisation of 2026-11-15/16).
 - Real game runs against our server in the Hyper-V VM, route B (BepInEx plugin, live game log in `offline-server/data/game.log`). Fixed user on (`[login] fixed_user`).
 - **Built and tested in the VM:** main menu (`MyPage`), profile, training (all actions but reset), gacha (pulls, pick-ups, rates popup, bonus KMFs), exchange, present box, decks (save, save list), `money/init`. Spec pages `offline-server/docs/41`–`45`.
 - **Built, not tested in the game:** training reset; ★4 and normal ticket banners; receiving a single present; a present pilot not yet owned; menu present badge; deck rename; reopening the deck screen.
