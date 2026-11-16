@@ -17,7 +17,8 @@ Notes for AI agents picking up this project: where the work stands, how a screen
 - Real game runs against our server in the Hyper-V VM, route B (BepInEx plugin, live game log in `offline-server/data/game.log`). Fixed user on (`[login] fixed_user`).
 - **Built and tested in the VM:** main menu (`MyPage`), profile, training (all actions but reset), gacha (pulls, pick-ups, rates popup, bonus KMFs), exchange, present box, decks (save, save list), `money/init`. Spec pages `offline-server/docs/41`–`45`.
 - **Built, not tested in the game:** training reset; ★4 and normal ticket banners; receiving a single present; a present pilot not yet owned; menu present badge; deck rename; reopening the deck screen.
-- **Next:** quests and battles (suggested; ask the user first). Data: quest definitions `work/offline/quests/`, battle format `offline-server/docs/35-battle-start-format.md`, one real `battle/start`/`battle/end` (`work/captures/event1740/`), events `docs/server/34-events-and-quests.md`.
+- **Next:** quests and battles (suggested; ask the user first). Data: quest definitions `work/offline/quests/` (main story quests missing there are embedded in captured `userQuestList` rows), battle format `offline-server/docs/35-battle-start-format.md`, six real `battle/start`/`battle/end` pairs plus `battle/skip`, `quest/story/end`, `item/use` (`work/captures/event1740/`, `event1740-battles/`); the rules seen (drops at start, ACP at end, first-clear rewards) in `offline-server/docs/33-actions.md#quests-and-battles-as-captured-2026-11-14-to-16`; events `docs/server/34-events-and-quests.md`.
+- **Gacha fix due:** a 10-pull must shuffle its ten cards (the real server does; ours puts the ★3+ card last). `offline-server/docs/43-gacha.md`.
 
 ## Building a screen (the loop used so far)
 
@@ -58,7 +59,7 @@ Notes for AI agents picking up this project: where the work stands, how a screen
 | Gacha | `PICKUP` and step-up rates and steps; new pilot of an unowned character; new bonus KMF; paid Sakuradite; ticket pulls; piece-animation `NullReferenceException` (1 in 18, likely client timing) | Captures; watching a crash |
 | Gacha | Newer banner list (free event pull 1804, daily pull), history (`GachaHistory`, `gacha/result/<id>`, captured, not analysed) | Build from `work/captures/gacha-rates/` |
 | Exchange, present box | Real answers, present comment text | One exchange + receive, captured |
-| Battles | `npcList` stats always the battle values? Enemy skills only from `battle/start` | More battle captures (event 1740 ends 2026-11-18) |
+| Battles | Drop rates (not sent; `efficiency` meaning unknown); enemy skills only from `battle/start`; mission reward (`LIMIT_BREAK_RANK_3` ×2, inferred); ACP refill unit (minutes, inferred). Settled 2026-11-16: `npcList` = battle values (6 battles), drops decided at start, ACP charged at end | Many runs of one quest; more captures |
 | Expeditions | 5 old expedition ids without a story event | Capture or research |
 | Tutorial | All answers | Capture with a new DMM account |
 | Translation (on hold) | Text hooks work? Fetched `advfontmaterialdata.bundle` accepted? | Live test |

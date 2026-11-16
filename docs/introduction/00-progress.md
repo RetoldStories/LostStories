@@ -28,7 +28,6 @@ The full history is in the [Project log](../project/90-log.md), and the commands
 
 ## Waiting on you
 
-- **Capture more battles of event 1740** (quests `917002`, `917003`)? **The event ends on 2026-11-18**, and its battle data is gone after that.
 - **A new DMM account** to capture the tutorial. No deadline, but it is the biggest gap in our data.
 - **How contributors should send in captures.** The [contributor guide](60-capturing-for-contributors.md) only says "the maintainer" so far.
 - **Whether to install BepInEx and XUnity in this PC's game folder.** So far they are only in the VM copy.

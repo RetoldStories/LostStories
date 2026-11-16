@@ -119,14 +119,29 @@ Payload fields and the response fields the cached code reads, per endpoint, are 
 | `POST user/dmm/relink` | none | `user` with `snsUserId` |
 | `POST deck/save`, `POST deck/saveList`, `POST deck/set/name` | `deckType`, card ids, summed stats; `userDeckInfoList`; `deckType`, `name` | `userDeckList` rows (key `deckType`) |
 | `POST battle/start` | `questId`, `deckType`, `areaId`, `mapId`, `challengeQuestDetailId`, `conditionIdList`, `oppUserArenaId`, `usedDailyQuestDropBoostItem`, `userCardIdList`, `userKnightmareFrameIdList` | state rows plus the `battle` object (see below). Arena: `arenaBattle`. Raid: `battle`. Errors: `resultCode: "error"` with `title` and `errorTxt` |
-| `POST battle/end` | `battleResult`, `userQuestResultId`, `userArenaResultId`, `arenaResult`, `challengeQuestDetailId` | `userQuestList`, `userItemList`, `userCardList`, `userStatusList`, `userChapterList` rows, rewards. Exact keys unknown |
-| `POST battle/skip` | `questId`, `deckType`, `challengeQuestDetailId`, `usedDailyQuestDrop*` | `battleResult` plus the same state rows |
+| `POST battle/end` | `battleResult`, `userQuestResultId`, `userArenaResultId`, `arenaResult`, `challengeQuestDetailId` | `battleResult` (with `rewardList`), `gameUser`, `userQuestList`, `userItemList`, `userCardList`, `userStatusList`, the challenge lists, `userChapterList` on a chapter's first clear ([below](#quests-and-battles-as-captured-2026-11-14-to-16)) |
+| `POST battle/skip` | `questId`, `deckType`, `challengeQuestDetailId`, `usedDailyQuestDrop*` | `battleResult` plus the same state rows and `userDailyQuestList` ([below](#quests-and-battles-as-captured-2026-11-14-to-16)) |
 | `POST gacha/draw` | `gachaScheduleId`, `gachaBeanKind`, `cardId` | drawn cards (`userCardList` rows), `userItemList`, `userGachaGroupList`, `userGachaPointList`. `GET gacha/result` shows the result page |
 | `POST gacha/exchange`, `gacha/selectCard`, `gacha/probability` | `gachaExchangeId`, `num`; `cardIds`, `displayCardId`, `gachaScheduleId`; `gachaScheduleId` | state rows; probability table |
 
 ## Battle data
 
 The web app hands the server's `battle` object to Unity with `PUSH_BATTLE`; Unity answers with `BattleLoadedData` and then the result (`QuestBattleResultData`: `result`, `isAchieveMission1` to `3`, `dropIdList`, `clearRank`, `defeatCount`, ...), which the app posts to `battle/end`. The start data is documented field by field in [Battle start format](35-battle-start-format.md).
+
+## Quests and battles, as captured (2026-11-14 to 16)
+
+From six battles in two captures (event quests `917001` twice, `917002`, `917003`; main story `424103`, `424104`), one skipped daily quest (`517002`), eleven story episodes (`421001` to `421011`) and one stamina item. Each point is verified in these answers unless marked otherwise; files in `work/captures/event1740/` and `event1740-battles/` (private).
+
+- **`battle/start` charges nothing.** Its answer is the `battle` object, `userQuestResultId` (an id the client sends back with `battle/end`), the quest's `userQuestList` row (with the full quest object) and the deck's `userCardList` and `userKnightmareFrameList` rows.
+- **Drops are decided at the start.** The server rolls the drops of the run and puts a `dropId` (a random string) on the enemies that carry one, in the wave events. The client reports the ids of the drops it collected in `battleResult.dropIdList`, and the answer's `rewardList` has exactly one reward per id (6 of 6 battles). About one enemy in three carried a drop (14 of 38, 14 of 51, 7 of 21, 11 of 30; 1 and 0 of 10 in `917001`). In the repeated `917001` the quest data (`questData`) was identical except for the drop: it is fixed per quest; `playerData` follows the account.
+- **What can drop** is in the quest object: `uniqueQuestDropRewardList` (a `MISS` entry and the items, e.g. `GOLD` 10, `EXP` 1, `EXP_P` 1, `CARD_CRYSTAL_KING_BRONZE` 1) and `questDropLotteryInfoList` with an `efficiency` per item (meaning unknown, perhaps for display). The drop rates themselves are not sent: our server must choose them.
+- **Stamina (`ACP`) is charged at `battle/end`:** the quest's `usedAtp` (event quests 7, main story 11, the daily quest 20 on skip), answered as the `userStatusList` row. It refills by `periodicPoint` (1) every `checkPeriod` (6, minutes inferred), counted from `checkedAt`.
+- **First clear:** the quest row goes from `OPENED` / `NONE` to `CLEARED` with `bestQuestRank`, `clearedMission1` to `3` and the times `rewardSReceivedAt`, `rewardAReceivedAt`, `rewardBReceivedAt`, `rewardMissionCompleteReceivedAt`. It paid 200 free currency (`PRESENTED_MONEY`), exactly the quest's `rewardS` + `rewardA` + `rewardB` (60 + 40 + 100), and 2 `LIMIT_BREAK_RANK_3` (inferred: the reward for all three missions). Replays pay only the drops.
+- **Player experience** rose by 3 per event battle (`gameUser.experience`); the pilots' experience did not change in any battle (their levels were capped, inferred).
+- **`battle/skip`** (daily quest `517002`, `usedDailyQuestDropBoostItem: true`): no battle; costs one `SKIP_QUEST` item and the quest's 20 ACP, answers `battleResult` with a `rewardList` like `battle/end`. The drop boost item (`DAILY_QUEST_DROP_BOOST`, one used) doubled every drop: 11 drops of `CARD_CRYSTAL_ROOK_SILVER` gave 22.
+- **`quest/story/end {questId}`** (a story episode, no battle): the episode's row becomes `CLEARED` (`bestQuestRank` `NONE`) and the next episode's row is answered too (`OPENED`); 50 free currency per episode on its first view (11 of 11).
+- **`item/use {itemId, num}`** (`CURE_AP_50`): ACP +50, answered as the `userStatusList` row and the item's `userItemList` row.
+- **Quest pages:** `QuestTop` carries `anotherQuestDetailList` (61 entries) and 15 `userQuestList` rows besides its models; every quest page also has `eventList`, `campaignList` and `viewIconList`. `MainStoryTop` and `EventStoryTop` ask for `locationList`, `npcList` and `gimmickList` on their first call.
 
 ## Gacha, shop and rewards (from the master lists)
 

@@ -84,6 +84,6 @@ Moved to [Events, quests and battle data](../../docs/server/34-events-and-quests
 
 ## Still open (needs a capture, your OK)
 
-- The real `POST` responses: only a traffic capture of the live server would show them. One battle (`battle/start`, `battle/end`) is captured so far ([The web app](../../docs/server/36-web-app.md#captures-of-the-games-traffic)).
+- The real `POST` responses: only a traffic capture of the live server would show them. Captured so far (2026-11-16): six battles (`battle/start`, `battle/end`), a `battle/skip`, eleven story episodes and the screens of training, gacha and decks ([The web app](../../docs/server/36-web-app.md#captures-of-the-games-traffic)); missing above all the tutorial and the other menu screens' actions.
 
 Settled by the live test in the VM (2026-11-13/14, [Testing in a Hyper-V VM](../../docs/server/42-testing-in-a-vm.md)): the game starts against our server with a hosts entry or our BepInEx plugin, the web view and Unity's requests trust a local certificate, and dummy launcher arguments are accepted.
