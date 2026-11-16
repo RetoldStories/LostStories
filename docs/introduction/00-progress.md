@@ -37,6 +37,7 @@ The full history is in the [Project log](../project/90-log.md), and the commands
 ## Later
 
 - **I-24, chat:** the game connects chat to a fixed address (`wss://chat.lost-stories.net`). Our server should change that once chat matters.
+- **I-26, times outside Japan:** the game shows consistent times only on a device set to Japan time. Our server could patch the web app to fix that.
 - **I-25, translation aids** (low priority): check the videos for text burned into the picture, and listen to voice lines for context. Decoding is otherwise not needed.
 
 ## Decided
