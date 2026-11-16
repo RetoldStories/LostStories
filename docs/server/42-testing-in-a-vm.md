@@ -164,14 +164,12 @@ The guest scripts live in `cgls-tools/src/cgls/vm/guest/`. They are plain ASCII 
 
 ## Without a VM (2026-11-13)
 
-Checked on this PC, read-only:
+Checked on this PC, read-only (all verified):
 
-| Fact | Verified |
-|---|---|
-| The game's PlayerPrefs are in the registry under `HKCU\Software\dmm\ロススト` (company `dmm`, product `ロススト` from `ロススト_Data/app.info`). They hold the encrypted `snsUserId` of **the real account** and the stored `viewer_id` hash | Key exists. Contents not read |
-| The web view runs as a second program: `ロススト_Data/Plugins/x86_64/VuplexWebViewChromium/Vuplex WebView.vuplex` (a renamed Chromium helper) | Yes |
-| The only other programs are `ロススト.exe` and `UnityCrashHandler64.exe` | Yes |
-| The registry key is **not** in the backup ([Backup](../project/91-backup-and-privacy.md)) | Yes |
+- The game's PlayerPrefs are in the registry under `HKCU\Software\dmm\ロススト` (company `dmm`, product `ロススト` from `ロススト_Data/app.info`). They hold the encrypted `snsUserId` of **the real account** and the stored `viewer_id` hash. The key exists; its contents were not read.
+- The registry key is **not** in the backup ([Backup](../project/91-backup-and-privacy.md)).
+- The web view runs as a second program: `ロススト_Data/Plugins/x86_64/VuplexWebViewChromium/Vuplex WebView.vuplex` (a renamed Chromium helper).
+- The only other programs are `ロススト.exe` and `UnityCrashHandler64.exe`.
 
 **Starting the real game on this PC against our server would change real game data.** Dummy launcher arguments give a different `viewer_id`, so at once the client forgets the real account's stored `snsUserId`, and after `user/create` it stores ours instead. The download cache in `LocalLow` is shared too. So any test of the game on this PC needs your OK and a registry export first, or a separate Windows user (own `HKCU` and `LocalLow`) with a copy of the game.
 
@@ -186,11 +184,9 @@ If the real game is ever run on this PC: take the PC offline (loopback still wor
 
 ## Answered questions
 
-| Question | Answer |
-|---|---|
-| Does Unity run on the VM's software renderer? | Unity yes, but the web view stays black. GPU partitioning works (2026-11-13) |
-| Does the web view trust a CA in the VM's Windows store? | Yes, by name and by IP (2026-11-13/14) |
-| Does the game run without the DMM SDK host? | Yes, the failed login check changes nothing (2026-11-13) |
-| Does BepInEx run in this game? | Only with complete core libraries ([BepInEx and our plugin](../tooling/53-bepinex.md#the-games-stripped-core-libraries)), then yes (2026-11-14) |
+- **Does Unity run on the VM's software renderer?** Unity does, but the web view stays black. GPU partitioning works (2026-11-13).
+- **Does the web view trust a CA in the VM's Windows store?** Yes, by name and by IP (2026-11-13/14).
+- **Does the game run without the DMM SDK host?** Yes, the failed login check changes nothing (2026-11-13).
+- **Does BepInEx run in this game?** Yes, but only with complete core libraries ([BepInEx and our plugins](../tooling/53-bepinex.md#the-games-stripped-core-libraries), 2026-11-14).
 
 Still open: the tutorial calls on our server ([Tutorial flow](../../offline-server/docs/41-tutorial-flow.md)).

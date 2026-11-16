@@ -84,9 +84,10 @@ From `<repo>`:
 
 ## Needs your OK every time
 
-These contact the real game server or record account data ([The web app](../server/36-web-app.md#captures-of-the-games-traffic)):
+A traffic capture contacts the real game server and records account data ([The web app](../server/36-web-app.md#captures-of-the-games-traffic)). Run it as admin from the project root:
 
-| What | Command |
-|---|---|
-| Trust mitmproxy's CA | Already done: it stays in your user store since 2026-11-15 (your decision), see [The web app](../server/36-web-app.md#captures-of-the-games-traffic) |
-| Traffic capture (admin, project root) | `tools\mitmproxy\.venv\Scripts\mitmweb.exe --mode "local:Vuplex WebView" --allow-hosts "app\.lost-stories\.net" --save-stream-file "work\captures\<name>.flows"` |
+```powershell
+tools\mitmproxy\.venv\Scripts\mitmweb.exe --mode "local:Vuplex WebView" --allow-hosts "app\.lost-stories\.net" --save-stream-file "work\captures\<name>.flows"
+```
+
+mitmproxy's CA is already trusted: it stays in your user store since 2026-11-15 (your decision).

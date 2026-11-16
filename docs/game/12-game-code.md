@@ -28,7 +28,8 @@ Verified in `Zero.Config/Environment.cs`:
 | Bundle URL | `https://app.lost-stories.net/ab/release/latest/StandaloneWindows64` |
 | Web app | `https://app.lost-stories.net/web/index.html` |
 | Other hosts | DMM SDK `sdk-gameplayer.dmm.com`, crash reports `submit.backtrace.io/f4samurai/`, AWS push notifications |
-| `AES256` | Only encrypts the stored user id (`snsUserId`) with a key written into the code. Not used for assets or text |
+
+The class `AES256` only encrypts the stored user id (`snsUserId`), with a key written into the code. It is not used for assets or text.
 
 The developer is F4samurai.
 
