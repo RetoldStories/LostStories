@@ -29,6 +29,7 @@ Dependencies: `cyclopts` 5.4, `UnityPy` 1.25.4, `Pillow` 13, `brotli` 1.2 (the v
 | `cgls game filelist` | Rebuilds the game's file list from the `.info` files in `raw_data` | `work/offline/filelist.json` |
 | **backup** | | |
 | `cgls backup compare LISTING OUT` | Compares the three game folders with a `7z l -slt` listing of the full backup (size, CRC32) | `OUT` |
+| `cgls backup manifest [--out FILE]` | Path, size and SHA-256 of every game content file (personal folders left out), for the contributor script below. About 27 GB to read | `work/game-manifest-<date>.tsv.gz` |
 | `cgls backup supplement DIFF OUT` | Packs added and changed files into a supplement archive, tests it (needs 7z, game closed) | `OUT` |
 | **story** | | |
 | `cgls story export` | Every story line with speaker and place | `work/story/lines.tsv` |
@@ -71,6 +72,10 @@ Dropped: `catalog_resolve.py`, `read_cri_prefab.py`, `wav_check.py` (one-off che
 ## Capture export (`cgls/capture/export_capture.py`)
 
 Not a `cgls` command: a mitmproxy script for contributors, run with their own mitmproxy as `mitmdump -q -nr <file>.flows -s export_capture.py --set export_dir=<folder>`. Writes request and answer bodies of `app.lost-stories.net/api/` calls, drops all headers and the chat, money, friend, guild and system calls, and masks account ids, player name and comment. Tested 2026-11-15 on `work/captures/training1.flows`: no header token, user id, player id, name or chat room id left in the export. Guide: [Capturing game data](../introduction/60-capturing-for-contributors.md).
+
+## Game file comparison (`cgls/contrib/collect_game_files.py`)
+
+Not a `cgls` command: a standalone script for contributors, standard library only (Python 3.8+), run as `python collect_game_files.py <manifest> --game <install folder> [--out DIR] [--list-only] [--quick]`. Compares their three game folders with our manifest from `cgls backup manifest` and packs the files they have and we lack, or that differ, into `files.zip` with a `report.tsv` (added, changed, missing). Which files count as game content is defined once, in the script (`included()`); `cgls backup manifest` imports it, so both sides leave out the same personal data: `Vuplex.WebView`, logs, `backtrace`, `Unity` analytics, the bundle cache's `__info`. Tested 2026-11-16 on a fake game tree (added, changed, missing, personal files left out, `--quick`, refusal to write into a game folder); not yet run on the real game folders. Guide: [Sharing game files](../introduction/61-sharing-game-files.md).
 
 ## Later
 

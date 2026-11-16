@@ -4,6 +4,7 @@
 
 - [Introduction](README.md)
   - [Capturing game data](introduction/60-capturing-for-contributors.md)
+  - [Sharing game files](introduction/61-sharing-game-files.md)
   - [Status and next steps](introduction/00-progress.md)
   - [Commands](introduction/01-commands.md)
 
