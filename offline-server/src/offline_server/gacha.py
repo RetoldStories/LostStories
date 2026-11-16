@@ -9,7 +9,7 @@ percent for 4 to 1 stars, the 3-star-or-better lottery 3 / 97), an even rate
 within a rarity, the standard pool (9 / 19 / 32 / 167 pilots), and on a
 selectable banner its selectableCardList as 4-star pool with the chosen
 pilots sharing half of the 4-star rate. A 10-pull draws nine cards from the
-first lottery and one from the second (banner notes). From the pull captures
+first lottery and one from the second (banner notes), shuffled. From the pull captures
 (verified): a pull costs its kind's needQuantity of needPointKind, adds the
 pull count to the banner's gacha points, adds a new card as a whole
 userCardList row, and adds 15 limit-break quantity per duplicate.
@@ -367,14 +367,17 @@ def lotteries(
 def draw_cards(
   schedule: Json, kind: Json, chosen: Iterable[int], rng: Random
 ) -> list[int]:
-  """A 10-pull draws nine cards from the first lottery and the last from the
-  second (the banner notes); other pulls use the first."""
+  """A 10-pull draws nine cards from the first lottery and one from the
+  second (the banner notes), in random order: the real server shuffles them,
+  the guaranteed card shows in any position (17 captured 10-pulls); other
+  pulls use the first."""
   times = 10 if kind["beanKind"].endswith("10") else 1
   lots = lotteries(schedule, chosen, kind)
   out: list[int] = []
   for i in range(times):
     _, _, rates = lots[1] if i == 9 and len(lots) > 1 else lots[0]
     out.append(rng.choices(list(rates), weights=list(rates.values()))[0])
+  rng.shuffle(out)
   return out
 
 

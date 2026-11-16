@@ -18,7 +18,6 @@ Notes for AI agents picking up this project: where the work stands, how a screen
 - **Built and tested in the VM:** main menu (`MyPage`), profile, training (all actions but reset), gacha (pulls, pick-ups, rates popup, bonus KMFs), exchange, present box, decks (save, save list), `money/init`. Spec pages `offline-server/docs/41`–`45`.
 - **Built, not tested in the game:** training reset; ★4 and normal ticket banners; receiving a single present; a present pilot not yet owned; menu present badge; deck rename; reopening the deck screen.
 - **Next:** quests and battles (suggested; ask the user first). Data: quest definitions `work/offline/quests/` (main story quests missing there are embedded in captured `userQuestList` rows), battle format `offline-server/docs/35-battle-start-format.md`, six real `battle/start`/`battle/end` pairs plus `battle/skip`, `quest/story/end`, `item/use` (`work/captures/event1740/`, `event1740-battles/`); the rules seen (drops at start, ACP at end, first-clear rewards) in `offline-server/docs/33-actions.md#quests-and-battles-as-captured-2026-11-14-to-16`; events `docs/server/34-events-and-quests.md`.
-- **Gacha fix due:** a 10-pull must shuffle its ten cards (the real server does; ours puts the ★3+ card last). `offline-server/docs/43-gacha.md`.
 
 ## Building a screen (the loop used so far)
 

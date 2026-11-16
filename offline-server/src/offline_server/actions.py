@@ -35,7 +35,7 @@ the changed model names, never values.
 
 import random
 from collections.abc import Callable
-from typing import Protocol
+from typing import Any, Protocol
 
 from offline_server.store import Store, now
 from offline_server.wire import Body, Json
@@ -119,6 +119,7 @@ class Random(Protocol):
   def choices[T](
     self, population: list[T], /, weights: list[float]
   ) -> list[T]: ...
+  def shuffle(self, x: list[Any], /) -> None: ...
 
 
 # The default for handlers that take an rng.

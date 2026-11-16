@@ -114,6 +114,9 @@ class Dice:
   def choice[T](self, seq: list[T], /) -> T:
     raise AssertionError("not used")
 
+  def shuffle(self, x: list[Any], /) -> None:
+    raise AssertionError("not used")
+
 
 class TrainingTest(unittest.TestCase):
   def setUp(self) -> None:
