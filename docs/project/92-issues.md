@@ -34,7 +34,6 @@ Details live on the linked pages; this page holds the numbers and a one-line sum
 | I-9 | Battles | Drop rates: not sent by the server; meaning of `efficiency` in `questDropLotteryInfoList` | Many runs of one quest |
 | I-10 | Battles | Enemy skills of quests not captured (only `battle/start` has them) | More battle captures |
 | I-11 | Battles | The first clear's 2 `LIMIT_BREAK_RANK_3`: the reward for all missions? (inferred) | A first clear without all missions |
-| I-12 | Battles | Stamina refills 1 per `checkPeriod` 6: minutes? (inferred) | Timestamps over a longer session |
 | I-13 | Training | Room bonus factors in the experience (inferred), GREAT and EXCELLENT odds, the drop rule | Collect with a room bonus of 1 or more; many collects |
 | I-14 | Gacha | Rates and steps of pick-up and step-up banners; a new pilot of an unowned character; a new bonus KMF; paid Sakuradite; ticket pulls | Captures |
 | I-15 | Gacha | The piece animation's rare client crash (`NullReferenceException`, 1 in 18 before a fix) | Watching a crash |
@@ -64,3 +63,4 @@ Details live on the linked pages; this page holds the numbers and a one-line sum
 | No. | Issue | Closed | Outcome |
 |---|---|---|---|
 | I-8 | **Gacha 10-pull order:** the real server shuffles the ten cards, ours put the guaranteed one last | 2026-11-16 | Fixed: our 10-pull shuffles (`1a91222`); not tested in the game yet |
+| I-12 | **Stamina refill rate:** 1 per `checkPeriod` 6, unit unknown | 2026-11-16 | Minutes: the in-game help says 1 per 6 minutes, and you confirmed it. Also recorded: pizza +50 / +100, Sakuradite refill (100, 30 a day, full but at least 100), refunds on retire, no refill above the maximum ([Actions](../../offline-server/docs/33-actions.md#quests-and-battles-as-captured-2026-11-14-to-16)) |
