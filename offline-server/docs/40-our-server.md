@@ -5,10 +5,11 @@ The pages 30 to 35 in this folder describe what the real server does. This page 
 ## Status
 
 - **Built:** static files, boot routes, page data replay, and **login** (2026-11-13): accounts in a store, `user/create`, `user` on every page for a known account.
-- **Built 2026-11-14: the generic action handling** ([below](#actions)): per-account rows in the store, handlers by path, one transaction per action, answers with only the changed rows. No real action uses it yet.
-- **Built 2026-11-15: the fixed user** ([below](#fixed-user)) and **pages read account models from the store.** Goal: reach the main menu with a ready-made account first; creating new accounts and the tutorial come last (your decision, 2026-11-15). Not tested in the game yet.
-- **Not built:** most action handlers, the tutorial. Built since: training, gacha, exchange, present box, `money/init` (2026-11-15).
-- **Tested with the real game** in the test VM (2026-11-13/14, both routes): boot, login and prologue work, then the client loops at `tutorial/start` ([Testing in a Hyper-V VM](../../docs/server/42-testing-in-a-vm.md)). Over HTTPS: TLS 1.3, a client without our CA is rejected.
+- **Built 2026-11-14: the generic action handling** ([below](#actions)): per-account rows in the store, handlers by path, one transaction per action, answers with only the changed rows.
+- **Built 2026-11-15: the fixed user** ([below](#fixed-user)) and **pages read account models from the store.** Goal: reach the main menu with a ready-made account first; creating new accounts and the tutorial come last (your decision, 2026-11-15).
+- **Screens built on it (2026-11-15):** training, gacha, exchange, present box, decks, `money/init` ([Training](42-training.md), [Gacha](43-gacha.md), [Present box](44-presents.md), [Deck formation](45-decks.md)).
+- **Not built:** quests and battles, most other actions, the tutorial.
+- **Tested with the real game** in the test VM ([Testing in a Hyper-V VM](../../docs/server/42-testing-in-a-vm.md)): boot, login and prologue on both routes (2026-11-13/14). With the fixed user, the main menu, profile, training, gacha, exchange, present box and decks work (2026-11-15). A new account still loops after the prologue at `tutorial/start`. Over HTTPS: TLS 1.3, a client without our CA is rejected.
 
 ## Routes
 
