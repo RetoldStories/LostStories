@@ -32,11 +32,11 @@ After every pull the client opens `GachaAnimation`, then `GachaResult` (pages, v
 - **Ticket banners:** `needPointKind` `ITEM` with `itemId`, e.g. banner 1004 `GACHA_RANK_4_TICKET` (★4 guaranteed), banner 1005 `GACHA_TICKET` (verified, saved master list).
 - **Rate-up banners** (`gachaType` `PICKUP`, also `NONSELECTABLE_STEPUP`): no choice; the rate-up pilots are `bonusCardIdList`, which `GachaTop.js` shows as the banner's pick-ups (verified in the code). No such banner is in our data: the saved list and both captures (2026-11-14 and 15) only hold the free event 10-pull 1804 (`FREE`, 20 times, ★3 or better guaranteed), the nine selectable banners and the three standard ones. Its `displayCardIdList` only names the ★4 pilots on the banner art, the same four as standard banner 1001.
 - **Rules from the banners' own notes** (`gachaCaution`, in the saved banner list; verified):
-  - A 10-pull draws **one card with the "★3 or better" rates** (`displaySpecialLottery1Title` ★3以上確定時) **and nine with the normal rates** (通常).
+  - A 10-pull draws **one card with the "★3 or better" rates** (`displaySpecialLottery1Title` ★3以上確定時) **and nine with the normal rates** (通常). **The guaranteed card is not always last:** in 8 of 17 captured 10-pulls the tenth card was ★1 or ★2, and ★3+ cards appear in every position, so the server shuffles the ten cards (inferred, 2026-11-16).
   - Selectable banners: the rarity rates equal the normal banner's; the chosen pilots have a higher rate than on the normal banner; candidates not chosen have the same rate as any other pilot.
   - A duplicate becomes the pilot's own "rocket" (ロケット, the limit-break material). **Some pilots bring a KMF as a bonus**; a KMF already owned becomes its "core luminous" (コアルミナス), which explains the `userKnightmareFrameKeyList` rows.
   - Exchange points: 1 per single pull, 10 per 10-pull, also on the free daily pull, counted per banner.
-- **The rarity mix of the pulls:** the 100 captured cards were ★1 39, ★2 33, ★3 27, ★4 1, and every 10-pull held at least one ★3 or better (verified); both fit the rates below.
+- **The rarity mix of the pulls:** the 100 captured cards were ★1 39, ★2 33, ★3 27, ★4 1, and every 10-pull held at least one ★3 or better (verified); both fit the rates below. With the captures of 2026-11-14 and 16 there are 17 10-pulls (170 cards): all 17 hold at least one ★3+ (without a guarantee about 2 would hold none), and 27.1 % of the cards are ★3+ (26.2 % expected with the guarantee, 18 % without).
 
 ## Rates and pools (captured 2026-11-15, verified)
 
