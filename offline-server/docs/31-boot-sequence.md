@@ -36,6 +36,18 @@ Base `URL` = `https://app.lost-stories.net/ab/release/latest/StandaloneWindows64
 
 Query strings are cache busters and can be ignored (*inferred*).
 
+## How the game finds updates (2026-11-16)
+
+There are three kinds of update, and none of them is a version check inside the game:
+
+- **Content (bundles, media, master files):** at every start, steps 3 to 6 above. The game compares the server's `catalog.hash` with its own and downloads the catalog only if it changed, then compares the server's `filelist.json` with its local `.info` files and downloads what is missing or changed (verified in the code). The update of 2026-11-12 was of this kind ([Game data](../../docs/game/10-game-layout.md#game-updates)).
+- **The web app (menus):** the server serves its files. `index.html` is loaded with a fresh `?time=` and `js/system/replacement.js` with a `?rev=`; that file lists a version stamp per web file (`fileTimeStamp`), which the app uses to load changed files past the web view's cache (verified). So a new web app needs no download step: the server just serves new files and stamps.
+- **The program (Unity player, `ロススト.exe` and its data):** not updated by the game. On DMM, the DMM Game Player installs program updates (inferred: the game has no updater, and its "new version" page only links to `https://geass-game.com/` on DMM).
+
+**The version check is the server's.** The web app asks Unity for the program version (`GET_APP_VERSION`, kept as `window.app_ver`) and sends it with every request as the header `X-App-Ver` (verified; all captured requests of 2026-11-14 to 16 sent `1.6.11`). The client compares nothing itself. It has a page `NewVersionRecommend` (`js/top/NewVersionRecommend.js`, saved in `work/fetched/web/`) that shows "現在のバージョン" (`app_ver`) and "最新のバージョン" (`requiredVersion` from its page answer) with a download button; but no client code leads there except a button in a debug menu of `MyPage`. How the real server sends an outdated client there is unknown (not captured; perhaps by refusing its requests). The only answer the client redirects on by itself is `resultCode: "maintenance"` (to the maintenance page); any other error shows the answer's `title` and `errorTxt` with a button to the top page.
+
+**For our server:** it ignores `X-App-Ver`, so it never asks for an update, and any program version the content fits keeps working. A game update on the real server does not reach a player of our server unless our server serves its new content.
+
 ## Serving the boot from this PC
 
 | Need | Source |
