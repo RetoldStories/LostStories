@@ -1,9 +1,5 @@
 # Game code: overview
 
-Updated 2026-11-10. Audience: you and Claude. Related: [Battle system](13-battle-system.md), [Story engine and scenes](14-story-engine.md), [Boot sequence and transport](../../offline-server/docs/31-boot-sequence.md).
-
-## In short
-
 - `Assembly-CSharp.dll` was decompiled with `ilspycmd` into `work/src` (4,038 files). Command: `ilspycmd -p -o work\src -r work\managed work\managed\Assembly-CSharp.dll` (on copies in `work/managed`).
 - About a third of the code is third-party libraries. The game's own code is in the `Zero.*` and `GameEngine.*` namespaces and `Prologue`.
 - **Battles run entirely in the client** (`Zero.Battle`, 1,284 files). Everything outside battles is a thin native shell around a **web app**, which talks to Unity through 224 commands.

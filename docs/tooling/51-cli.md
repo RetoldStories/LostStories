@@ -1,9 +1,5 @@
 # Our CLI and scripts
 
-Updated 2026-11-13. Audience: you and Claude. Related: [Tools](50-tools.md), [Tooling reference](../agents/02-tooling-reference.md), [Our server](../../offline-server/docs/40-our-server.md).
-
-## In short
-
 - **All our analysis tools are one command, `cgls`**, from the project `cgls-tools/` (since 2026-11-13). It replaces the loose scripts in `scripts/`, which are removed (they stay in git history).
 - A hatch and uv project with a `src` layout and a fixed version in `pyproject.toml` (0.1.0). Command line with **Cyclopts**.
 - Every command only reads the game folders. Outputs go to `work/` (defaults) or `backup/`.

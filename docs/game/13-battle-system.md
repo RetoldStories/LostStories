@@ -1,17 +1,13 @@
 # Battle system
 
-Updated 2026-11-10. Audience: you and Claude. Related: [Game code overview](12-game-code.md), [Actions and state updates](../../offline-server/docs/33-actions.md).
-
-Read from `work/src` (`Zero.Battle*`, `Zero.Unit*`). Nothing was run. Verified from code unless marked *inferred* or *heuristic*.
-
-## In short
-
 1. **The client simulates the whole fight** in real time on a map of panels. The server only sends the start data and receives the result.
 2. **Damage is simple:** `attack² / (attack + defense)`, then multipliers.
 3. **Skills are data.** A skill is a list of affector codes (281 codes, 336 classes) with parameters from the start data.
 4. **Enemies use behavior trees** (BehaviorDesigner), chosen per unit by one of 15 AI types.
 5. **Rewards are not computed here.** The client reports drops, clear rank and missions. The server turns them into rewards.
 6. Modes: `NORMAL`, `ARENA`, `ARENA_DEFENSE_SETTING`, `GUILD_RAID`.
+
+Read from `work/src` (`Zero.Battle*`, `Zero.Unit*`). Nothing was run. Verified from code unless marked *inferred* or *heuristic*.
 
 ## Flow
 
@@ -30,7 +26,7 @@ Read from `work/src` (`Zero.Battle*`, `Zero.Unit*`). Nothing was run. Verified f
 
 ## Skills (affectors)
 
-Mapped by script (`cgls code affectors`, `cgls code affectors`), output `work/offline/affector_codes.tsv` and `affector_codes_positions.tsv`. **Heuristic.**
+Mapped by script (`cgls code affectors`), output `work/offline/affector_codes.tsv` and `affector_codes_positions.tsv`. **Heuristic.**
 
 | Family | Codes | Examples |
 |---|---|---|
@@ -51,7 +47,7 @@ Mapped by script (`cgls code affectors`, `cgls code affectors`), output `work/of
 
 ## Battle UI
 
-289 classes in `Zero.Battle.UI*` (unit panels, skill buttons, placement, gauges, popups, arena, raid, tutorial hints). They only display what the battle objects hold, so our server does not depend on them. Only three carry their own text (the retry, retire and trap hint popups, see [Translation plan](20-translation.md)).
+289 classes in `Zero.Battle.UI*` (unit panels, skill buttons, placement, gauges, popups, arena, raid, tutorial hints). They only display what the battle objects hold, so our server does not depend on them. Only three carry their own text (the retry, retire and trap hint popups, see [Translation](20-translation.md)).
 
 ## For our server
 

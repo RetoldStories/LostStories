@@ -1,10 +1,6 @@
 # Testing the game in a Hyper-V VM
 
-Written 2026-11-13, updated 2026-11-14. Audience: you. Related: [Replacing the server](../../offline-server/docs/30-replacing-the-server.md), [Boot sequence and transport](../../offline-server/docs/31-boot-sequence.md), [Our server: design](../../offline-server/docs/40-our-server.md), [BepInEx and our plugin](../tooling/53-bepinex.md).
-
-How a copy of the game runs against our server without touching this PC's game install, hosts file or certificate store.
-
-**State 2026-11-14: the game runs in the VM against our server, on both routes.** Boot, login and the prologue work; it then loops back to the title because the tutorial calls are not built ([Tutorial flow](../../offline-server/docs/41-tutorial-flow.md#seen-with-the-real-client-2026-11-13)). With BepInEx, the game's log arrives live on this PC.
+**The game runs in the VM against our server, on both routes.** With the fixed test account it reaches the main menu, and the profile, training, gacha, exchange, present box and decks work (2026-11-15). A new account still gets stuck after the prologue, because the tutorial calls are not built ([Tutorial flow](../../offline-server/docs/41-tutorial-flow.md#seen-with-the-real-client-2026-11-13)). With BepInEx, the game's log arrives live on this PC.
 
 | Part | State |
 |---|---|
@@ -12,11 +8,9 @@ How a copy of the game runs against our server without touching this PC's game i
 | Network | Internal switch `cgls-internal`, host `192.168.250.1/24`, guest `192.168.250.2/24`, no gateway |
 | Game copy | `C:\Games\codegeass` plus the caches, unpacked in the guest, file counts match |
 | Route A (hosts entry, unmodified game) | Works since 2026-11-13 |
-| Route B (our BepInEx plugin, no hosts entry) | Works since 2026-11-14, with complete core libraries for BepInEx ([BepInEx and our plugin](../tooling/53-bepinex.md)) |
+| Route B (our BepInEx plugin, no hosts entry) | Works since 2026-11-14, with complete core libraries for BepInEx ([BepInEx and our plugins](../tooling/53-bepinex.md)) |
 | Graphics | GPU partitioning of the host's RTX 3080 (about half), host NVIDIA driver 32.0.16.2114 copied into the guest. Without it the screen stays black |
 | Tooling | `cgls vm ...` on the host, guest scripts in `C:\cgls-transfer` ([below](#tooling)) |
-
-## In short
 
 - **The VM gets a copy of the game** and runs it straight from `ロススト.exe` with dummy launcher arguments. No DMM Game Player, no DMM account.
 - **The VM sits on a Hyper-V *internal* switch:** it can reach this PC, and nothing else. Even a mistake cannot reach the real server.
@@ -112,7 +106,7 @@ Guest, admin: `check-net.ps1` writes `192.168.250.1  app.lost-stories.net` into 
 
 ### 7b. Route B: BepInEx plugin
 
-1. Host, game closed in the VM: `cgls vm bepinex` copies BepInEx, our plugin, the complete core libraries and Doorstop's setting into `C:\Games\codegeass` ([BepInEx and our plugin](../tooling/53-bepinex.md#installing-and-checking-in-the-vm)).
+1. Host, game closed in the VM: `cgls vm bepinex` copies BepInEx, our plugin, the complete core libraries and Doorstop's setting into `C:\Games\codegeass` ([BepInEx and our plugins](../tooling/53-bepinex.md#installing-and-checking-in-the-vm)).
 2. Guest, admin: `check-net.ps1 -NoHosts` removes the hosts line, checks that `app.lost-stories.net` no longer resolves, and tests `https://192.168.250.1/web/index.html`.
 3. Start the game. Guest: `check-bepinex.ps1` shows whether BepInEx and the plugin run.
 
@@ -141,7 +135,7 @@ Symptom of a blocked port: TCP 443 times out (not "refused") while the server is
 ## Watching a run
 
 - **Server console and `offline-server/data/server.log`:** every path the client asks for. Unknown calls answer `200 {}` and are logged.
-- **`offline-server/data/game.log` (route B):** the game's log, live: BepInEx, our plugin and Unity's own messages ([BepInEx and our plugin](../tooling/53-bepinex.md#log-forwarding)). The game's errors also show on the server console, marked `game:`.
+- **`offline-server/data/game.log` (route B):** the game's log, live: BepInEx, our plugin and Unity's own messages ([BepInEx and our plugins](../tooling/53-bepinex.md#log-forwarding)). The game's errors also show on the server console, marked `game:`.
 - **In the guest:** Unity's log `%USERPROFILE%\AppData\LocalLow\dmm\ロススト\Player.log` (`show-log.ps1` shows its end) and BepInEx's `C:\Games\codegeass\BepInEx\LogOutput.log` (`check-bepinex.ps1`). `Copy-VMFile` only copies into the guest, so on route A these stay there; ways out would be an upload script over the HTTPS route (not built), an SMB share, or mounting the VM disk while it is off.
 - **Backtrace is no log source** (read from `Zero.BackTrace/BackTraceService.cs`, 2026-11-14): it sends only error reports (exceptions with stack traces, device data) to `https://submit.backtrace.io/f4samurai/<token>/json`, and in release builds only a sample (code default `samplingRateOnRelease = 0.001`; the actual value comes from the bundle `backtraceondemandconfigurerelease`, not read). Unsent reports stay in a local `backtrace` folder. `Player.log` already holds every error.
 

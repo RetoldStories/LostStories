@@ -1,6 +1,6 @@
 # Backup and private data
 
-Updated 2026-11-12. Audience: you and Claude. Related: [Game data](../game/10-game-layout.md), [Web files and request log](../server/36-web-app.md).
+This page describes the backups of the game files and how to restore them, and which data in this project is private and must never be shared.
 
 ## Backup of the game files
 
@@ -49,7 +49,7 @@ The Chromium web cache was cleared by accident. Everything else was unharmed. Th
 
 - `work/webcache-raw/` holds raw copies of the cache from the backup and from after the clear (**private**, account data).
 - `work/cache-web/web/` holds every web file from both copies.
-- The 661 images that existed nowhere else were fetched again from the server with your OK ([Request log](../server/36-web-app.md)).
+- The 661 images that existed nowhere else were fetched again from the server with your OK ([The web app](../server/36-web-app.md)).
 
 ## Private data (do not share)
 
