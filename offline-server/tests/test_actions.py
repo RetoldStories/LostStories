@@ -11,38 +11,46 @@ import unittest
 from pathlib import Path
 
 from offline_server import actions
-from offline_server.server import Handler, Server
+from offline_server.actions import Action, Handler
+from offline_server.server import Handler as RequestHandler
+from offline_server.server import Server, Site
 from offline_server.store import Store
+from offline_server.wire import Body, Json, as_json
 
 
 class ActionTest(unittest.TestCase):
   """Registers its own test actions and removes them again."""
 
-  def setUp(self):
+  def setUp(self) -> None:
     self.tmp = tempfile.TemporaryDirectory()
     self.store = Store(Path(self.tmp.name) / "test.sqlite3")
     self.user = self.store.create_user(viewer_id="1")
     self.sns = self.user["snsUserId"]
-    self.names = []
+    self.names: list[str] = []
 
-  def tearDown(self):
+  def tearDown(self) -> None:
     for name in self.names:
       actions.HANDLERS.pop(name, None)
     self.store.db.close()
     self.tmp.cleanup()
 
-  def register(self, name, handler):
+  def register(self, name: str, handler: Handler) -> None:
     self.names.append(name)
     actions.action(name)(handler)
 
-  def run_action(self, name, body=None):
+  def run_action(self, name: str, body: Json | None = None) -> Json:
     return actions.run(self.store, name, self.sns, body or {})
 
 
 class HelperTest(ActionTest):
-  def test_answer_has_only_changed_rows(self):
-    def handler(act, body):
-      act.put("userItemList", {"itemId": 1, "num": body["num"]})
+  def stored_user(self) -> Json:
+    user = self.store.find_user(self.sns)
+    assert user is not None
+    return user
+
+  def test_answer_has_only_changed_rows(self) -> None:
+    def handler(act: Action, body: Body) -> None:
+      act.put("userItemList", {"itemId": 1, "num": as_json(body)["num"]})
       act.put("userItemList", {"itemId": 2, "num": 5})
 
     self.register("test/items", handler)
@@ -52,9 +60,10 @@ class HelperTest(ActionTest):
       {"userItemList": [{"itemId": 1, "num": 3}, {"itemId": 2, "num": 5}]},
     )
 
-  def test_rows_are_stored_and_merged_by_key(self):
+  def test_rows_are_stored_and_merged_by_key(self) -> None:
     self.register(
-      "test/put", lambda act, body: act.put("userItemList", body["row"])
+      "test/put",
+      lambda act, body: act.put("userItemList", as_json(body)["row"]),
     )
     self.run_action("test/put", {"row": {"itemId": 1, "num": 3}})
     self.run_action("test/put", {"row": {"itemId": 2, "num": 1}})
@@ -64,10 +73,10 @@ class HelperTest(ActionTest):
       [{"itemId": 1, "num": 7}, {"itemId": 2, "num": 1}],
     )
 
-  def test_reads_see_the_actions_own_changes(self):
-    seen = {}
+  def test_reads_see_the_actions_own_changes(self) -> None:
+    seen: Json = {}
 
-    def handler(act, body):
+    def handler(act: Action, body: Body) -> None:
       act.put("userItemList", {"itemId": 1, "num": 1})
       seen["rows"] = act.list("userItemList")
       seen["found"] = act.find("userItemList", 1)
@@ -77,9 +86,10 @@ class HelperTest(ActionTest):
     self.assertEqual(seen["rows"], [{"itemId": 1, "num": 1}])
     self.assertEqual(seen["found"], {"itemId": 1, "num": 1})
 
-  def test_delete_answers_keys_with_their_type(self):
+  def test_delete_answers_keys_with_their_type(self) -> None:
     self.register(
-      "test/put", lambda act, body: act.put("userDeckList", body["row"])
+      "test/put",
+      lambda act, body: act.put("userDeckList", as_json(body)["row"]),
     )
     self.register(
       "test/delete", lambda act, body: act.delete("userDeckList", "MAIN1")
@@ -89,21 +99,25 @@ class HelperTest(ActionTest):
     self.assertEqual(answer, {"deleted": {"userDeckList": ["MAIN1"]}})
     self.assertEqual(self.store.load_rows(self.sns, "userDeckList"), [])
 
-  def test_object_models(self):
-    def handler(act, body):
+  def test_object_models(self) -> None:
+    def handler(act: Action, body: Body) -> None:
       act.update("user", tutorialId="TU0100")
-      act.set("gameUser", {"userId": act.get("user")["id"], "name": "a"})
+      act.set(
+        "gameUser", {"userId": (act.get("user") or {})["id"], "name": "a"}
+      )
 
     self.register("test/objects", handler)
     answer = self.run_action("test/objects")
     self.assertEqual(answer["user"]["tutorialId"], "TU0100")
     self.assertEqual(answer["user"]["id"], self.user["id"])
     self.assertEqual(answer["gameUser"]["name"], "a")
-    self.assertEqual(self.store.find_user(self.sns)["tutorialId"], "TU0100")
-    self.assertEqual(self.store.load_object(self.sns, "gameUser")["name"], "a")
+    self.assertEqual(self.stored_user()["tutorialId"], "TU0100")
+    self.assertEqual(
+      (self.store.load_object(self.sns, "gameUser") or {})["name"], "a"
+    )
 
-  def test_extra_fields(self):
-    def handler(act, body):
+  def test_extra_fields(self) -> None:
+    def handler(act: Action, body: Body) -> None:
       act.extra["battle"] = {"questData": {}}
 
     self.register("test/extra", handler)
@@ -111,8 +125,8 @@ class HelperTest(ActionTest):
       self.run_action("test/extra"), {"battle": {"questData": {}}}
     )
 
-  def test_failing_handler_changes_nothing(self):
-    def handler(act, body):
+  def test_failing_handler_changes_nothing(self) -> None:
+    def handler(act: Action, body: Body) -> None:
       act.put("userItemList", {"itemId": 1, "num": 1})
       act.update("user", tutorialId="TU0100")
       raise actions.ActionError("title", "text")
@@ -121,18 +135,18 @@ class HelperTest(ActionTest):
     with self.assertRaises(actions.ActionError):
       self.run_action("test/fail")
     self.assertEqual(self.store.load_rows(self.sns, "userItemList"), [])
-    self.assertEqual(self.store.find_user(self.sns)["tutorialId"], "OP0000")
+    self.assertEqual(self.stored_user()["tutorialId"], "OP0000")
 
-  def test_unknown_account(self):
+  def test_unknown_account(self) -> None:
     self.register("test/noop", lambda act, body: None)
     with self.assertRaises(actions.ActionError):
       actions.run(self.store, "test/noop", "no-such-id", {})
 
-  def test_misuse_fails_early(self):
-    def wrong_kind(act, body):
+  def test_misuse_fails_early(self) -> None:
+    def wrong_kind(act: Action, body: Body) -> None:
       act.set("userItemList", {})
 
-    def no_key(act, body):
+    def no_key(act: Action, body: Body) -> None:
       act.put("userItemList", {"num": 1})
 
     self.register("test/kind", wrong_kind)
@@ -146,34 +160,46 @@ class HelperTest(ActionTest):
 class RouteTest(ActionTest):
   """The route in the server, over HTTP on 127.0.0.1."""
 
-  def setUp(self):
+  def setUp(self) -> None:
     super().setUp()
-    self.server = Server(("127.0.0.1", 0), Handler)
-    self.server.store = self.store
-    self.server.fixed_user = False
+    self.server = Server(("127.0.0.1", 0), RequestHandler)
+    self.server.site = Site(
+      web_roots=[],
+      master=Path(self.tmp.name),
+      kinds={},
+      addressables=None,
+      filelist=None,
+      raw_data=None,
+      store=self.store,
+      fixed_user=False,
+      seed=lambda user: ({}, {}),
+    )
     self.thread = threading.Thread(target=self.server.serve_forever)
     self.thread.start()
 
-  def tearDown(self):
+  def tearDown(self) -> None:
     self.server.shutdown()
     self.server.server_close()
     self.thread.join()
     super().tearDown()
 
-  def post(self, path, body, sns=None):
-    conn = http.client.HTTPConnection(*self.server.server_address)
+  def post(
+    self, path: str, body: Json, sns: str | None = None
+  ) -> tuple[int, Json]:
+    conn = http.client.HTTPConnection("127.0.0.1", self.server.server_port)
     headers = {"Content-Type": "application/JSON"}
     if sns:
       headers["X-User-Identity"] = sns
     conn.request("POST", path, json.dumps(body), headers)
     response = conn.getresponse()
-    data = json.loads(response.read())
+    data: Json = json.loads(response.read())
     conn.close()
     return response.status, data
 
-  def test_success_answer(self):
+  def test_success_answer(self) -> None:
     self.register(
-      "test/route", lambda act, body: act.put("userItemList", body["row"])
+      "test/route",
+      lambda act, body: act.put("userItemList", as_json(body)["row"]),
     )
     status, data = self.post(
       "/api/test/route", {"row": {"itemId": 9, "num": 1}}, self.sns
@@ -183,8 +209,8 @@ class RouteTest(ActionTest):
     self.assertEqual(data["resultCode"], "success")
     self.assertEqual(data["userItemList"], [{"itemId": 9, "num": 1}])
 
-  def test_error_answer(self):
-    def handler(act, body):
+  def test_error_answer(self) -> None:
+    def handler(act: Action, body: Body) -> None:
       raise actions.ActionError("タイトル", "本文")
 
     self.register("test/refuse", handler)
@@ -193,7 +219,7 @@ class RouteTest(ActionTest):
     self.assertEqual(data["resultCode"], "error")
     self.assertEqual((data["title"], data["errorTxt"]), ("タイトル", "本文"))
 
-  def test_missing_account_is_an_error(self):
+  def test_missing_account_is_an_error(self) -> None:
     self.register("test/noop", lambda act, body: None)
     status, data = self.post("/api/test/noop", {})
     self.assertEqual(status, actions.ERROR_STATUS)
@@ -201,7 +227,7 @@ class RouteTest(ActionTest):
 
 
 class MoneyTest(ActionTest):
-  def test_money_init_lists_no_products(self):
+  def test_money_init_lists_no_products(self) -> None:
     # Registered by the server itself (its import of money), not by a test.
     self.assertTrue(actions.known("money/init"))
     answer = self.run_action("money/init")

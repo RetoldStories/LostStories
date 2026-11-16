@@ -9,6 +9,7 @@ server.toml.
 
 import tomllib
 from pathlib import Path
+from typing import overload
 
 from pydantic import BaseModel, ConfigDict
 
@@ -71,11 +72,15 @@ class Config(Settings):
   login: LoginSettings = LoginSettings()
 
 
-def resolve(base, path):
+@overload
+def resolve(base: Path, path: Path) -> Path: ...
+@overload
+def resolve(base: Path, path: Path | None) -> Path | None: ...
+def resolve(base: Path, path: Path | None) -> Path | None:
   return path if path is None or path.is_absolute() else (base / path).resolve()
 
 
-def load(path):
+def load(path: str | Path) -> Config:
   path = Path(path).resolve()
   with open(path, "rb") as f:
     config = Config.model_validate(tomllib.load(f))

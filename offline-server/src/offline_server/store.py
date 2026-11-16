@@ -18,6 +18,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from offline_server.models import User
+from offline_server.wire import Json, Seed
 
 SCHEMA = [
   """
@@ -47,19 +48,19 @@ FIXED_SNS_USER_ID = "00000000-0000-4000-8000-000000000001"
 CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 
 
-def now():
+def now() -> str:
   """Server time in the wire format, e.g. 2026-11-08T12:00:00.000000+00:00."""
   return datetime.now(UTC).isoformat(timespec="microseconds")
 
 
-def new_row_id():
+def new_row_id() -> str:
   """A 26-character ULID-like id, the format of the game's row ids."""
   value = (int(time.time() * 1000) << 80) | secrets.randbits(80)
   return "".join(CROCKFORD[(value >> (5 * i)) & 31] for i in range(25, -1, -1))
 
 
 class Store:
-  def __init__(self, path):
+  def __init__(self, path: str | Path) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     # One connection shared by the request threads, guarded by a lock.
@@ -70,14 +71,14 @@ class Store:
       for statement in SCHEMA:
         self.db.execute(statement)
 
-  def find_user(self, sns_user_id):
+  def find_user(self, sns_user_id: str | None) -> Json | None:
     """The stored `user` model, or None for a missing or unknown id."""
     if not sns_user_id:
       return None
     with self.lock:
       return self.find_user_locked(sns_user_id)
 
-  def find_user_locked(self, sns_user_id):
+  def find_user_locked(self, sns_user_id: str) -> Json | None:
     row = self.db.execute(
       "select user_json from accounts where sns_user_id = ?", (sns_user_id,)
     ).fetchone()
@@ -85,13 +86,13 @@ class Store:
 
   def create_user(
     self,
-    viewer_id=None,
-    platform="",
-    model="",
-    os="",
-    sns_user_id=None,
-    tutorial_id=FIRST_TUTORIAL_ID,
-  ):
+    viewer_id: str | None = None,
+    platform: str = "",
+    model: str = "",
+    os: str = "",
+    sns_user_id: str | None = None,
+    tutorial_id: str | None = FIRST_TUTORIAL_ID,
+  ) -> Json:
     """Store a new account (by default at the start of the prologue)."""
     created = now()
     user = User(
@@ -124,7 +125,7 @@ class Store:
       )
     return user
 
-  def load_rows(self, sns_user_id, model):
+  def load_rows(self, sns_user_id: str, model: str) -> list[Json]:
     """The stored rows of a collection model, in the order first stored."""
     with self.lock:
       cursor = self.db.execute(
@@ -134,7 +135,7 @@ class Store:
       )
       return [json.loads(row[0]) for row in cursor]
 
-  def load_object(self, sns_user_id, model):
+  def load_object(self, sns_user_id: str, model: str) -> Json | None:
     """A stored object model (`user` included), or None."""
     with self.lock:
       if model == "user":
@@ -146,7 +147,13 @@ class Store:
       ).fetchone()
       return json.loads(row[0]) if row else None
 
-  def save_changes(self, sns_user_id, objects, rows, deleted):
+  def save_changes(
+    self,
+    sns_user_id: str,
+    objects: dict[str, Json],
+    rows: dict[str, dict[str, Json]],
+    deleted: dict[str, list[str]],
+  ) -> None:
     """Write one action's changes in one transaction.
 
     objects: {model: object}; rows: {model: {key: row}};
@@ -181,7 +188,7 @@ class Store:
             (sns_user_id, model, str(key)),
           )
 
-  def fixed_user(self, seed=None):
+  def fixed_user(self, seed: Seed | None = None) -> Json:
     """The fixed account for [login] fixed_user, created on first use.
 
     Its tutorial is finished. seed(user) returns (objects, rows) for
@@ -196,7 +203,7 @@ class Store:
           self.save_changes(FIXED_SNS_USER_ID, objects, rows, {})
       return user
 
-  def delete_account(self, sns_user_id):
+  def delete_account(self, sns_user_id: str) -> None:
     """Remove an account and all its rows."""
     with self.lock, self.db:
       self.db.execute(

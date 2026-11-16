@@ -13,20 +13,21 @@ MAX_DECK (10).
 
 import re
 
-from offline_server.actions import ActionError, action
+from offline_server.actions import Action, ActionError, action
 from offline_server.store import now
+from offline_server.wire import Body, Json, as_json, json_list
 
 DECK_TYPES = re.compile(r"^(MAIN([1-9]|1[0-5])|ARENA|MULTI_FRONT|EXPEDITION)$")
 NAME_MAX = 10
 SLOTS = 10
 
 
-def max_slots(act):
+def max_slots(act: Action) -> int:
   status = act.find("userStatusList", "MAX_DECK")
   return (status or {}).get("point") or SLOTS
 
 
-def deck_row(act, deck_type):
+def deck_row(act: Action, deck_type: object) -> Json:
   if not isinstance(deck_type, str) or not DECK_TYPES.match(deck_type):
     raise ActionError("エラー", "この部隊は編成できません。")
   return act.find("userDeckList", deck_type) or {
@@ -35,11 +36,11 @@ def deck_row(act, deck_type):
   }
 
 
-def save_one(act, info):
-  info = info if isinstance(info, dict) else {}
+def save_one(act: Action, info: object) -> None:
+  info = as_json(info)
   row = deck_row(act, info.get("deckType"))
-  cards = info.get("userCardIdList") or []
-  kmfs = info.get("userKnightmareFrameIdList") or []
+  cards: list[str] = info.get("userCardIdList") or []
+  kmfs: list[str] = info.get("userKnightmareFrameIdList") or []
   if len(cards) != len(kmfs) or len(cards) > max_slots(act):
     raise ActionError("エラー", "部隊の編成が正しくありません。")
   if len(set(cards)) != len(cards) or len(set(kmfs)) != len(kmfs):
@@ -50,7 +51,7 @@ def save_one(act, info):
   }
   if not set(cards) <= owned_cards or not set(kmfs) <= owned_kmfs:
     raise ActionError("エラー", "所持していないユニットは編成できません。")
-  row = {
+  row: Json = {
     k: v
     for k, v in row.items()
     if not k.startswith(("userCardId", "userKnightmareFrameId"))
@@ -62,15 +63,13 @@ def save_one(act, info):
 
 
 @action("deck/save")
-def save(act, body):
+def save(act: Action, body: Body) -> None:
   save_one(act, body)
 
 
 @action("deck/saveList")
-def save_list(act, body):
-  infos = (
-    (body or {}).get("userDeckInfoList") if isinstance(body, dict) else None
-  )
+def save_list(act: Action, body: Body) -> None:
+  infos = json_list(as_json(body), "userDeckInfoList")
   if not infos:
     raise ActionError("エラー", "部隊の編成が正しくありません。")
   for info in infos:
@@ -78,8 +77,8 @@ def save_list(act, body):
 
 
 @action("deck/set/name")
-def set_name(act, body):
-  body = body if isinstance(body, dict) else {}
+def set_name(act: Action, body: Body) -> None:
+  body = as_json(body)
   name = body.get("name")
   if not isinstance(name, str) or not 1 <= len(name) <= NAME_MAX:
     raise ActionError("エラー", "部隊名は1～10文字で入力してください。")

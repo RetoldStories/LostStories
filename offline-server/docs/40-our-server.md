@@ -115,7 +115,7 @@ Built 2026-11-14. The answer shape follows the client code ([Actions and state u
 
 ## The prototype
 
-Python 3.12, hatch with uv, ruff ([how to run, lint and test](../../docs/tooling/51-cli.md#our-server-offline-server)). Where its details are documented:
+Python 3.12, hatch with uv, ruff, and strict type checking with basedpyright: every function has types, and request bodies, rows and answers are the type `Json` ([how to run, lint, type check and test](../../docs/tooling/51-cli.md#our-server-offline-server)). Where its details are documented:
 
 | Topic | Where |
 |---|---|
@@ -125,6 +125,8 @@ Python 3.12, hatch with uv, ruff ([how to run, lint and test](../../docs/tooling
 | Store tables | `src/offline_server/store.py` |
 | Action handlers: registration, the `Action` methods, errors | `src/offline_server/actions.py` |
 | The fixed user's data and how it is picked | `src/offline_server/seed.py` |
+| Wire types: `Json`, `Body` and the helpers for reading JSON fields | `src/offline_server/wire.py` |
 | Wire models | `src/offline_server/models.py` |
 | Tests | `tests/` (each file's docstring); run with `hatch run python -m unittest discover tests` |
+| Type check | `hatch run basedpyright` (strict, settings in `pyproject.toml`) |
 | Requests by hand (VS Code REST Client) | `requests/*.http` (each file's header) |

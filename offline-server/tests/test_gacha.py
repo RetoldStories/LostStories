@@ -8,12 +8,15 @@ import random
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 from offline_server import actions, gacha, presents
+from offline_server.actions import Action
 from offline_server.store import Store
+from offline_server.wire import Json
 
 
-def card(card_id, chara, stars):
+def card(card_id: int, chara: int, stars: int) -> Json:
   return {
     "cardId": card_id,
     "charaId": chara,
@@ -25,7 +28,7 @@ def card(card_id, chara, stars):
   }
 
 
-SELECTABLE = {
+SELECTABLE: Json = {
   "id": 1795,
   "gachaType": "SELECTABLE",
   "gachaGroupId": 129,
@@ -46,7 +49,7 @@ SELECTABLE = {
     },
   ],
 }
-TICKET = {
+TICKET: Json = {
   "id": 1004,
   "gachaType": "RARE",
   "gachaKindList": [
@@ -59,7 +62,7 @@ TICKET = {
     },
   ],
 }
-PICKUP = {
+PICKUP: Json = {
   "id": 1900,
   "gachaType": "PICKUP",
   "bonusCardIdList": [499],
@@ -72,7 +75,7 @@ PICKUP = {
     },
   ],
 }
-MASTER = {
+MASTER: dict[str, list[Json]] = {
   "cardList": [card(101, 1, 1), card(201, 2, 2), card(301, 3, 3)]
   + [card(400 + i, 4 + i, 4) for i in (1, 2, 3)]
   + [card(499, 7, 4)],
@@ -94,7 +97,7 @@ MASTER = {
 
 
 class GachaTest(unittest.TestCase):
-  def setUp(self):
+  def setUp(self) -> None:
     self.tmp = tempfile.TemporaryDirectory()
     root = Path(self.tmp.name)
     (root / "master").mkdir()
@@ -104,7 +107,7 @@ class GachaTest(unittest.TestCase):
     self.store = Store(root / "test.sqlite3")
     self.user = self.store.create_user(viewer_id="1", tutorial_id=None)
 
-    def fill(act):
+    def fill(act: Action) -> None:
       act.put("userCardList", {"userCardId": "own", "cardId": 101, "level": 1})
       for item_id, num in (
         ("PRESENTED_MONEY", 2000),
@@ -115,33 +118,35 @@ class GachaTest(unittest.TestCase):
 
     actions.apply(self.store, self.user, fill)
 
-  def tearDown(self):
+  def tearDown(self) -> None:
     gacha.DATA = None
     self.store.db.close()
     self.tmp.cleanup()
 
-  def run_action(self, name, body):
+  def run_action(self, name: str, body: Json) -> Json:
     return actions.run(self.store, name, self.user["snsUserId"], body)
 
-  def draw(self, schedule, bean, seed=1):
-    def go(act):
+  def draw(self, schedule: int, bean: str, seed: int = 1) -> Json:
+    answers: list[Json] = []
+
+    def go(act: Action) -> None:
       gacha.draw(
         act,
         {"gachaScheduleId": schedule, "gachaBeanKind": bean},
         rng=random.Random(seed),
       )
-      self.answer = act.answer()
+      answers.append(act.answer())
 
     actions.apply(self.store, self.user, go)
-    return self.answer
+    return answers[0]
 
-  def rows(self, model):
+  def rows(self, model: str) -> dict[Any, Json]:
     return {
       r[actions.KEYS[model]]: r
       for r in self.store.load_rows(self.user["snsUserId"], model)
     }
 
-  def test_selectable_banner_needs_its_pick_ups(self):
+  def test_selectable_banner_needs_its_pick_ups(self) -> None:
     with self.assertRaises(actions.ActionError):
       self.run_action(
         "gacha/draw", {"gachaScheduleId": 1795, "gachaBeanKind": "SELECTABLE"}
@@ -155,7 +160,7 @@ class GachaTest(unittest.TestCase):
     )
     self.assertEqual(answer["userGachaGroupList"][0]["cardIds"], [401, 402])
 
-  def test_ten_pull_pays_free_currency_first_and_counts(self):
+  def test_ten_pull_pays_free_currency_first_and_counts(self) -> None:
     self.run_action(
       "gacha/selectCard", {"gachaScheduleId": 1795, "cardIds": [401, 402]}
     )
@@ -182,7 +187,7 @@ class GachaTest(unittest.TestCase):
     self.assertEqual(self.rows("userGachaPointList")[1795]["point"], 10)
     self.assertEqual(self.rows("userGachaKindList")[3347]["totalCount"], 1)
 
-  def test_new_cards_and_duplicates(self):
+  def test_new_cards_and_duplicates(self) -> None:
     self.run_action(
       "gacha/selectCard", {"gachaScheduleId": 1795, "cardIds": [401, 402]}
     )
@@ -208,7 +213,7 @@ class GachaTest(unittest.TestCase):
     self.assertIn(chara, self.rows("userCharaList"))
     self.assertIn(chara * 10, self.rows("userCostumeList"))
 
-  def test_not_enough_currency_changes_nothing(self):
+  def test_not_enough_currency_changes_nothing(self) -> None:
     self.run_action(
       "gacha/selectCard", {"gachaScheduleId": 1795, "cardIds": [401, 402]}
     )
@@ -220,8 +225,8 @@ class GachaTest(unittest.TestCase):
       )
     self.assertEqual(self.rows("userGachaPointList")[1795]["point"], 20)
 
-  def test_four_star_ticket(self):
-    def give_ticket(act):
+  def test_four_star_ticket(self) -> None:
+    def give_ticket(act: Action) -> None:
       act.put("userItemList", {"itemId": "GACHA_RANK_4_TICKET", "quantity": 1})
 
     actions.apply(self.store, self.user, give_ticket)
@@ -231,42 +236,42 @@ class GachaTest(unittest.TestCase):
       self.rows("userItemList")["GACHA_RANK_4_TICKET"]["quantity"], 0
     )
 
-  def test_pickup_banner_draws_without_a_choice(self):
+  def test_pickup_banner_draws_without_a_choice(self) -> None:
     answer = self.draw(1900, "RARE10")
     self.assertEqual(len(answer["gachaAnimation"]["cardList"]), 10)
 
-  def test_pickup_banner_rates_up_its_pilot(self):
-    schedule = gacha.DATA["schedules"][1900]
+  def test_pickup_banner_rates_up_its_pilot(self) -> None:
+    schedule = gacha.data().schedules[1900]
     kind = schedule["gachaKindList"][0]
     rng = random.Random(5)
     stars4 = [
       c
       for _ in range(300)
       for c in gacha.draw_cards(schedule, kind, [], rng)
-      if gacha.DATA["cards"][c]["rarity"]["rarityNum"] == 4
+      if gacha.data().cards[c]["rarity"]["rarityNum"] == 4
     ]
     # A third of the 4 stars are the rate-up pilot 499 (1 % of the 3 %).
     share = stars4.count(499) / len(stars4)
     self.assertGreater(share, 0.23)
     self.assertLess(share, 0.43)
 
-  def test_house_banner_with_a_limited_pilot(self):
-    house = [
+  def test_house_banner_with_a_limited_pilot(self) -> None:
+    house: list[gacha.HouseBanner] = [
       {"id": 9001, "template": 1004, "rateUp": [403], "description": "x"}
     ]
     gacha.configure(Path(self.tmp.name) / "master", house=house)
-    banner = gacha.DATA["schedules"][9001]
+    banner = gacha.data().schedules[9001]
     self.assertEqual(
       (banner["gachaType"], banner["bonusCardIdList"]), ("PICKUP", [403])
     )
     self.assertEqual(banner["gachaKindList"][0]["gachaKindId"], 90011)
     self.assertEqual(
-      gacha.DATA["schedules"][1004]["gachaKindList"][0]["gachaKindId"], 1006
+      gacha.data().schedules[1004]["gachaKindList"][0]["gachaKindId"], 1006
     )
     # Limited: taken out of the shared pool, only its own banner gives it.
-    self.assertEqual(gacha.DATA["standard"][4], [401, 402])
+    self.assertEqual(gacha.data().standard[4], [401, 402])
 
-  def test_rates_popup_lists_every_pilot_with_its_rate(self):
+  def test_rates_popup_lists_every_pilot_with_its_rate(self) -> None:
     self.run_action(
       "gacha/selectCard", {"gachaScheduleId": 1795, "cardIds": [401, 402]}
     )
@@ -295,19 +300,19 @@ class GachaTest(unittest.TestCase):
     }
     self.assertEqual((rates[101], rates[301]), ("0.00000", "97.00000"))
 
-  def test_truncated_rates(self):
+  def test_truncated_rates(self) -> None:
     self.assertEqual(gacha.truncated(3 / 167), "0.01796")
     self.assertEqual(gacha.truncated(42 / 9), "4.66666")
     self.assertEqual(gacha.truncated(0), "0.00000")
 
-  def test_bonus_kmf_is_new_then_core_luminous(self):
+  def test_bonus_kmf_is_new_then_core_luminous(self) -> None:
     data = Path(self.tmp.name) / "gacha.json"
     kmf = {"knightmareFrameId": 50, "knightmareFrameJpName": "KMF 50"}
     data.write_text(json.dumps({"banners": {}, "bonusKmf": {"301": kmf}}))
     gacha.configure(Path(self.tmp.name) / "master", data)
-    entries = []
+    entries: list[Json] = []
 
-    def pull_twice(act):
+    def pull_twice(act: Action) -> None:
       entries.extend(gacha.give(act, 301, "now") for _ in range(2))
 
     actions.apply(self.store, self.user, pull_twice)
@@ -324,8 +329,8 @@ class GachaTest(unittest.TestCase):
     )
     self.assertEqual(self.rows("userKnightmareFrameKeyList")[50]["quantity"], 1)
 
-  def test_exchange_spends_the_banners_points(self):
-    house = [
+  def test_exchange_spends_the_banners_points(self) -> None:
+    house: list[gacha.HouseBanner] = [
       {
         "id": 9001,
         "template": 1004,
@@ -336,11 +341,11 @@ class GachaTest(unittest.TestCase):
     ]
     gacha.configure(Path(self.tmp.name) / "master", house=house)
     offers = [
-      x for x in gacha.DATA["exchange"] if x["gachaScheduleIds"] == "9001"
+      x for x in gacha.data().exchange if x["gachaScheduleIds"] == "9001"
     ]
     self.assertEqual([x["gachaExchangeId"] for x in offers], [900101, 900102])
 
-    def points(act):
+    def points(act: Action) -> None:
       act.put("userGachaPointList", {"gachaScheduleId": 9001, "point": 300})
 
     actions.apply(self.store, self.user, points)
@@ -390,12 +395,12 @@ class GachaTest(unittest.TestCase):
     )
     self.assertTrue(answer["expired"])
 
-  def test_exchanged_pilot_already_owned_becomes_rockets(self):
-    def points(act):
+  def test_exchanged_pilot_already_owned_becomes_rockets(self) -> None:
+    def points(act: Action) -> None:
       act.put("userGachaPointList", {"gachaScheduleId": 1001, "point": 100})
 
     actions.apply(self.store, self.user, points)
-    gacha.DATA["exchange"].append(
+    gacha.data().exchange.append(
       {
         "gachaExchangeId": 7,
         "gachaScheduleIds": "1001",
@@ -410,7 +415,7 @@ class GachaTest(unittest.TestCase):
     self.run_action("present/receive/all", {"total": 1})
     self.assertEqual(self.rows("userCardLimitBreakList")[101]["quantity"], 15)
 
-  def test_house_banner_images_use_the_template(self):
+  def test_house_banner_images_use_the_template(self) -> None:
     self.assertEqual(
       gacha.web_alias("image/gacha/title/attention_scout_9001.webp"),
       "image/gacha/title/attention_scout_1001.webp",
@@ -419,7 +424,7 @@ class GachaTest(unittest.TestCase):
       gacha.web_alias("image/other_9001.webp"), "image/other_9001.webp"
     )
 
-  def test_pages_carry_banners_and_choices(self):
+  def test_pages_carry_banners_and_choices(self) -> None:
     self.run_action(
       "gacha/selectCard", {"gachaScheduleId": 1795, "cardIds": [401, 402]}
     )

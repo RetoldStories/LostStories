@@ -35,24 +35,27 @@ bonus is captured (gacha.json bonusKmf).
 
 import json
 import math
-import random
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
 from pathlib import Path
+from typing import NotRequired, TypedDict
 
 from offline_server import seed
-from offline_server.actions import ActionError, action
+from offline_server.actions import RANDOM, Action, ActionError, Random, action
 from offline_server.store import now
+from offline_server.wire import Body, Json, as_json, json_list, json_obj
 
 # Rates in per mille, as the popup's lotteryMap (the captured values; used
 # when a banner has no captured rates of its own).
-NORMAL = {
+NORMAL: Json = {
   "displayName": "通常",
   "lotteryMap": {"CARD_4": 30, "CARD_3": 150, "CARD_2": 400, "CARD_1": 420},
 }
-GUARANTEED = {
+GUARANTEED: Json = {
   "displayName": "★3以上確定時",
   "lotteryMap": {"CARD_4": 30, "CARD_3": 970},
 }
-FOUR_STARS = {"displayName": "通常", "lotteryMap": {"CARD_4": 1000}}
+FOUR_STARS: Json = {"displayName": "通常", "lotteryMap": {"CARD_4": 1000}}
 # Rate of each pick-up pilot in percent, out of the normal 3 percent for 4
 # stars, for banners without a captured rate: 1 percent, as the fan site
 # appmedia.jp gives for a selectable W-pick-up banner (your decision,
@@ -67,13 +70,23 @@ DUPLICATE_LIMIT_BREAK = 15
 # The present box comment of an exchanged reward (made up).
 EXCHANGE_COMMENT = "スカウト交換所での交換報酬です。"
 FREE_FIRST = ["PRESENTED_MONEY", "EXTRA_MONEY", "MONEY"]
-PAID = {"PURCHASED_MONEY": ["MONEY"]}
+PAID: dict[str, list[str]] = {"PURCHASED_MONEY": ["MONEY"]}
+
 
 # Our own banners, not from the game: a PICKUP banner per entry, copied from
 # an existing banner (template: its look, art and costs) with new ids. Its
 # rate-up pilots should be limited, i.e. not in the standard pool, so only
 # this banner gives them (your decision, 2026-11-15).
-HOUSE_BANNERS = [
+class HouseBanner(TypedDict):
+  id: int
+  template: int
+  rateUp: list[int]
+  description: str
+  # (reward code, gacha points); none: no exchange offers
+  exchange: NotRequired[list[tuple[str, int]]]
+
+
+HOUSE_BANNERS: list[HouseBanner] = [
   {
     "id": 9001,
     "template": 1001,
@@ -86,10 +99,48 @@ HOUSE_BANNERS = [
   },
 ]
 
-DATA = None
+# Card ids by rarity (1 to 4).
+type Pool = dict[int, list[int]]
+# (displayName, lotteryMap, {cardId: percent})
+type Lottery = tuple[str, dict[str, int], dict[int, float]]
 
 
-def house_offers(entry):
+class Captured(TypedDict):
+  """A banner's captured pool and rates (cgls server gacha-data)."""
+
+  pool: Pool
+  lotteries: list[Json]
+  pickupRate: float | None
+
+
+@dataclass
+class GachaData:
+  cards: dict[int, Json]
+  charas: dict[int, Json]
+  schedules: dict[int, Json]
+  exchange: list[Json]
+  kmfs: dict[int, Json]
+  items: dict[str, Json]
+  # KMF parts by knightmareFrameId
+  parts: dict[int, list[Json]]
+  # The KMF fields of a card entry, by cardId
+  bonus_kmf: dict[int, Json]
+  captured: dict[int, Captured]
+  standard: Pool
+  rates: list[Json]
+
+
+DATA: GachaData | None = None
+
+
+def data() -> GachaData:
+  """The loaded gacha data; an error popup while it is not configured."""
+  if DATA is None:
+    raise ActionError("エラー", "スカウトは準備中です。")
+  return DATA
+
+
+def house_offers(entry: HouseBanner) -> list[Json]:
   """A house banner's exchange offers, in the form of gachaExchangeList."""
   return [
     {
@@ -103,7 +154,7 @@ def house_offers(entry):
   ]
 
 
-def web_alias(rel):
+def web_alias(rel: str) -> str:
   """A web file path, with our own banners' images replaced by their
   template banner's (the client asks for e.g.
   image/gacha/title/attention_scout_<banner id>.webp)."""
@@ -114,13 +165,13 @@ def web_alias(rel):
   return rel
 
 
-def house_banner(entry, schedules):
+def house_banner(entry: HouseBanner, schedules: dict[int, Json]) -> Json | None:
   """A PICKUP banner from a template banner, or None if it is missing."""
   template = schedules.get(entry["template"])
   if template is None:
     return None
   banner_id = entry["id"]
-  banner = json.loads(json.dumps(template))
+  banner: Json = json.loads(json.dumps(template))
   banner.update(
     id=banner_id,
     gachaType="PICKUP",
@@ -135,7 +186,9 @@ def house_banner(entry, schedules):
   return banner
 
 
-def inferred_pool(cards, schedules, limited):
+def inferred_pool(
+  cards: dict[int, Json], schedules: dict[int, Json], limited: set[int]
+) -> Pool:
   """The standard pool without captured data: every playable card of 1 to 3
   stars, and the 4 stars of the selectable banners' lists. Too big: the
   captured standard pool has 32 and 167 where this gives 73 and 340."""
@@ -148,22 +201,24 @@ def inferred_pool(cards, schedules, limited):
     n: sorted(c["cardId"] for c in normal if c["rarity"]["rarityNum"] == n)
     for n in (1, 2, 3)
   }
-  listed = {
+  listed: set[int] = {
     x["id"]
     for s in schedules.values()
-    for x in s.get("selectableCardList") or []
+    for x in json_list(s, "selectableCardList")
   }
   pool[4] = sorted(listed & set(cards) - limited)
   return pool
 
 
-def load_captured(path, cards):
+def load_captured(
+  path: Path | None, cards: dict[int, Json]
+) -> tuple[dict[int, Captured], int | None, dict[int, Json]]:
   """Captured pools and rates by banner id, the standard banner's id, and
   the pilots' bonus KMFs (cardId: the KMF fields of a card entry)."""
   if path is None or not Path(path).is_file():
     return {}, None, {}
-  raw = json.loads(Path(path).read_text(encoding="utf-8"))
-  banners = {
+  raw: Json = json.loads(Path(path).read_text(encoding="utf-8"))
+  banners: dict[int, Captured] = {
     int(k): {
       "pool": {
         int(r): [c for c in ids if c in cards] for r, ids in v["pool"].items()
@@ -173,21 +228,28 @@ def load_captured(path, cards):
     }
     for k, v in raw["banners"].items()
   }
-  bonus = {int(k): v for k, v in (raw.get("bonusKmf") or {}).items()}
-  return banners, raw.get("standard"), bonus
+  bonus: dict[int, Json] = {
+    int(k): v for k, v in json_obj(raw, "bonusKmf").items()
+  }
+  standard: int | None = raw.get("standard")
+  return banners, standard, bonus
 
 
-def configure(master, data=None, house=HOUSE_BANNERS):
+def configure(
+  master: Path,
+  data: Path | None = None,
+  house: list[HouseBanner] = HOUSE_BANNERS,
+) -> None:
   """Load banners and cards from the master lists, pools and rates from data
   (cgls server gacha-data; None: the inferred pool and the fixed rates)."""
   global DATA
 
-  def load(name):
+  def load(name: str) -> list[Json]:
     return json.loads((Path(master) / f"{name}.json").read_text("utf-8"))
 
-  cards = {c["cardId"]: c for c in load("cardList")}
-  schedules = {s["id"]: s for s in load("gachaScheduleList")}
-  limited = set()
+  cards: dict[int, Json] = {c["cardId"]: c for c in load("cardList")}
+  schedules: dict[int, Json] = {s["id"]: s for s in load("gachaScheduleList")}
+  limited: set[int] = set()
   exchange = load("gachaExchangeList")
   for entry in house:
     banner = house_banner(entry, schedules)
@@ -196,95 +258,98 @@ def configure(master, data=None, house=HOUSE_BANNERS):
       limited |= set(entry["rateUp"])
       exchange += house_offers(entry)
   captured, standard_id, bonus = load_captured(data, cards)
-  parts = {}
+  parts: dict[int, list[Json]] = {}
   for part in load("knightmareFrameCustomizeList"):
     parts.setdefault(part["knightmareFrameId"], []).append(part)
-  standard = captured.get(standard_id)
-  DATA = {
-    "cards": cards,
-    "charas": {c["charaId"]: c for c in load("charaList")},
-    "schedules": schedules,
-    "exchange": exchange,
-    "kmfs": {k["knightmareFrameId"]: k for k in load("knightmareFrameList")},
-    "items": {i["itemId"]: i for i in load("itemList")},
-    "parts": parts,
-    "bonusKmf": bonus,
-    "captured": captured,
-    "standard": standard["pool"]
+  standard = captured.get(standard_id) if standard_id is not None else None
+  DATA = GachaData(
+    cards=cards,
+    charas={c["charaId"]: c for c in load("charaList")},
+    schedules=schedules,
+    exchange=exchange,
+    kmfs={k["knightmareFrameId"]: k for k in load("knightmareFrameList")},
+    items={i["itemId"]: i for i in load("itemList")},
+    parts=parts,
+    bonus_kmf=bonus,
+    captured=captured,
+    standard=standard["pool"]
     if standard
     else inferred_pool(cards, schedules, limited),
-    "rates": standard["lotteries"] if standard else [NORMAL, GUARANTEED],
-  }
+    rates=standard["lotteries"] if standard else [NORMAL, GUARANTEED],
+  )
 
 
 # Pages ---------------------------------------------------------------------
 
 
-def page_fields(name, rows):
+def page_fields(name: str, rows: Callable[[str], list[Json]]) -> Json:
   """Fields the gacha pages carry besides their models; rows(model) loads
   the account's rows."""
   if DATA is None or name not in ("GachaTop", "GachaResult"):
     return {}
-  out = {
-    "gachaScheduleList": list(DATA["schedules"].values()),
+  out: Json = {
+    "gachaScheduleList": list(DATA.schedules.values()),
     "userGachaGroupList": rows("userGachaGroupList"),
   }
   if name == "GachaTop":
-    out["gachaExchangeList"] = DATA["exchange"]
+    out["gachaExchangeList"] = DATA.exchange
   return out
 
 
 # Lotteries -----------------------------------------------------------------
 
 
-def banner_pool(schedule):
+def banner_pool(schedule: Json) -> Pool:
   """Card ids by rarity (1 to 4) a banner gives."""
-  captured = DATA["captured"].get(schedule["id"])
-  source = captured["pool"] if captured else DATA["standard"]
+  gd = data()
+  captured = gd.captured.get(schedule["id"])
+  source = captured["pool"] if captured else gd.standard
   pool = {r: list(ids) for r, ids in source.items()}
   if schedule["gachaType"] == "SELECTABLE" and not captured:
     pool[4] = [
-      x["id"]
-      for x in schedule["selectableCardList"]
-      if x["id"] in DATA["cards"]
+      x["id"] for x in schedule["selectableCardList"] if x["id"] in gd.cards
     ]
   if schedule["gachaType"] in RATE_UP_TYPES:
     rate_up = [
-      c for c in schedule.get("bonusCardIdList") or [] if c in DATA["cards"]
+      c for c in json_list(schedule, "bonusCardIdList") if c in gd.cards
     ]
     pool[4] = sorted(set(pool.get(4, [])) | set(rate_up))
   return pool
 
 
-def pick_ups(schedule, chosen):
+def pick_ups(schedule: Json, chosen: Iterable[int]) -> list[int]:
   if schedule["gachaType"] == "SELECTABLE":
     return list(chosen)
   if schedule["gachaType"] in RATE_UP_TYPES:
-    return list(schedule.get("bonusCardIdList") or [])
+    return json_list(schedule, "bonusCardIdList")
   return []
 
 
-def banner_rates(schedule, kind=None):
-  captured = DATA["captured"].get(schedule["id"])
+def banner_rates(schedule: Json, kind: Json | None = None) -> list[Json]:
+  captured = data().captured.get(schedule["id"])
   if captured:
     return captured["lotteries"]
-  kinds = [kind] if kind else schedule.get("gachaKindList", [])
+  kinds: list[Json] = [kind] if kind else schedule.get("gachaKindList", [])
   if kinds and all("RANK_4" in (k.get("itemId") or "") for k in kinds):
     return [FOUR_STARS]
-  return DATA["rates"]
+  return data().rates
 
 
-def lotteries(schedule, chosen, kind=None):
+def lotteries(
+  schedule: Json, chosen: Iterable[int], kind: Json | None = None
+) -> list[Lottery]:
   """[(displayName, lotteryMap, {cardId: percent})] for a banner."""
   pool = banner_pool(schedule)
   ups = [c for c in pick_ups(schedule, chosen) if c in pool.get(4, [])]
-  captured = DATA["captured"].get(schedule["id"]) or {}
-  share = (captured.get("pickupRate") or PICKUP_RATE) / NORMAL_FOUR_STARS
+  captured = data().captured.get(schedule["id"])
+  rate = captured["pickupRate"] if captured else None
+  share = (rate or PICKUP_RATE) / NORMAL_FOUR_STARS
   share = min(share, 1 / len(ups)) if ups else 0
-  out = []
+  out: list[Lottery] = []
   for lottery in banner_rates(schedule, kind):
-    rates = {}
-    for key, per_mille in lottery["lotteryMap"].items():
+    rates: dict[int, float] = {}
+    lottery_map: dict[str, int] = lottery["lotteryMap"]
+    for key, per_mille in lottery_map.items():
       stars = int(key.split("_")[1])
       ids = pool.get(stars, [])
       percent = per_mille / 10
@@ -295,31 +360,34 @@ def lotteries(schedule, chosen, kind=None):
         percent *= 1 - share * len(ups)
       for c in rest:
         rates[c] = percent / len(rest)
-    out.append((lottery["displayName"], lottery["lotteryMap"], rates))
+    out.append((lottery["displayName"], lottery_map, rates))
   return out
 
 
-def draw_cards(schedule, kind, chosen, rng):
+def draw_cards(
+  schedule: Json, kind: Json, chosen: Iterable[int], rng: Random
+) -> list[int]:
   """A 10-pull draws nine cards from the first lottery and the last from the
   second (the banner notes); other pulls use the first."""
   times = 10 if kind["beanKind"].endswith("10") else 1
   lots = lotteries(schedule, chosen, kind)
-  out = []
+  out: list[int] = []
   for i in range(times):
     _, _, rates = lots[1] if i == 9 and len(lots) > 1 else lots[0]
     out.append(rng.choices(list(rates), weights=list(rates.values()))[0])
   return out
 
 
-def truncated(percent):
+def truncated(percent: float) -> str:
   """A rate as the real server writes it: cut after the fifth decimal, always
   five decimals ("0.75000")."""
   return f"{math.floor(percent * 100000) / 100000:.5f}"
 
 
-def card_entry(card_id):
-  card = DATA["cards"][card_id]
-  chara = DATA["charas"].get(card["charaId"], {})
+def card_entry(card_id: int) -> Json:
+  gd = data()
+  card = gd.cards[card_id]
+  chara = gd.charas.get(card["charaId"], {})
   return {
     "cardId": card_id,
     "heroFlag": card.get("heroFlag", False),
@@ -328,28 +396,30 @@ def card_entry(card_id):
     "enName": chara.get("enFullName", ""),
     "title": card.get("name", ""),
     "attribute": card.get("attribute"),
-    **DATA["bonusKmf"].get(card_id, {}),
+    **gd.bonus_kmf.get(card_id, {}),
   }
 
 
-def schedule_of(body):
-  if DATA is None:
-    raise ActionError("エラー", "スカウトは準備中です。")
-  body = body if isinstance(body, dict) else {}
-  schedule = DATA["schedules"].get(body.get("gachaScheduleId"))
+def schedule_of(body: Body) -> Json:
+  gd = data()
+  body = as_json(body)
+  schedule_id = body.get("gachaScheduleId")
+  schedule = (
+    gd.schedules.get(schedule_id) if isinstance(schedule_id, int) else None
+  )
   if schedule is None:
     raise ActionError("エラー", "このスカウトは利用できません。")
   return schedule
 
 
-def chosen_cards(act, schedule):
+def chosen_cards(act: Action, schedule: Json) -> list[int]:
   group = schedule.get("gachaGroupId")
   row = act.find("userGachaGroupList", group) if group else None
   return (row or {}).get("cardIds") or []
 
 
 @action("gacha/probability")
-def probability(act, body):
+def probability(act: Action, body: Body) -> None:
   """The rates popup: every pilot of the banner and its rate per lottery."""
   schedule = schedule_of(body)
   lots = lotteries(schedule, chosen_cards(act, schedule))
@@ -374,11 +444,11 @@ def probability(act, body):
 # Pulls ---------------------------------------------------------------------
 
 
-def pay(act, kind):
+def pay(act: Action, kind: Json) -> None:
   cost = kind["needQuantity"]
   point = kind["needPointKind"]
   if point == "ITEM":
-    sources = [kind["itemId"]]
+    sources: list[str] = [kind["itemId"]]
   else:
     sources = PAID.get(point, FREE_FIRST)
   rows = [act.find("userItemList", i) for i in sources]
@@ -394,20 +464,21 @@ def pay(act, kind):
       act.put("userItemList", row)
 
 
-def give_kmf(act, card_id, entry, created):
+def give_kmf(act: Action, card_id: int, entry: Json, created: str) -> None:
   """The pulled pilot's bonus KMF, if it brings one: a KMF the account owns
   becomes +1 core luminous (its userKnightmareFrameKeyList row; keyNum in the
   entry, verified); a new one is added with all its parts, the first
   selected, like a new pilot (your decision, 2026-11-15; not seen)."""
-  kmf_id = DATA["bonusKmf"].get(card_id, {}).get("knightmareFrameId")
+  kmf_id = data().bonus_kmf.get(card_id, {}).get("knightmareFrameId")
   if kmf_id is not None and add_kmf(act, kmf_id, created) == "key":
     entry["keyNum"] = 1
 
 
-def add_kmf(act, kmf_id, created):
+def add_kmf(act: Action, kmf_id: int, created: str) -> str | None:
   """Give a KMF: "key" (+1 core luminous, already owned), "new" (added with
   all its parts, the first by sortKey selected) or None (unknown KMF)."""
-  kmf = DATA["kmfs"].get(kmf_id)
+  gd = data()
+  kmf = gd.kmfs.get(kmf_id)
   if kmf is None:
     return None
   owned = any(
@@ -426,7 +497,7 @@ def add_kmf(act, kmf_id, created):
   row = seed.user_kmf(kmf, created)
   row["isNew"] = True
   act.put("userKnightmareFrameList", row)
-  own = sorted(DATA["parts"].get(kmf_id, []), key=lambda p: p.get("sortKey", 0))
+  own = sorted(gd.parts.get(kmf_id, []), key=lambda p: p.get("sortKey", 0))
   for i, part in enumerate(own):
     act.put(
       "userKnightmareFrameCustomizeList",
@@ -435,10 +506,10 @@ def add_kmf(act, kmf_id, created):
   return "new"
 
 
-def give(act, card_id, created):
+def give(act: Action, card_id: int, created: str) -> Json:
   """Add a pulled card: a new card row, or limit-break quantity for a
   duplicate, and its bonus KMF. Returns the animation entry."""
-  card = DATA["cards"][card_id]
+  card = data().cards[card_id]
   entry = card_entry(card_id)
   owned = any(c["cardId"] == card_id for c in act.list("userCardList"))
   if owned:
@@ -495,15 +566,15 @@ PIECES = {
 PROMOTION_CHANCE = 0
 
 
-def piece(entry, rng):
-  stars = entry["rarity"]
+def piece(entry: Json, rng: Random) -> list[int]:
+  stars: int = entry["rarity"]
   start = stars
   if stars > 1 and rng.random() < PROMOTION_CHANCE:
     start = rng.randint(1, stars - 1)
-  return [start, stars, PIECES.get(entry.get("attribute"), 1)]
+  return [start, stars, PIECES.get(str(entry.get("attribute")), 1)]
 
 
-def effects(entries, rng):
+def effects(entries: list[Json], rng: Random) -> Json:
   return {
     "direction1": rng.choice([1, 2]),
     "direction2": [piece(e, rng) for e in entries],
@@ -513,14 +584,12 @@ def effects(entries, rng):
 
 
 @action("gacha/draw")
-def draw(act, body, rng=random):
+def draw(act: Action, body: Body, rng: Random = RANDOM) -> None:
   schedule = schedule_of(body)
+  body = as_json(body)
+  kinds: list[Json] = schedule.get("gachaKindList", [])
   kind = next(
-    (
-      k
-      for k in schedule.get("gachaKindList", [])
-      if k["beanKind"] == body.get("gachaBeanKind")
-    ),
+    (k for k in kinds if k["beanKind"] == body.get("gachaBeanKind")),
     None,
   )
   if kind is None:
@@ -554,15 +623,15 @@ def draw(act, body, rng=random):
 
 
 @action("gacha/selectCard")
-def select_card(act, body):
+def select_card(act: Action, body: Body) -> None:
   """Choose the pick-up pilots of a selectable banner (gachaGroup.value of
   them, from its selectableCardList)."""
   schedule = schedule_of(body)
-  ids = body.get("cardIds") or []
+  ids: list[int] = json_list(as_json(body), "cardIds")
   if schedule["gachaType"] != "SELECTABLE":
     raise ActionError("エラー", "このスカウトは利用できません。")
-  allowed = {x["id"] for x in schedule["selectableCardList"]}
-  wanted = (schedule.get("gachaGroup") or {}).get("value", 0)
+  allowed: set[int] = {x["id"] for x in schedule["selectableCardList"]}
+  wanted: int = json_obj(schedule, "gachaGroup").get("value", 0)
   if len(ids) != wanted or not set(ids) <= allowed:
     raise ActionError("エラー", "ピックアップパイロットを選び直してください。")
   group = schedule["gachaGroupId"]
@@ -586,7 +655,7 @@ def select_card(act, body):
 # Exchange ------------------------------------------------------------------
 
 
-def give_reward(act, code, times, created):
+def give_reward(act: Action, code: str, times: int, created: str) -> None:
   """Give a reward code (ITEM_<itemId>_<n>, CARD_<cardId>_<n>,
   KMF_<kmfId>_<n>) times over. Pilots and KMFs as in a pull: a pilot owned
   already becomes limit-break quantity, a KMF owned already core luminous."""
@@ -603,10 +672,10 @@ def give_reward(act, code, times, created):
     }
     row["quantity"] += count
     act.put("userItemList", row)
-  elif kind == "CARD" and int(target) in DATA["cards"]:
+  elif kind == "CARD" and int(target) in data().cards:
     for _ in range(count):
       give(act, int(target), created)
-  elif kind == "KMF" and int(target) in DATA["kmfs"]:
+  elif kind == "KMF" and int(target) in data().kmfs:
     for _ in range(count):
       add_kmf(act, int(target), created)
   else:
@@ -614,18 +683,17 @@ def give_reward(act, code, times, created):
 
 
 @action("gacha/exchange")
-def exchange(act, body):
+def exchange(act: Action, body: Body) -> None:
   """Spend a banner's gacha points on an offer of gachaExchangeList
   ({gachaExchangeId, num}, verified in GachaShopPopupView.js); the reward
   goes to the present box. The answer holds the changed rows; the client
   shows its own result popup. The real answer was never captured."""
-  if DATA is None:
-    raise ActionError("エラー", "スカウトは準備中です。")
-  body = body if isinstance(body, dict) else {}
+  gd = data()
+  body = as_json(body)
   offer = next(
     (
       x
-      for x in DATA["exchange"]
+      for x in gd.exchange
       if x["gachaExchangeId"] == body.get("gachaExchangeId")
     ),
     None,

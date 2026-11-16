@@ -25,7 +25,7 @@ Notes for AI agents picking up this project: where the work stands, how a screen
 2. Real data: split captures in `work/captures/*/` (`NN_<path>.request.json`/`.response.json`); split a new `.flows` with a script reading it via `tools\mitmproxy\.venv\Scripts\python.exe` (`mitmproxy.io.FlowReader`). Master lists `work/webapp/master/`.
 3. Spec page `offline-server/docs/NN-<screen>.md` (verified / inferred / unknown), listed in `offline-server/docs/README.md` and `docs/server/40-server-docs.md`.
 4. Module in `offline-server/src/offline_server/`, actions via `@action("group/name")`; import in `server.py` with `# noqa: F401` if only imported for registration. Tests in `offline-server/tests/`, standard library `unittest`; check registration through the server.
-5. `hatch fmt` then `hatch run python -m unittest discover tests` (from `offline-server/`). Read what "N fixed" changed.
+5. `hatch fmt`, `hatch run basedpyright` (strict, must stay at 0 errors), then `hatch run python -m unittest discover tests` (from `offline-server/`). Read what "N fixed" changed. New code: types on every function; JSON as `wire.Json`, bodies as `wire.Body`; read fields of a body with `wire.as_json`, `json_list`, `json_obj`.
 6. Compare with captures where possible (field by field, every entry, not just the first).
 7. User tests in the VM; check the logs (below). Record the result in the spec page (`### VM test YYYY-MM-DD`), `docs/project/90-log.md`, this page.
 8. Commit only when asked, in topic chunks. For files mixing topics: stage per-commit versions with `git hash-object -w --stdin` + `git update-index --cacheinfo`, test each staged state from `git checkout-index -a --prefix=<scratch>/`.
@@ -40,7 +40,7 @@ Notes for AI agents picking up this project: where the work stands, how a screen
 
 ## Pitfalls
 
-- `hatch fmt` (ruff F401 fix) deletes imports used only for side effects; use `# noqa: F401` (happened with `money`, 2026-11-15).
+- `hatch fmt` (ruff F401 fix) deletes imports used only for side effects (happened with `money`, 2026-11-15). Modules imported only to register actions go into `server.ACTION_MODULES`; that counts as a use for ruff and basedpyright.
 - Never run `hatch check` (hatch 1.18): it creates its own envs with hatch's default ruff and ignores `ruff.toml` (happened once, 2026-11-15). Keep `hatch fmt` (user's decision).
 - `hatch run python -c "..."` mangles `{...}` (hatch context fields): write a script file.
 - Bash heredocs with apostrophes inside a quoted `-c` or nested quotes break; Python with `\\u`, `\n` in heredocs gets mangled: write a script file with the Write tool.

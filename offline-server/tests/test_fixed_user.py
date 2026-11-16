@@ -13,10 +13,11 @@ from functools import partial
 from pathlib import Path
 
 from offline_server import seed
-from offline_server.server import Handler, Server
+from offline_server.server import Handler, Server, Site
 from offline_server.store import FIXED_SNS_USER_ID, Store
+from offline_server.wire import Json
 
-MASTER = {
+MASTER: dict[str, list[Json]] = {
   "cardList": [
     {"cardId": 1, "charaId": 10, "rarity": {}, "hp": 100, "cost": 5},
     {"cardId": 2, "charaId": 10, "rarity": {}, "hp": 90},
@@ -35,7 +36,7 @@ MASTER = {
   "backgroundGroupList": [{"backgroundGroupId": 1001}],
   "levelList": [{"id": i, "experience": (i - 1) * 50} for i in range(1, 42)],
 }
-KINDS = {
+KINDS: dict[str, str] = {
   "user": "model",
   "gameUser": "model",
   "userArena": "model",
@@ -53,7 +54,7 @@ KINDS = {
 class Base(unittest.TestCase):
   """A store and a tiny master folder; no tests of its own."""
 
-  def setUp(self):
+  def setUp(self) -> None:
     self.tmp = tempfile.TemporaryDirectory()
     root = Path(self.tmp.name)
     self.master = root / "master"
@@ -63,13 +64,13 @@ class Base(unittest.TestCase):
     self.store = Store(root / "test.sqlite3")
     self.seed = partial(seed.minimal_account, master=self.master)
 
-  def tearDown(self):
+  def tearDown(self) -> None:
     self.store.db.close()
     self.tmp.cleanup()
 
 
 class FixedUserTest(Base):
-  def test_fixed_user_is_created_once_and_seeded(self):
+  def test_fixed_user_is_created_once_and_seeded(self) -> None:
     user = self.store.fixed_user(self.seed)
     self.assertEqual(user["snsUserId"], FIXED_SNS_USER_ID)
     self.assertIsNone(user["tutorialId"])
@@ -79,6 +80,7 @@ class FixedUserTest(Base):
     self.assertEqual([c["cardId"] for c in cards], [1, 3, 5])
     self.assertEqual((cards[0]["hp"], cards[0]["cost"]), (100, 5))
     game_user = self.store.load_object(FIXED_SNS_USER_ID, "gameUser")
+    assert game_user is not None
     self.assertEqual(game_user["userId"], user["id"])
     self.assertEqual(game_user["myPageCardId"], 1)
     self.assertEqual(game_user["favoriteUserCardId"], cards[0]["userCardId"])
@@ -100,7 +102,7 @@ class FixedUserTest(Base):
     self.assertEqual(len(statuses), len(seed.STATUSES))
     self.assertIsNotNone(self.store.load_object(FIXED_SNS_USER_ID, "userArena"))
 
-  def test_delete_account(self):
+  def test_delete_account(self) -> None:
     self.store.fixed_user(self.seed)
     self.store.delete_account(FIXED_SNS_USER_ID)
     self.assertIsNone(self.store.find_user(FIXED_SNS_USER_ID))
@@ -112,33 +114,39 @@ class FixedUserTest(Base):
 class PageTest(Base):
   """Pages over HTTP on 127.0.0.1."""
 
-  def start(self, fixed_user):
+  def start(self, fixed_user: bool) -> None:
     self.server = Server(("127.0.0.1", 0), Handler)
-    self.server.store = self.store
-    self.server.master = self.master
-    self.server.kinds = KINDS
-    self.server.fixed_user = fixed_user
-    self.server.seed = self.seed
+    self.server.site = Site(
+      web_roots=[],
+      master=self.master,
+      kinds=KINDS,
+      addressables=None,
+      filelist=None,
+      raw_data=None,
+      store=self.store,
+      fixed_user=fixed_user,
+      seed=self.seed,
+    )
     self.thread = threading.Thread(target=self.server.serve_forever)
     self.thread.start()
 
-  def tearDown(self):
+  def tearDown(self) -> None:
     self.server.shutdown()
     self.server.server_close()
     self.thread.join()
     super().tearDown()
 
-  def page(self, name, ids, sns=None):
-    conn = http.client.HTTPConnection(*self.server.server_address)
+  def page(self, name: str, ids: list[str], sns: str | None = None) -> Json:
+    conn = http.client.HTTPConnection("127.0.0.1", self.server.server_port)
     headers = {"X-User-Identity": sns} if sns else {}
     conn.request(
       "GET", f"/api/page/{name}?value={','.join(ids)}", None, headers
     )
-    data = json.loads(conn.getresponse().read())
+    data: Json = json.loads(conn.getresponse().read())
     conn.close()
     return data
 
-  def test_menu_with_the_fixed_user(self):
+  def test_menu_with_the_fixed_user(self) -> None:
     self.start(fixed_user=True)
     data = self.page(
       "MyPage",
@@ -154,7 +162,7 @@ class PageTest(Base):
     # Present, even empty, it would open the login bonus popup.
     self.assertNotIn("loginBonusList", data)
 
-  def test_profile_with_the_fixed_user(self):
+  def test_profile_with_the_fixed_user(self) -> None:
     # The profile template reads both without checks (blank page otherwise).
     self.start(fixed_user=True)
     data = self.page(
@@ -169,7 +177,7 @@ class PageTest(Base):
     )
     self.assertTrue(all(r["level"] == 1 for r in ranks))
 
-  def test_every_kmf_owns_all_its_parts(self):
+  def test_every_kmf_owns_all_its_parts(self) -> None:
     # The client drops a KMF's weapon list when a master part is missing.
     self.start(fixed_user=True)
     parts = self.page("MyPage", ["userKnightmareFrameCustomizeList"])[
@@ -184,21 +192,21 @@ class PageTest(Base):
     selected = [p["knightmareFrameCustomizeId"] for p in parts if p["selected"]]
     self.assertEqual(sorted(selected), [1001, 2001, 3001])
 
-  def test_fixed_user_ignores_the_client_id(self):
+  def test_fixed_user_ignores_the_client_id(self) -> None:
     self.start(fixed_user=True)
     data = self.page("TopPage", ["user", "gameUser"], sns="someone-else")
     self.assertEqual(data["user"]["snsUserId"], FIXED_SNS_USER_ID)
     self.assertIn("gameUser", data)
     self.assertEqual(data["eventList"], [])
 
-  def test_new_client_without_fixed_user(self):
+  def test_new_client_without_fixed_user(self) -> None:
     self.start(fixed_user=False)
     data = self.page("TopPage", ["user", "gameUser", "userItemList"])
     self.assertNotIn("user", data)
     self.assertNotIn("gameUser", data)
     self.assertEqual(data["userItemList"], [])
 
-  def test_created_account_without_game_user(self):
+  def test_created_account_without_game_user(self) -> None:
     self.start(fixed_user=False)
     user = self.store.create_user(viewer_id="1")
     data = self.page(
