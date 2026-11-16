@@ -29,7 +29,7 @@ Same rules as the project's notes (`AGENTS.md` in the repository root): numbered
 Project research that the server uses but that is not a server specification:
 
 - [Events, quests and battle data](../../docs/server/34-events-and-quests.md): what local data exists for quests and events, and what a battle needs from the server.
-- [Web files and request log](../../docs/server/36-web-files-and-requests.md): where the web app files came from, every request sent to the real server, the traffic capture of 2026-11-14.
+- [Web files and request log](../../docs/server/36-web-app.md): where the web app files came from, every request sent to the real server, the traffic capture of 2026-11-14.
 - [Testing in a Hyper-V VM](../../docs/server/42-testing-in-a-vm.md): running the real game against the server.
-- [BepInEx and our plugin](../../docs/tooling/53-our-bepinex-plugin.md): the redirect and the log forwarding (`POST /cgls/log`).
+- [BepInEx and our plugin](../../docs/tooling/53-bepinex.md): the redirect and the log forwarding (`POST /cgls/log`).
 - [Our CLI and scripts](../../docs/tooling/51-cli.md#our-server-offline-server): how to run, lint and test the prototype.

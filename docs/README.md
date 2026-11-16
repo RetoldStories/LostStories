@@ -1,51 +1,56 @@
 # Code Geass: Lost Stories – Analysis Notes
 
-Notes on the PC version of Code Geass: Lost Stories (ロススト): how the game is built, how its text could be translated, and how a local server could replace the game's server.
+Notes on the PC version of Code Geass: Lost Stories (ロススト): how the game is built, how its text could be translated, and how a local server can replace the game's server.
 
-**Where to start:** people read [Status and next steps](introduction/00-progress.md); AI agents read [Agent handoff](agents/03-agent-handoff.md). The rest of the book is written for people; pages written for agents say so at the top.
+**Where to start:** people read [Status and next steps](introduction/00-progress.md); AI agents read [Agent handoff](agents/03-agent-handoff.md). Everything else is written for people; the two pages written for agents say so at the top.
 
 ## Quick facts
 
-- Install folder `D:\Games\codegeass` (575 MB). The game downloads about 27 GB more into `C:\Users\<user>\AppData\LocalLow\`.
-- Unity 2021.3.45f2 with the Mono backend, so the game code is ordinary .NET and decompiles cleanly.
+- The install folder `D:\Games\codegeass` has 575 MB. The game downloads about 27 GB more into `C:\Users\<user>\AppData\LocalLow\`.
+- The game is Unity 2021.3.45f2 with the Mono backend, so its code is ordinary .NET and decompiles cleanly.
 - Asset bundles are not encrypted. Audio and video are, and the key is known.
-- Story text is plain JSON (2.84 million characters). The menus are a web app that gets its data from the server.
+- The story text is plain JSON (2.84 million characters). The menus are a web app that gets its data from the server.
+- Our own server already runs the game's main menu, profile, training, gacha, exchange, present box and decks (in a test VM).
 
-## Pages
+## What is in this book
 
-| Page | Content |
-|---|---|
-| **Introduction** | |
-| [Capturing game data](introduction/60-capturing-for-contributors.md) | For contributors: record the game's traffic while playing, clean it of personal data, send it in |
-| [Status and next steps](introduction/00-progress.md) | **Start here.** Where the project stands, next steps, what waits on you, decisions |
-| [Commands](introduction/01-commands.md) | The commands used most: run the server, a VM test session, CLI, plugin build, the book |
-| **Game and translation** | |
-| [Game data](game/10-game-layout.md) | Where the data lives, bundles and catalogs, updates, stale and missing files |
-| [Audio and video](game/11-audio-and-video.md) | The key, decoding (not needed, low priority), the voice batch |
-| [Game code](game/12-game-code.md) | What the decompiled code holds, server address, anti-cheat, debug code |
-| [Battle system](game/13-battle-system.md) | Fight flow, damage formula, skills (affectors), AI |
-| [Story engine and scenes](game/14-story-engine.md) | Story commands, text fields, presentation, scene commands |
-| [Translation plan](game/20-translation-plan.md) | Decisions, where all the text is, caption lines, code strings, fonts |
-| [Story text](game/21-story-text.md) | Volume, format, an example episode, the two routes into the game |
-| [Menus and master data](game/22-menus-and-master-data.md) | The web app and the data the server sends |
-| [Loading into the game](game/23-loading-into-the-game.md) | BepInEx and our plugins, optional XUnity (BepInEx only in the test VM) |
-| [Text baked into images](game/24-text-in-images.md) | Web images and Unity textures with Japanese text |
-| **Server** | |
-| [Events, quests and battle data](server/34-events-and-quests.md) | Old and running events, local quest definitions, event maps, what a battle needs |
-| [Web files and request log](server/36-web-files-and-requests.md) | Where the web files came from, every request sent to the server, the traffic capture |
-| [Server documentation](server/40-server-docs.md) | Pointer: the server's specification and design live outside this book, in `offline-server/docs/` |
-| [Testing in a Hyper-V VM](server/42-testing-in-a-vm.md) | Run a copy of the game in an isolated VM against our server, both routes, tooling |
-| **Tooling** | |
-| [Tools](tooling/50-tools.md) | Installed and chosen tools, candidates, what exists online |
-| [Our CLI and scripts](tooling/51-cli.md) | Our own tooling and what each part does |
-| [BepInEx and our plugin](tooling/53-our-bepinex-plugin.md) | How BepInEx and Harmony get our code into the game; our plugin: server redirect, log forwarding, settings, build, the game's stripped core libraries |
-| **For AI agents** | |
-| [Agent handoff](agents/03-agent-handoff.md) | **Agents start here.** Current technical state, how to build and test a screen, pitfalls, open technical questions |
-| [Tooling reference](agents/02-tooling-reference.md) | Paths, commands and facts |
-| **Project** | |
-| [Project log](project/90-log.md) | Dated history |
-| [Backup and private data](project/91-backup-and-privacy.md) | The backups, how to restore, what must not be shared |
+**Introduction.** Besides this page:
 
-## Building
+- [Capturing game data](introduction/60-capturing-for-contributors.md): for contributors. How to record the game's traffic while playing, clean it of personal data, and send it in.
+- [Status and next steps](introduction/00-progress.md): where the project stands, what comes next, what waits on you, and the decisions so far.
+- [Commands](introduction/01-commands.md): the commands used most: running the server, a test session in the VM, our command-line tool, building the plugin, building this book.
 
-The sources are in `docs/`, one folder per section (`introduction/`, `game/`, `server/`, `tooling/`, `agents/`, `project/`); this page and `SUMMARY.md` stay at the top. From `<repo>`: `mdbook build` (output in `book/`) or `mdbook serve --open` for a live preview.
+**Game and translation.** How the game is built and where its text is:
+
+- [Game data](game/10-game-layout.md): where the data lives, bundles and catalogs, audio and video and their key, game updates, and what is missing.
+- [Game code](game/12-game-code.md): what the decompiled code holds: the server address, anti-cheat, debug code.
+- [Battle system](game/13-battle-system.md): how a fight runs, the damage formula, skills and AI.
+- [Story engine and scenes](game/14-story-engine.md): story commands, how text is shown, scene commands.
+- [Translation](game/20-translation.md): the plan, where all the text is, the story text and its format, the two routes into the game, the menu text, text baked into images, and fonts.
+
+**Server.** What the game expects from its server, and our replacement:
+
+- [Server documentation](server/40-server-docs.md): a pointer. The server's specification and design live with its source, in `offline-server/docs/`.
+- [The web app](server/36-web-app.md): how the menus get their data, our copies of the web app, every request we sent to the real server, and the captures of real play.
+- [Events, quests and battle data](server/34-events-and-quests.md): old and running events, the local quest definitions, event maps, and what a battle needs from the server.
+- [Testing in a Hyper-V VM](server/42-testing-in-a-vm.md): running a copy of the game in an isolated VM against our server.
+
+**Tooling.**
+
+- [Tools](tooling/50-tools.md): the tools we installed or chose, candidates, and what already exists for this game.
+- [Our CLI and scripts](tooling/51-cli.md): our own command-line tool `cgls` and what each command does.
+- [BepInEx and our plugins](tooling/53-bepinex.md): how BepInEx and Harmony get our code into the game, our server redirect plugin, the game's stripped core libraries, and the optional XUnity.
+
+**For AI agents.** Terse pages for Claude and other agents:
+
+- [Agent handoff](agents/03-agent-handoff.md): the current technical state, how a screen is built and tested, pitfalls, and open technical questions.
+- [Tooling reference](agents/02-tooling-reference.md): paths, commands and facts.
+
+**Project.**
+
+- [Project log](project/90-log.md): the dated history.
+- [Backup and private data](project/91-backup-and-privacy.md): the backups, how to restore them, and what must not be shared.
+
+## Building this book
+
+The sources are in `docs/`, one folder per section (`introduction/`, `game/`, `server/`, `tooling/`, `agents/`, `project/`); this page and `SUMMARY.md` stay at the top. From `<repo>`, run `mdbook build` (the output goes to `book/`) or `mdbook serve --open` for a live preview.

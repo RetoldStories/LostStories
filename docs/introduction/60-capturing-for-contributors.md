@@ -174,5 +174,5 @@ These are the recordings that help most right now (updated 2026-11-15). Check [P
 
 ## Background for the curious
 
-- How we captured our own sessions and what came out: [Web files and request log](../server/36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14).
+- How we captured our own sessions and what came out: [Web files and request log](../server/36-web-app.md#captures-of-the-games-traffic).
 - What the captures taught us so far, for example how training experience works: [Training](../../offline-server/docs/42-training.md) (in the server's documentation).

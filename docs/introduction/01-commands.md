@@ -71,7 +71,7 @@ From `<repo>`. Full list: [Our CLI and scripts](../tooling/51-cli.md).
 | Build | `dotnet build plugins\CglsRedirect -c Release` (gives `plugins\CglsRedirect\bin\CglsRedirect.dll`) |
 | Into the VM | `cgls vm bepinex` (game closed in the VM) |
 
-Details: [BepInEx and our plugin](../tooling/53-our-bepinex-plugin.md).
+Details: [BepInEx and our plugin](../tooling/53-bepinex.md).
 
 ## These notes
 
@@ -84,9 +84,9 @@ From `<repo>`:
 
 ## Needs your OK every time
 
-These contact the real game server or record account data ([Web files and request log](../server/36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14)):
+These contact the real game server or record account data ([Web files and request log](../server/36-web-app.md#captures-of-the-games-traffic)):
 
 | What | Command |
 |---|---|
-| Trust mitmproxy's CA | Already done: it stays in your user store since 2026-11-15 (your decision), see [Web files and request log](../server/36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14) |
+| Trust mitmproxy's CA | Already done: it stays in your user store since 2026-11-15 (your decision), see [Web files and request log](../server/36-web-app.md#captures-of-the-games-traffic) |
 | Traffic capture (admin, project root) | `tools\mitmproxy\.venv\Scripts\mitmweb.exe --mode "local:Vuplex WebView" --allow-hosts "app\.lost-stories\.net" --save-stream-file "work\captures\<name>.flows"` |

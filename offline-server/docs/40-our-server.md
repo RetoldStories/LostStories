@@ -22,7 +22,7 @@ The pages 30 to 35 in this folder describe what the real server does. This page 
 | `POST /api/user/create` | Stores a new account and returns its `user` ([below](#account-lifecycle)) |
 | `POST /api/<action>` | A handled action for the request's account ([below](#actions)) |
 | `POST /api/system/logger` | The client's own error reports (`{"error": "<text> page:<page>"}`), logged |
-| `POST /cgls/log` | Not a game route: the game's log from our BepInEx plugin, written to its own log file; answers `204`, `413` over 8 MB ([format](../../docs/tooling/53-our-bepinex-plugin.md#log-forwarding)) |
+| `POST /cgls/log` | Not a game route: the game's log from our BepInEx plugin, written to its own log file; answers `204`, `413` over 8 MB ([format](../../docs/tooling/53-bepinex.md#log-forwarding)) |
 | all API answers | Carry `resultCode: "success"` and `currentTime` first (the client only checks for `error` and `maintenance`) |
 | everything else | `200 {}`, logged |
 
@@ -90,7 +90,7 @@ Its data is a **minimal made-up account** from the master lists (your decision, 
 
 ### Actions
 
-Built 2026-11-14. The answer shape follows the client code ([Actions and state updates](33-actions.md)) and the real answers in the capture of 2026-11-14 ([Web files and request log](../../docs/server/36-web-files-and-requests.md#capturing-the-games-traffic-2026-11-14)). The contract any implementation must keep:
+Built 2026-11-14. The answer shape follows the client code ([Actions and state updates](33-actions.md)) and the real answers in the capture of 2026-11-14 ([Web files and request log](../../docs/server/36-web-app.md#captures-of-the-games-traffic)). The contract any implementation must keep:
 
 - **One handler per action path** (`POST /api/group/name`). The request body is JSON (`application/JSON`) or text. Unhandled `POST` calls answer `200 {}` and are logged.
 - **All or nothing:** an action's changes are written together at its end, and two actions on one account never interleave. A failing action leaves the account unchanged.
