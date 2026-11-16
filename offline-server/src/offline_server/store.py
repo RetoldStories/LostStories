@@ -14,7 +14,7 @@ import sqlite3
 import threading
 import time
 import uuid
-from datetime import UTC, datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from offline_server.models import User
@@ -48,9 +48,15 @@ FIXED_SNS_USER_ID = "00000000-0000-4000-8000-000000000001"
 CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 
 
+# The real server answers in Japan time (+09:00 in every captured time), and
+# the client relies on it: some screens take the date part of a server time
+# and add "T00:00:00+09:00" to get today's start (ApCurePopupView.js).
+JAPAN = timezone(timedelta(hours=9), "JST")
+
+
 def now() -> str:
-  """Server time in the wire format, e.g. 2026-11-08T12:00:00.000000+00:00."""
-  return datetime.now(UTC).isoformat(timespec="microseconds")
+  """Server time in the wire format, e.g. 2026-11-08T21:00:00.000000+09:00."""
+  return datetime.now(JAPAN).isoformat(timespec="microseconds")
 
 
 def new_row_id() -> str:
