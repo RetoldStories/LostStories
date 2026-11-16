@@ -17,7 +17,7 @@ The full history is in the [Project log](../project/90-log.md), and the commands
 
 **Our server is growing screen by screen.** It handles the boot, login, page data and the game's own log. In the test VM ([Testing in a Hyper-V VM](../server/42-testing-in-a-vm.md)) the main menu, profile, training, gacha, exchange, present box and decks work. Not built yet: quests and battles, most other screens, and new accounts with the tutorial.
 
-**The game files are backed up:** a full backup plus a supplement for the 2026-11-12 update, both tested ([Backup and private data](../project/91-backup-and-privacy.md)).
+**The game files are backed up:** a full backup plus a supplement with every change up to 2026-11-16, both tested. A game patch came out that day and is not applied yet; the backup holds the state before it ([Backup and private data](../project/91-backup-and-privacy.md)).
 
 ## Next steps
 

@@ -11,9 +11,11 @@ The backup covers **all three game locations**: the installed game and all downl
 | `codegeass-game-files-2026-11-06.7z` | Full backup, details below |
 | `codegeass-update-2026-11-12.7z` | Supplement: only files added or changed by 2026-11-12. Works only on top of the full backup |
 | `codegeass-update-2026-11-12.tsv` | Every difference to the full backup, including removed files |
+| `codegeass-update-2026-11-16.7z` | Supplement: every file added or changed by 2026-11-16, before that day's game patch. Replaces the one of 2026-11-12 for a restore |
+| `codegeass-update-2026-11-16.tsv` | Its list of differences |
 | `README.txt` | Instructions for a user: contents, test, restore |
 
-**Restore** = unpack the full backup, then each supplement in date order into the same folder with overwrite (`-aoa`), then move the three folders to their places. Step by step in `backup/README.txt`, locations in [Game data](../game/10-game-layout.md#the-three-locations).
+**Restore** = unpack the full backup, then the newest supplement into the same folder with overwrite (`-aoa`), then move the three folders to their places. Step by step in `backup/README.txt`, locations in [Game data](../game/10-game-layout.md#the-three-locations).
 
 **After a game update** (close the game first, no locked files allowed):
 
@@ -42,6 +44,17 @@ The game update changed only downloaded content: 11 small bundles, 1 new movie a
 | Content | 373 game files (1 in `codegeass`, 355 in `ロススト`, 17 in `dmm_ロススト`) plus the difference list |
 | SHA-256 | `A6616CB4E4428AC7C1FA411ADBD85E9B278D67CC6B2EF206F58068F5C97EC823` |
 | Checked | `7z t` passed on 2026-11-12. CRC of `MemorialMovie_391051.usm` matches the source |
+
+### Update of 2026-11-16
+
+A game patch came out on 2026-11-16. Before it was applied, the backup was checked against the installed game: **no game content had changed since 2026-11-12.** Only session data from running the game on this PC for the captures (2026-11-13 to 15) was new: the web view's profile and cache (131 files, private), the logs, 4 analytics files and the two cache index files (`asset-bundle-hash.csv`, `__info`). No bundle was added or changed. Backed up in a new supplement (made with the game closed):
+
+| Item | Value |
+|---|---|
+| Size | 91,589,891 bytes (87 MB), from 209 MB of files |
+| Content | 481 game files (1 in `codegeass`, 463 in `ロススト`, 17 in `dmm_ロススト`) plus the difference list; 11 files are listed as removed |
+| SHA-256 | `7E8D007E11FAB90A79E03721F6AB70A3184A298436BF7266BA723C7361784E88` |
+| Checked | `7z t` passed on 2026-11-16. CRC of `asset-bundle-hash.csv` matches the source |
 
 ## Web cache cleared by mistake (2026-11-09)
 
