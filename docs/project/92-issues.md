@@ -1,0 +1,66 @@
+# Open issues
+
+This page is the register of the project's open issues: decisions that wait on you, work that is ready to start, and questions the data does not answer yet. Every issue has a permanent number (`I-1`, `I-2`, ...), so you can refer to it at any time and it means the same thing every time this list is shown.
+
+How the numbers work:
+
+- A number is never changed and never reused. A new issue gets the next free number, whatever its section.
+- A settled issue moves to [Closed](#closed) with its date and outcome; its number stays taken.
+- An issue may move between sections (for example from "Waiting on you" to "Ready to do") and keeps its number.
+
+Details live on the linked pages; this page holds the numbers and a one-line summary.
+
+## Waiting on you
+
+| No. | Issue | Details |
+|---|---|---|
+| I-1 | **Game patch of 2026-11-16:** apply it. Then: a backup supplement of the patched state, the real game manifest (`cgls backup manifest`) and the contributor script's real test against your own folders | [Backup](91-backup-and-privacy.md), [Sharing game files](../introduction/61-sharing-game-files.md) |
+| I-2 | **Tutorial:** no capture yet, the biggest gap in our data. Needs a new DMM account | [Tutorial flow](../../offline-server/docs/41-tutorial-flow.md) |
+| I-3 | **Contributors:** how they send in captures and game files; the guides only say "the maintainer" | [Capturing game data](../introduction/60-capturing-for-contributors.md) |
+| I-4 | **BepInEx and XUnity in this PC's game folder,** or only in the VM copy as now | [BepInEx and our plugins](../tooling/53-bepinex.md) |
+| I-5 | **A bonus KMF for Kallen** on test banner 9001, if you want one | [Gacha](../../offline-server/docs/43-gacha.md) |
+
+## Ready to do
+
+| No. | Issue | Details |
+|---|---|---|
+| I-6 | **Quests and battles in our server:** quest screens, `battle/start`, `battle/end`, `battle/skip`, `quest/story/end`. Inputs: quest definitions, six real battles, the rules for drops, stamina and first-clear rewards | [Actions and state updates](../../offline-server/docs/33-actions.md#quests-and-battles-as-captured-2026-11-14-to-16) |
+| I-7 | **Web endpoint tables** in `work/offline` are older than the web app files; rerun `cgls web endpoints` | [Our CLI and scripts](../tooling/51-cli.md) |
+
+## Open questions
+
+| No. | Area | Question | What would settle it |
+|---|---|---|---|
+| I-9 | Battles | Drop rates: not sent by the server; meaning of `efficiency` in `questDropLotteryInfoList` | Many runs of one quest |
+| I-10 | Battles | Enemy skills of quests not captured (only `battle/start` has them) | More battle captures |
+| I-11 | Battles | The first clear's 2 `LIMIT_BREAK_RANK_3`: the reward for all missions? (inferred) | A first clear without all missions |
+| I-12 | Battles | Stamina refills 1 per `checkPeriod` 6: minutes? (inferred) | Timestamps over a longer session |
+| I-13 | Training | Room bonus factors in the experience (inferred), GREAT and EXCELLENT odds, the drop rule | Collect with a room bonus of 1 or more; many collects |
+| I-14 | Gacha | Rates and steps of pick-up and step-up banners; a new pilot of an unowned character; a new bonus KMF; paid Sakuradite; ticket pulls | Captures |
+| I-15 | Gacha | The piece animation's rare client crash (`NullReferenceException`, 1 in 18 before a fix) | Watching a crash |
+| I-16 | Gacha | The newer banner list (free event pull 1804, daily pull) and the gacha history: captured, not analysed or built | Build from `work/captures/gacha-rates/` |
+| I-17 | Exchange, present box | The real answers and the present comment text | One exchange and one receive, captured |
+| I-18 | Expeditions | 5 old expedition ids without a story event | A capture or research |
+
+## Translation and BepInEx (on hold)
+
+| No. | Question | Details |
+|---|---|---|
+| I-19 | Does the game start through the DMM launcher with BepInEx, and does DMM or an update notice or remove it? | [BepInEx and our plugins](../tooling/53-bepinex.md#open) |
+| I-20 | Do the JSON and web view hooks work? Is the fetched `advfontmaterialdata.bundle` accepted? | [Translation](../game/20-translation.md#open-questions) |
+| I-21 | Would the server or DMM react to a modded client? | [Translation](../game/20-translation.md#open-questions) |
+| I-22 | Do translated lines fit? Is there text burned into the videos (low priority)? | [Translation](../game/20-translation.md#open-questions) |
+| I-23 | Long-term effects of the older `System` and `mscorlib` code paths (none seen so far) | [BepInEx and our plugins](../tooling/53-bepinex.md#open) |
+
+## Later
+
+| No. | Issue | Details |
+|---|---|---|
+| I-24 | **Chat:** the game connects to a fixed chat address; our server should redirect it once chat matters | [Status](../introduction/00-progress.md#later) |
+| I-25 | **Translation aids** (low priority): the videos for burned-in text, the voice lines for context | [Status](../introduction/00-progress.md#later) |
+
+## Closed
+
+| No. | Issue | Closed | Outcome |
+|---|---|---|---|
+| I-8 | **Gacha 10-pull order:** the real server shuffles the ten cards, ours put the guaranteed one last | 2026-11-16 | Fixed: our 10-pull shuffles (`1a91222`); not tested in the game yet |

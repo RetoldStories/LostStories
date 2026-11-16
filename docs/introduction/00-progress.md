@@ -28,15 +28,16 @@ The full history is in the [Project log](../project/90-log.md), and the commands
 
 ## Waiting on you
 
-- **A new DMM account** to capture the tutorial. No deadline, but it is the biggest gap in our data.
-- **How contributors should send in captures.** The [contributor guide](60-capturing-for-contributors.md) only says "the maintainer" so far.
-- **Whether to install BepInEx and XUnity in this PC's game folder.** So far they are only in the VM copy.
-- **A bonus KMF for Kallen** on the test banner 9001, if you want one.
+- **I-1: the game patch.** Apply it; then a backup supplement of the patched state and the real test of the game file sharing.
+- **I-2: a new DMM account** to capture the tutorial. No deadline, but it is the biggest gap in our data.
+- **I-3: how contributors should send in captures** and game files. The [contributor guide](60-capturing-for-contributors.md) only says "the maintainer" so far.
+- **I-4: whether to install BepInEx and XUnity in this PC's game folder.** So far they are only in the VM copy.
+- **I-5: a bonus KMF for Kallen** on the test banner 9001, if you want one.
 
 ## Later
 
-- **Chat:** the game connects chat to a fixed address (`wss://chat.lost-stories.net`). Our server should change that once chat matters.
-- **Translation aids** (low priority): check the videos for text burned into the picture, and listen to voice lines for context. Decoding is otherwise not needed.
+- **I-24, chat:** the game connects chat to a fixed address (`wss://chat.lost-stories.net`). Our server should change that once chat matters.
+- **I-25, translation aids** (low priority): check the videos for text burned into the picture, and listen to voice lines for context. Decoding is otherwise not needed.
 
 ## Decided
 
