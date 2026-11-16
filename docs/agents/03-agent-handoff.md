@@ -12,6 +12,7 @@ Notes for AI agents picking up this project: where the work stands, how a screen
 ## Current state (2026-11-16)
 
 - All work committed (last: deck formation `72968bc`, then the docs reorganisation of 2026-11-15/16).
+- Game patch of 2026-11-16 **not applied yet** (user does it). Backup is current up to the pre-patch state (supplement `backup/codegeass-update-2026-11-16.7z`). After the patch: new supplement (procedure `docs/project/91-backup-and-privacy.md`), then check what changed (catalog, bundles, master data) before server work.
 - Real game runs against our server in the Hyper-V VM, route B (BepInEx plugin, live game log in `offline-server/data/game.log`). Fixed user on (`[login] fixed_user`).
 - **Built and tested in the VM:** main menu (`MyPage`), profile, training (all actions but reset), gacha (pulls, pick-ups, rates popup, bonus KMFs), exchange, present box, decks (save, save list), `money/init`. Spec pages `offline-server/docs/41`–`45`.
 - **Built, not tested in the game:** training reset; ★4 and normal ticket banners; receiving a single present; a present pilot not yet owned; menu present badge; deck rename; reopening the deck screen.
