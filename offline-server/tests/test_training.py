@@ -127,13 +127,12 @@ class TrainingTest(unittest.TestCase):
       (root / "master" / f"{name}.json").write_text(json.dumps(rows))
     (root / "training.json").write_text(json.dumps(DATA))
     training.configure(root / "training.json", root / "master")
-    self.store = Store(root / "test.sqlite3")
+    self.store = Store(root / "accounts")
     self.user = self.store.create_user(viewer_id="1", tutorial_id=None)
     self.account(rank=20, items={"SKIP_TRAINING": 1, "NOTE": 40})
 
   def tearDown(self) -> None:
     training.DATA = None
-    self.store.db.close()
     self.tmp.cleanup()
 
   def account(

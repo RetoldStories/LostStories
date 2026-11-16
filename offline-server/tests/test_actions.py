@@ -23,7 +23,7 @@ class ActionTest(unittest.TestCase):
 
   def setUp(self) -> None:
     self.tmp = tempfile.TemporaryDirectory()
-    self.store = Store(Path(self.tmp.name) / "test.sqlite3")
+    self.store = Store(Path(self.tmp.name) / "accounts")
     self.user = self.store.create_user(viewer_id="1")
     self.sns = self.user["snsUserId"]
     self.names: list[str] = []
@@ -31,7 +31,6 @@ class ActionTest(unittest.TestCase):
   def tearDown(self) -> None:
     for name in self.names:
       actions.HANDLERS.pop(name, None)
-    self.store.db.close()
     self.tmp.cleanup()
 
   def register(self, name: str, handler: Handler) -> None:

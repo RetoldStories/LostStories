@@ -61,11 +61,10 @@ class Base(unittest.TestCase):
     self.master.mkdir()
     for name, rows in MASTER.items():
       (self.master / f"{name}.json").write_text(json.dumps(rows))
-    self.store = Store(root / "test.sqlite3")
+    self.store = Store(root / "accounts")
     self.seed = partial(seed.minimal_account, master=self.master)
 
   def tearDown(self) -> None:
-    self.store.db.close()
     self.tmp.cleanup()
 
 
