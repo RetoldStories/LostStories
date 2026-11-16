@@ -1,13 +1,11 @@
 # Training
 
-Started 2026-11-15. Audience: whoever builds or rewrites the server. What the training screen (`TrainingTop`, "訓練") expects from the server, read from the web app (`js/training/TrainingTop.js`, `js/view/training/*`, `template/training/*`, `js/util/CardUtil.js`) and from two captures ([Web files and request log](../../docs/server/36-web-app.md#captures-of-the-games-traffic)): the `MyPage` answer of 2026-11-14, and **`work/captures/training1.flows` of 2026-11-15** (private), which holds the training page, three `start`, three `immediate` and three `complete` calls with 1, 3 and 12 hours (requests and answers split into `work/captures/training1/`). **Verified** = read in the code or seen in a capture, **inferred** = what the server must do because neither shows the rule, **unknown** = not seen.
-
-## In short
-
 - The player puts up to five pilots (cards) into a **room** for a fixed time, then collects. The cards gain experience. Rooms have bonus levels that multiply the gain.
 - **All room data comes from the server**, embedded in each `userTrainingList` row as `trainingRoom`. The client has no master list for rooms. The capture holds the definitions of rooms 1 to 3 (verified).
 - The result screen computes the experience shown from the cards **before** (a copy the client keeps) and **after** (the `userCardList` rows in the answer). So the server only has to send the new card rows (verified).
 - **Experience per card = 100 × hours × result factor** (GOOD 1, GREAT 1.5), the same for every rarity (verified on 15 cards, 2026-11-15). The room's bonus factors multiply in as well (inferred: they were all 1.0 in the capture; the result screen multiplies them the same way).
+
+What the training screen (`TrainingTop`, "訓練") expects from the server is read from the web app (`js/training/TrainingTop.js`, `js/view/training/*`, `template/training/*`, `js/util/CardUtil.js`) and from two captures ([The web app](../../docs/server/36-web-app.md#captures-of-the-games-traffic)): the `MyPage` answer of 2026-11-14, and **`work/captures/training1.flows` of 2026-11-15** (private), which holds the training page, three `start`, three `immediate` and three `complete` calls with 1, 3 and 12 hours (requests and answers split into `work/captures/training1/`). **Verified** = read in the code or seen in a capture, **inferred** = what the server must do because neither shows the rule, **unknown** = not seen.
 
 ## Rooms
 
@@ -65,8 +63,6 @@ All under `POST /api/training/<name>` ([Actions](33-actions.md)). Every answer i
 - **`experience` counts within the current level**, not in total (verified). Total experience = `expArr[rarity][level - 1] + experience`; level L needs `expArr[rarity][L] - expArr[rarity][L - 1]`. `expArr` (`RARE_1` to `RARE_4`, 99 levels each) exists only in the client, in `js/util/CardUtil.js` (verified). The level is capped at `card.rarity.maxCardLevelList[lbCount]`; what happens to experience at the cap is unknown.
 - **Stats are recomputed after a level-up** and sent in the card row. `CardUtil.afterParameterCheck` gives them exactly (verified on all 139 cards of the capture): with `f = (level - 1) / 98 × 2.3`, `hp = base + base × 10f × 10 × growth.HP / 100`, the same for `defenseAdjust` (`DEF`), `nearAttackAdjust` (`NEAR`) and `farAttackAdjust` (`FAR`), each floored, plus the boosts of `revisionGroup` (up to the card's `revision`) and of `cardLevelBonus.boostList` (up to its level). `growth` is a table of 9 `growthType`s in `CardUtil.js`. Cost, intervals and relocation time go down by their boosts, the other stats up.
 - **`strength` cannot be reproduced exactly.** At level 1 it equals the master's `strength` (71 of 71). The only client formula (`P` in `js/deck/DeckFormation.js`, for navi decks) matches no captured card. Approximation: master `strength` × P(stats now) / P(stats at level 1), with P computed without rounding: exact or within 1% for 62 of 68 levelled cards, off by up to 16% for cards with many revisions (inferred, 2026-11-15). Strength is shown and sorted by; nothing in a battle reads it.
-
-## Our server
 
 ## Bonus level-ups
 

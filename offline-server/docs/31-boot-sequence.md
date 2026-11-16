@@ -1,15 +1,11 @@
 # Boot sequence and transport
 
-Updated 2026-11-10. Audience: you and Claude. Related: [Replacing the server](30-replacing-the-server.md), [Game data](../../docs/game/10-game-layout.md), [Story engine and scenes](../../docs/game/14-story-engine.md).
-
-Read from the decompiled code and the files on this PC. The game was not started and no request was sent.
-
-## In short
-
 - **The boot needs only static files**, all plain `GET` requests to one host. Every one of them can be served from data on this PC.
 - **All bundles but one are already in the cache**, so the game asks the server for no bundle.
 - **One catch:** bundle downloads use a native HTTP/2 client that ignores the Windows certificate store. It only matters for the one missing bundle.
 - The web app drives Unity through **224 commands**. Only a few touch the network.
+
+Read from the decompiled code and the files on this PC. The game was not started and no request was sent.
 
 ## Order of events
 

@@ -1,6 +1,6 @@
 # Deck formation
 
-Started 2026-11-15. Audience: whoever builds or rewrites the server. The deck screen (`DeckFormation`, ユニット編成): which pilots and KMFs go into a deck. Read from the client (`js/deck/DeckFormation.js`) and the captures (`event1740.flows`, `training1.flows`, `gacha1.flows`: two real `DeckFormation` page answers and three real `userDeckList`s). No deck action was captured. **Verified** = read in the code or seen in a capture, **inferred** = what the server must do.
+The deck screen (`DeckFormation`, ユニット編成) sets which pilots and KMFs go into a deck. This page is read from the client (`js/deck/DeckFormation.js`) and the captures (`event1740.flows`, `training1.flows`, `gacha1.flows`: two real `DeckFormation` page answers and three real `userDeckList`s). No deck action was captured. **Verified** = read in the code or seen in a capture, **inferred** = what the server must do.
 
 ## The page (verified)
 
