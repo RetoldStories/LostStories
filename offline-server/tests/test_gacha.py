@@ -104,7 +104,7 @@ class GachaTest(unittest.TestCase):
     for name, rows in MASTER.items():
       (root / "master" / f"{name}.json").write_text(json.dumps(rows))
     gacha.configure(root / "master")
-    self.store = Store(root / "test.sqlite3")
+    self.store = Store(root / "accounts")
     self.user = self.store.create_user(viewer_id="1", tutorial_id=None)
 
     def fill(act: Action) -> None:
@@ -120,7 +120,6 @@ class GachaTest(unittest.TestCase):
 
   def tearDown(self) -> None:
     gacha.DATA = None
-    self.store.db.close()
     self.tmp.cleanup()
 
   def run_action(self, name: str, body: Json) -> Json:

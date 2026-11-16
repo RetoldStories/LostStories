@@ -30,12 +30,11 @@ def status(status_id: str, point: int, checked: datetime) -> Json:
 class StaminaTest(unittest.TestCase):
   def setUp(self) -> None:
     self.tmp = tempfile.TemporaryDirectory()
-    self.store = Store(Path(self.tmp.name) / "test.sqlite3")
+    self.store = Store(Path(self.tmp.name) / "accounts")
     self.user = self.store.create_user(viewer_id="1", tutorial_id=None)
     self.fill(acp=40, items={"CURE_AP_50": 3, "PRESENTED_MONEY": 150})
 
   def tearDown(self) -> None:
-    self.store.db.close()
     self.tmp.cleanup()
 
   def fill(

@@ -16,7 +16,7 @@ from offline_server.wire import Json
 class DeckTest(unittest.TestCase):
   def setUp(self) -> None:
     self.tmp = tempfile.TemporaryDirectory()
-    self.store = Store(Path(self.tmp.name) / "test.sqlite3")
+    self.store = Store(Path(self.tmp.name) / "accounts")
     self.user = self.store.create_user(viewer_id="1", tutorial_id=None)
 
     def fill(act: Action) -> None:
@@ -37,7 +37,6 @@ class DeckTest(unittest.TestCase):
     actions.apply(self.store, self.user, fill)
 
   def tearDown(self) -> None:
-    self.store.db.close()
     self.tmp.cleanup()
 
   def run_action(self, name: str, body: Json) -> Json:

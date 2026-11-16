@@ -16,7 +16,7 @@ Serves:  /web/<path>         static files from the [content] web folders, in ord
                              while missing, so the client creates an account, other
                              objects {} and lists [] when empty; other models as empty
                              placeholders; page fields of its own (PAGE_EXTRAS) empty
-         /api/user/create    new account in the store (db), answered with its `user`
+         /api/user/create    new account in the store (one JSON file), answered with its `user`
          /api/<action>       POST: an action registered in actions.py, for the
                              account in X-User-Identity; answers with the rows it
                              changed, or 409 with title and errorTxt
@@ -576,7 +576,7 @@ def serve(
     addressables=c.addressables,
     filelist=c.filelist,
     raw_data=c.raw_data,
-    store=Store(s.db),
+    store=Store(s.accounts),
     fixed_user=conf.login.fixed_user,
     seed=partial(seed.minimal_account, master=c.master),
   )

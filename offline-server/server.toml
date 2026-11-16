@@ -10,7 +10,8 @@ host = "192.168.250.1"
 port = 443
 cert = "../work/certs/server.crt"
 key = "../work/certs/server.key"
-db = "data/server.sqlite3"
+# One JSON file per account; readable and editable by hand.
+accounts = "data/accounts"
 
 [logging]
 # Always to the console; also to this file ("" for no file). --log overrides it.

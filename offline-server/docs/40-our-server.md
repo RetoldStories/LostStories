@@ -42,7 +42,7 @@ Two kinds of records per account:
 - **The account:** keyed by its `snsUserId` (the id the client sends back in `X-User-Identity`), holding the `user` model; `tutorialId` null means the tutorial is finished.
 - **Its rows:** every other per-account model, keyed by account, model name and the model's unique key, the field the client merges by ([Actions and state updates](33-actions.md)). Object models such as `gameUser` have one row each.
 
-The prototype uses one sqlite file with two tables, `accounts` and `account_rows`.
+The prototype keeps **one JSON file per account** in the folder `[server] accounts` (default `data/accounts/<snsUserId>.json`, since 2026-11-16; before, one sqlite file). The file holds `objects` (the object models by name, `user` included) and `rows` (per collection model, the rows under their unique key as text, in the order first stored), all in wire form, so it can be read and edited by hand; the server reads a file again when it changed on disk. Each action rewrites the file through a temporary file, so a failed write never leaves half an account. Only account ids of letters, digits and dashes name a file. Old sqlite data is not carried over; the fixed user is made again on first use.
 
 ### How the client tells a new account from an existing one
 

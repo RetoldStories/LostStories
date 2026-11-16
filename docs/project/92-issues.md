@@ -25,6 +25,9 @@ Details live on the linked pages; this page holds the numbers and a one-line sum
 | No. | Issue | Details |
 |---|---|---|
 | I-6 | **Quests and battles in our server:** quest screens, `battle/start`, `battle/end`, `battle/skip`, `quest/story/end`. Inputs: quest definitions, six real battles, the rules for drops, stamina and first-clear rewards | [Actions and state updates](../../offline-server/docs/33-actions.md#quests-and-battles-as-captured-2026-11-14-to-16) |
+| I-27 | **Game rules as an editable file** (planned for 2026-11-17): move today's constants in the server code into `offline-server/rules.toml` (TOML, with comments): gacha rates and pick-up rate, house banners, training result odds, stamina values, the fixed user's starting data, and a place for drop rates (used with I-6). Pilot and KMF definitions are already files (the master lists, `gacha.json`, `training.json`). Player data moved to JSON files on 2026-11-16 | [Design and status](../../offline-server/docs/40-our-server.md) |
+| I-28 | **Prepare the repository for GitHub** (planned for 2026-11-17): check every tracked file for private data (account ids, personal paths, the e-mail in commit authors), add a root README, decide on a licence (your decision) | [Backup and private data](91-backup-and-privacy.md) |
+| I-29 | **GitHub issues as files** (planned for 2026-11-17): one text file per issue in `issues/` for the server and plugin work, done and open, each with a short description of what was done or is planned (no findings) | this page |
 | I-7 | **Web endpoint tables** in `work/offline` are older than the web app files; rerun `cgls web endpoints` | [Our CLI and scripts](../tooling/51-cli.md) |
 
 ## Open questions

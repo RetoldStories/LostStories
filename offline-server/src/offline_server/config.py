@@ -24,7 +24,8 @@ class ServerSettings(Settings):
   # Both or neither: with them the server speaks HTTPS.
   cert: Path | None = None
   key: Path | None = None
-  db: Path = Path("data/server.sqlite3")
+  # Folder with one JSON file per account (store.py).
+  accounts: Path = Path("data/accounts")
 
 
 class ContentSettings(Settings):
@@ -90,7 +91,7 @@ def load(path: str | Path) -> Config:
     if getattr(config.logging, name) == Path():
       setattr(config.logging, name, None)
   for section, names in (
-    (s, ("cert", "key", "db")),
+    (s, ("cert", "key", "accounts")),
     (
       c,
       (
