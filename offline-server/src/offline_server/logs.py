@@ -24,8 +24,15 @@ log, marked "game:".
 
 import logging
 import sys
+from pathlib import Path
+from typing import TYPE_CHECKING
 
 from loguru import logger
+
+from offline_server.config import LoggingSettings
+
+if TYPE_CHECKING:
+  from loguru import Record
 
 ERROR = logger.level("ERROR").no
 
@@ -37,7 +44,8 @@ GAME_FORMAT = "{extra[game_time]} | {level:<7} | {extra[source]} | {message}"
 class InterceptHandler(logging.Handler):
   """Route records of the standard logging module (e.g. asyncio) to loguru."""
 
-  def emit(self, record):
+  def emit(self, record: logging.LogRecord) -> None:
+    level: str | int
     try:
       level = logger.level(record.levelname).name
     except ValueError:
@@ -47,16 +55,16 @@ class InterceptHandler(logging.Handler):
     )
 
 
-def server_record(record):
+def server_record(record: "Record") -> bool:
   """Server records, and the game's errors."""
   return not record["extra"].get("game") or record["level"].no >= ERROR
 
 
-def game_record(record):
+def game_record(record: "Record") -> bool:
   return bool(record["extra"].get("game"))
 
 
-def setup(settings, file=None):
+def setup(settings: LoggingSettings, file: Path | None = None) -> Path | None:
   """Console, server file and game file sinks. `file` overrides settings.file."""
   file = file or settings.file
   logger.remove()

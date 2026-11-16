@@ -18,32 +18,36 @@ models). Receiving gives items directly and pilots and KMFs as a gacha pull
 does. MyPage's presentCount is the number of presents waiting.
 """
 
+from collections.abc import Callable
+
 from offline_server import gacha
-from offline_server.actions import ActionError, action
+from offline_server.actions import Action, ActionError, Key, action
 from offline_server.store import new_row_id, now
+from offline_server.wire import Body, Json, as_json, json_list
 
 HISTORY_KEEP = 100
 LIMIT_BREAK = gacha.DUPLICATE_LIMIT_BREAK
 
 
-def display_name(kind, target):
-  if kind == "ITEM":
-    return gacha.DATA["items"].get(target, {}).get("name", target)
+def display_name(kind: str, target: Key) -> str:
+  gd = gacha.data()
+  if isinstance(target, str):
+    return gd.items.get(target, {}).get("name", target)
   if kind == "CARD":
-    card = gacha.DATA["cards"].get(target, {})
-    chara = gacha.DATA["charas"].get(card.get("charaId"), {})
+    card = gd.cards.get(target, {})
+    chara = gd.charas.get(card.get("charaId", 0), {})
     return f"[{card.get('name', '')}]{chara.get('fullName', '')}"
-  return gacha.DATA["kmfs"].get(target, {}).get("name", str(target))
+  return gd.kmfs.get(target, {}).get("name", str(target))
 
 
-def add(act, code, times=1, comment=""):
+def add(act: Action, code: str, times: int = 1, comment: str = "") -> None:
   """Put a reward code (ITEM_<itemId>_<n>, CARD_<cardId>_<n>,
   KMF_<kmfId>_<n>) into the account's present box, times over."""
   kind, _, rest = code.partition("_")
-  target, _, num = rest.rpartition("_")
-  if kind != "ITEM":
-    target = int(target)
-  row = {
+  name, _, num = rest.rpartition("_")
+  # Items are named by text ids, pilots and KMFs by numbers.
+  target: Key = name if kind == "ITEM" else int(name)
+  row: Json = {
     "id": new_row_id(),
     "presentType": kind,
     "quantity": int(num) * times,
@@ -56,11 +60,11 @@ def add(act, code, times=1, comment=""):
   act.put("presentList", row)
 
 
-def waiting(act):
+def waiting(act: Action) -> list[Json]:
   """The presents in the box, newest first, with the duplicate flags."""
   cards = {c["cardId"] for c in act.list("userCardList")}
   kmfs = {k["knightmareFrameId"] for k in act.list("userKnightmareFrameList")}
-  out = []
+  out: list[Json] = []
   for row in sorted(
     act.list("presentList"), key=lambda r: r["createdAt"], reverse=True
   ):
@@ -79,17 +83,17 @@ def waiting(act):
   return out
 
 
-def count(rows):
+def count(rows: Callable[[str], list[Json]]) -> int:
   """MyPage's presentCount; rows(model) loads the account's rows."""
   return len(rows("presentList"))
 
 
-def page_fields(name, rows):
+def page_fields(name: str, rows: Callable[[str], list[Json]]) -> Json:
   return {"presentCount": count(rows)} if name == "MyPage" else {}
 
 
 @action("page/PresentList")
-def present_list(act, body):
+def present_list(act: Action, body: Body) -> None:
   presents = waiting(act)
   act.extra.update(
     presentList=presents,
@@ -99,7 +103,7 @@ def present_list(act, body):
 
 
 @action("page/PresentHistory")
-def present_history(act, body):
+def present_history(act: Action, body: Body) -> None:
   history = sorted(
     act.list("presentHistoryList"), key=lambda r: r["receivedAt"], reverse=True
   )
@@ -110,11 +114,11 @@ def present_history(act, body):
   )
 
 
-def receive(act, ids):
+def receive(act: Action, ids: list[str]) -> list[str]:
   if gacha.DATA is None:
     raise ActionError("エラー", "プレゼントは準備中です。")
   by_id = {r["id"]: r for r in act.list("presentList")}
-  received = []
+  received: list[str] = []
   for present_id in ids:
     row = by_id.get(present_id)
     if row is None:
@@ -142,13 +146,13 @@ def receive(act, ids):
 
 
 @action("present/receive")
-def receive_some(act, body):
-  ids = (body or {}).get("presentIds") if isinstance(body, dict) else None
-  if not receive(act, ids or []):
+def receive_some(act: Action, body: Body) -> None:
+  ids: list[str] = json_list(as_json(body), "presentIds")
+  if not receive(act, ids):
     act.extra["expired"] = True
 
 
 @action("present/receive/all")
-def receive_all(act, body):
+def receive_all(act: Action, body: Body) -> None:
   receive(act, [r["id"] for r in act.list("presentList")])
   act.extra["failed"] = False

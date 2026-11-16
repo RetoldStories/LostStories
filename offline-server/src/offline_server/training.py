@@ -22,12 +22,13 @@ does, and opened once their condition (CONDITIONS) holds.
 
 import json
 import math
-import random
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from offline_server.actions import ActionError, action
+from offline_server.actions import RANDOM, Action, ActionError, Random, action
 from offline_server.store import now
+from offline_server.wire import Body, Json, as_json, json_list, json_obj
 
 HOURS = {
   "ONE_HOUR": 1,
@@ -83,35 +84,47 @@ GROWN = {
   "farAttackAdjust": "FAR",
 }
 
-DATA = None
+
+@dataclass
+class TrainingData:
+  rooms: dict[int, Json]
+  # Total experience per level, by rarity code
+  exp: dict[str, list[int]]
+  # Growth factors by growthType
+  growth: dict[str, Json]
+  cards: dict[int, Json]
+  items: dict[str, Json]
 
 
-def configure(path, master):
+DATA: TrainingData | None = None
+
+
+def configure(path: Path | None, master: Path) -> None:
   """Load the training data and the master lists it needs; None turns
   training off."""
   global DATA
   if path is None or not Path(path).is_file():
     DATA = None
     return
-  data = json.loads(Path(path).read_text(encoding="utf-8"))
+  raw: Json = json.loads(Path(path).read_text(encoding="utf-8"))
 
-  def load(name):
+  def load(name: str) -> list[Json]:
     return json.loads((Path(master) / f"{name}.json").read_text("utf-8"))
 
-  DATA = {
-    "rooms": {r["trainingRoomId"]: r for r in data["rooms"]},
-    "exp": data["expArr"],
-    "growth": data["growth"],
-    "cards": {c["cardId"]: c for c in load("cardList")},
-    "items": {i["itemId"]: i for i in load("itemList")},
-  }
+  DATA = TrainingData(
+    rooms={r["trainingRoomId"]: r for r in raw["rooms"]},
+    exp=raw["expArr"],
+    growth=raw["growth"],
+    cards={c["cardId"]: c for c in load("cardList")},
+    items={i["itemId"]: i for i in load("itemList")},
+  )
 
 
-def enabled():
+def enabled() -> bool:
   return DATA is not None
 
 
-def data():
+def data() -> TrainingData:
   if DATA is None:
     raise ActionError("エラー", "訓練は準備中です。")
   return DATA
@@ -120,17 +133,17 @@ def data():
 # Rooms ---------------------------------------------------------------------
 
 
-def is_open(act, room):
-  kind, value = CONDITIONS.get(room["openConditionGroupId"], (None, None))
+def is_open(act: Action, room: Json) -> bool:
+  kind, value = CONDITIONS.get(room["openConditionGroupId"], ("", 0))
   if kind == "rank":
     return (act.get("gameUser") or {}).get("rank", 0) >= value
   if kind == "quest":
     quest = act.find("userQuestList", value)
-    return bool(quest) and quest.get("questStatus") == "CLEARED"
+    return quest is not None and quest.get("questStatus") == "CLEARED"
   return False
 
 
-def new_row(room_id, created):
+def new_row(room_id: int, created: str) -> Json:
   return {
     "trainingRoomId": room_id,
     "rarityBonus1Lv": 0,
@@ -145,15 +158,14 @@ def new_row(room_id, created):
   }
 
 
-def refresh(act):
+def refresh(act: Action) -> None:
   """Make missing room rows and open those whose condition now holds."""
   if DATA is None:
     return
-  for room_id, room in DATA["rooms"].items():
-    row = act.find("userTrainingList", room_id)
-    fresh = row is None
-    if fresh:
-      row = new_row(room_id, now())
+  for room_id, room in DATA.rooms.items():
+    found = act.find("userTrainingList", room_id)
+    fresh = found is None
+    row = new_row(room_id, now()) if found is None else found
     if row["status"] == "NOT_OPENED" and is_open(act, room):
       row.update(status=OPENED, opened=True)
     elif not fresh:
@@ -161,21 +173,23 @@ def refresh(act):
     act.put("userTrainingList", with_room(row))
 
 
-def with_room(row):
-  return {**row, "trainingRoom": DATA["rooms"][row["trainingRoomId"]]}
+def with_room(row: Json) -> Json:
+  return {**row, "trainingRoom": data().rooms[row["trainingRoomId"]]}
 
 
-def room_row(act, body):
-  room_id = (
-    (body or {}).get("trainingRoomId") if isinstance(body, dict) else None
+def room_row(act: Action, body: Json) -> Json:
+  room_id = body.get("trainingRoomId")
+  row = (
+    act.find("userTrainingList", room_id)
+    if isinstance(room_id, int | str)
+    else None
   )
-  row = act.find("userTrainingList", room_id)
   if row is None or row["status"] == "NOT_OPENED":
     raise ActionError("エラー", "このROOMは利用できません。")
   return row
 
 
-def finished(row, at):
+def finished(row: Json, at: datetime) -> bool:
   if row["status"] == "IMMEDIATE":
     return True
   return row["status"] == "TRAINING" and at >= parse(
@@ -183,11 +197,11 @@ def finished(row, at):
   )
 
 
-def parse(text):
+def parse(text: str) -> datetime:
   return datetime.fromisoformat(text)
 
 
-def pilots(row):
+def pilots(row: Json) -> list[str]:
   return [
     row[f"userCardId{i}"] for i in range(1, 6) if row.get(f"userCardId{i}")
   ]
@@ -196,7 +210,7 @@ def pilots(row):
 # Items ---------------------------------------------------------------------
 
 
-def change_item(act, item_id, delta):
+def change_item(act: Action, item_id: str, delta: int) -> None:
   row = act.find("userItemList", item_id) or {
     "itemId": item_id,
     "environmentId": "COMMON",
@@ -205,13 +219,13 @@ def change_item(act, item_id, delta):
     "createdAt": now(),
   }
   if row["quantity"] + delta < 0:
-    name = DATA["items"].get(item_id, {}).get("name", item_id)
+    name = data().items.get(item_id, {}).get("name", item_id)
     raise ActionError("エラー", f"{name}が足りません。")
   row["quantity"] += delta
   act.put("userItemList", row)
 
 
-def reward(item_id, num):
+def reward(item_id: str, num: int) -> Json:
   return {
     "rewardCode": f"ITEM_{item_id}_{num}",
     "presentType": "ITEM",
@@ -221,15 +235,15 @@ def reward(item_id, num):
       "presentType": "ITEM",
       "quantity": num,
       "itemId": item_id,
-      "displayName": DATA["items"].get(item_id, {}).get("name", item_id),
+      "displayName": data().items.get(item_id, {}).get("name", item_id),
     },
     "empty": False,
   }
 
 
-def drops(room, hours, rng):
+def drops(room: Json, hours: int, rng: Random) -> list[tuple[str, int]]:
   """Item drops: one roll per hour and item (a guess)."""
-  out = []
+  out: list[tuple[str, int]] = []
   r = room["trainingReward"]
   for i in range(1, 4):
     item_id = r.get(f"genericCode{i}")
@@ -244,7 +258,7 @@ def drops(room, hours, rng):
 # Card levels and stats -----------------------------------------------------
 
 
-def correction(room, kind, level):
+def correction(room: Json, kind: str, level: int) -> float:
   return next(
     (
       x["trainingCorrectionValue"]
@@ -255,19 +269,19 @@ def correction(room, kind, level):
   )
 
 
-def bonus(row, card):
-  room = DATA["rooms"][row["trainingRoomId"]]
+def bonus(row: Json, card: Json) -> float:
+  room = data().rooms[row["trainingRoomId"]]
   rarity = card["rarity"]
   rare = correction(
     room,
     rarity["bonusReinforcementType"],
     row.get(f"rarityBonus{rarity['rarityNum']}Lv", 0),
   )
-  field = ATTRIBUTE_FIELD.get(card.get("attribute"))
+  field = ATTRIBUTE_FIELD.get(str(card.get("attribute")))
   return rare * correction(room, "ATTRIBUTE", row.get(field, 0) if field else 0)
 
 
-def boosts(card, level, revision):
+def boosts(card: Json, level: int, revision: int) -> dict[str, int]:
   add = dict.fromkeys(BOOSTS.values(), 0)
   for r in range(1, revision + 1):
     group = card["revisionGroup"][f"revision{r}"]
@@ -277,20 +291,20 @@ def boosts(card, level, revision):
       if field:
         add[field] += abs(int(group[f"boostValue{t}"]))
       t += 1
-  for b in (card.get("cardLevelBonus") or {}).get("boostList", []):
+  for b in json_list(json_obj(card, "cardLevelBonus"), "boostList"):
     if level >= b["level"] and b["boostCode"] in BOOSTS:
       add[BOOSTS[b["boostCode"]]] += abs(int(b["value"]))
   return add
 
 
-def stats(card, level, revision):
+def stats(card: Json, level: int, revision: int) -> dict[str, int]:
   """A card's stats at a level (CardUtil.afterParameterCheck)."""
   f = (level - 1) / 98 * 2.3
-  growth = DATA["growth"][card["growthType"]]
+  growth = data().growth[card["growthType"]]
   add = boosts(card, level, revision)
-  out = {}
+  out: dict[str, int] = {}
   for field in BOOSTS.values():
-    base = card[field]
+    base: float = card[field]
     if field in GROWN:
       base += base * (10 * f) * (10 * growth[GROWN[field]]) / 100
     out[field] = math.floor(
@@ -299,7 +313,7 @@ def stats(card, level, revision):
   return out
 
 
-def power(s):
+def power(s: dict[str, int]) -> float:
   """The client's strength formula (P in DeckFormation.js), unrounded."""
   t = "near" if s["nearAttackAdjust"] >= s["farAttackAdjust"] else "far"
   attack = 300 * s[f"{t}AttackAdjust"] / 1000
@@ -312,16 +326,17 @@ def power(s):
   return value / max(s["cost"] ** (1 / 3), 1)
 
 
-def gain_exp(row, card, amount):
+def gain_exp(row: Json, card: Json, amount: int) -> Json:
   """The card row after gaining experience: level, experience, stats."""
-  table = DATA["exp"][card["rarity"]["rarity"]]
-  cap = card["rarity"]["maxCardLevelList"][row.get("lbCount", 0)]
-  total = table[row["level"] - 1] + row["experience"] + amount
-  level = row["level"]
+  table = data().exp[card["rarity"]["rarity"]]
+  cap: int = card["rarity"]["maxCardLevelList"][row.get("lbCount", 0)]
+  level: int = row["level"]
+  had: int = row["experience"]
+  total = table[level - 1] + had + amount
   while level < cap and level < len(table) and table[level] <= total:
     level += 1
   experience = 0 if level >= cap else total - table[level - 1]
-  out = {**row, "level": level, "experience": experience}
+  out: Json = {**row, "level": level, "experience": experience}
   if level != row["level"]:
     now_stats = stats(card, level, row.get("revision", 0))
     out.update(now_stats)
@@ -334,8 +349,9 @@ def gain_exp(row, card, amount):
 # Actions -------------------------------------------------------------------
 
 
-def collect(act, row, at, rng):
-  room = DATA["rooms"][row["trainingRoomId"]]
+def collect(act: Action, row: Json, at: str, rng: Random) -> None:
+  gd = data()
+  room = gd.rooms[row["trainingRoomId"]]
   hours = HOURS[row["timeType"]]
   grade = rng.choices(list(GRADE_ODDS), weights=list(GRADE_ODDS.values()))[0]
   base = room["trainingReward"]["trainingRewardExp"] * hours * GRADES[grade]
@@ -343,7 +359,7 @@ def collect(act, row, at, rng):
     card_row = act.find("userCardList", user_card_id)
     if card_row is None:
       continue
-    card = DATA["cards"][card_row["cardId"]]
+    card = gd.cards[card_row["cardId"]]
     gained = math.floor(base * bonus(row, card))
     act.put("userCardList", gain_exp(card_row, card, gained))
   got = drops(room, hours, rng)
@@ -359,13 +375,14 @@ def collect(act, row, at, rng):
 
 
 @action("training/start")
-def start(act, body):
+def start(act: Action, body: Body) -> None:
   data()
+  body = as_json(body)
   row = room_row(act, body)
   if row["status"] in ("TRAINING", "IMMEDIATE"):
     raise ActionError("エラー", "このROOMは訓練中です。")
-  hours = HOURS.get(body.get("trainingTimeType"))
-  ids = body.get("userCardIdList") or []
+  hours = HOURS.get(str(body.get("trainingTimeType")))
+  ids: list[str] = json_list(body, "userCardIdList")
   if hours is None or not 1 <= len(ids) <= 5:
     raise ActionError("エラー", "訓練の内容が正しくありません。")
   busy = {
@@ -394,7 +411,7 @@ def start(act, body):
   act.put("userTrainingList", with_room(row))
 
 
-def finish_early(act, row):
+def finish_early(act: Action, row: Json) -> None:
   if row["status"] != "TRAINING":
     raise ActionError("エラー", "このROOMは訓練中ではありません。")
   change_item(act, SKIP_ITEM, -1)
@@ -403,13 +420,13 @@ def finish_early(act, row):
 
 
 @action("training/immediate")
-def immediate(act, body):
+def immediate(act: Action, body: Body) -> None:
   data()
-  finish_early(act, room_row(act, body))
+  finish_early(act, room_row(act, as_json(body)))
 
 
 @action("training/immediateAll")
-def immediate_all(act, body):
+def immediate_all(act: Action, body: Body) -> None:
   data()
   at = parse(now())
   for row in act.list("userTrainingList"):
@@ -418,9 +435,9 @@ def immediate_all(act, body):
 
 
 @action("training/complete")
-def complete(act, body, rng=random):
+def complete(act: Action, body: Body, rng: Random = RANDOM) -> None:
   data()
-  row = room_row(act, body)
+  row = room_row(act, as_json(body))
   at = now()
   if not finished(row, parse(at)):
     raise ActionError("エラー", "訓練はまだ終わっていません。")
@@ -428,7 +445,7 @@ def complete(act, body, rng=random):
 
 
 @action("training/completeAll")
-def complete_all(act, body, rng=random):
+def complete_all(act: Action, body: Body, rng: Random = RANDOM) -> None:
   data()
   at = now()
   for row in sorted(
@@ -439,9 +456,9 @@ def complete_all(act, body, rng=random):
 
 
 @action("training/reset")
-def reset(act, body):
+def reset(act: Action, body: Body) -> None:
   data()
-  row = room_row(act, body)
+  row = room_row(act, as_json(body))
   if row["status"] in ("TRAINING", "IMMEDIATE"):
     raise ActionError("エラー", "このROOMは訓練中です。")
   for i in range(1, 6):
@@ -449,9 +466,9 @@ def reset(act, body):
   act.put("userTrainingList", with_room(row))
 
 
-def level_up(act, body, kind, field):
+def level_up(act: Action, body: Json, kind: str, field: str) -> None:
   row = room_row(act, body)
-  room = DATA["rooms"][row["trainingRoomId"]]
+  room = data().rooms[row["trainingRoomId"]]
   step = next(
     (
       x
@@ -472,18 +489,20 @@ def level_up(act, body, kind, field):
 
 
 @action("training/rarityBonusLvUp")
-def rarity_bonus(act, body):
+def rarity_bonus(act: Action, body: Body) -> None:
   data()
-  rarity = (body or {}).get("rarity")
+  body = as_json(body)
+  rarity = str(body.get("rarity"))
   if rarity not in RARITY_LEVEL:
     raise ActionError("エラー", "強化の内容が正しくありません。")
   level_up(act, body, rarity, f"rarityBonus{RARITY_LEVEL[rarity]}Lv")
 
 
 @action("training/pilotBonusLvUp")
-def pilot_bonus(act, body):
+def pilot_bonus(act: Action, body: Body) -> None:
   data()
-  field = ATTRIBUTE_FIELD.get((body or {}).get("attribute"))
+  body = as_json(body)
+  field = ATTRIBUTE_FIELD.get(str(body.get("attribute")))
   if field is None:
     raise ActionError("エラー", "強化の内容が正しくありません。")
   level_up(act, body, "ATTRIBUTE", field)

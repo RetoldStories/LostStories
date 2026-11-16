@@ -32,6 +32,7 @@ From `offline-server/`:
 | Unit tests | `hatch run python -m unittest discover tests` |
 | Lint with fixes, then format | `hatch fmt` |
 | Only check, change nothing | `hatch fmt --check` |
+| Type check (strict) | `hatch run basedpyright` |
 
 ## A test session in the VM
 

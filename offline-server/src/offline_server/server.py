@@ -36,11 +36,15 @@ their text. Unknown files answer 404.
 
 import json
 import mimetypes
+import socket
 import ssl
 import time
+from collections.abc import Callable
+from dataclasses import dataclass
 from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from cyclopts import App
@@ -48,16 +52,23 @@ from loguru import logger
 
 from offline_server import (
   actions,
-  deck,  # noqa: F401 (registers the deck actions)
+  deck,
   gacha,
   logs,
-  money,  # noqa: F401 (registers money/init)
+  money,
   presents,
   seed,
   training,
 )
 from offline_server import config as settings
 from offline_server.store import FIXED_SNS_USER_ID, Store, now
+from offline_server.wire import Json, Seed
+
+if TYPE_CHECKING:
+  from loguru import Logger
+
+# Modules imported only to register their actions (@action).
+ACTION_MODULES = (deck, money)
 
 TYPES = {
   ".js": "application/javascript",
@@ -71,14 +82,14 @@ TYPES = {
 # treats a present model as an existing account.
 ACCOUNT_MODELS = {"user", "gameUser"}
 # Models a page answer carries even when not requested (seen in the capture).
-PAGE_ALWAYS = {"MyPage": ["gameUser"]}
+PAGE_ALWAYS: dict[str, list[str]] = {"MyPage": ["gameUser"]}
 # Page fields that are not models (seen in the capture), answered empty for
 # now (your decision, 2026-11-15). MyPage's login bonus fields (loginBonusList,
 # loginBonusTotalList, loginBonusPeriod and the other *LoginBonus*List) are
 # left out: the client opens a bonus popup for any such list present, even an
 # empty one, and that popup cannot render without days (black screen, VM test
 # 2026-11-15). The real server leaves out the bonuses that are not due.
-PAGE_EXTRAS = {
+PAGE_EXTRAS: dict[str, Json] = {
   "TopPage": {"eventList": [], "campaignList": [], "viewIconList": []},
   "MyPage": {
     "guildMemberNum": 0,
@@ -92,7 +103,7 @@ PAGE_EXTRAS = {
 }
 
 
-def is_account_model(key):
+def is_account_model(key: str) -> bool:
   return key == "gameUser" or key.startswith("user")
 
 
@@ -124,8 +135,9 @@ GAME_LEVELS = {
 UNESCAPES = {"n": "\n", "t": "\t", "\\": "\\"}
 
 
-def load_models(path):
-  kinds = {}
+def load_models(path: Path) -> dict[str, str]:
+  """Model kinds by model name (collection or object), from models.tsv."""
+  kinds: dict[str, str] = {}
   for line in Path(path).read_text(encoding="utf-8").splitlines()[1:]:
     cols = line.split("\t")
     if len(cols) >= 2:
@@ -133,9 +145,10 @@ def load_models(path):
   return kinds
 
 
-def unescape(text):
+def unescape(text: str) -> str:
   """Undo the plugin's escaping of backslash, tab and line breaks."""
-  out, chars = [], iter(text)
+  out: list[str] = []
+  chars = iter(text)
   for c in chars:
     if c == "\\":
       n = next(chars, "")
@@ -144,7 +157,7 @@ def unescape(text):
   return "".join(out)
 
 
-def inside(root, rel):
+def inside(root: Path, rel: str) -> Path | None:
   """Resolve rel below root, or None if it escapes the folder or is not a file."""
   target = (root / rel).resolve()
   if root.resolve() in target.parents and target.is_file():
@@ -152,21 +165,45 @@ def inside(root, rel):
   return None
 
 
+@dataclass
+class Site:
+  """What the request handlers serve, from the settings."""
+
+  web_roots: list[Path]
+  master: Path
+  # Model kinds by name (load_models)
+  kinds: dict[str, str]
+  addressables: Path | None
+  filelist: Path | None
+  raw_data: Path | None
+  store: Store
+  fixed_user: bool
+  seed: Seed
+
+
 class Handler(BaseHTTPRequestHandler):
   server_version = "offline-stub"
+  # Set per connection (handle) and per request (handle_any).
+  requests: int = 0
+  started: float = 0.0
+  log: "Logger"
 
-  def log_message(self, fmt, *args):
+  @property
+  def site(self) -> Site:
+    return cast(Server, self.server).site
+
+  def log_message(self, format: str, *args: Any) -> None:
     pass
 
-  def reply_json(self, data):
+  def reply_json(self, data: Json) -> None:
     """Answer 200 with the envelope fields every API response carries,
     first, as the real server does."""
     data = {"resultCode": "success", "currentTime": now(), **data}
     self.reply(200, json.dumps(data, ensure_ascii=False).encode("utf-8"))
 
-  def run_action(self, name, body):
+  def run_action(self, name: str, body: bytes) -> None:
     """A registered action (actions.py) for the account in X-User-Identity."""
-    store = self.server.store
+    store = self.site.store
     sns_user_id, _ = self.account()
     try:
       content_type = self.headers.get("Content-Type", "").lower()
@@ -179,14 +216,16 @@ class Handler(BaseHTTPRequestHandler):
     try:
       answer = actions.run(store, name, sns_user_id, payload)
     except actions.ActionError as e:
-      body = json.dumps(e.answer(), ensure_ascii=False).encode("utf-8")
-      self.reply(actions.ERROR_STATUS, body)
+      error = json.dumps(e.answer(), ensure_ascii=False).encode("utf-8")
+      self.reply(actions.ERROR_STATUS, error)
       self.note(actions.ERROR_STATUS, "WARNING", action=name, error=e.title)
       return
     self.reply_json(answer)
     self.note(200, action=name, changed=",".join(answer) or "-")
 
-  def reply(self, code, body, ctype="application/json; charset=utf-8"):
+  def reply(
+    self, code: int, body: bytes, ctype: str = "application/json; charset=utf-8"
+  ) -> None:
     self.send_response(code)
     self.send_header("Content-Type", ctype)
     self.send_header("Content-Length", str(len(body)))
@@ -194,7 +233,7 @@ class Handler(BaseHTTPRequestHandler):
     if self.command != "HEAD":
       self.wfile.write(body)
 
-  def note(self, code, level="INFO", **extra):
+  def note(self, code: int, level: str = "INFO", **extra: object) -> None:
     """One log line per request: method, path, status, duration, details."""
     path = urlsplit(self.path).path
     ms = (time.perf_counter() - self.started) * 1000
@@ -211,7 +250,7 @@ class Handler(BaseHTTPRequestHandler):
       f" {details}" if details else "",
     )
 
-  def send_file(self, target):
+  def send_file(self, target: Path) -> None:
     ctype = (
       TYPES.get(target.suffix)
       or mimetypes.guess_type(target.name)[0]
@@ -234,21 +273,21 @@ class Handler(BaseHTTPRequestHandler):
         )
     self.note(200, "DEBUG", bytes=size)
 
-  def not_found(self):
+  def not_found(self) -> None:
     self.reply(404, b"not found", "text/plain")
     self.note(404, "WARNING")
 
-  def static(self, rel):
+  def static(self, rel: str) -> None:
     rel = gacha.web_alias(rel)
-    for root in self.server.web_roots:
+    for root in self.site.web_roots:
       target = inside(root, rel)
       if target:
         self.send_file(target)
         return
     self.not_found()
 
-  def cdn(self, rel):
-    srv = self.server
+  def cdn(self, rel: str) -> None:
+    srv = self.site
     if rel in CATALOG_FILES:
       target = inside(srv.addressables, rel) if srv.addressables else None
     elif rel == "filelist.json":
@@ -260,21 +299,23 @@ class Handler(BaseHTTPRequestHandler):
     else:
       self.not_found()
 
-  def account(self):
+  def account(self) -> tuple[str | None, Json | None]:
     """(snsUserId, user) of this request: the fixed account with [login]
     fixed_user, else the one in X-User-Identity (user None if unknown)."""
-    store = self.server.store
-    if self.server.fixed_user:
-      user = store.fixed_user(self.server.seed)
+    store = self.site.store
+    if self.site.fixed_user:
+      user = store.fixed_user(self.site.seed)
       return user["snsUserId"], user
     sns_user_id = self.headers.get("X-User-Identity")
     return sns_user_id, store.find_user(sns_user_id)
 
-  def account_model(self, sns_user_id, user, key):
+  def account_model(
+    self, sns_user_id: str | None, user: Json | None, key: str
+  ) -> Json | list[Json] | None:
     """An account model from the store; None to leave it out."""
-    store = self.server.store
-    collection = self.server.kinds.get(key) == "collection"
-    if user is None:
+    store = self.site.store
+    collection = self.site.kinds.get(key) == "collection"
+    if user is None or sns_user_id is None:
       return None if key in ACCOUNT_MODELS else [] if collection else {}
     if key == "user":
       return user
@@ -285,14 +326,15 @@ class Handler(BaseHTTPRequestHandler):
       return None
     return obj or {}
 
-  def page(self, name, query):
+  def page(self, name: str, query: dict[str, list[str]]) -> None:
     ids = [x for x in (query.get("value", [""])[0]).split(",") if x]
     sns_user_id, user = self.account()
     if user is not None and "userTrainingList" in ids:
-      actions.apply(self.server.store, user, training.refresh)
-    out, missing = {}, []
+      actions.apply(self.site.store, user, training.refresh)
+    out: Json = {}
+    missing: list[str] = []
     for key in dict.fromkeys(ids + PAGE_ALWAYS.get(name, [])):
-      master = self.server.master / (key + ".json")
+      master = self.site.master / (key + ".json")
       if master.is_file():
         out[key] = json.loads(master.read_text(encoding="utf-8"))
       elif is_account_model(key):
@@ -300,30 +342,33 @@ class Handler(BaseHTTPRequestHandler):
         if value is not None:
           out[key] = value
       else:
-        out[key] = [] if self.server.kinds.get(key) == "collection" else {}
+        out[key] = [] if self.site.kinds.get(key) == "collection" else {}
         missing.append(key)
     for key, value in PAGE_EXTRAS.get(name, {}).items():
       out.setdefault(key, json.loads(json.dumps(value)))
+
     # Page fields that depend on the account (they replace PAGE_EXTRAS).
-    rows = partial(self.server.store.load_rows, sns_user_id)
-    rows = rows if user else lambda m: []
+    def no_rows(model: str) -> list[Json]:
+      return []
+
+    rows: Callable[[str], list[Json]] = (
+      partial(self.site.store.load_rows, sns_user_id)
+      if user and sns_user_id
+      else no_rows
+    )
     for hook in (gacha.page_fields, presents.page_fields):
       out.update(hook(name, rows))
     self.reply_json(out)
     self.note(
       200,
-      account="fixed"
-      if self.server.fixed_user
-      else "known"
-      if user
-      else "none",
+      account="fixed" if self.site.fixed_user else "known" if user else "none",
       models=len(ids),
       placeholders=len(missing),
     )
 
-  def user_create(self):
+  def user_create(self) -> None:
     headers = self.headers
-    user = self.server.store.create_user(
+    user = self.site.store.create_user(
       viewer_id=headers.get("X-Viewer-Identity"),
       platform=headers.get("X-PlatForm", ""),
       model=headers.get("X-Client-Model-Name", ""),
@@ -332,7 +377,7 @@ class Handler(BaseHTTPRequestHandler):
     self.reply_json({"user": user})
     self.note(200, account="created")
 
-  def client_error(self, body):
+  def client_error(self, body: bytes) -> None:
     """Log the client's own error report, then answer like any action."""
     try:
       text = str(json.loads(body).get("error", ""))
@@ -344,7 +389,7 @@ class Handler(BaseHTTPRequestHandler):
     self.reply_json({})
     self.note(200)
 
-  def game_log(self, body):
+  def game_log(self, body: bytes) -> None:
     """Write the forwarded game log entries to the game log."""
     entries = 0
     for line in body.decode("utf-8", "replace").splitlines():
@@ -359,7 +404,7 @@ class Handler(BaseHTTPRequestHandler):
     self.reply(204, b"")
     self.note(204, "DEBUG", entries=entries)
 
-  def handle(self):
+  def handle(self) -> None:
     """Also notes connections that end without a request, e.g. a client
     that rejected our certificate after the TLS handshake."""
     self.requests = 0
@@ -369,7 +414,7 @@ class Handler(BaseHTTPRequestHandler):
         "connection closed without a request"
       )
 
-  def handle_any(self):
+  def handle_any(self) -> None:
     self.requests += 1
     self.started = time.perf_counter()
     self.log = logger.bind(client="{}:{}".format(*self.client_address[:2]))
@@ -386,7 +431,7 @@ class Handler(BaseHTTPRequestHandler):
       except OSError:
         pass
 
-  def route(self):
+  def route(self) -> None:
     parts = urlsplit(self.path)
     path = unquote(parts.path)
     body = b""
@@ -426,7 +471,13 @@ class Handler(BaseHTTPRequestHandler):
 
 
 class Server(ThreadingHTTPServer):
-  def handle_error(self, request, client_address):
+  site: Site
+
+  def handle_error(
+    self,
+    request: socket.socket | tuple[bytes, socket.socket],
+    client_address: Any,
+  ) -> None:
     """Errors outside a request handler (the default prints to stderr)."""
     logger.bind(client="{}:{}".format(*client_address[:2])).opt(
       exception=True
@@ -437,11 +488,22 @@ class TlsServer(Server):
   """Does the TLS handshake in the request thread, so a slow or failing client
   never blocks accepting the next connection."""
 
-  def __init__(self, address, handler, context):
+  def __init__(
+    self,
+    address: tuple[str, int],
+    handler: type[BaseHTTPRequestHandler],
+    context: ssl.SSLContext,
+  ) -> None:
     super().__init__(address, handler)
     self.context = context
 
-  def finish_request(self, request, client_address):
+  def finish_request(
+    self,
+    request: socket.socket | tuple[bytes, socket.socket],
+    client_address: Any,
+  ) -> None:
+    if not isinstance(request, socket.socket):
+      return
     try:
       request = self.context.wrap_socket(request, server_side=True)
     except (ssl.SSLError, OSError) as e:
@@ -452,7 +514,7 @@ class TlsServer(Server):
     super().finish_request(request, client_address)
 
 
-def tls_context(cert, key):
+def tls_context(cert: Path, key: Path) -> ssl.SSLContext:
   """TLS 1.2 or newer (Python's default) with our certificate (made by
   `cgls server certs`, valid for app.lost-stories.net and 192.168.250.1)."""
   context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
@@ -463,7 +525,7 @@ def tls_context(cert, key):
 
 
 # Only the first docstring line: the rest documents the module for readers.
-app = App(name="offline-server", help=__doc__.splitlines()[0])
+app = App(name="offline-server", help=(__doc__ or "").splitlines()[0])
 
 
 @app.default
@@ -475,7 +537,7 @@ def serve(
   http: bool = False,
   log: Path | None = None,
   reset_fixed_user: bool = False,
-):
+) -> None:
   """Start the server with the settings from CONFIG.
 
   Parameters
@@ -500,32 +562,34 @@ def serve(
   tls = s.cert is not None and not http
   log = logs.setup(conf.logging, log)
   logger.info("config {}, log file {}", Path(config).resolve(), log or "none")
-  if tls:
+  if tls and s.cert is not None and s.key is not None:
     srv = TlsServer((host, port), Handler, tls_context(s.cert, s.key))
   else:
     srv = Server((host, port), Handler)
-  srv.web_roots = c.web
-  srv.master = c.master
-  srv.kinds = load_models(c.models)
-  srv.addressables = c.addressables
-  srv.filelist = c.filelist
-  srv.raw_data = c.raw_data
-  srv.store = Store(s.db)
-  srv.fixed_user = conf.login.fixed_user
-  srv.seed = partial(seed.minimal_account, master=c.master)
+  srv.site = Site(
+    web_roots=c.web,
+    master=c.master,
+    kinds=load_models(c.models),
+    addressables=c.addressables,
+    filelist=c.filelist,
+    raw_data=c.raw_data,
+    store=Store(s.db),
+    fixed_user=conf.login.fixed_user,
+    seed=partial(seed.minimal_account, master=c.master),
+  )
   training.configure(c.training, c.master)
   gacha.configure(c.master, c.gacha)
   if not training.enabled():
     logger.warning("no training data ({}): rooms not offered", c.training)
   if reset_fixed_user:
-    srv.store.delete_account(FIXED_SNS_USER_ID)
+    srv.site.store.delete_account(FIXED_SNS_USER_ID)
     logger.info("fixed account deleted, it is made again on first use")
   logger.info(
     "listening on {}://{}:{}{}",
     "https" if tls else "http",
     host,
     port,
-    " (fixed_user)" if srv.fixed_user else "",
+    " (fixed_user)" if srv.site.fixed_user else "",
   )
   try:
     srv.serve_forever()

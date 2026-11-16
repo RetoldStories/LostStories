@@ -23,6 +23,7 @@ Installing anything new needs your OK (`AGENTS.md`). Tools go under `<repo>\tool
 | ripgrep, 7-Zip, Git, mdBook | | Search, archives, version control, these docs |
 | hatch, cyclopts, loguru, pydantic, ruff 0.17.5 | in `offline-server/.venv/<env>` ([Our server](51-cli.md#our-server-offline-server)) | Our server ([Design and status](../../offline-server/docs/40-our-server.md)) |
 | cyclopts, UnityPy, Pillow, brotli | in `cgls-tools/.venv` (uv) | Our CLI `cgls` ([Our CLI and scripts](51-cli.md)) |
+| basedpyright | 1.40.2, development dependency of both projects (uv, from PyPI, Node.js 24.19.0 bundled; 2026-11-16, your OK). <https://github.com/DetachHead/basedpyright> | Strict type checking of our server and CLI |
 | Java | 1.8 (too old for Ghidra) | |
 
 ### mitmproxy

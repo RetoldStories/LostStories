@@ -35,9 +35,11 @@ server once with --reset-fixed-user so it is made again.
 import json
 import random
 from pathlib import Path
+from typing import Any
 
 from offline_server.models import GameUser, UserCard, UserDeck, UserStatus
 from offline_server.store import new_row_id, now
+from offline_server.wire import Json
 
 CARD_COUNT = 3
 KMF_COUNT = 3
@@ -83,13 +85,14 @@ CARD_STATS = [
 ]
 
 
-def load(master, name):
+def load(master: Path, name: str) -> list[Json]:
   return json.loads((Path(master) / f"{name}.json").read_text(encoding="utf-8"))
 
 
-def starter_cards(cards):
+def starter_cards(cards: list[Json]) -> list[Json]:
   """The first playable cards of different characters."""
-  picked, charas = [], set()
+  picked: list[Json] = []
+  charas: set[int] = set()
   for card in cards:
     if "rarity" in card and card["charaId"] not in charas:
       picked.append(card)
@@ -99,7 +102,7 @@ def starter_cards(cards):
   return picked
 
 
-def user_card(card, created):
+def user_card(card: Json, created: str) -> Json:
   row = UserCard(
     avoid_rate=0,
     block_num=0,
@@ -140,7 +143,7 @@ def user_card(card, created):
   return row
 
 
-def user_kmf(kmf, created):
+def user_kmf(kmf: Json, created: str) -> Json:
   return {
     "createdAt": created,
     "expeditionDeadFlg": False,
@@ -156,7 +159,9 @@ def user_kmf(kmf, created):
   }
 
 
-def user_customize(part, user_kmf_id, created, selected):
+def user_customize(
+  part: Json, user_kmf_id: str, created: str, selected: bool
+) -> Json:
   return {
     "attack": part.get("attack", 0),
     "attackType": part.get("attackType", ""),
@@ -178,9 +183,17 @@ def user_customize(part, user_kmf_id, created, selected):
   }
 
 
-def game_user(user, card, user_card_id, part_ids, background, levels, created):
+def game_user(
+  user: Json,
+  card: Json,
+  user_card_id: str,
+  part_ids: list[tuple[int, str]],
+  background: int,
+  levels: list[Json],
+  created: str,
+) -> Json:
   """gameUser with the first card on the menu and the first KMF at home."""
-  home = {}
+  home: dict[str, Any] = {}
   for i in range(1, 7):
     master_id, user_id = part_ids[i - 1] if i <= len(part_ids) else (0, "")
     home[f"home_knightmare_frame_customize_id{i}"] = master_id
@@ -243,14 +256,17 @@ def game_user(user, card, user_card_id, part_ids, background, levels, created):
   ).model_dump(by_alias=True)
 
 
-def minimal_account(user, master):
+def minimal_account(
+  user: Json, master: Path
+) -> tuple[dict[str, Json], dict[str, dict[str, Json]]]:
   """(objects, rows) for Store.save_changes: {model: object}, {model: {key: row}}."""
   created = now()
   cards = starter_cards(load(master, "cardList"))
   user_cards = [user_card(card, created) for card in cards]
   kmfs = load(master, "knightmareFrameList")[:KMF_COUNT]
   parts = load(master, "knightmareFrameCustomizeList")
-  user_kmfs, user_parts = [], []
+  user_kmfs: list[Json] = []
+  user_parts: list[Json] = []
   for kmf in kmfs:
     row = user_kmf(kmf, created)
     user_kmfs.append(row)
@@ -262,7 +278,7 @@ def minimal_account(user, master):
       user_parts.append(
         user_customize(part, row["userKnightmareFrameId"], created, i == 0)
       )
-  background = load(master, "backgroundGroupList")[0]["backgroundGroupId"]
+  background: int = load(master, "backgroundGroupList")[0]["backgroundGroupId"]
   deck = UserDeck(created_at=created, deck_type="MAIN1").model_dump(
     by_alias=True, exclude_none=True
   )
@@ -280,7 +296,7 @@ def minimal_account(user, master):
     ).model_dump(by_alias=True)
     for status_id, point in STATUSES.items()
   ]
-  arena = {
+  arena: Json = {
     "arenaRank": "",
     "battleCount": 0,
     "createdAt": created,
@@ -297,7 +313,7 @@ def minimal_account(user, master):
     "userArenaId": new_row_id(),
     **{f"userKnightmareFrameCustomizeId{i}": "" for i in range(1, 11)},
   }
-  objects = {
+  objects: dict[str, Json] = {
     "userArena": arena,
     "gameUser": game_user(
       user,
@@ -312,7 +328,8 @@ def minimal_account(user, master):
       created,
     ),
   }
-  rows = {
+  # Row keys as the models give them (numbers or text); stored as text.
+  rows: dict[str, dict[Any, Json]] = {
     "userCardList": {c["userCardId"]: c for c in user_cards},
     "userCharaList": {
       c["charaId"]: {
@@ -383,4 +400,7 @@ def minimal_account(user, master):
       for a in ATTRIBUTES
     },
   }
-  return objects, rows
+  return objects, {
+    model: {str(key): row for key, row in by_key.items()}
+    for model, by_key in rows.items()
+  }

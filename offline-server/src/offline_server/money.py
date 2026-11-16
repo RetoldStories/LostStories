@@ -8,9 +8,10 @@ NoProductsAvailable (Zero.Web.Command.Purchase/InitializePurchase.cs,
 verified). Nothing can be bought offline, so the list stays empty.
 """
 
-from offline_server.actions import action
+from offline_server.actions import Action, action
+from offline_server.wire import Body
 
 
 @action("money/init")
-def money_init(act, body):
+def money_init(act: Action, body: Body) -> None:
   act.extra["commonMoneyInitInfo"] = []

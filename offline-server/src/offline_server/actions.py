@@ -33,7 +33,12 @@ An unknown account is such an error. The server logs one line per action with
 the changed model names, never values.
 """
 
-from offline_server.store import now
+import random
+from collections.abc import Callable
+from typing import Protocol
+
+from offline_server.store import Store, now
+from offline_server.wire import Body, Json
 
 # Unique key of each collection model, the field the client merges rows by
 # (js/common/storageSearchKey.js, verified; docs/33-actions.md). Object
@@ -96,18 +101,39 @@ OBJECT_MODELS = {"user", "gameUser", "userArena"}
 # status is unknown.
 ERROR_STATUS = 409
 
-HANDLERS = {}
+# A row key with its wire type (int or str); deletions answer it unchanged.
+type Key = int | str
+type Handler = Callable[[Action, Body], None]
+
+HANDLERS: dict[str, Handler] = {}
+
+
+class Random(Protocol):
+  """What handlers use of random: the module, or a seeded random.Random in
+  tests."""
+
+  def random(self) -> float: ...
+  def randint(self, a: int, b: int, /) -> int: ...
+  def randrange(self, stop: int, /) -> int: ...
+  def choice[T](self, seq: list[T], /) -> T: ...
+  def choices[T](
+    self, population: list[T], /, weights: list[float]
+  ) -> list[T]: ...
+
+
+# The default for handlers that take an rng.
+RANDOM: Random = random
 
 
 class ActionError(Exception):
   """An error the client shows in a popup (title, text)."""
 
-  def __init__(self, title, text):
+  def __init__(self, title: str, text: str) -> None:
     super().__init__(f"{title}: {text}")
     self.title = title
     self.text = text
 
-  def answer(self):
+  def answer(self) -> Json:
     return {
       "resultCode": "error",
       "currentTime": now(),
@@ -116,10 +142,11 @@ class ActionError(Exception):
     }
 
 
-def action(name):
-  """Register a handler for POST /api/<name>."""
+def action[F: Handler](name: str) -> Callable[[F], F]:
+  """Register a handler for POST /api/<name>. The handler keeps its own type
+  (for example extra keyword arguments such as rng in tests)."""
 
-  def register(handler):
+  def register(handler: F) -> F:
     HANDLERS[name] = handler
     return handler
 
@@ -129,18 +156,19 @@ def action(name):
 class Action:
   """One account during one action: reads see this action's own changes."""
 
-  def __init__(self, store, user):
+  def __init__(self, store: Store, user: Json) -> None:
     self.store = store
-    self.sns_user_id = user["snsUserId"]
-    self.objects = {"user": user}
-    self.changed_objects = set()
-    self.rows = {}
-    self.deleted = {}
-    self.extra = {}
+    self.sns_user_id: str = user["snsUserId"]
+    self.objects: dict[str, Json | None] = {"user": user}
+    self.changed_objects: set[str] = set()
+    # {model: {key as text: row}} and {model: {key as text: wire key}}
+    self.rows: dict[str, dict[str, Json]] = {}
+    self.deleted: dict[str, dict[str, Key]] = {}
+    self.extra: Json = {}
 
   # Object models -----------------------------------------------------------
 
-  def get(self, model):
+  def get(self, model: str) -> Json | None:
     """The current object model (a copy), or None if the account has none."""
     if model not in OBJECT_MODELS:
       raise ValueError(f"{model} is not an object model")
@@ -149,14 +177,14 @@ class Action:
     obj = self.objects[model]
     return dict(obj) if obj is not None else None
 
-  def set(self, model, obj):
+  def set(self, model: str, obj: Json) -> None:
     """Replace an object model."""
     if model not in OBJECT_MODELS:
       raise ValueError(f"{model} is not an object model")
     self.objects[model] = dict(obj)
     self.changed_objects.add(model)
 
-  def update(self, model, **fields):
+  def update(self, model: str, **fields: object) -> Json:
     """Change fields of an object model (wire names); returns the result."""
     obj = self.get(model) or {}
     obj.update(fields)
@@ -165,7 +193,7 @@ class Action:
 
   # Collection models -------------------------------------------------------
 
-  def list(self, model):
+  def list(self, model: str) -> list[Json]:
     """The current rows of a collection model, with this action's changes."""
     key = KEYS[model]
     rows = {
@@ -177,20 +205,20 @@ class Action:
     rows.update(self.rows.get(model, {}))
     return [dict(row) for row in rows.values()]
 
-  def find(self, model, key):
+  def find(self, model: str, key: Key) -> Json | None:
     """One row by its unique key, or None."""
     field = KEYS[model]
     return next(
       (row for row in self.list(model) if str(row[field]) == str(key)), None
     )
 
-  def put(self, model, row):
+  def put(self, model: str, row: Json) -> None:
     """Add or replace a row (it must carry the model's unique key)."""
     key = str(row[KEYS[model]])
     self.rows.setdefault(model, {})[key] = dict(row)
     self.deleted.get(model, {}).pop(key, None)
 
-  def delete(self, model, key):
+  def delete(self, model: str, key: Key) -> None:
     """Remove a row by its unique key (given with its wire type)."""
     if model not in KEYS:
       raise KeyError(model)
@@ -199,9 +227,9 @@ class Action:
 
   # Answer ------------------------------------------------------------------
 
-  def answer(self):
+  def answer(self) -> Json:
     """Only what changed, in the client's wire form, plus extra fields."""
-    out = {}
+    out: Json = {}
     for model in sorted(self.changed_objects):
       out[model] = self.objects[model]
     for model, by_key in self.rows.items():
@@ -217,20 +245,20 @@ class Action:
     out.update(self.extra)
     return out
 
-  def save(self):
+  def save(self) -> None:
     self.store.save_changes(
       self.sns_user_id,
-      {m: self.objects[m] for m in self.changed_objects},
+      {m: obj for m in self.changed_objects if (obj := self.objects[m])},
       self.rows,
-      {model: list(keys) for model, keys in self.deleted.items()},
+      {model: [*keys] for model, keys in self.deleted.items()},
     )
 
 
-def known(name):
+def known(name: str) -> bool:
   return name in HANDLERS
 
 
-def apply(store, user, change):
+def apply(store: Store, user: Json, change: Callable[[Action], None]) -> None:
   """Run change(Action) for an account outside a request's action, e.g.
   to make rows a page reads; the changes are saved, nothing is answered."""
   with store.lock:
@@ -239,7 +267,7 @@ def apply(store, user, change):
     act.save()
 
 
-def run(store, name, sns_user_id, body):
+def run(store: Store, name: str, sns_user_id: str | None, body: Body) -> Json:
   """Run a registered action for an account; returns the answer fields.
 
   Raises ActionError for an unknown account or a refusal by the handler.
