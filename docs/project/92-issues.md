@@ -57,7 +57,7 @@ Details live on the linked pages; this page holds the numbers and a one-line sum
 |---|---|---|
 | I-24 | **Chat:** the game connects to a fixed chat address; our server should redirect it once chat matters | [Status](../introduction/00-progress.md#later) |
 | I-25 | **Translation aids** (low priority): the videos for burned-in text, the voice lines for context | [Status](../introduction/00-progress.md#later) |
-| I-26 | **Times outside Japan:** the client shows some times in the device's zone and assumes Japan time elsewhere, so they disagree unless the device runs on Japan time. Our server serves the web app and could patch its time handling | [Design and status](../../offline-server/docs/40-our-server.md#status) |
+| I-26 | **Times outside Japan:** the client shows some times in the device's zone and assumes Japan time elsewhere, so they disagree unless the device runs on Japan time. Planned (2026-11-16, for later): our server injects a script before `js/system/replacement.js` that runs the web app's clock on Japan time, so all times agree as on a Japanese device; bump the file's version stamp so the web view reloads it. Same injection point as for web text translation (I-20) | [Design and status](../../offline-server/docs/40-our-server.md#status) |
 
 ## Closed
 
