@@ -73,6 +73,15 @@ def backup_compare(listing: Path, out: Path):
     module.main(listing, out)
 
 
+@backup.command(name="manifest")
+def backup_manifest(out: Path | None = None) -> None:
+    """Write path, size and SHA-256 of every game content file, for the contributor script."""
+    import datetime
+
+    from cgls.game import backup_manifest as module
+    module.main(out or WORK / f"game-manifest-{datetime.date.today().isoformat()}.tsv.gz")
+
+
 @backup.command(name="supplement")
 def backup_supplement(diff: Path, out: Path):
     """Pack the added and changed files of a comparison into a supplement archive (needs 7z)."""

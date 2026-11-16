@@ -17,6 +17,7 @@ Notes on the PC version of Code Geass: Lost Stories (ロススト): how the game
 **Introduction.** Besides this page:
 
 - [Capturing game data](introduction/60-capturing-for-contributors.md): for contributors. How to record the game's traffic while playing, clean it of personal data, and send it in.
+- [Sharing game files](introduction/61-sharing-game-files.md): for contributors. How to find the game files we lack in your own game and pack them, without personal data.
 - [Status and next steps](introduction/00-progress.md): where the project stands, what comes next, what waits on you, and the decisions so far.
 - [Commands](introduction/01-commands.md): the commands used most: running the server, a test session in the VM, our command-line tool, building the plugin, building this book.
 
