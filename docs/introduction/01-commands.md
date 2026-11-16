@@ -1,6 +1,6 @@
 # Commands
 
-Created 2026-11-15. Audience: you. The commands used most, in one place. Each section links to the page with the details; when a command changes, update it there and here.
+This page collects the commands used most, in one place. Each section links to the page with the details; when a command changes, update it there and here.
 
 Shells: "admin" means a PowerShell started as administrator. Everything else runs in a normal PowerShell. "Guest" means inside the test VM.
 
@@ -71,7 +71,7 @@ From `<repo>`. Full list: [Our CLI and scripts](../tooling/51-cli.md).
 | Build | `dotnet build plugins\CglsRedirect -c Release` (gives `plugins\CglsRedirect\bin\CglsRedirect.dll`) |
 | Into the VM | `cgls vm bepinex` (game closed in the VM) |
 
-Details: [BepInEx and our plugin](../tooling/53-bepinex.md).
+Details: [BepInEx and our plugins](../tooling/53-bepinex.md).
 
 ## These notes
 
@@ -84,9 +84,9 @@ From `<repo>`:
 
 ## Needs your OK every time
 
-These contact the real game server or record account data ([Web files and request log](../server/36-web-app.md#captures-of-the-games-traffic)):
+These contact the real game server or record account data ([The web app](../server/36-web-app.md#captures-of-the-games-traffic)):
 
 | What | Command |
 |---|---|
-| Trust mitmproxy's CA | Already done: it stays in your user store since 2026-11-15 (your decision), see [Web files and request log](../server/36-web-app.md#captures-of-the-games-traffic) |
+| Trust mitmproxy's CA | Already done: it stays in your user store since 2026-11-15 (your decision), see [The web app](../server/36-web-app.md#captures-of-the-games-traffic) |
 | Traffic capture (admin, project root) | `tools\mitmproxy\.venv\Scripts\mitmweb.exe --mode "local:Vuplex WebView" --allow-hosts "app\.lost-stories\.net" --save-stream-file "work\captures\<name>.flows"` |

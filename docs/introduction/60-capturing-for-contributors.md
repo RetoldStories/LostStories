@@ -1,6 +1,6 @@
 # Capturing game data: a guide for contributors
 
-Written 2026-11-15. Audience: anyone who plays Code Geass: Lost Stories (ロススト) on PC and wants to help this project. No programming knowledge needed.
+This guide is for anyone who plays Code Geass: Lost Stories (ロススト) on PC and wants to help this project. It needs no programming knowledge.
 
 ## What this is about
 
@@ -174,5 +174,5 @@ These are the recordings that help most right now (updated 2026-11-15). Check [P
 
 ## Background for the curious
 
-- How we captured our own sessions and what came out: [Web files and request log](../server/36-web-app.md#captures-of-the-games-traffic).
+- How we captured our own sessions and what came out: [The web app](../server/36-web-app.md#captures-of-the-games-traffic).
 - What the captures taught us so far, for example how training experience works: [Training](../../offline-server/docs/42-training.md) (in the server's documentation).

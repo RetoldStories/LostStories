@@ -1,15 +1,11 @@
 # Story engine and scenes
 
-Updated 2026-11-10. Audience: you and Claude. Related: [Game code overview](12-game-code.md), [Story text](20-translation.md#story-text), [Boot sequence and transport](../../offline-server/docs/31-boot-sequence.md).
-
-Read from `work/src` and the story JSON. Nothing was run.
-
-## In short
-
 - **Stories are lists of commands** in JSON files. 58 command names exist, 48 occur in the data. `serif` is the dialogue command.
 - **The stories have no choices.** `choice` is never used. The only branching is `goTo`, in 9 places split by the hero's sex.
 - **Visible text sits in exactly ten fields** (below). Everything else is ids, file names, positions and timing.
 - **The web app opens native scenes** (battle, story, gacha, title) with 51 `PUSH_*` and `POP_*` commands. Only a few of them carry data from the server.
+
+Read from `work/src` and the story JSON. Nothing was run.
 
 ## Story commands
 
@@ -38,7 +34,7 @@ Most used (2026-11-09 scan of all 11,404 JSON files, `cgls story fields`): `live
 - Every text command has a line id (`serif.id`, `textId`), so file plus id can key a translation table (uniqueness not checked).
 - `voiceId` names a sound cue and is not text.
 - `monologue` (2,365 uses) has **no text**. It only draws decorative corner frames.
-- More story text sits in **Timeline caption clips**, outside the JSON ([Translation plan](20-translation.md)).
+- More story text sits in **Timeline caption clips**, outside the JSON ([Translation](20-translation.md)).
 
 ## Presentation layers
 
