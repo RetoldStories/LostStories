@@ -1,13 +1,11 @@
 # Gacha
 
-Started 2026-11-15. Audience: whoever builds or rewrites the server. What the gacha (スカウト) expects from the server, from two captures (private): `work/captures/event1740.flows` (2026-11-14: one `RARE10` 10-pull on banner 1804, one free `DAILY` pull) **`work/captures/gacha1.flows`** (2026-11-15: ten `SELECTABLE10` 10-pulls on banner 1795, split into `work/captures/gacha1/`) and **`work/captures/gacha-rates.flows`** (2026-11-15: the rates popup of banners 1804, 1795, 1005, 1004 and 1001, no pulls, split into `work/captures/gacha-rates/`). **Verified** = seen in a capture or read in the code, **inferred** = fits what was seen, **unknown** = not seen. Our server's version: [below](#our-server).
-
-## In short
-
 - `POST gacha/draw {gachaScheduleId, gachaBeanKind}` draws on a banner (`gachaScheduleId`) with one of its pull kinds (`beanKind`: `SELECTABLE`, `SELECTABLE10`, `RARE10`, `DAILY`, ...) (verified).
 - **The cost** is in the banner's pull kind on the `GachaTop` page: `gachaScheduleList[].gachaKindList[]` with `needPointKind` and `needQuantity`. Banner 1795: single pull `MONEY` 300, 10-pull `MONEY` 3,000 (verified).
 - **`MONEY` was taken from the item `PRESENTED_MONEY`** (the free premium currency): 3,000 less per 10-pull, answered as that `userItemList` row (verified, 86,020 to 56,020 over ten pulls). How paid currency is used when the free one runs out: unknown.
 - **Each 10-pull adds 10 gacha points** on the banner: one `userGachaPointList` row, `point` 10, 20, ... 100 (verified). They are spent in the exchange (`gachaExchangeList`, not captured).
+
+What the gacha (スカウト) expects from the server is taken from three captures (private): `work/captures/event1740.flows` (2026-11-14: one `RARE10` 10-pull on banner 1804, one free `DAILY` pull), **`work/captures/gacha1.flows`** (2026-11-15: ten `SELECTABLE10` 10-pulls on banner 1795, split into `work/captures/gacha1/`) and **`work/captures/gacha-rates.flows`** (2026-11-15: the rates popup of banners 1804, 1795, 1005, 1004 and 1001, no pulls, split into `work/captures/gacha-rates/`). **Verified** = seen in a capture or read in the code, **inferred** = fits what was seen, **unknown** = not seen. Our server's version: [below](#our-server).
 
 ## The answer
 

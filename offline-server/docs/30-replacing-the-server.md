@@ -1,8 +1,6 @@
 # Replacing the server: feasibility and API
 
-Updated 2026-11-12. Audience: you and Claude. Related: [Boot sequence and transport](31-boot-sequence.md), [Account models](32-account-models.md), [Actions and state updates](33-actions.md), [Our server: design](40-our-server.md).
-
-**Question:** can a local server replace `app.lost-stories.net`, so the game runs offline? Answered from the code only. No request was sent for this analysis.
+Can a local server replace `app.lost-stories.net`, so that the game runs offline? This page answers that from the code only; no request was sent for this analysis.
 
 ## Answer
 
@@ -26,20 +24,20 @@ Updated 2026-11-12. Audience: you and Claude. Related: [Boot sequence and transp
 
 ## Redirect without the hosts file (BepInEx)
 
-Added 2026-11-13 from the code. **Works in the game** since 2026-11-14 ([BepInEx and our plugin](../../docs/tooling/53-bepinex.md)).
+Added 2026-11-13 from the code. **Works in the game** since 2026-11-14 ([BepInEx and our plugins](../../docs/tooling/53-bepinex.md)).
 
 **A BepInEx plugin sends all game traffic to our server, so no hosts entry is needed.** We kept HTTPS, so the local certificate stays (it also names the server's IP address). The same plugin could also remove the launcher argument check ([below](#dmm-launcher)).
 
-| Fact | Verified | Where |
-|---|---|---|
-| The game runs on Mono (`ロススト_Data/Managed`, no `GameAssembly.dll`), so Harmony patches work on the C# code | Yes | game folder |
-| The host is defined in one place: `GetServerConnectionData` returns `Domain` and `CDNDomain` = `app.lost-stories.net`. `Scheme` is a fixed `"https://"` | Yes | `Zero.Config/Environment.cs` |
-| Bundle and catalog URLs are built from `Environment.URL` (`Scheme + CDNDomain + "/ab/..."`). The three cached catalogs only contain the placeholder `{Zero.Config.Environment.URL}`, not the host | Yes | `Environment.cs`, `com.unity.addressables/*.json` |
-| The web app is opened at `Environment.WebEntryURL` (`Scheme + Domain + "/web/index.html"`) | Yes | `Environment.cs` |
-| The web app calls the API with relative paths (`/api/page/...`), so it follows the page's origin | Yes | `ajaxControl.js` |
-| **One hardcoded host in the web app:** `window.chatURI = "wss://chat.lost-stories.net"` | Yes | `js/system/replacement.js` |
+All verified, in the code or the game folder:
 
-**How** ([how Harmony patches work](../../docs/tooling/53-bepinex.md)): our plugin patches `GetServerConnectionData` and replaces the host in its result; `Scheme` stays `https://`. The larger method avoids the risk that Mono's JIT inlines the tiny getters (`Domain`, `Scheme`). Verified 2026-11-14: the web view, the API calls and the catalogs all follow it. Our server serves the web app, so it can rewrite `chatURI` in `replacement.js` (to do later, see [Progress](../../docs/introduction/00-progress.md#later)).
+- The game runs on Mono (`ロススト_Data/Managed`, no `GameAssembly.dll`), so Harmony patches work on the C# code (game folder).
+- The host is defined in one place: `GetServerConnectionData` returns `Domain` and `CDNDomain` = `app.lost-stories.net`. `Scheme` is a fixed `"https://"` (`Zero.Config/Environment.cs`).
+- Bundle and catalog URLs are built from `Environment.URL` (`Scheme + CDNDomain + "/ab/..."`). The three cached catalogs only contain the placeholder `{Zero.Config.Environment.URL}`, not the host (`Environment.cs`, `com.unity.addressables/*.json`).
+- The web app is opened at `Environment.WebEntryURL` (`Scheme + Domain + "/web/index.html"`) (`Environment.cs`).
+- The web app calls the API with relative paths (`/api/page/...`), so it follows the page's origin (`ajaxControl.js`).
+- **One hardcoded host in the web app:** `window.chatURI = "wss://chat.lost-stories.net"` (`js/system/replacement.js`).
+
+**How** ([BepInEx and our plugins](../../docs/tooling/53-bepinex.md)): our plugin patches `GetServerConnectionData` and replaces the host in its result; `Scheme` stays `https://`. The larger method avoids the risk that Mono's JIT inlines the tiny getters (`Domain`, `Scheme`). Verified 2026-11-14: the web view, the API calls and the catalogs all follow it. Our server serves the web app, so it can rewrite `chatURI` in `replacement.js` (to do later, see [Progress](../../docs/introduction/00-progress.md#later)).
 
 **Plain HTTP** (not used, your decision 2026-11-13: only if HTTPS fails) would also need `Scheme` patched, and it is unknown whether the web view runs the web app normally from an `http://` origin and whether `UnityWebRequest` and the bundle downloader allow it.
 
@@ -86,6 +84,6 @@ Moved to [Events, quests and battle data](../../docs/server/34-events-and-quests
 
 ## Still open (needs a capture, your OK)
 
-- The real `POST` responses: only a traffic capture of the live server would show them. One battle (`battle/start`, `battle/end`) is captured so far ([Web files and request log](../../docs/server/36-web-app.md#captures-of-the-games-traffic)).
+- The real `POST` responses: only a traffic capture of the live server would show them. One battle (`battle/start`, `battle/end`) is captured so far ([The web app](../../docs/server/36-web-app.md#captures-of-the-games-traffic)).
 
 Settled by the live test in the VM (2026-11-13/14, [Testing in a Hyper-V VM](../../docs/server/42-testing-in-a-vm.md)): the game starts against our server with a hosts entry or our BepInEx plugin, the web view and Unity's requests trust a local certificate, and dummy launcher arguments are accepted.

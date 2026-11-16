@@ -1,6 +1,6 @@
 # Present box
 
-Started 2026-11-15. Audience: whoever builds or rewrites the server. The present box (プレゼントボックス) holds rewards until the player receives them: exchange rewards, and (in the real game) mission and event rewards, compensation, and KMFs over the holding limit. **Everything here is read from the client** (`js/view/user/PresentBoxPopupView.js`, `template/user/PresentBoxPopup.html`, `js/system/apiPathMapping.js`); no real answer was ever captured. **Verified** = read in the code, **inferred** = what the server must do, **unknown** = not seen.
+The present box (プレゼントボックス) holds rewards until the player receives them: exchange rewards, and (in the real game) mission and event rewards, compensation, and KMFs over the holding limit. **Everything here is read from the client** (`js/view/user/PresentBoxPopupView.js`, `template/user/PresentBoxPopup.html`, `js/system/apiPathMapping.js`); no real answer was ever captured. **Verified** = read in the code, **inferred** = what the server must do, **unknown** = not seen.
 
 ## Calls (verified)
 

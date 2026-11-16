@@ -1,15 +1,11 @@
 # Tutorial flow (what the server must do)
 
-Updated 2026-11-13. Audience: you and Claude. Related: [Our server: design](40-our-server.md), [Account models](32-account-models.md), [Actions and state updates](33-actions.md).
-
-Read from the web app code (`js/tutorial/*`, `js/user/TopPage.js`, `js/quest/QuestBackground.js`, `js/common/backboneCommon.js`). Nothing was seen on the wire. **Verified** = read in the code, **inferred** = what the server must do because the client does not, **unknown** = the code does not show it.
-
-## In short
-
 1. **The client never sets the next tutorial step.** It only reads `user.tutorialId` from whatever the server sends back (verified: `backboneCommon.js` calls `tutorialUtil.setId(user.tutorialId)` on every merged response, and switches the tutorial helper off when `user` has no `tutorialId`). So the **server owns the state machine**. This is exactly what an own server has to implement, and it can be small.
 2. **The tutorial is about 9 calls and 5 pages.** The calls are `user/create`, `prologue/set/name`, `tutorial/start`, `gacha/draw`, `tutorial/deck/save`, `gameUser/initialize`, `tutorial/battle/start`, the normal `battle/end`, and `gameUser/set/sex` plus `gameUser/set/name`.
 3. **The account is only created late.** `gameUser` (the player's game profile) does not exist before `TU0400`. It is created by `POST gameUser/initialize`. Before that only `user` exists.
 4. **Finished means `tutorialId` null or absent.** Then the client goes to `MyPage` (verified, see [Account models](32-account-models.md)).
+
+Read from the web app code (`js/tutorial/*`, `js/user/TopPage.js`, `js/quest/QuestBackground.js`, `js/common/backboneCommon.js`). Nothing was seen on the wire. **Verified** = read in the code, **inferred** = what the server must do because the client does not, **unknown** = the code does not show it.
 
 ## States and where the client resumes
 
