@@ -2,7 +2,7 @@
 
 Paths, commands and facts. Current state, workflow and pitfalls: [Agent handoff](03-agent-handoff.md). Details live in the linked pages; do not duplicate them here.
 
-## Rules (see `AGENTS.md`)
+## Rules (see `CLAUDE.local.md`)
 
 - **MUST: never delete original game data** (`D:\Games\codegeass`, `LocalLow\dmm\ロススト`, `LocalLow\Unity\dmm_ロススト`). Read-only. Copy into new empty dirs under `work\`.
 - **MUST: no third-party tool install or run without the user's OK** (what, why, source, version).
@@ -17,7 +17,7 @@ Paths, commands and facts. Current state, workflow and pitfalls: [Agent handoff]
 - Python with UnityPy: the `cgls-tools` venv (`cgls-tools\.venv\Scripts\python.exe`), or the older `tools\unitypy\.venv` (UnityPy 1.25.4, Pillow). `-I` ignores `PYTHONIOENCODING`: call `sys.stdout.reconfigure(encoding="utf-8")`. UnityPy locks files: pass bytes to `UnityPy.load` (except install `.assets`, whose pixels sit in `.resS`: load by path).
 - 7-Zip: `-sccUTF-8 -scsUTF-8` for Japanese names.
 - `ilspycmd` runs from PowerShell (`C:\Users\<user>\.dotnet\tools\ilspycmd.cmd`), not Git Bash.
-- BepInEx plugins: `dotnet build plugins\<Name> -c Release` → `plugins\<Name>\bin\<Name>.dll`. csproj from the BepInEx 5 template (`BepInEx.Templates` 1.4.0 installed in the user's template cache, but `dotnet new bepinex5plugin` crashes on SDK 8 and 10: copy `plugins\CglsRedirect` instead). In the VM BepInEx needs `tools\corlib-2021.3` (complete mscorlib, System.Core, System; game's are stripped), pushed by `cgls vm bepinex`. Check members a plugin uses against `work\managed` (stripped), the build does not ([BepInEx and our plugins](../tooling/53-bepinex.md)). New NuGet packages and restores of new packages: ask first (AGENTS.md section 3). Bash heredocs also mangle `\n`, `\t` in sources: same fix.
+- BepInEx plugins: `dotnet build plugins\<Name> -c Release` → `plugins\<Name>\bin\<Name>.dll`. csproj from the BepInEx 5 template (`BepInEx.Templates` 1.4.0 installed in the user's template cache, but `dotnet new bepinex5plugin` crashes on SDK 8 and 10: copy `plugins\CglsRedirect` instead). In the VM BepInEx needs `tools\corlib-2021.3` (complete mscorlib, System.Core, System; game's are stripped), pushed by `cgls vm bepinex`. Check members a plugin uses against `work\managed` (stripped), the build does not ([BepInEx and our plugins](../tooling/53-bepinex.md)). New NuGet packages and restores of new packages: ask first (CLAUDE.local.md section 3). Bash heredocs also mangle `\n`, `\t` in sources: same fix.
 
 ## Paths
 

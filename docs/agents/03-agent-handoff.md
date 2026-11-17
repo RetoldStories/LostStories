@@ -4,7 +4,7 @@ Notes for AI agents picking up this project: where the work stands, how a screen
 
 ## Start here
 
-1. `AGENTS.md` (repo root): the rules. MUSTs: never delete game data; no tool installs, package downloads, game host contact or game start without the user's OK; commit only when asked, Conventional Commits, no attribution footer.
+1. `CLAUDE.local.md` (repo root): the rules. MUSTs: never delete game data; no tool installs, package downloads, game host contact or game start without the user's OK; commit only when asked, Conventional Commits, no attribution footer.
 2. This page, then [Tooling reference](02-tooling-reference.md) (paths, commands, facts).
 3. Server work: `offline-server/docs/README.md` and the spec page of the screen at hand.
 4. Status for humans and the user's pending decisions: [Status and next steps](../introduction/00-progress.md).
