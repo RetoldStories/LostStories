@@ -15,7 +15,7 @@
 
 ## Quest definitions (verified 2026-11-12)
 
-The server embeds the full quest object in every `userQuestList` row: map number, wave ids and start times, enemy NPC ids, drops, missions, open conditions, cost limits, and the story scene (`startStoryNo`, `startAdvNo`, `winAdvNo`, ...). `cgls quests definitions` collects them from the three raw cache copies and keeps only the quest object, no account fields: `work/offline/quests/quests.json` and `quests.tsv`.
+The server embeds the full quest object in every `userQuestList` row: map number, wave ids and start times, enemy NPC ids, drops, missions, open conditions, cost limits, and the story scene (`startStoryNo`, `startAdvNo`, `winAdvNo`, ...). `cgls quests definitions` collects them from the raw cache copies and keeps only the quest object, no account fields: `work/offline/quests/quests.json` and `quests.tsv`. Since 2026-11-17 it also reads the split captures and writes the chapter objects (`chapters.json`, 66 chapters); with the fourth cache copy (`live-2026-11-17`) and the captures it finds 4,980 quests, 78 more than the table below, all main story ([Quests](../../offline-server/docs/46-quests.md)).
 
 | Group | Battles | Story only |
 |---|---|---|

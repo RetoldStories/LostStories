@@ -18,5 +18,6 @@ Open those files in an editor or a repository viewer. The links below work there
 | [Gacha](../../offline-server/docs/43-gacha.md) | What a gacha pull costs and answers: new cards, duplicates, points |
 | [Present box](../../offline-server/docs/44-presents.md) | The inbox for rewards: its pages and receiving |
 | [Deck formation](../../offline-server/docs/45-decks.md) | Decks: rows, slots, saving and names |
+| [Quests](../../offline-server/docs/46-quests.md) | Quest and chapter rows, when a quest opens, story episodes |
 
 Server-related pages that stay in this book: [Events, quests and battle data](34-events-and-quests.md), [The web app](36-web-app.md), [Testing in a Hyper-V VM](42-testing-in-a-vm.md).

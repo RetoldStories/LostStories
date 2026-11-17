@@ -1,0 +1,16 @@
+---
+title: Add quests
+state: closed
+labels: [server]
+closed: 2026-11-17
+commits: [c78722c, d5a1b26]
+register: I-6
+---
+
+The quest screens get their quest and chapter rows. Main story quests open
+by the game's own conditions (the quest and story episode before them),
+and story episodes can be watched and finished (`quest/story/end`), paying
+50 free currency the first time. The fixed user starts cleared up to a
+quest set in its rules. Quest and chapter definitions are collected from
+the web cache and the captures. Battles are issue 031. Not tested in the
+game yet.
