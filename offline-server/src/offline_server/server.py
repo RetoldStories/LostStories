@@ -52,11 +52,13 @@ from loguru import logger
 
 from offline_server import (
   actions,
+  database,
   deck,
   gacha,
   logs,
   money,
   presents,
+  rules,
   seed,
   stamina,
   training,
@@ -337,9 +339,8 @@ class Handler(BaseHTTPRequestHandler):
     out: Json = {}
     missing: list[str] = []
     for key in dict.fromkeys(ids + PAGE_ALWAYS.get(name, [])):
-      master = self.site.master / (key + ".json")
-      if master.is_file():
-        out[key] = json.loads(master.read_text(encoding="utf-8"))
+      if (self.site.master / (key + ".json")).is_file():
+        out[key] = rules.master_list(self.site.master, key)
       elif is_account_model(key):
         value = self.account_model(sns_user_id, user, key)
         if value is not None:
@@ -448,6 +449,8 @@ class Handler(BaseHTTPRequestHandler):
         body = self.rfile.read(length)
     if path in ("/", "/web", "/web/"):
       path = "/web/index.html"
+    if path.startswith("/api/"):
+      rules.refresh()
     if path.startswith("/web/"):
       self.static(path[len("/web/") :])
     elif path.startswith(CDN_PREFIX):
@@ -569,6 +572,8 @@ def serve(
     srv = TlsServer((host, port), Handler, tls_context(s.cert, s.key))
   else:
     srv = Server((host, port), Handler)
+  db = database.open_database(conf.database.kind, conf.database.path)
+  logger.info("database {} {}", conf.database.kind, conf.database.path)
   srv.site = Site(
     web_roots=c.web,
     master=c.master,
@@ -576,12 +581,22 @@ def serve(
     addressables=c.addressables,
     filelist=c.filelist,
     raw_data=c.raw_data,
-    store=Store(s.accounts),
+    store=db.accounts,
     fixed_user=conf.login.fixed_user,
     seed=partial(seed.minimal_account, master=c.master),
   )
-  training.configure(c.training, c.master)
-  gacha.configure(c.master, c.gacha)
+  try:
+    rules.configure(c.rules, c.master, db)
+  except ValueError as e:
+    raise SystemExit(f"broken rules:\n{e}") from None
+  logger.info("default rules {}", c.rules)
+
+  def build() -> None:
+    training.configure(c.training, c.master)
+    gacha.configure(c.master, c.gacha)
+
+  build()
+  rules.on_change(build)
   if not training.enabled():
     logger.warning("no training data ({}): rooms not offered", c.training)
   if reset_fixed_user:

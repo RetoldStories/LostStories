@@ -1,0 +1,13 @@
+# Stamina (ACP) rules (docs/33-actions.md). Read again when this file changes.
+
+# Refill: periodic_point every check_period minutes, used when the account's
+# ACP row has no values of its own (the real account's row: 1 per 6 minutes).
+check_period = 6
+periodic_point = 1
+# Stamina restored per item: a pizza slice 50, a whole pizza 100.
+cure_items = { CURE_AP_50 = 50, CURE_AP_100 = 100 }
+# Sakuradite refill: costs money_cost, fills up but at least
+# money_refill_min, money_daily_limit times a day (Japan time).
+money_cost = 100
+money_refill_min = 100
+money_daily_limit = 30

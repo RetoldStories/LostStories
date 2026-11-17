@@ -8,8 +8,8 @@ rooms are not offered and the actions answer an error.
 Rules, from the capture of 2026-11-15 unless marked as guesses:
   experience per card = trainingRewardExp (100) x hours x the room's rarity
     and pilot type bonus factors x the result factor (GOOD 1, GREAT 1.5,
-    EXCELLENT 3); the result is drawn when collecting (odds: GRADE_ODDS, a
-    guess)
+    EXCELLENT 3); the result is drawn when collecting (odds 70 / 25 / 5, a
+    guess); factors and odds are rules (rules/training.toml)
   item drops: one roll per hour and item at dropRate per mille (a guess that
     fits the three captured results); they go straight into userItemList
   finishing early costs one SKIP_TRAINING per room
@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from offline_server import rules
 from offline_server.actions import RANDOM, Action, ActionError, Random, action
 from offline_server.store import now
 from offline_server.wire import Body, Json, as_json, json_list, json_obj
@@ -44,9 +45,6 @@ CONDITIONS = {
   107: ("rank", 20),
   108: ("rank", 40),
 }
-GRADES = {"GOOD": 1, "GREAT": 1.5, "EXCELLENT": 3}
-# Odds of each result: a guess (the capture had GOOD, GREAT, GOOD).
-GRADE_ODDS = {"GOOD": 70, "GREAT": 25, "EXCELLENT": 5}
 SKIP_ITEM = "SKIP_TRAINING"
 # Status of an open, idle room that never trained: a guess, the client shows
 # any status but TRAINING, IMMEDIATE and NOT_OPENED as free.
@@ -109,7 +107,7 @@ def configure(path: Path | None, master: Path) -> None:
   raw: Json = json.loads(Path(path).read_text(encoding="utf-8"))
 
   def load(name: str) -> list[Json]:
-    return json.loads((Path(master) / f"{name}.json").read_text("utf-8"))
+    return rules.master_list(master, name)
 
   DATA = TrainingData(
     rooms={r["trainingRoomId"]: r for r in raw["rooms"]},
@@ -353,8 +351,11 @@ def collect(act: Action, row: Json, at: str, rng: Random) -> None:
   gd = data()
   room = gd.rooms[row["trainingRoomId"]]
   hours = HOURS[row["timeType"]]
-  grade = rng.choices(list(GRADE_ODDS), weights=list(GRADE_ODDS.values()))[0]
-  base = room["trainingReward"]["trainingRewardExp"] * hours * GRADES[grade]
+  r = rules.current().training
+  grade = rng.choices(list(r.odds), weights=list(r.odds.values()))[0]
+  base = (
+    room["trainingReward"]["trainingRewardExp"] * hours * r.multipliers[grade]
+  )
   for user_card_id in pilots(row):
     card_row = act.find("userCardList", user_card_id)
     if card_row is None:

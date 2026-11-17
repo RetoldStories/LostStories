@@ -1,0 +1,8 @@
+# Training rules (docs/42-training.md). Read again when this file changes.
+
+# Odds of each result in percent, drawn when collecting: a guess (the
+# capture had GOOD, GREAT, GOOD).
+odds = { GOOD = 70, GREAT = 25, EXCELLENT = 5 }
+# Experience of a result: the room's experience per hour times the hours
+# times this.
+multipliers = { GOOD = 1, GREAT = 1.5, EXCELLENT = 3 }

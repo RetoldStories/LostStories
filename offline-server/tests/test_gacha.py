@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from offline_server import actions, gacha, presents
+from offline_server import actions, gacha, presents, rules
 from offline_server.actions import Action
 from offline_server.store import Store
 from offline_server.wire import Json
@@ -266,8 +266,8 @@ class GachaTest(unittest.TestCase):
     self.assertTrue(any(s[9] < 3 for s in stars))
 
   def test_house_banner_with_a_limited_pilot(self) -> None:
-    house: list[gacha.HouseBanner] = [
-      {"id": 9001, "template": 1004, "rateUp": [403], "description": "x"}
+    house = [
+      rules.HouseBanner(id=9001, template=1004, rate_up=[403], description="x")
     ]
     gacha.configure(Path(self.tmp.name) / "master", house=house)
     banner = gacha.data().schedules[9001]
@@ -297,7 +297,7 @@ class GachaTest(unittest.TestCase):
       e["gachaResult"]["cardId"]: e["probability"]
       for e in normal["cardProbabilityList"]
     }
-    # 3 % for 4 stars: 1 % for each pick-up (PICKUP_RATE), the rest for the third.
+    # 3 % for 4 stars: 1 % for each pick-up (pickup_rate), the rest for the third.
     self.assertEqual(
       (rates[401], rates[402], rates[403]), ("1.00000", "1.00000", "1.00000")
     )
@@ -340,14 +340,14 @@ class GachaTest(unittest.TestCase):
     self.assertEqual(self.rows("userKnightmareFrameKeyList")[50]["quantity"], 1)
 
   def test_exchange_spends_the_banners_points(self) -> None:
-    house: list[gacha.HouseBanner] = [
-      {
-        "id": 9001,
-        "template": 1004,
-        "rateUp": [403],
-        "description": "x",
-        "exchange": [("CARD_403_1", 200), ("ITEM_GACHA_RANK_4_TICKET_1", 100)],
-      }
+    house = [
+      rules.HouseBanner(
+        id=9001,
+        template=1004,
+        rate_up=[403],
+        description="x",
+        exchange=[("CARD_403_1", 200), ("ITEM_GACHA_RANK_4_TICKET_1", 100)],
+      )
     ]
     gacha.configure(Path(self.tmp.name) / "master", house=house)
     offers = [

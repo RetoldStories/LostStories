@@ -20,13 +20,12 @@ does. MyPage's presentCount is the number of presents waiting.
 
 from collections.abc import Callable
 
-from offline_server import gacha
+from offline_server import gacha, rules
 from offline_server.actions import Action, ActionError, Key, action
 from offline_server.store import new_row_id, now
 from offline_server.wire import Body, Json, as_json, json_list
 
 HISTORY_KEEP = 100
-LIMIT_BREAK = gacha.DUPLICATE_LIMIT_BREAK
 
 
 def display_name(kind: str, target: Key) -> str:
@@ -72,7 +71,8 @@ def waiting(act: Action) -> list[Json]:
     if row["presentType"] == "CARD" and row["cardId"] in cards:
       row.update(
         convertedToUserCardLimitBreak=True,
-        userCardLimitBreakNum=LIMIT_BREAK * row["quantity"],
+        userCardLimitBreakNum=rules.current().gacha.duplicate_limit_break
+        * row["quantity"],
       )
     if row["presentType"] == "KMF" and row["genericId"] in kmfs:
       row.update(

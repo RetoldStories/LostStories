@@ -1,8 +1,10 @@
 """Gacha (docs/43-gacha.md): banners on the gacha pages, pulls, pick-ups,
 the rates popup.
 
-Banners are the saved master list gachaScheduleList plus our own
-(HOUSE_BANNERS); cards come from cardList. Pools and rates come from
+Banners are the saved master list gachaScheduleList plus our own (house
+banners in rules/gacha.toml); cards come from cardList. Rates without
+captured data, the pick-up rate and the duplicate limit break are rules
+(rules/gacha.toml). Pools and rates come from
 [content] gacha, made by `cgls server gacha-data` from captured rates popups
 (gacha/probability). Verified there: the rarity rates (normal 3 / 15 / 40 / 42
 percent for 4 to 1 stars, the 3-star-or-better lottery 3 / 97), an even rate
@@ -20,14 +22,14 @@ and a rate per card. Pulls and the rates popup use the same lotteries.
 Guesses, marked as such in the docs:
   banners without a captured popup: the standard pool and rates, a
     selectable banner's list as its 4-star pool, a PICKUP banner's
-    bonusCardIdList, each pick-up at PICKUP_RATE (from appmedia.jp),
+    bonusCardIdList, each pick-up at the rules' pickup_rate (appmedia.jp),
   without any captured data: the inferred pool (inferred_pool),
   MONEY is paid from PRESENTED_MONEY, then EXTRA_MONEY, then MONEY,
   a new card's character and default costume are added if missing,
   the animation values (direction1, 3, 4) follow the captured ones; the
     pieces are the pilots' attributes and colours (verified), without
-    promotions (PROMOTION_CHANCE, your decision).
-Our own banners (HOUSE_BANNERS): a test PICKUP banner with a limited pilot.
+    promotions (the rules' promotion_chance, your decision).
+Our own banners (rules): a test PICKUP banner with a limited pilot.
 Exchange: gacha/exchange spends a banner's points on its offers.
 Not built: the gacha history. Bonus KMFs only for pilots whose
 bonus is captured (gacha.json bonusKmf).
@@ -38,66 +40,21 @@ import math
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import NotRequired, TypedDict
+from typing import TypedDict
 
-from offline_server import seed
+from offline_server import rules, seed
 from offline_server.actions import RANDOM, Action, ActionError, Random, action
+from offline_server.rules import HouseBanner
 from offline_server.store import now
 from offline_server.wire import Body, Json, as_json, json_list, json_obj
 
-# Rates in per mille, as the popup's lotteryMap (the captured values; used
-# when a banner has no captured rates of its own).
-NORMAL: Json = {
-  "displayName": "通常",
-  "lotteryMap": {"CARD_4": 30, "CARD_3": 150, "CARD_2": 400, "CARD_1": 420},
-}
-GUARANTEED: Json = {
-  "displayName": "★3以上確定時",
-  "lotteryMap": {"CARD_4": 30, "CARD_3": 970},
-}
-FOUR_STARS: Json = {"displayName": "通常", "lotteryMap": {"CARD_4": 1000}}
-# Rate of each pick-up pilot in percent, out of the normal 3 percent for 4
-# stars, for banners without a captured rate: 1 percent, as the fan site
-# appmedia.jp gives for a selectable W-pick-up banner (your decision,
-# 2026-11-15: take its rates as correct). A captured banner keeps its own
-# (1795: 0.75 each).
-PICKUP_RATE = 1.0
-NORMAL_FOUR_STARS = 3.0
 # Banners with a fixed rate-up instead of a choice: their rate-up pilots are
 # bonusCardIdList (GachaTop.js shows them as the banner's pick-ups).
 RATE_UP_TYPES = ("PICKUP", "NONSELECTABLE_STEPUP")
-DUPLICATE_LIMIT_BREAK = 15
 # The present box comment of an exchanged reward (made up).
 EXCHANGE_COMMENT = "スカウト交換所での交換報酬です。"
 FREE_FIRST = ["PRESENTED_MONEY", "EXTRA_MONEY", "MONEY"]
 PAID: dict[str, list[str]] = {"PURCHASED_MONEY": ["MONEY"]}
-
-
-# Our own banners, not from the game: a PICKUP banner per entry, copied from
-# an existing banner (template: its look, art and costs) with new ids. Its
-# rate-up pilots should be limited, i.e. not in the standard pool, so only
-# this banner gives them (your decision, 2026-11-15).
-class HouseBanner(TypedDict):
-  id: int
-  template: int
-  rateUp: list[int]
-  description: str
-  # (reward code, gacha points); none: no exchange offers
-  exchange: NotRequired[list[tuple[str, int]]]
-
-
-HOUSE_BANNERS: list[HouseBanner] = [
-  {
-    "id": 9001,
-    "template": 1001,
-    "rateUp": [103048],  # Kallen, ナイトオブイレヴン (Knight of Eleven)
-    "description": "期間限定パイロット「ナイトオブイレヴン」紅月カレン ピックアップ！",
-    # Its exchange: the limited pilot for 200 points as on the selectable
-    # banners, and the template banner's 4-star ticket for 100 (your
-    # decision, 2026-11-15).
-    "exchange": [("CARD_103048_1", 200), ("ITEM_GACHA_RANK_4_TICKET_1", 100)],
-  },
-]
 
 # Card ids by rarity (1 to 4).
 type Pool = dict[int, list[int]]
@@ -144,13 +101,13 @@ def house_offers(entry: HouseBanner) -> list[Json]:
   """A house banner's exchange offers, in the form of gachaExchangeList."""
   return [
     {
-      "gachaExchangeId": entry["id"] * 100 + i,
-      "gachaScheduleIds": str(entry["id"]),
+      "gachaExchangeId": entry.id * 100 + i,
+      "gachaScheduleIds": str(entry.id),
       "rewardCodes": reward,
       "needGachaPoint": points,
       "sortKey": i,
     }
-    for i, (reward, points) in enumerate(entry.get("exchange", []), 1)
+    for i, (reward, points) in enumerate(entry.exchange, 1)
   ]
 
 
@@ -158,8 +115,8 @@ def web_alias(rel: str) -> str:
   """A web file path, with our own banners' images replaced by their
   template banner's (the client asks for e.g.
   image/gacha/title/attention_scout_<banner id>.webp)."""
-  for entry in HOUSE_BANNERS:
-    own, template = f"_{entry['id']}.", f"_{entry['template']}."
+  for entry in rules.current().gacha.house_banners:
+    own, template = f"_{entry.id}.", f"_{entry.template}."
     if rel.startswith("image/gacha/") and own in rel:
       return rel.replace(own, template)
   return rel
@@ -167,20 +124,20 @@ def web_alias(rel: str) -> str:
 
 def house_banner(entry: HouseBanner, schedules: dict[int, Json]) -> Json | None:
   """A PICKUP banner from a template banner, or None if it is missing."""
-  template = schedules.get(entry["template"])
+  template = schedules.get(entry.template)
   if template is None:
     return None
-  banner_id = entry["id"]
+  banner_id = entry.id
   banner: Json = json.loads(json.dumps(template))
   banner.update(
     id=banner_id,
     gachaType="PICKUP",
-    bonusCardIdList=list(entry["rateUp"]),
-    displayCardIdList=list(entry["rateUp"]),
+    bonusCardIdList=list(entry.rate_up),
+    displayCardIdList=list(entry.rate_up),
     displayOrder=0,
-    gachaDescription=entry["description"],
+    gachaDescription=entry.description,
   )
-  banner.setdefault("stillImageId", f"{entry['template']}0")
+  banner.setdefault("stillImageId", f"{entry.template}0")
   for i, kind in enumerate(banner["gachaKindList"], 1):
     kind.update(gachaKindId=banner_id * 10 + i, gachaScheduleId=banner_id)
   return banner
@@ -238,14 +195,18 @@ def load_captured(
 def configure(
   master: Path,
   data: Path | None = None,
-  house: list[HouseBanner] = HOUSE_BANNERS,
+  house: list[HouseBanner] | None = None,
 ) -> None:
   """Load banners and cards from the master lists, pools and rates from data
-  (cgls server gacha-data; None: the inferred pool and the fixed rates)."""
+  (cgls server gacha-data; None: the inferred pool and the rates of the
+  rules), our own banners from the rules unless house is given."""
   global DATA
+  g = rules.current().gacha
+  if house is None:
+    house = g.house_banners
 
   def load(name: str) -> list[Json]:
-    return json.loads((Path(master) / f"{name}.json").read_text("utf-8"))
+    return rules.master_list(master, name)
 
   cards: dict[int, Json] = {c["cardId"]: c for c in load("cardList")}
   schedules: dict[int, Json] = {s["id"]: s for s in load("gachaScheduleList")}
@@ -253,9 +214,9 @@ def configure(
   exchange = load("gachaExchangeList")
   for entry in house:
     banner = house_banner(entry, schedules)
-    if banner and all(c in cards for c in entry["rateUp"]):
+    if banner and all(c in cards for c in entry.rate_up):
       schedules[banner["id"]] = banner
-      limited |= set(entry["rateUp"])
+      limited |= set(entry.rate_up)
       exchange += house_offers(entry)
   captured, standard_id, bonus = load_captured(data, cards)
   parts: dict[int, list[Json]] = {}
@@ -275,7 +236,9 @@ def configure(
     standard=standard["pool"]
     if standard
     else inferred_pool(cards, schedules, limited),
-    rates=standard["lotteries"] if standard else [NORMAL, GUARANTEED],
+    rates=standard["lotteries"]
+    if standard
+    else [g.rates.normal.wire(), g.rates.guaranteed.wire()],
   )
 
 
@@ -331,7 +294,7 @@ def banner_rates(schedule: Json, kind: Json | None = None) -> list[Json]:
     return captured["lotteries"]
   kinds: list[Json] = [kind] if kind else schedule.get("gachaKindList", [])
   if kinds and all("RANK_4" in (k.get("itemId") or "") for k in kinds):
-    return [FOUR_STARS]
+    return [rules.current().gacha.rates.four_stars.wire()]
   return data().rates
 
 
@@ -343,7 +306,8 @@ def lotteries(
   ups = [c for c in pick_ups(schedule, chosen) if c in pool.get(4, [])]
   captured = data().captured.get(schedule["id"])
   rate = captured["pickupRate"] if captured else None
-  share = (rate or PICKUP_RATE) / NORMAL_FOUR_STARS
+  g = rules.current().gacha
+  share = (rate or g.pickup_rate) / g.normal_four_stars
   share = min(share, 1 / len(ups)) if ups else 0
   out: list[Lottery] = []
   for lottery in banner_rates(schedule, kind):
@@ -521,9 +485,10 @@ def give(act: Action, card_id: int, created: str) -> Json:
       "quantity": 0,
       "createdAt": created,
     }
-    row["quantity"] += DUPLICATE_LIMIT_BREAK
+    limit_break = rules.current().gacha.duplicate_limit_break
+    row["quantity"] += limit_break
     act.put("userCardLimitBreakList", row)
-    entry["limitBreakNum"] = DUPLICATE_LIMIT_BREAK
+    entry["limitBreakNum"] = limit_break
     give_kmf(act, card_id, entry, created)
     return entry
   row = seed.user_card(card, created)
@@ -563,16 +528,12 @@ PIECES = {
   "KING": 6,
   "STAR": 7,
 }
-# Chance that a piece starts a colour lower and is promoted (5 of 100
-# captured cards). Off: every piece starts in its rarity colour (your
-# decision, 2026-11-15); 0.05 copies the real server.
-PROMOTION_CHANCE = 0
 
 
 def piece(entry: Json, rng: Random) -> list[int]:
   stars: int = entry["rarity"]
   start = stars
-  if stars > 1 and rng.random() < PROMOTION_CHANCE:
+  if stars > 1 and rng.random() < rules.current().gacha.promotion_chance:
     start = rng.randint(1, stars - 1)
   return [start, stars, PIECES.get(str(entry.get("attribute")), 1)]
 
