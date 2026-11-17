@@ -9,7 +9,7 @@ Notes for AI agents picking up this project: where the work stands, how a screen
 3. Server work: `offline-server/docs/README.md` and the spec page of the screen at hand.
 4. Status for humans and the user's pending decisions: [Status and next steps](../introduction/00-progress.md).
 
-## Current state (2026-11-16)
+## Current state (2026-11-17)
 
 - All work committed (last: deck formation `72968bc`, then the docs reorganisation of 2026-11-15/16).
 - Game patch of 2026-11-16 **not applied yet** (user does it). Backup is current up to the pre-patch state (supplement `backup/codegeass-update-2026-11-16.7z`). After the patch: new supplement (procedure `docs/project/91-backup-and-privacy.md`), then check what changed (catalog, bundles, master data) before server work.
@@ -18,7 +18,7 @@ Notes for AI agents picking up this project: where the work stands, how a screen
 - **Built and tested in the VM:** main menu (`MyPage`), profile, training (all actions but reset), gacha (pulls, pick-ups, rates popup, bonus KMFs), exchange, present box, decks (save, save list), `money/init`. Spec pages `offline-server/docs/41`–`45`.
 - **Built 2026-11-16, not tested in the game:** stamina (`stamina.py`: `item/use`, `money/use`, refill on pages; fixed user needs `--reset-fixed-user` for its pizza); 10-pull shuffle. Server times are Japan time now (`store.now()`, `store.JAPAN`); compute daily resets in `JAPAN`.
 - **Built, not tested in the game:** training reset; ★4 and normal ticket banners; receiving a single present; a present pilot not yet owned; menu present badge; deck rename; reopening the deck screen.
-- **Planned for 2026-11-17 (user, in this order):** I-27 game rules as an editable file, I-28 prepare the repo for GitHub, I-29 issue files in `issues/`; then commit in chunks. Details in `docs/project/92-issues.md`. Done 2026-11-16: player data as JSON files (`store.py`).
+- **Planned for 2026-11-17 (user, in this order):** I-27 game rules as an editable file, I-28 prepare the repo for GitHub, I-29 issue files in `issues/`; then commit in chunks. Details in `docs/project/92-issues.md`. Done: player data as JSON files (`store.py`, 2026-11-16); old sqlite accounts copied and verified (2026-11-17).
 - **Next:** quests and battles (suggested; ask the user first). Data: quest definitions `work/offline/quests/` (main story quests missing there are embedded in captured `userQuestList` rows), battle format `offline-server/docs/35-battle-start-format.md`, six real `battle/start`/`battle/end` pairs plus `battle/skip`, `quest/story/end`, `item/use` (`work/captures/event1740/`, `event1740-battles/`); the rules seen (drops at start, ACP at end, first-clear rewards) in `offline-server/docs/33-actions.md#quests-and-battles-as-captured-2026-11-14-to-16`; events `docs/server/34-events-and-quests.md`.
 
 ## Building a screen (the loop used so far)
