@@ -148,11 +148,31 @@ Example:  uv run collect_game_data.py --no-files
 RECORDINGS (OPTIONAL, FOR PEOPLE WHO USE MITMPROXY)
 ---------------------------------------------------
 
-Some game data is only sent while you play: the battles, their rewards,
-what finishing a story episode gives. The web cache does not keep it. To
-share it, the game's traffic has to be recorded with mitmproxy, a free
-program that sits between the game and its server and saves what they
-send each other into a file ending in .flows.
+Why recordings are needed: the game talks to its server in two ways.
+When it opens a screen (the quest list, the shop, the gacha), it asks the
+server for that screen's data, and the game's built-in browser keeps a
+copy in its web cache. That copy is what this program reads anyway.
+But when you DO something (start a battle, finish it, watch a story
+episode, pull the gacha, train a pilot, buy in a shop), the game sends
+your action and the server answers with the result. Those answers are
+never kept anywhere on your PC: they are used once and gone.
+
+The server's answers to actions are the only place where this lives:
+- the contents of every battle: the enemy waves, when and where enemies
+  come in, their real strength, their skills and their behaviour, the
+  traps on the map, and which enemies drop something;
+- the results of a battle: rewards, drops, experience, the first-clear
+  and mission rewards, and stamina spent;
+- what finishing a story episode, a training or a quest gives, and what
+  opens next;
+- the results of gacha pulls, exchanges, shop purchases and other
+  actions, as the server really sends them.
+
+The game's own files do not contain any of this: without it, battles can
+not be rebuilt once the official server is gone. To share it, the game's
+traffic has to be recorded with mitmproxy, a free program that sits
+between the game and its server and saves what they send each other into
+a file ending in .flows.
 
 Recording needs some setup (mitmproxy itself, its certificate, admin
 rights). The project's guide "Capturing game data" explains it step by step
