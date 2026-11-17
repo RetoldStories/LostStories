@@ -1,54 +1,62 @@
-# Sharing game files: a guide for contributors
+# Sharing game data: a guide for contributors
 
-This guide is for players of Code Geass: Lost Stories (ロススト) on PC who want to give this project game files it does not have yet. A small Python script compares your installed game and its downloaded data with a list of the files we already have, and packs only the ones that are new or different. It needs no programming knowledge, and nothing has to be installed besides Python.
+This guide is for players of Code Geass: Lost Stories (ロススト) on PC who want to give this project game data it does not have yet. A small program compares your game with lists of what we already have and packs only what is new or different into one file, `send-me.zip`. It never includes your personal account data. It needs no programming knowledge and one free program, uv. The same instructions, as plain text, are in the `README.txt` that comes with the program.
 
 ## Why this helps
 
-The game downloads most of its content after you install it: pictures, sound, movies and the 3D data for characters and maps. Which files you have depends on the game version you play and on what the game downloaded for you. Files we lack, for example from a newer or older version, help us keep the game complete once the official servers are gone.
+The game downloads most of its content after you install it, and the game's server sends a lot more while you play: the quest and story definitions, events, shop and gacha lists. Which of this you have depends on how far you have played, what you have opened and which version you played. Everything we lack helps keep the game playable once the official servers are gone: our own offline server can only offer the quests and lists it knows.
 
-## What the script does and does not do
+## What the program does and does not do
 
-- **It only reads.** It changes nothing in your game folders and sends nothing over the internet. You decide what to do with the result.
-- **It only touches game content:** the installed game (without its log file) and the downloaded game data. Everything that belongs to you is left out and never even opened:
-  - the game's built-in browser profile (`Vuplex.WebView`), which holds your login, cookies and cached account data;
-  - log files, crash reports and usage statistics.
-- **It compares by checksum.** For every file, it computes a SHA-256 checksum (a fingerprint of the content) and looks it up in our list. Only files that are missing from our list, or whose content differs, are packed.
+- **It only reads, and sends nothing.** It changes nothing in your game folders and sends nothing over the internet. It writes a report and `send-me.zip` on your PC; you decide whether to send it.
+- **Two parts, each compared with a list from the maintainer:**
+  - **Game files:** the installed game (without its log file) and the downloaded game data (pictures, sound, movies, 3D data). For every file it computes a SHA-256 checksum (a fingerprint of the content). Files missing from our list, or whose content differs, are packed.
+  - **The web cache:** the game's built-in browser keeps a copy of the pages the game's server sent. The program reads only that cache folder, never the cookies, login and browser storage beside it, and from it only game data: the game's web pages and pictures, game lists (events, shop, gacha, missions and so on), and the definitions of quests and story chapters.
+- **Never included:** your account. A list is left out if its name says it is account data or if it contains any account field (user ids, player names). Quest definitions are taken out of your quest rows without the rows themselves (your progress, dates). As a last check, every item that contains your own player name, comment or ids is left out, and the report says how many items that were. Logs, crash reports and usage statistics are never read.
 
 ## What you need
 
-- **Python 3.8 or newer** from <https://www.python.org/downloads/>. During setup, tick "Add python.exe to PATH".
-- **The script** `collect_game_files.py` and **our file list** (a file named like `game-manifest-2026-11-16.tsv.gz`). You get both from the maintainer. Put them in one folder, for example `C:\lost-stories`.
-- **Free disk space** for the result. Usually little, but after a game update it can be several GB.
-- **The game closed** while the script runs, so no file changes during the comparison.
+- **A Windows PC** with the game installed and played at least once.
+- **uv**, a free, open-source program by the company Astral (<https://docs.astral.sh/uv/>, source: <https://github.com/astral-sh/uv>). It downloads the right Python and the one package the program needs (brotli, Google's compression library) by itself, and keeps them in its own folder. Nothing else is installed. If you already have Python, you can do without uv (see below).
+- **The package from the maintainer:** a zip with the program `collect_game_data.py`, `README.txt` and our lists (`known-web-data-<date>.json.gz`, and `game-manifest-<date>.tsv.gz` if the game files are to be compared).
+- **An internet connection** for the first run, and some free disk space: little for the web cache, several GB after a game update for the game files.
 
 ## The steps
 
-1. **Find your game folder:** the folder that holds `ロススト.exe`. You chose it when you installed the game.
-2. **Open a command prompt in the script's folder:** open the folder in Explorer, click into the address bar, type `cmd` and press Enter.
-3. **Run the script**, with your game folder in quotes:
+1. **Install uv, once.** Open Windows PowerShell (Start, type "powershell") and run `winget install --id=astral-sh.uv -e`. Without winget, the official installer is `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`. Close the window afterwards.
+2. **Close the game.**
+3. **Unpack the package** to a simple folder, for example `C:\lost-stories`, not inside the game's folder.
+4. **Run the program:** open the folder in Explorer, click into the address bar, type `cmd` and press Enter. In the black window, type:
 
    ```
-   python collect_game_files.py game-manifest-2026-11-16.tsv.gz --game "C:\path\to\codegeass"
+   uv run collect_game_data.py
    ```
 
-   It takes a few minutes: it reads about 27 GB. It reports its progress every 5,000 files.
-4. **Look at the result** in the new folder `lost-stories-files`:
-   - `report.tsv` lists every difference (open it with Excel or a text editor). *added* means you have a file we lack, *changed* means your copy differs from ours, *missing* means we have a file you lack (nothing to do).
-   - `files.zip` holds `report.tsv` and all added and changed files. If there are none, no zip is made, and there is nothing to send.
-5. **Send `files.zip` to the maintainer.**
+   The first time, uv first fetches Python and brotli (a minute or two). The program finds the game. Comparing the game files reads all of them (about 27 GB, 10 to 30 minutes); the web cache takes seconds.
+5. **Look at the result** in the new folder `lost-stories-data`:
+   - `report.txt` says in plain words what was found: how many game files, web files, list entries, quests and chapters are new.
+   - `report.tsv` lists every game file difference: *added* (you have it, we do not), *changed* (your copy differs), *missing* (we have it, you do not; nothing to do).
+   - `send-me.zip` holds the report and everything new. If nothing is new, there is no zip and nothing to send.
+6. **Send `send-me.zip` to the maintainer.**
 
-Options, if you need them:
+Options, added to the line in step 4:
 
-- `--list-only` only writes `report.tsv`, without packing files. Useful to see first how much there is.
-- `--quick` is faster: it assumes that a downloaded data file with the same name and size is the same file. It can miss a few changed files.
+- `--game "D:\Games\codegeass"` if the program cannot find your game folder (the folder that holds `ロススト.exe`).
+- `--no-files` reads only the web cache (seconds); `--no-cache` compares only the game files.
+- `--quick` compares game files faster: a downloaded data file with the same name and size counts as the same file. It can miss a few changed files.
+- `--list-only` writes the reports without packing anything.
 - `--out <folder>` writes the result somewhere else. It must not be inside a game folder.
+
+**Without uv:** with Python 3.8 or newer installed, run `python -m pip install brotli` once, then `python collect_game_data.py`. Without brotli the program still compares the game files and says the web cache was skipped.
 
 ## If something goes wrong
 
-- **"ロススト.exe not found"**: `--game` points at the wrong folder. It must be the folder that holds `ロススト.exe` itself.
+- **"'uv' is not recognized"**: uv is not installed yet, or the window was opened before it was. Install it (step 1) and open a new window.
+- **"Game files skipped: the game folder was not found"**: pass it with `--game`.
 - **"folder not found" for a folder under `AppData\LocalLow`**: the game has not downloaded its data on this Windows user yet. Start the game once and let it finish its downloads.
-- **"is not a game manifest"**: the file list is damaged or the wrong file. Ask the maintainer for a new one.
+- **"Web cache skipped: no cache found"**: the game has not been played on this Windows user. Play it once, close it, and run again.
+- **"is not a game manifest" or "is not a list of known web data"**: a list is damaged or the wrong file. Ask the maintainer for a new package.
 
 ## Background for the curious
 
-The file list comes from the maintainer's own game, made with `cgls backup manifest` ([Our CLI and scripts](../tooling/51-cli.md#game-file-comparison-cglscontribcollect_game_filespy)). It lists every game content file with its path, size and checksum, and leaves out the same personal folders as the script, so it holds no account data either. The game's three locations and what they contain are explained in [Game data](../game/10-game-layout.md#the-three-locations). Capturing the game's network traffic is a separate task with its own guide: [Capturing game data](60-capturing-for-contributors.md).
+The maintainer builds the package with `cgls contrib pack` and merges what you send with `cgls contrib merge` ([Our CLI and scripts](../tooling/51-cli.md#contributor-package-cglscontribcollect_game_datapy-cgls-contrib)). The lists hold only paths and checksums, no content and no account data. The game's three locations and what they contain are explained in [Game data](../game/10-game-layout.md#the-three-locations). Recording the game's network traffic is a separate task with its own guide: [Capturing game data](60-capturing-for-contributors.md).
