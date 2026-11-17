@@ -26,7 +26,7 @@ Read from `work/src` (`Zero.Battle*`, `Zero.Unit*`). Nothing was run. Verified f
 
 ## Skills (affectors)
 
-Mapped by script (`cgls code affectors`), output `work/offline/affector_codes.tsv` and `affector_codes_positions.tsv`. **Heuristic.**
+Mapped by script (`cgls game affectors`), output `work/offline/affector_codes.tsv` and `affector_codes_positions.tsv`. **Heuristic.**
 
 | Family | Codes | Examples |
 |---|---|---|

@@ -15,7 +15,7 @@ Read from `work/src` and the story JSON. Nothing was run.
 | Story only | 29 | `advBg`, sprite filters, `captionMovie`, `chapterTitle`, `choice`, `goTo`, cut-ins, `kmfMonitor`, `monologue`, `place`, `reminiscence`, `shakeSerif`, `systemUI`, `title`, `tvMonitor` and others |
 | Dialogue | 1 | `serif` |
 
-Most used (2026-11-09 scan of all 11,404 JSON files, `cgls story fields`): `live2d` 296,299, `serif` 126,930, `touch` 93,463, `wait` 70,067, `voice` 68,936.
+Most used (2026-11-09 scan of all 11,404 JSON files, `cgls translation fields`): `live2d` 296,299, `serif` 126,930, `touch` 93,463, `wait` 70,067, `voice` 68,936.
 
 ### Fields that hold text
 

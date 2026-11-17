@@ -15,7 +15,7 @@
 
 ## Quest definitions (verified 2026-11-12)
 
-The server embeds the full quest object in every `userQuestList` row: map number, wave ids and start times, enemy NPC ids, drops, missions, open conditions, cost limits, and the story scene (`startStoryNo`, `startAdvNo`, `winAdvNo`, ...). `cgls quests definitions` collects them from the raw cache copies and keeps only the quest object, no account fields: `work/offline/quests/quests.json` and `quests.tsv`. Since 2026-11-17 it also reads the split captures and writes the chapter objects (`chapters.json`, 66 chapters); with the fourth cache copy (`live-2026-11-17`) and the captures it finds 4,980 quests, 78 more than the table below, all main story ([Quests](../../offline-server/docs/46-quests.md)).
+The server embeds the full quest object in every `userQuestList` row: map number, wave ids and start times, enemy NPC ids, drops, missions, open conditions, cost limits, and the story scene (`startStoryNo`, `startAdvNo`, `winAdvNo`, ...). `cgls server quests` collects them from the raw cache copies and keeps only the quest object, no account fields: `work/offline/quests/quests.json` and `quests.tsv`. Since 2026-11-17 it also reads the split captures and writes the chapter objects (`chapters.json`, 66 chapters); with the fourth cache copy (`live-2026-11-17`) and the captures it finds 4,980 quests, 78 more than the table below, all main story ([Quests](../../offline-server/docs/46-quests.md)).
 
 | Group | Battles | Story only |
 |---|---|---|
@@ -30,7 +30,7 @@ The server embeds the full quest object in every `userQuestList` row: map number
 
 ## Which event an expedition belongs to (verified 2026-11-12)
 
-Story events have an id; reruns reuse the old story (event 1720 replays story 1158, event 1740 replays story 1370). **An event's expedition quests use `eventId` = story id + 1** (story 1158 → quests 1159). `cgls quests events` applies this rule: `work/offline/expedition_events.tsv`.
+Story events have an id; reruns reuse the old story (event 1720 replays story 1158, event 1740 replays story 1370). **An event's expedition quests use `eventId` = story id + 1** (story 1158 → quests 1159). `cgls server events` applies this rule: `work/offline/expedition_events.tsv`.
 
 - **42 of the 47 expedition ids** match a named story event, from "リゾートビーチからの脱出！" (story 1003, 2022-07-07) to "これまでにありがとう。そして……" (story 1690, 2026-09-10).
 - **5 ids have no story event** at id − 1: 1014, 1037, 1083, 1103, 1105 (10 to 22 quests each, permanent map groups `1010` to `1013`, `1027`, `1043`). Probably expeditions without their own story (campaigns or collaborations). Unverified.

@@ -31,7 +31,7 @@ The game's text sits in six places, each needing its own way in. The routes are 
 
 ### Volume
 
-Measured from all 11,404 story JSON bundles; the table of every line is `work/story/lines.tsv` (`cgls story export`). There are 216,033 strings with Japanese, of which **110,073 are unique (2,840,786 characters)**. Among them:
+Measured from all 11,404 story JSON bundles; the table of every line is `work/story/lines.tsv` (`cgls translation export`). There are 216,033 strings with Japanese, of which **110,073 are unique (2,840,786 characters)**. Among them:
 
 - 94,943 dialogue lines (`serif`), 52,339 of them voiced;
 - 84,530 uses of speaker names, 2,316 different ones;
@@ -89,7 +89,7 @@ The planned plugin is C#, built like our first one ([BepInEx and our plugins](..
 
 ## Caption lines in movies
 
-`cgls story timeline` extracts the caption lines to `work/offline/timeline_captions.tsv`, with speaker, text and voice cue sheet (checked 2026-11-10). `cgls story caption-match` compared them with all story lines: only short exclamations and stock phrases such as `イエス、ユアマジェスティ！` match, and those match other stories. So the captions need their own translation. The 105 caption movie bundles without captions hold no text.
+`cgls translation timeline` extracts the caption lines to `work/offline/timeline_captions.tsv`, with speaker, text and voice cue sheet (checked 2026-11-10). `cgls translation caption-match` compared them with all story lines: only short exclamations and stock phrases such as `イエス、ユアマジェスティ！` match, and those match other stories. So the captions need their own translation. The 105 caption movie bundles without captions hold no text.
 
 ## Menus and game data
 
@@ -109,7 +109,7 @@ Notes for translating the menus:
 
 ## Strings in the code
 
-`cgls code strings` found 429 Japanese literals in `work/src`. Many are logs, debug options or editor labels. The ones a player sees:
+`cgls game strings` found 429 Japanese literals in `work/src`. Many are logs, debug options or editor labels. The ones a player sees:
 
 - **`Zero.Constants.Language`** (75 strings): download dialogs, skill and trap hints, the labels `敵` and `味方`. They contain placeholders such as `{level}` and colour tags that must stay.
 - **Battle UI popups** (23): `リトライ`, `バトルをリタイアします。`, `メニュー`.
@@ -125,7 +125,7 @@ Images with Japanese text cannot be translated by changing a string; they must b
 
 ### Web images
 
-`cgls web image-sheets` grouped the images by file name, and 510 of them were viewed (sheets in `work/image-review/`, private). The estimates by group:
+`cgls translation image-sheets` grouped the images by file name, and 510 of them were viewed (sheets in `work/image-review/`, private). The estimates by group:
 
 - Names ending in `_JP`: 250 of 265, mostly big words like `ストーリークリア`, tab headers and mode banners.
 - Names without a keyword: 303 of 686, including 79 help panels in `navi/`, 75 emblem plates, 36 chat stickers and event art.
@@ -139,7 +139,7 @@ There is **no language switch for images**: the `_JP` names are written directly
 
 ### Unity textures
 
-`cgls media textures` drew sheets of the textures in the bundle cache and the game folder, plus a list of all 4,500 sprite names in the UI groups (output in `work/bundle-textures/`). With Japanese text:
+`cgls translation textures` drew sheets of the textures in the bundle cache and the game folder, plus a list of all 4,500 sprite names in the UI groups (output in `work/bundle-textures/`). With Japanese text:
 
 - **42 of the 43 `_JP` sprites** in the battle UI atlases: hexagon buttons and labels such as `キャンセル`, `出撃`, `撤退`, `発動中`, `装備中`.
 - **About 37 of 57 gacha banners** (`gachatop/scout_img_*`), for example `★4 パイロット確定` and `ピックアップ`.

@@ -40,7 +40,7 @@ Either way works:
 
   Then the commands are `mitmproxy-env\Scripts\mitmweb.exe` and `mitmproxy-env\Scripts\mitmdump.exe`. Use those full paths in the steps below.
 
-You also need the export script, [`export_capture.py`](../../cgls-tools/src/cgls/capture/export_capture.py), from this project (folder `cgls-tools/src/cgls/capture/`). Save it next to your recordings. It is short; you can read it to see exactly what it keeps and removes.
+You also need the export script, [`export_capture.py`](../../cgls-tools/src/cgls/contrib/capture/export_capture.py), from this project (folder `cgls-tools/src/cgls/capture/`). Save it next to your recordings. It is short; you can read it to see exactly what it keeps and removes.
 
 ## The steps
 
@@ -102,6 +102,8 @@ Good habits:
 Close the game. Then go to the administrator PowerShell window and press **Ctrl+C**. The file `training1.flows` is now complete.
 
 ### 6. Make the shareable export
+
+**Easier, if you also share game data:** the program from [Sharing game data](61-sharing-game-files.md) packs your recordings too, with the same cleaning and a little more (it also masks friends, guild members and players in rankings, and keeps the harmless shop calls). Put your `.flows` files into one folder and run `uv run collect_game_data.py --captures "<that folder>"`; the cleaned recordings end up in its `send-me.zip`. Then skip to step 7. The way below, with mitmproxy's own `mitmdump`, works as before.
 
 This reads your recording **on your PC only** (it sends nothing) and writes a cleaned copy into a new folder:
 

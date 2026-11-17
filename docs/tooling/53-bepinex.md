@@ -16,7 +16,7 @@ BepInEx is installed only in the test VM's game copy. `D:\Games\codegeass` is un
 - **Version:** 5.4.23.6, x64, the newest 5.x. BepInEx 6 is a pre-release and does not load 5.x plugins.
 - **Source:** <https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6>, the file `BepInEx_win_x64_5.4.23.6.zip` with SHA-256 `6c57a714a892efb4e9e1fef63d608a3391f30ec984031c465404e4ee381a0755` (matches the digest GitHub lists). Downloaded on 2026-11-13 with your OK to `tools/bepinex-download/`, unpacked to `tools/BepInEx/`.
 - **Why it fits this game:** a Mono build (`mono-2.0-bdwgc.dll`, no `GameAssembly.dll`); no `winhttp.dll` or `version.dll` of its own in the game folder, so the loader file does not clash; no integrity checks in the managed code ([Game code](../game/12-game-code.md)).
-- **Install:** unpack next to `ロススト.exe` (in the VM, `cgls vm bepinex` does it, [below](#installing-and-checking-in-the-vm)). Remove the files to undo.
+- **Install:** unpack next to `ロススト.exe` (in the VM, `cgls server vm bepinex` does it, [below](#installing-and-checking-in-the-vm)). Remove the files to undo.
 - **Untested:** starting through the DMM launcher; whether game updates overwrite the loader; whether DMM or the server notice a modded client.
 
 ## How BepInEx and Harmony work
@@ -152,7 +152,7 @@ Unity removes unused code from the .NET libraries it ships ("managed code stripp
 - `Enumerable.ToLookup` in `System.Core`, called by HarmonyX when BepInEx applies its own patches;
 - `Trace.Listeners` in `System`, called by the BepInEx preloader, always (there is no setting to avoid it).
 
-**The fix (your decision, 2026-11-14):** complete libraries of **Unity 2021.3.5**, copied unchanged from another Unity program on this PC (`D:\Games\Panorama.Build.11579382\TilePlacer\PanOrama_Data\Managed\`) to `tools/corlib-2021.3/`, with `SOURCE.txt` recording the source and SHA-256. `cgls vm bepinex` puts them into the VM's `BepInEx\corlib\` and sets Doorstop's `dll_search_path_override = BepInEx\corlib`, so they are found before the game's `Managed` folder. **The whole game then runs on them**, not only BepInEx. They are Unity build output and must not be passed on.
+**The fix (your decision, 2026-11-14):** complete libraries of **Unity 2021.3.5**, copied unchanged from another Unity program on this PC (`D:\Games\Panorama.Build.11579382\TilePlacer\PanOrama_Data\Managed\`) to `tools/corlib-2021.3/`, with `SOURCE.txt` recording the source and SHA-256. `cgls server vm bepinex` puts them into the VM's `BepInEx\corlib\` and sets Doorstop's `dll_search_path_override = BepInEx\corlib`, so they are found before the game's `Managed` folder. **The whole game then runs on them**, not only BepInEx. They are Unity build output and must not be passed on.
 
 **Why a 2021.3.5 library fits the game's 2021.3.45 runtime** was checked on 2026-11-14 with one-off scripts that read the files' metadata:
 
@@ -174,7 +174,7 @@ Looked at and not used:
 
 ## Installing and checking in the VM
 
-- **Push** from the host, with the game closed in the VM (loaded files cannot be replaced: `0x800704C8`): `cgls vm bepinex` copies BepInEx, the plugin, the complete libraries and the changed `doorstop_config.ini` ([Our CLI](51-cli.md)). `--no-corlib` leaves the libraries out and clears the setting.
+- **Push** from the host, with the game closed in the VM (loaded files cannot be replaced: `0x800704C8`): `cgls server vm bepinex` copies BepInEx, the plugin, the complete libraries and the changed `doorstop_config.ini` ([Our CLI](51-cli.md)). `--no-corlib` leaves the libraries out and clears the setting.
 - **Check** in the guest, after the game started once: `check-bepinex.ps1` shows the files, Doorstop's settings, which `winhttp.dll` the game loaded, the hosts lines, the plugin settings, the newest preloader crash log, BepInEx lines from `Player.log` and the end of `LogOutput.log` ([Testing in a Hyper-V VM](../server/42-testing-in-a-vm.md#tooling)).
 - **Switch off** in the guest: `enabled = false` in `C:\Games\codegeass\doorstop_config.ini`, or delete `winhttp.dll` there.
 

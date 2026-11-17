@@ -30,7 +30,7 @@ The full history is in the [Project log](../project/90-log.md), and the commands
 
 ## Waiting on you
 
-- **I-1: the game patch.** Apply it; then a backup supplement of the patched state and the real test of the game file sharing.
+- **I-1: the game patch.** Apply it; then a backup supplement of the patched state and a new list of game files for contributors (the sharing program itself passed its real test on your unpatched game, 2026-11-17).
 - **I-2: a new DMM account** to capture the tutorial. No deadline, but it is the biggest gap in our data.
 - **I-3: how contributors should send in captures** and game files. The [contributor guide](60-capturing-for-contributors.md) only says "the maintainer" so far.
 - **I-4: whether to install BepInEx and XUnity in this PC's game folder.** So far they are only in the VM copy.

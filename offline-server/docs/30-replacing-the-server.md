@@ -71,7 +71,7 @@ Verified in `ajaxControl.js`, `apiPathMapping.js`, `TopPage.js`:
 
 ## Endpoints and models (tables in `work/offline/`, private)
 
-`cgls web endpoints` over all 180 web modules (2026-11-09):
+`cgls server endpoints` over all 180 web modules (2026-11-09):
 
 - **211 endpoints**, 157 with a caller in the web code. Without one: 32 debug paths and 22 others. Largest groups: `guild` 23, `gameUser` 15, `challenge` 15, `knightmareFrame` 13, `card` 10, `arena` 10.
 - **72 models:** 27 master lists (same for everyone) and 45 per-account models ([Account models](32-account-models.md)).

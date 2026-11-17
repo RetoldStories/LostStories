@@ -42,7 +42,7 @@ The file types:
 
 **How it was verified:** voices decoded with the key sound like speech (a lag-1 autocorrelation of 0.95), while a wrong key gives noise (0.05). Twenty-four random files across all 13 sound categories behave the same way, so one key serves everything; vgmstream has the key built in and handles the per-file subkey itself. For videos, `wannacri extractusm <file> -k 9182735170` removes the mask, and the VP9 output decodes in ffmpeg without errors. Some videos share their content under different names (`Digest_190102` is the same as `Movie_101011`).
 
-**The voice batch (2026-11-10):** `cgls media voice` decoded all 1,561 voice banks from copies in about 85 minutes, into `work/voice/<folder>/<bank>/<cue name>.flac` with a manifest in `work/voice/_manifest.tsv`. FLAC needs about three times the space of the original banks (5.6 GB in, 18 GB out). Two things are worth knowing:
+**The voice batch (2026-11-10):** `cgls translation voice` decoded all 1,561 voice banks from copies in about 85 minutes, into `work/voice/<folder>/<bank>/<cue name>.flac` with a manifest in `work/voice/_manifest.tsv`. FLAC needs about three times the space of the original banks (5.6 GB in, 18 GB out). Two things are worth knowing:
 
 - Ten banks are marked `check`: they hold a single line, for which vgmstream prints no subsong count. Each produced its one file, so they are probably fine (inferred, not listened to).
 - 442 lines in 313 banks score low on the speech-or-noise check. They are probably breaths and short shouts, but this is unverified until someone listens.
