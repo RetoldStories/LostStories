@@ -2,7 +2,7 @@
 
 The Python server in this folder is a **prototype**. It is meant to be hardened and rewritten in another language later. These pages are the specification for that: what the game expects from its server (read from the game's code and web app, and from captures of real play), and how the prototype answers. They describe behaviour and wire formats, not Python; only [Design and status](40-our-server.md) refers to the prototype's modules.
 
-Same rules as the project's notes (`AGENTS.md` in the repository root): numbered topic pages, every claim marked verified or unverified, absolute dates. **These pages are not part of the project's mdBook**; its page [Server documentation](../../docs/server/40-server-docs.md) only points here. Link to other server pages by file name and to the project's pages as `../../docs/<folder>/<page>.md`. A new page gets a line in the list below and in that pointer page.
+Same rules as the project's notes (`CLAUDE.local.md` in the repository root): numbered topic pages, every claim marked verified or unverified, absolute dates. **These pages are not part of the project's mdBook**; its page [Server documentation](../../docs/server/40-server-docs.md) only points here. Link to other server pages by file name and to the project's pages as `../../docs/<folder>/<page>.md`. A new page gets a line in the list below and in that pointer page.
 
 ## Pages
 

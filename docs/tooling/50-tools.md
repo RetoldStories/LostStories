@@ -2,7 +2,7 @@
 
 This page lists the outside tools this project uses or considered, and what other people have already built for this game.
 
-Installing anything new needs your OK (`AGENTS.md`). Tools go under `<repo>\tools\`, never into the game folder. BepInEx is so far only in the test VM's game copy. NuGet and PyPI packages in our projects are fine, but each new one needs your OK.
+Installing anything new needs your OK (`CLAUDE.local.md`). Tools go under `<repo>\tools\`, never into the game folder. BepInEx is so far only in the test VM's game copy. NuGet and PyPI packages in our projects are fine, but each new one needs your OK.
 
 ## Installed
 
