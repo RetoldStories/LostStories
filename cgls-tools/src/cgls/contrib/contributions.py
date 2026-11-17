@@ -12,6 +12,8 @@ The store, work/contributions/store/, holds every contribution once:
   lists/<name>.json                   every distinct entry of a game list (by content)
   web/<path>                          web app files, a web root for the server ([content] web)
   game/<area>/<path>                  game files; not served yet (the server reads the game folders)
+  captures/<recording>-<checksum>/    masked recordings (split calls), once per content; cgls server
+                                      quests, training and gacha read them like our own captures
   received.tsv                        one line per merged zip (date, file, checksum, counts)
 A file that arrives with other content than the stored one is kept as it was and reported.
 
@@ -114,7 +116,8 @@ def merge_zip(path: Path) -> None:
     if log.is_file() and checksum in log.read_text(encoding="utf-8"):
         print(f"{path.name}: already merged, skipped")
         return
-    counts = {"web": 0, "game": 0, "list entries": 0, "quests": 0, "chapters": 0, "refused": 0}
+    counts = {"web": 0, "game": 0, "list entries": 0, "quests": 0, "chapters": 0, "recordings": 0, "refused": 0}
+    recordings: dict[str, dict[str, bytes]] = {}
     conflicts: list[str] = []
     with zipfile.ZipFile(path) as archive:
         for name in archive.namelist():
@@ -125,7 +128,10 @@ def merge_zip(path: Path) -> None:
                 continue
             body = archive.read(name)
             top = name.split("/")[0]
-            if top in ("web", "game"):
+            if top == "captures" and name.count("/") == 2:
+                _, recording, file = name.split("/")
+                recordings.setdefault(recording, {})[file] = body
+            elif top in ("web", "game"):
                 counts[top] += store_file(STORE / name, body, conflicts)
             elif top == "lists" and name.endswith(".json"):
                 list_name = name[len("lists/"):-len(".json")]
@@ -152,6 +158,15 @@ def merge_zip(path: Path) -> None:
                 save_json(target, {str(k): v for k, v in sorted(found.items())})
             else:
                 counts["refused"] += 1
+    for recording, files in sorted(recordings.items()):
+        content = hashlib.sha256(b"".join(n.encode() + b"\0" + files[n] for n in sorted(files))).hexdigest()
+        target = STORE / "captures" / f"{recording}-{content[:8]}"
+        if target.is_dir():
+            continue
+        target.mkdir(parents=True)
+        for file, data in files.items():
+            (target / file).write_bytes(data)
+        counts["recordings"] += 1
     STORE.mkdir(parents=True, exist_ok=True)
     with open(log, "a", encoding="utf-8", newline="\n") as file:
         if file.tell() == 0:
