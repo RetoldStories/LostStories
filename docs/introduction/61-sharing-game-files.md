@@ -49,6 +49,12 @@ Options, added to the line in step 4:
 
 **Without uv:** with Python 3.8 or newer installed, run `python -m pip install brotli` once, then `python collect_game_data.py`. Without brotli the program still compares the game files and says the web cache was skipped.
 
+## Recordings (optional, for people who use mitmproxy)
+
+Some game data is only sent while you play: battles, their rewards, what a story episode gives. The web cache does not keep it; it has to be recorded with mitmproxy, a free program that saves the game's traffic into a `.flows` file. How to record is explained in [Capturing game data](60-capturing-for-contributors.md). **A `.flows` file holds private data (your login id, tokens, player name, chat): never send it itself.**
+
+The program packs recordings safely: put your `.flows` files into one folder and add `--captures "C:\lost-stories\recordings"` (that folder) to the line in step 4. It keeps only the game's requests and answers, never the headers; leaves out chat, payments, login and device reports; and masks every person: all ids, and the names and comments of you, your friends, guild members and players in rankings. Anything still holding your own name or ids is left out and counted in the report. The cleaned recordings go into `send-me.zip`. mitmproxy is only needed to record, not for this step.
+
 ## If something goes wrong
 
 - **"'uv' is not recognized"**: uv is not installed yet, or the window was opened before it was. Install it (step 1) and open a new window.
@@ -59,4 +65,4 @@ Options, added to the line in step 4:
 
 ## Background for the curious
 
-The maintainer builds the package with `cgls contrib pack` and merges what you send with `cgls contrib merge` ([Our CLI and scripts](../tooling/51-cli.md#contributor-package-cglscontribcollect_game_datapy-cgls-contrib)). The lists hold only paths and checksums, no content and no account data. The game's three locations and what they contain are explained in [Game data](../game/10-game-layout.md#the-three-locations). Recording the game's network traffic is a separate task with its own guide: [Capturing game data](60-capturing-for-contributors.md).
+The maintainer builds the package with `cgls contrib pack` and merges what you send with `cgls contrib merge` ([Our CLI and scripts](../tooling/51-cli.md#contributor-package-cglscontribgame_datacollect_game_datapy-cgls-contrib)). The lists hold only paths and checksums, no content and no account data. The game's three locations and what they contain are explained in [Game data](../game/10-game-layout.md#the-three-locations). Recording the game's network traffic is a separate task with its own guide: [Capturing game data](60-capturing-for-contributors.md).

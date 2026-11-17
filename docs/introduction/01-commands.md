@@ -44,7 +44,7 @@ In this order. Background: [Testing in a Hyper-V VM](../server/42-testing-in-a-v
 | 2 | Host | Check: `Get-NetConnectionProfile -InterfaceAlias 'vEthernet (cgls-internal)'` must say `Private` |
 | 3 | Host | Start the VM: `Start-VM 'CGLS Test VM'`, window: `vmconnect localhost 'CGLS Test VM'` (or Hyper-V Manager) |
 | 4 | Host, `offline-server/` | `hatch run offline-server` |
-| 5 | Host, project root | Only after changes: `cgls vm scripts` (guest scripts), `cgls vm bepinex` (plugin, game closed in the VM) |
+| 5 | Host, project root | Only after changes: `cgls server vm scripts` (guest scripts), `cgls server vm bepinex` (plugin, game closed in the VM) |
 | 6 | Guest | Desktop: `Start CGLS test.cmd` (runs `start-cgls.ps1`) |
 | 7 | Host | Watch the server console and `offline-server\data\game.log` |
 | 8 | Guest | If something is wrong: `check-bepinex.ps1`, `show-log.ps1`, `check-net.ps1 -NoHosts` (admin) |
@@ -61,16 +61,16 @@ From `<repo>`. Full list: [Our CLI and scripts](../tooling/51-cli.md).
 | Help | `cgls-tools\.venv\Scripts\cgls.exe --help`, `... <group> --help` |
 | Set up or update its environment | `cd cgls-tools`, then `uv sync` (only with new dependencies: ask first) |
 | Server certificate (once; reuses the CA) | `cgls server certs --host app.lost-stories.net 192.168.250.1` |
-| Training data for the server (after a new capture) | `cgls server training-data` |
-| Gacha pools and rates for the server (after a rates capture) | `cgls server gacha-data` |
-| Push into the VM | `cgls vm scripts`, `cgls vm cert`, `cgls vm bepinex`, `cgls vm game [--repack]`, `cgls vm gpu-driver` |
+| Training data for the server (after a new capture) | `cgls server training` |
+| Gacha pools and rates for the server (after a rates capture) | `cgls server gacha` |
+| Push into the VM | `cgls server vm scripts`, `cgls server vm cert`, `cgls server vm bepinex`, `cgls server vm game [--repack]`, `cgls server vm gpu-driver` |
 
 ## Our BepInEx plugin
 
 | What | Command |
 |---|---|
 | Build | `dotnet build plugins\CglsRedirect -c Release` (gives `plugins\CglsRedirect\bin\CglsRedirect.dll`) |
-| Into the VM | `cgls vm bepinex` (game closed in the VM) |
+| Into the VM | `cgls server vm bepinex` (game closed in the VM) |
 
 Details: [BepInEx and our plugins](../tooling/53-bepinex.md).
 

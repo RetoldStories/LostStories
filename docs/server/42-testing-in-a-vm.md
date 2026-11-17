@@ -10,7 +10,7 @@
 | Route A (hosts entry, unmodified game) | Works since 2026-11-13 |
 | Route B (our BepInEx plugin, no hosts entry) | Works since 2026-11-14, with complete core libraries for BepInEx ([BepInEx and our plugins](../tooling/53-bepinex.md)) |
 | Graphics | GPU partitioning of the host's RTX 3080 (about half), host NVIDIA driver 32.0.16.2114 copied into the guest. Without it the screen stays black |
-| Tooling | `cgls vm ...` on the host, guest scripts in `C:\cgls-transfer` ([below](#tooling)) |
+| Tooling | `cgls server vm ...` on the host, guest scripts in `C:\cgls-transfer` ([below](#tooling)) |
 
 - **The VM gets a copy of the game** and runs it straight from `ロススト.exe` with dummy start arguments.
 - **The VM sits on a Hyper-V *internal* switch:** it can reach this PC, and nothing else. Even a mistake cannot reach the real server.
@@ -58,7 +58,7 @@ Windows 10 or 11 guest (needs its own licence), generation 2, about 100 GB disk 
    `Set-VM -Name 'CGLS Test VM' -ProcessorCount 4 -AutomaticCheckpointsEnabled $false -GuestControlledCacheTypes $true -LowMemoryMappedIoSpace 1GB -HighMemoryMappedIoSpace 32GB`,
    `Set-VMMemory -VMName 'CGLS Test VM' -DynamicMemoryEnabled $false -StartupBytes 8GB`,
    `Add-VMGpuPartitionAdapter -VMName 'CGLS Test VM'`, then `Set-VMGpuPartitionAdapter` with `Min*` 1 and `Max*`/`Optimal*` 500000000 for VRAM, encode, decode and compute (the scale goes to 1,000,000,000).
-2. VM on. Host: `cgls vm gpu-driver` stages the host's driver folder (`DriverStore\FileRepository\nv_dispsi.inf_amd64_*`, 221 files) and the `nv*` files of `System32` and `SysWOW64` in the guest's `C:\cgls-transfer\gpu-driver\`. `Copy-VMFile` cannot write into the guest's `System32` (access denied).
+2. VM on. Host: `cgls server vm gpu-driver` stages the host's driver folder (`DriverStore\FileRepository\nv_dispsi.inf_amd64_*`, 221 files) and the `nv*` files of `System32` and `SysWOW64` in the guest's `C:\cgls-transfer\gpu-driver\`. `Copy-VMFile` cannot write into the guest's `System32` (access denied).
 3. Guest, admin: `install-gpu-driver.ps1` moves them to `System32\HostDriverStore\FileRepository`, `System32` and `SysWOW64`. Restart the VM.
 
 **Repeat 2 and 3 after every NVIDIA driver update on the host.** Hyper-V allows no checkpoints while a GPU share is attached: to go back, remove it (`Remove-VMGpuPartitionAdapter`), apply the checkpoint, and add it again.
@@ -77,7 +77,7 @@ Windows 10 or 11 guest (needs its own licence), generation 2, about 100 GB disk 
 
 Without the caches the game would download everything again from our server, and bundle downloads use a client with its own certificate list ([Boot sequence](../../offline-server/docs/31-boot-sequence.md#certificates)). With them only one bundle is missing.
 
-**How:** `cgls vm game` packs the three parts as uncompressed zips in `work/vm-transfer/` and copies them into the guest's `C:\cgls-transfer\`; `unpack.ps1` unpacks them there. `tar.exe` cannot open a Japanese folder given with `-C` ("could not chdir"), so the script unpacks into ASCII staging folders and then moves them. The zips are copies and may be deleted.
+**How:** `cgls server vm game` packs the three parts as uncompressed zips in `work/vm-transfer/` and copies them into the guest's `C:\cgls-transfer\`; `unpack.ps1` unpacks them there. `tar.exe` cannot open a Japanese folder given with `-C` ("could not chdir"), so the script unpacks into ASCII staging folders and then moves them. The zips are copies and may be deleted.
 
 ### 4. Start command
 
@@ -96,7 +96,7 @@ Take a Hyper-V checkpoint before the first start (without a GPU share attached, 
 Our server always speaks HTTPS.
 
 1. `cgls server certs --host app.lost-stories.net 192.168.250.1` makes the local CA and the server certificate in `work/certs/`, valid for the host name (route A) and the IP address (route B). OpenSSL from Git for Windows, nothing new installed.
-2. `cgls vm cert` copies the CA into the guest. Import it into the **VM's** "Trusted Root Certification Authorities" store, in an admin PowerShell in the guest: `Import-Certificate -FilePath C:\cgls-transfer\cgls-ca.crt -CertStoreLocation Cert:\LocalMachine\Root`. This PC's store stays untouched.
+2. `cgls server vm cert` copies the CA into the guest. Import it into the **VM's** "Trusted Root Certification Authorities" store, in an admin PowerShell in the guest: `Import-Certificate -FilePath C:\cgls-transfer\cgls-ca.crt -CertStoreLocation Cert:\LocalMachine\Root`. This PC's store stays untouched.
 
 Verified: the web view (Chromium) and Unity's requests trust the CA, by name and by IP.
 
@@ -106,7 +106,7 @@ Guest, admin: `check-net.ps1` writes `192.168.250.1  app.lost-stories.net` into 
 
 ### 7b. Route B: BepInEx plugin
 
-1. Host, game closed in the VM: `cgls vm bepinex` copies BepInEx, our plugin, the complete core libraries and Doorstop's setting into `C:\Games\codegeass` ([BepInEx and our plugins](../tooling/53-bepinex.md#installing-and-checking-in-the-vm)).
+1. Host, game closed in the VM: `cgls server vm bepinex` copies BepInEx, our plugin, the complete core libraries and Doorstop's setting into `C:\Games\codegeass` ([BepInEx and our plugins](../tooling/53-bepinex.md#installing-and-checking-in-the-vm)).
 2. Guest, admin: `check-net.ps1 -NoHosts` removes the hosts line, checks that `app.lost-stories.net` no longer resolves, and tests `https://192.168.250.1/web/index.html`.
 3. Start the game. Guest: `check-bepinex.ps1` shows whether BepInEx and the plugin run.
 
@@ -141,17 +141,17 @@ Symptom of a blocked port: TCP 443 times out (not "refused") while the server is
 
 ## Tooling
 
-The host side is part of our CLI ([Our CLI and scripts](../tooling/51-cli.md)): `cgls vm <command>`, run from the project root while the VM is running. All of them copy with `Copy-VMFile` in one PowerShell run (`cgls/vm/host/copy-files.ps1`), need membership in Hyper-V Administrators but no admin rights, and only read the game folders. Defaults: VM `CGLS Test VM`, `--name` for another. A file the running game holds open cannot be replaced (`0x800704C8`): close the game first.
+The host side is part of our CLI ([Our CLI and scripts](../tooling/51-cli.md)): `cgls server vm <command>`, run from the project root while the VM is running. All of them copy with `Copy-VMFile` in one PowerShell run (`cgls/server/vm/host/copy-files.ps1`), need membership in Hyper-V Administrators but no admin rights, and only read the game folders. Defaults: VM `CGLS Test VM`, `--name` for another. A file the running game holds open cannot be replaced (`0x800704C8`): close the game first.
 
 | Command | Copies into the guest |
 |---|---|
-| `cgls vm scripts [--guest-user Test]` | Every guest script below (all `.ps1` files in `cgls/vm/guest/`) to `C:\cgls-transfer\`, and `Start CGLS test.cmd` to the guest user's desktop. Run it again after any script change |
-| `cgls vm game [--repack]` | Packs the three parts of the game copy as uncompressed zips in `work/vm-transfer/` (reused unless `--repack`, e.g. after a game update), then copies them to `C:\cgls-transfer\` |
-| `cgls vm cert` | `work/certs/cgls-ca.crt` to `C:\cgls-transfer\` |
-| `cgls vm bepinex [--corlib DIR] [--no-corlib]` | `tools/BepInEx/`, `plugins/CglsRedirect/bin/CglsRedirect.dll`, the complete core libraries from `tools/corlib-2021.3/` (to `BepInEx\corlib\`), and `doorstop_config.ini` with `dll_search_path_override = BepInEx\corlib`, all into `C:\Games\codegeass`. The original in `tools/BepInEx` stays unchanged |
-| `cgls vm gpu-driver` | The host's NVIDIA driver, staged in `C:\cgls-transfer\gpu-driver\` |
+| `cgls server vm scripts [--guest-user Test]` | Every guest script below (all `.ps1` files in `cgls/server/vm/guest/`) to `C:\cgls-transfer\`, and `Start CGLS test.cmd` to the guest user's desktop. Run it again after any script change |
+| `cgls server vm game [--repack]` | Packs the three parts of the game copy as uncompressed zips in `work/vm-transfer/` (reused unless `--repack`, e.g. after a game update), then copies them to `C:\cgls-transfer\` |
+| `cgls server vm cert` | `work/certs/cgls-ca.crt` to `C:\cgls-transfer\` |
+| `cgls server vm bepinex [--corlib DIR] [--no-corlib]` | `tools/BepInEx/`, `plugins/CglsRedirect/bin/CglsRedirect.dll`, the complete core libraries from `tools/corlib-2021.3/` (to `BepInEx\corlib\`), and `doorstop_config.ini` with `dll_search_path_override = BepInEx\corlib`, all into `C:\Games\codegeass`. The original in `tools/BepInEx` stays unchanged |
+| `cgls server vm gpu-driver` | The host's NVIDIA driver, staged in `C:\cgls-transfer\gpu-driver\` |
 
-The guest scripts live in `cgls-tools/src/cgls/vm/guest/`. They are plain ASCII (the Japanese name is built from character codes), because the guest has no Python and pasting into it does not work reliably. Run them in the guest with `powershell -ExecutionPolicy Bypass -File C:\cgls-transfer\<script>`.
+The guest scripts live in `cgls-tools/src/cgls/server/vm/guest/`. They are plain ASCII (the Japanese name is built from character codes), because the guest has no Python and pasting into it does not work reliably. Run them in the guest with `powershell -ExecutionPolicy Bypass -File C:\cgls-transfer\<script>`.
 
 | Script | Where it runs | What it does |
 |---|---|---|
