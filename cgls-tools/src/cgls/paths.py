@@ -18,6 +18,8 @@ SRC = WORK / "src"
 STORY = WORK / "story"
 WEBAPP = WORK / "webapp"
 CAPTURES = WORK / "captures"
+# Recordings contributors sent (cgls contrib merge), read like our own captures.
+CONTRIB_CAPTURES = WORK / "contributions" / "store" / "captures"
 
 # The game's install folder: CGLS_GAME, else where the DMM Game Player has it (dmmgame.cnf), the
 # same lookup the contributor script uses.

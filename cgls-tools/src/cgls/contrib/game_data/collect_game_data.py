@@ -27,6 +27,11 @@ Web cache (needs brotli): the copy of the server's answers the game's built-in b
       progress, dates)
   As a last check, every item that contains text of your own account (your player name, comment
   or ids, read from the same cache) is left out too.
+Recordings (only with --captures FOLDER, needs brotli): traffic recorded with mitmproxy (*.flows).
+  Kept: the bodies of the game's API calls, never the headers (login id, tokens). Left out: chat,
+  device reports, login and account changes, payments, SNS links. Every person is masked: ids
+  wherever they appear, and names and comments of any object that has such an id (you, friends,
+  guild members, rankings). The same last check as for the web cache.
 
 Writes into --out (default: lost-stories-data in the current folder):
   report.txt  what was found, in plain words
@@ -449,10 +454,181 @@ def copy_web_cache(source: Path, temp: str) -> Path:
     return copy
 
 
+# Captures -----------------------------------------------------------------------------------------
+# Recordings of the game's traffic made with mitmproxy (.flows files), read without mitmproxy:
+# a .flows file is a sequence of tnetstrings, one dictionary per call.
+
+# Calls left out completely: chat (free text of other players), device reports, login and account
+# changes (tokens, passwords), payments and subscriptions, and SNS links.
+CAPTURE_SKIP = ("/api/chat/", "/api/system/", "/api/auth/", "/api/account/", "/api/user/set/password",
+                "/api/user/integrate", "/api/user/dmm/", "/api/sns/", "/api/subscription/", "/api/money/order",
+                "/api/money/dmm/", "/api/money/buy", "/api/money/cancel", "/api/debug/")
+# Fields that identify a person (the player or someone else): masked wherever they appear, and an
+# object holding one is a person, whose texts (PERSON_TEXT) are masked too.
+PERSON_KEYS = {"snsUserId", "userId", "gameUserId", "playerId", "viewerId", "memberId", "friendId", "guildId",
+               "guildMemberId", "roomId", "transferId"}
+PERSON_TEXT = {"name", "playerName", "userName", "comment", "guildName", "introduction", "message", "leaderName"}
+# The account's own objects: also their id.
+ACCOUNT_OBJECTS = {"user", "gameUser", "closedUser"}
+MASKED = "MASKED"
+
+
+def tnet_load(data: bytes, pos: int) -> Tuple[Any, int]:
+    """One tnetstring value at pos: (value, position after it)."""
+    colon = data.index(b":", pos)
+    start = colon + 1
+    end = start + int(data[pos:colon])
+    payload, kind = data[start:end], data[end:end + 1]
+    after = end + 1
+    if kind == b",":
+        return payload, after
+    if kind == b";":
+        return payload.decode("utf-8"), after
+    if kind == b"#":
+        return int(payload), after
+    if kind == b"^":
+        return float(payload), after
+    if kind == b"!":
+        return payload == b"true", after
+    if kind == b"~":
+        return None, after
+    if kind == b"]":
+        items: List[Any] = []
+        p = 0
+        while p < len(payload):
+            item, p = tnet_load(payload, p)
+            items.append(item)
+        return items, after
+    if kind == b"}":
+        table: Json = {}
+        p = 0
+        while p < len(payload):
+            key, p = tnet_load(payload, p)
+            value, p = tnet_load(payload, p)
+            table[key.decode("utf-8") if isinstance(key, bytes) else str(key)] = value
+        return table, after
+    raise ValueError(f"unknown tnetstring type {kind!r}")
+
+
+def read_flows(path: Path) -> Iterator[Json]:
+    data = path.read_bytes()
+    pos = 0
+    while pos < len(data):
+        flow, pos = tnet_load(data, pos)
+        if isinstance(flow, dict):
+            yield cast(Json, flow)
+
+
+def text(value: Any) -> str:
+    return value.decode("utf-8", "replace") if isinstance(value, bytes) else str(value or "")
+
+
+def header(message: Json, name: str) -> str:
+    items = cast(List[List[Any]], message.get("headers") or [])
+    for item in items:
+        if text(item[0]).lower() == name:
+            return text(item[1])
+    return ""
+
+
+def message_json(message: Json) -> Any:
+    """The JSON body of a request or response, or None."""
+    raw = message.get("content")
+    if not isinstance(raw, bytes) or not raw:
+        return None
+    encoding = header(message, "content-encoding").lower()
+    try:
+        if encoding == "br":
+            if brotli_decompress is None:
+                return None
+            raw = brotli_decompress(raw)
+        elif encoding in ("gzip", "deflate"):
+            raw = decode(raw)
+        return json.loads(raw.decode("utf-8"))
+    except (ValueError, OSError):
+        return None
+
+
+def mask(value: Any, account: bool = False) -> Any:
+    """A copy of a JSON value with every person's ids and texts masked."""
+    if isinstance(value, dict):
+        obj = cast(Json, value)
+        person = account or any(k in PERSON_KEYS for k in obj)
+        out: Json = {}
+        for k, v in obj.items():
+            if k in PERSON_KEYS or (person and k in PERSON_TEXT) or (account and k == "id"):
+                out[k] = MASKED
+            else:
+                out[k] = mask(v, k in ACCOUNT_OBJECTS)
+        return out
+    if isinstance(value, list):
+        return [mask(v) for v in cast(List[Any], value)]
+    return value
+
+
+def mask_query(query: str) -> str:
+    parts: List[str] = []
+    for part in query.split("&"):
+        name, sep, _ = part.partition("=")
+        parts.append(f"{name}={MASKED}" if sep and name in PERSON_KEYS else part)
+    return "&".join(parts)
+
+
+class Capture:
+    """One recording, exported: files by name, and what was left out."""
+
+    def __init__(self, name: str) -> None:
+        self.name = name
+        self.files: dict[str, str] = {}
+        self.skipped = 0
+        self.private_left_out = 0
+
+
+def export_flows(path: Path) -> Capture:
+    """The game's API calls of a recording: bodies only, every person masked (like export_capture.py)."""
+    capture = Capture(path.stem)
+    calls: List[Tuple[str, str, Any, Any]] = []
+    private: Set[str] = set()
+    for flow in read_flows(path):
+        request, response = flow.get("request"), flow.get("response")
+        if flow.get("type") != "http" or not isinstance(request, dict) or not isinstance(response, dict):
+            continue
+        request, response = cast(Json, request), cast(Json, response)
+        host = text(request.get("authority")) or header(request, "host") or text(request.get("host"))
+        full = text(request.get("path"))
+        api_path, _, query = full.partition("?")
+        if host.split(":")[0] != HOST or not api_path.startswith("/api/"):
+            continue
+        if api_path.startswith(CAPTURE_SKIP):
+            capture.skipped += 1
+            continue
+        answer: Any = message_json(response)
+        sent: Any = message_json(request) if request.get("content") else None
+        found: Any = answer
+        if isinstance(found, dict):
+            private_texts(cast(Json, found), private)
+        calls.append((api_path, query, sent, answer))
+    for count, (api_path, query, sent, answer) in enumerate(calls, 1):
+        name = f"{count:02d}_" + api_path[5:].replace("/", "_")
+        pairs: List[Tuple[str, Any]] = [("request", mask(sent)), ("response", mask(answer))]
+        for kind, data in pairs:
+            if kind == "request" and data is None and not query:
+                continue
+            if kind == "request" and query:
+                data = {"query": mask_query(query), "body": data}
+            body = json.dumps(data, ensure_ascii=False, indent=1)
+            if holds_private(body.encode("utf-8"), private):
+                capture.private_left_out += 1
+                continue
+            capture.files[f"{name}.{kind}.json"] = body
+    return capture
+
+
 # Report and package -------------------------------------------------------------------------------
 
 
-def plain_report(rows: Optional[List[Row]], new: Optional[NewWebData], notes: List[str]) -> str:
+def plain_report(rows: Optional[List[Row]], new: Optional[NewWebData], notes: List[str],
+                 captures: Optional[List[Capture]] = None) -> str:
     lines = [f"Lost Stories game data, collected {datetime.date.today().isoformat()}", ""]
     if rows is None:
         lines.append("Game files: not compared.")
@@ -475,14 +651,22 @@ def plain_report(rows: Optional[List[Row]], new: Optional[NewWebData], notes: Li
         lines.append(f"  chapters: {len(new.chapters)} ({new.changed_chapters} of them changed)")
         if new.private_left_out:
             lines.append(f"  left out because they contain text of your own account: {new.private_left_out}")
+    for capture in captures or []:
+        lines.append(f"Recording {capture.name}: {len(capture.files)} files, {capture.skipped} calls left out"
+                     " (chat, payments, login, device reports)")
+        if capture.private_left_out:
+            lines.append(f"  left out because they contain text of your own account: {capture.private_left_out}")
     lines += [""] + notes
     return "\n".join(lines) + "\n"
 
 
 def write_package(path: Path, report: str, report_tsv: Optional[Path], rows: Optional[List[Row]],
-                  new: Optional[NewWebData]) -> None:
+                  new: Optional[NewWebData], captures: Optional[List[Capture]] = None) -> None:
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, allowZip64=True) as archive:
         archive.writestr("report.txt", report)
+        for capture in captures or []:
+            for name, body in capture.files.items():
+                archive.writestr(f"captures/{capture.name}/{name}", body)
         if report_tsv is not None:
             archive.write(report_tsv, "report.tsv")
         for _, area, rel, _, _, full in rows or []:
@@ -520,6 +704,7 @@ def main() -> None:
     parser.add_argument("--quick", action="store_true", help="trust bundle names and sizes, hash fewer files")
     parser.add_argument("--no-files", action="store_true", help="skip the game files")
     parser.add_argument("--no-cache", action="store_true", help="skip the web cache")
+    parser.add_argument("--captures", type=Path, help="a folder of mitmproxy recordings (*.flows) to pack, masked")
     args = parser.parse_args()
     out: Path = args.out.resolve()
     notes: List[str] = []
@@ -569,13 +754,24 @@ def main() -> None:
                 shutil.rmtree(temp, ignore_errors=True)
             new = compare_web(data, read_known(known_path))
 
+    captures: List[Capture] = []
+    if args.captures is not None:
+        recordings = sorted(Path(args.captures).glob("*.flows"))
+        if not recordings:
+            notes.append(f"Recordings skipped: no .flows file in {args.captures}.")
+        if brotli_decompress is None:
+            notes.append("Recordings: answers compressed with brotli are left out; run this script with `uv run`.")
+        for recording in recordings:
+            print(f"reading the recording {recording.name}")
+            captures.append(export_flows(recording))
+
     out.mkdir(parents=True, exist_ok=True)
     if rows is not None:
         report_tsv = out / "report.tsv"
         write_report(rows, report_tsv)
     has_files = rows is not None and any(r[0] != "missing" for r in rows)
-    has_data = new is not None and new.count() > 0
-    if rows is None and new is None:
+    has_data = (new is not None and new.count() > 0) or any(c.files for c in captures)
+    if rows is None and new is None and not captures:
         notes.append("Nothing was compared, see the lines above.")
     elif not (has_files or has_data):
         notes.append("Nothing new to send: thank you for checking.")
@@ -583,11 +779,11 @@ def main() -> None:
         notes.append("Nothing packed (--list-only).")
     else:
         notes.append("Send the file send-me.zip to the maintainer.")
-    report = plain_report(rows, new, notes)
+    report = plain_report(rows, new, notes, captures)
     (out / "report.txt").write_text(report, encoding="utf-8")
     print(report)
     if (has_files or has_data) and not args.list_only:
-        write_package(out / "send-me.zip", report, report_tsv, rows, new)
+        write_package(out / "send-me.zip", report, report_tsv, rows, new, captures)
         print(f"wrote {out / 'send-me.zip'}")
     print(f"wrote {out / 'report.txt'}")
 

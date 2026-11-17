@@ -20,9 +20,13 @@ It does:
   of the pages it showed you) and take out only game data: the game's web
   pages and pictures, game lists such as events and shop items, and the
   definitions of quests and story chapters;
+- only if you ask for it: pack recordings of the game's traffic that you
+  made with mitmproxy (see "RECORDINGS" below);
 - write a report you can read, and send-me.zip with the new data.
 
 It does NOT:
+- need mitmproxy or any recording: the game files and the web cache are
+  enough. Recordings are an extra for those who already make them.
 - send anything anywhere. It only writes files on your PC. You decide
   whether to send send-me.zip.
 - change, move or delete anything in your game folders.
@@ -135,8 +139,51 @@ Add these to the line in step 4c, separated by spaces:
   --quick                       compare game files faster (trusts the
                                 names and sizes of downloaded game data)
   --list-only                   write the reports only, no send-me.zip
+  --captures "C:\lost-stories\recordings"
+                                also pack your mitmproxy recordings from
+                                that folder (see "RECORDINGS" below)
 
 Example:  uv run collect_game_data.py --no-files
+
+
+RECORDINGS (OPTIONAL, FOR PEOPLE WHO USE MITMPROXY)
+---------------------------------------------------
+
+Some game data is only sent while you play: the battles, their rewards,
+what finishing a story episode gives. The web cache does not keep it. To
+share it, the game's traffic has to be recorded with mitmproxy, a free
+program that sits between the game and its server and saves what they
+send each other into a file ending in .flows.
+
+Recording needs some setup (mitmproxy itself, its certificate, admin
+rights). The project's guide "Capturing game data" explains it step by step
+(docs/introduction/60-capturing-for-contributors.md; ask the maintainer
+if you do not have it). mitmproxy itself: https://mitmproxy.org/
+Only record if you are comfortable with that. Its step 6, making the
+export, is not needed when you use this program: step 2 below does it.
+
+IMPORTANT: a .flows file contains private data: your login ID, session
+tokens, your player name, your chat. Never send a .flows file itself.
+
+This program can pack your recordings safely:
+
+  1. Put your .flows files into one folder, for example
+     C:\lost-stories\recordings
+  2. Run the program with that folder:
+
+       uv run collect_game_data.py --captures "C:\lost-stories\recordings"
+
+It reads the recordings on your PC and keeps only the game's answers and
+requests, never the headers (where your login ID and tokens are). It leaves
+out chat, payments, login and device reports completely. It masks every
+person: all IDs, and the names and comments of you, your friends, guild
+members and players in rankings. Anything that still contains your own
+name or IDs is left out, and the report says how many files that were.
+The cleaned recordings go into send-me.zip, in the folder "captures".
+
+You do not need mitmproxy for this step, only for making the recordings.
+Keep or delete the .flows files afterwards as you like, but keep them
+private.
 
 
 IF SOMETHING GOES WRONG

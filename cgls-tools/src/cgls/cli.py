@@ -14,7 +14,7 @@ from typing import Annotated
 
 from cyclopts import App, Parameter
 
-from cgls.paths import BUNDLES_TSV, CAPTURES, OFFLINE, RAW_DATA, ROOT, SRC, STORY, TOOLS, WEBAPP, WORK
+from cgls.paths import BUNDLES_TSV, CAPTURES, CONTRIB_CAPTURES, OFFLINE, RAW_DATA, ROOT, SRC, STORY, TOOLS, WEBAPP, WORK
 
 app = App(name="cgls", help="Analysis tools for Code Geass: Lost Stories.", version=version("cgls-tools"))
 game = app.command(App(name="game", help="The installed game: catalogs, bundles, files and tables from its code."))
@@ -179,17 +179,18 @@ def server_quests(out: Path = OFFLINE / "quests", cache: Annotated[list[Path] | 
     cache
         Copies of the Chromium Cache folder. Default: every work/webcache-raw/*/Cache.
     captures
-        Folders of split captures (*.response.json). Default: every folder in work/captures.
+        Folders of split captures (*.response.json). Default: every folder in work/captures and the
+        contributed recordings.
     """
     from cgls.server import quests
     folders = cache or sorted((WORK / "webcache-raw").glob("*/Cache"))
-    split = captures or sorted(p for p in CAPTURES.glob("*") if p.is_dir())
+    split = captures or sorted(p for root in (CAPTURES, CONTRIB_CAPTURES) for p in root.glob("*") if p.is_dir())
     store = WORK / "contributions" / "store" / "quests"
     quests.main(out, *folders, captures=tuple(split), contributed=store if store.is_dir() else None)
 
 
 @server.command(name="training")
-def server_training(captures: Annotated[list[Path], Parameter(consume_multiple=True)] = [CAPTURES],
+def server_training(captures: Annotated[list[Path], Parameter(consume_multiple=True)] = [CAPTURES, CONTRIB_CAPTURES],
                     card_util: Path = WEBAPP / "app" / "web" / "js" / "util" / "CardUtil.js",
                     out: Path = OFFLINE / "training.json") -> None:
     """Collect the training rooms from captured answers and the card tables from the client.
@@ -206,7 +207,7 @@ def server_training(captures: Annotated[list[Path], Parameter(consume_multiple=T
 
 
 @server.command(name="gacha")
-def server_gacha(captures: Annotated[list[Path], Parameter(consume_multiple=True)] = [CAPTURES],
+def server_gacha(captures: Annotated[list[Path], Parameter(consume_multiple=True)] = [CAPTURES, CONTRIB_CAPTURES],
                  out: Path = OFFLINE / "gacha.json") -> None:
     """Collect gacha pools and rates from captured rates popups (gacha/probability).
 
