@@ -58,6 +58,7 @@ from offline_server import (
   logs,
   money,
   presents,
+  quests,
   rules,
   seed,
   stamina,
@@ -71,7 +72,7 @@ if TYPE_CHECKING:
   from loguru import Logger
 
 # Modules imported only to register their actions (@action).
-ACTION_MODULES = (deck, money, stamina)
+ACTION_MODULES = (deck, money, stamina, quests)
 
 TYPES = {
   ".js": "application/javascript",
@@ -85,7 +86,23 @@ TYPES = {
 # treats a present model as an existing account.
 ACCOUNT_MODELS = {"user", "gameUser"}
 # Models a page answer carries even when not requested (seen in the capture).
-PAGE_ALWAYS: dict[str, list[str]] = {"MyPage": ["gameUser"]}
+PAGE_ALWAYS: dict[str, list[str]] = {
+  "MyPage": ["gameUser"],
+  "QuestTop": ["anotherQuestDetailList"],
+}
+# Page fields every quest page has (seen in the captures of 2026-11-14 to 17).
+QUEST_PAGE: Json = {"eventList": [], "campaignList": [], "viewIconList": []}
+QUEST_PAGES = [
+  "QuestTop",
+  "MainStoryTop",
+  "EventStoryTop",
+  "DailyQuestTop",
+  "SideQuestTop",
+  "AnotherQuestTop",
+  "RootEntangleTop",
+  "QuestBackground",
+  "QuestResult",
+]
 # Page fields that are not models (seen in the capture), answered empty for
 # now (your decision, 2026-11-15). MyPage's login bonus fields (loginBonusList,
 # loginBonusTotalList, loginBonusPeriod and the other *LoginBonus*List) are
@@ -103,6 +120,7 @@ PAGE_EXTRAS: dict[str, Json] = {
     "viewIconList": [],
     "presentCount": 0,
   },
+  **{page: QUEST_PAGE for page in QUEST_PAGES},
 }
 
 
@@ -323,7 +341,7 @@ class Handler(BaseHTTPRequestHandler):
     if key == "user":
       return user
     if collection:
-      return store.load_rows(sns_user_id, key)
+      return actions.view(key, store.load_rows(sns_user_id, key))
     obj = store.load_object(sns_user_id, key)
     if obj is None and key in ACCOUNT_MODELS:
       return None
@@ -336,6 +354,10 @@ class Handler(BaseHTTPRequestHandler):
       actions.apply(self.site.store, user, training.refresh)
     if user is not None and "userStatusList" in ids:
       actions.apply(self.site.store, user, stamina.refresh)
+    if user is not None and {"userQuestList", "userChapterList"} & set(ids):
+      actions.apply(self.site.store, user, quests.refresh)
+      # Opening a chapter can move user.partId and chapterId.
+      user = self.site.store.find_user(sns_user_id) or user
     out: Json = {}
     missing: list[str] = []
     for key in dict.fromkeys(ids + PAGE_ALWAYS.get(name, [])):
@@ -597,8 +619,11 @@ def serve(
 
   build()
   rules.on_change(build)
+  quests.configure(c.quests)
   if not training.enabled():
     logger.warning("no training data ({}): rooms not offered", c.training)
+  if not quests.enabled():
+    logger.warning("no quest data ({}): no quests opened", c.quests)
   if reset_fixed_user:
     srv.site.store.delete_account(FIXED_SNS_USER_ID)
     logger.info("fixed account deleted, it is made again on first use")

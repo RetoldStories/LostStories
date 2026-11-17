@@ -87,8 +87,13 @@ class RulesTest(unittest.TestCase):
     self.assertEqual(r.fixed_user.items["SKIP_TRAINING"], 10)
 
   def test_a_list_is_replaced_whole(self) -> None:
-    self.change("rules/fixed-user.toml", "quests = [101001, 101002]\n")
-    self.assertEqual(self.read().fixed_user.quests, [101001, 101002])
+    self.change(
+      "rules/gacha.toml",
+      "[[house_banners]]\nid = 9002\ntemplate = 1001\nrate_up = []\n"
+      'description = "x"\n',
+    )
+    banners = self.read().gacha.house_banners
+    self.assertEqual([(b.id, b.exchange) for b in banners], [(9002, [])])
 
   def test_unknown_key_in_a_change_is_rejected(self) -> None:
     self.change("rules/stamina.toml", "refill_speed = 2\n")

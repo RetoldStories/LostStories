@@ -4,7 +4,8 @@ Picked from the master lists, not copied from any real account: three
 starter cards at level 1 with their characters and default costumes, three
 KMFs with all their parts, a MAIN1 deck, the eight statuses, an empty arena
 entry, one background, the first emblem, the six pilot type ranks at level 1,
-a gameUser at rank 20, main story 2-22 cleared and a few items. The numbers
+a gameUser at rank 20, main story cleared up to 2-22 (with every quest it
+needs, quests.py) and a few items. The numbers
 are rules (rules/fixed-user.toml). Values the master lists do not give
 (points, names, dates) are guesses. Fields come from the wire models in
 models.py and the field lists in work/offline/model_schemas.json.
@@ -39,7 +40,7 @@ import random
 from pathlib import Path
 from typing import Any
 
-from offline_server import rules
+from offline_server import quests, rules
 from offline_server.models import GameUser, UserCard, UserDeck, UserStatus
 from offline_server.store import new_row_id, now
 from offline_server.wire import Json
@@ -354,15 +355,14 @@ def minimal_account(
         "userId": user["id"],
       }
     },
+    # The quests that follow are opened when a page reads them.
     "userQuestList": {
-      q: {
-        "questId": q,
-        "questStatus": "CLEARED",
-        "bestQuestRank": "NONE",
-        "clearedAt": created,
-        "createdAt": created,
-      }
-      for q in fixed.quests
+      q: quests.cleared_row(q, created)
+      for q in (
+        quests.cleared_with_requirements(fixed.cleared_up_to)
+        if quests.enabled()
+        else [fixed.cleared_up_to]
+      )
     },
     "userItemList": {
       i: {

@@ -96,6 +96,11 @@ KEYS = {
 HIDDEN_MODELS = {"presentList", "presentHistoryList"}
 # The client stores these as one object each (`model` in models.tsv).
 OBJECT_MODELS = {"user", "gameUser", "userArena"}
+# Rows as the client gets them, for models whose stored rows lack fields the
+# answer needs (quests.py adds the quest and chapter objects): model to a
+# function of the stored row that returns the answered row, or None to leave
+# the row out. Used by action answers and pages alike (view).
+VIEWS: dict[str, Callable[[Json], Json | None]] = {}
 # HTTP status of an error answer. The client shows `title` and `errorTxt` in
 # a popup for any status but 200, 400, 404, 429 and 502; the real server's
 # status is unknown.
@@ -141,6 +146,14 @@ class ActionError(Exception):
       "title": self.title,
       "errorTxt": self.text,
     }
+
+
+def view(model: str, rows: list[Json]) -> list[Json]:
+  """Stored rows of a model as the client gets them (VIEWS)."""
+  shown = VIEWS.get(model)
+  if shown is None:
+    return rows
+  return [r for row in rows if (r := shown(row)) is not None]
 
 
 def action[F: Handler](name: str) -> Callable[[F], F]:
@@ -235,7 +248,7 @@ class Action:
       out[model] = self.objects[model]
     for model, by_key in self.rows.items():
       if by_key and model not in HIDDEN_MODELS:
-        out[model] = list(by_key.values())
+        out[model] = view(model, list(by_key.values()))
     deleted = {
       model: list(keys.values())
       for model, keys in self.deleted.items()
