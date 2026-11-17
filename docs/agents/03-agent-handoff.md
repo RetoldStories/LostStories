@@ -11,14 +11,15 @@ Notes for AI agents picking up this project: where the work stands, how a screen
 
 ## Current state (2026-11-17)
 
-- All work committed (last: deck formation `72968bc`, then the docs reorganisation of 2026-11-15/16).
+- I-27 (rules files) not committed yet; everything before it is committed (last: `f11eaf0`).
 - Game patch of 2026-11-16 **not applied yet** (user does it). Backup is current up to the pre-patch state (supplement `backup/codegeass-update-2026-11-16.7z`). After the patch: new supplement (procedure `docs/project/91-backup-and-privacy.md`), then check what changed (catalog, bundles, master data) before server work.
 - **Game file sharing (2026-11-16):** `cgls backup manifest` + standalone `cgls-tools/src/cgls/contrib/collect_game_files.py`, guide `docs/introduction/61-sharing-game-files.md`. Tested on a fake tree only. To do after the patch: `cgls backup manifest`, then run the script against our own folders with `--list-only` (expect no added/changed) as the real test.
 - Real game runs against our server in the Hyper-V VM, route B (BepInEx plugin, live game log in `offline-server/data/game.log`). Fixed user on (`[login] fixed_user`).
 - **Built and tested in the VM:** main menu (`MyPage`), profile, training (all actions but reset), gacha (pulls, pick-ups, rates popup, bonus KMFs), exchange, present box, decks (save, save list), `money/init`. Spec pages `offline-server/docs/41`–`45`.
 - **Built 2026-11-16, not tested in the game:** stamina (`stamina.py`: `item/use`, `money/use`, refill on pages; fixed user needs `--reset-fixed-user` for its pizza); 10-pull shuffle. Server times are Japan time now (`store.now()`, `store.JAPAN`); compute daily resets in `JAPAN`.
 - **Built, not tested in the game:** training reset; ★4 and normal ticket banners; receiving a single present; a present pilot not yet owned; menu present badge; deck rename; reopening the deck screen.
-- **Planned for 2026-11-17 (user, in this order):** I-27 game rules as an editable file, I-28 prepare the repo for GitHub, I-29 issue files in `issues/`; then commit in chunks. Details in `docs/project/92-issues.md`. Done: player data as JSON files (`store.py`, 2026-11-16); old sqlite accounts copied and verified (2026-11-17).
+- **Done 2026-11-17:** I-27. Default rules `offline-server/rules/*.toml` (no code defaults). Overlay database `database.py` (`[database] kind = "files"`, `path = "data"`: `accounts/`, `rules/<topic>.toml` partial, `pilots/<cardId>.toml`, `kmfs/<id>.toml`; `Database` protocol for a later SQL kind). `rules.py`: merges defaults + changes, `rules.current()`, `rules.refresh()` per `/api/` request, `rules.on_change` rebuilds gacha and training, `rules.master_list()` applies pilot/KMF changes. `[server] accounts` removed. Not tested in the game. Player data as JSON files (2026-11-16), sqlite accounts copied and verified (2026-11-17).
+- **Planned next (user, in this order):** I-28 prepare the repo for GitHub, I-29 issue files in `issues/`. Details in `docs/project/92-issues.md`.
 - **Next:** quests and battles (suggested; ask the user first). Data: quest definitions `work/offline/quests/` (main story quests missing there are embedded in captured `userQuestList` rows), battle format `offline-server/docs/35-battle-start-format.md`, six real `battle/start`/`battle/end` pairs plus `battle/skip`, `quest/story/end`, `item/use` (`work/captures/event1740/`, `event1740-battles/`); the rules seen (drops at start, ACP at end, first-clear rewards) in `offline-server/docs/33-actions.md#quests-and-battles-as-captured-2026-11-14-to-16`; events `docs/server/34-events-and-quests.md`.
 
 ## Building a screen (the loop used so far)
@@ -38,7 +39,7 @@ Notes for AI agents picking up this project: where the work stands, how a screen
 - Game errors: `data/game.log` lines at `ERROR`/`CRITICAL` with stack traces; Unity class names map to `work/src`.
 - Account state: `offline-server/data/accounts/<snsUserId>.json` (`objects`, `rows` by model and key; editable by hand, re-read when changed); fixed user `00000000-0000-4000-8000-000000000001`.
 - A pull/action the account cannot afford is often stopped by the client before any request (no server log line).
-- `--reset-fixed-user` only when the fixed user's starting data (`seed.py`) must change; it wipes pulls and progress. Say whether it is needed.
+- `--reset-fixed-user` only when the fixed user's starting data (`seed.py`, `rules/fixed-user.toml`) must change; it wipes pulls and progress. Say whether it is needed.
 
 ## Pitfalls
 

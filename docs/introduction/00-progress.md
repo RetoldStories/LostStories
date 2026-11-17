@@ -15,7 +15,7 @@ The full history is in the [Project log](../project/90-log.md), and the commands
 
 **The real server is understood well enough to replace it.** What the game expects was read from its code, from the web app (complete locally, with a snapshot of the master data) and from four captures of real play ([Server documentation](../server/40-server-docs.md), [The web app](../server/36-web-app.md)).
 
-**Our server is growing screen by screen.** It handles the boot, login, page data and the game's own log. In the test VM ([Testing in a Hyper-V VM](../server/42-testing-in-a-vm.md)) the main menu, profile, training, gacha, exchange, present box and decks work. Not built yet: quests and battles, most other screens, and new accounts with the tutorial.
+**Our server is growing screen by screen.** It handles the boot, login, page data and the game's own log. In the test VM ([Testing in a Hyper-V VM](../server/42-testing-in-a-vm.md)) the main menu, profile, training, gacha, exchange, present box and decks work. Its game rules (gacha rates, training odds, stamina, the test account's starting data) have defaults in the repository; your changes to them, and to single pilots and KMFs, go into the server's own data folder, which also holds the accounts and stays out of git. Changes are picked up while it runs (2026-11-17). Not built yet: quests and battles, most other screens, and new accounts with the tutorial.
 
 **The game files are backed up:** a full backup plus a supplement with every change up to 2026-11-16, both tested. A game patch came out that day and is not applied yet; the backup holds the state before it ([Backup and private data](../project/91-backup-and-privacy.md)).
 
@@ -38,6 +38,7 @@ The full history is in the [Project log](../project/90-log.md), and the commands
 
 - **I-24, chat:** the game connects chat to a fixed address (`wss://chat.lost-stories.net`). Our server should change that once chat matters.
 - **I-26, times outside Japan:** the game shows consistent times only on a device set to Japan time. Our server could patch the web app to fix that.
+- **I-30, rules as CSV:** the server's game rules are now TOML files you can edit. Big tables such as drops or enemy values may later be easier as CSV, edited in a spreadsheet.
 - **I-25, translation aids** (low priority): check the videos for text burned into the picture, and listen to voice lines for context. Decoding is otherwise not needed.
 
 ## Decided
