@@ -11,7 +11,7 @@ Notes for AI agents picking up this project: where the work stands, how a screen
 
 ## Current state (2026-11-17)
 
-- I-27 (rules files) not committed yet; everything before it is committed (last: `f11eaf0`).
+- All work committed (last: I-27 rules and overlay database, `1507392` and `daed63f`).
 - Game patch of 2026-11-16 **not applied yet** (user does it). Backup is current up to the pre-patch state (supplement `backup/codegeass-update-2026-11-16.7z`). After the patch: new supplement (procedure `docs/project/91-backup-and-privacy.md`), then check what changed (catalog, bundles, master data) before server work.
 - **Game file sharing (2026-11-16):** `cgls backup manifest` + standalone `cgls-tools/src/cgls/contrib/collect_game_files.py`, guide `docs/introduction/61-sharing-game-files.md`. Tested on a fake tree only. To do after the patch: `cgls backup manifest`, then run the script against our own folders with `--list-only` (expect no added/changed) as the real test.
 - Real game runs against our server in the Hyper-V VM, route B (BepInEx plugin, live game log in `offline-server/data/game.log`). Fixed user on (`[login] fixed_user`).
