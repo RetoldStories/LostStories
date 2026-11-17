@@ -23,6 +23,7 @@ code = app.command(App(name="code", help="Tables read from the decompiled game c
 media = app.command(App(name="media", help="Voices and textures."))
 server = app.command(App(name="server", help="Helpers for running our offline server."))
 vm = app.command(App(name="vm", help="Push files into the Hyper-V test VM (needs it running)."))
+contrib = app.command(App(name="contrib", help="The contributor folder and merging what contributors send."))
 
 OFFLINE = WORK / "offline"
 BUNDLES_TSV = WORK / "index" / "bundles.tsv"
@@ -168,7 +169,8 @@ def quests_definitions(out: Path = OFFLINE / "quests", cache: Annotated[list[Pat
     from cgls.web import quests as module
     folders = cache or sorted((WORK / "webcache-raw").glob("*/Cache"))
     split = captures or sorted(p for p in (WORK / "captures").glob("*") if p.is_dir())
-    module.main(out, *folders, captures=tuple(split))
+    store = WORK / "contributions" / "store" / "quests"
+    module.main(out, *folders, captures=tuple(split), contributed=store if store.is_dir() else None)
 
 
 @quests.command(name="events")
@@ -177,6 +179,29 @@ def quests_events(quests_json: Path = OFFLINE / "quests" / "quests.json", master
     """Map expedition quest ids to story events and list each event's battle map group."""
     from cgls.web import events
     events.main(quests_json, master, bundles, out)
+
+
+# contrib ----------------------------------------------------------------------------------------
+
+@contrib.command(name="pack")
+def contrib_pack(out: Path = WORK / "contrib") -> None:
+    """Write the contributor folder, ready to zip: the script, its README and the lists of what we have."""
+    from cgls import contributions
+    contributions.pack(out)
+
+
+@contrib.command(name="merge")
+def contrib_merge(zips: list[Path]) -> None:
+    """Store contributors' send-me.zip files (deduplicated) and apply them for the offline server."""
+    from cgls import contributions
+    contributions.merge(zips)
+
+
+@contrib.command(name="apply")
+def contrib_apply() -> None:
+    """Apply the stored contributions again (after cgls web extract or cgls quests definitions)."""
+    from cgls import contributions
+    contributions.apply()
 
 
 # code -------------------------------------------------------------------------------------------

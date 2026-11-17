@@ -13,35 +13,19 @@ Run it on copies of the Cache folder, not on the live one.
 import json
 import os
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
+from cgls.contrib.collect_game_data import collect_objects
 from cgls.web import cache as w
 
-QUEST_KEYS = ("questId", "questType")
-CHAPTER_KEYS = ("chapterId", "chapterType", "chapterNo")
 SUMMARY = ("questId", "questType", "eventId", "areaId", "locationId", "name", "startStoryNo", "mapDataNo", "fieldId",
            "enemyNum", "usedAtp", "recommendedStrength", "onlyStory", "requiredQuestId", "openDate")
 
 type Found = dict[int, dict[str, Any]]
 
 
-def keep(found: Found, key: int, obj: dict[str, Any]) -> None:
-    if len(obj) >= len(found.get(key, {})):
-        found[key] = obj
-
-
 def collect(value: Any, quests: Found, chapters: Found) -> None:
-    if isinstance(value, dict):
-        obj = cast(dict[str, Any], value)
-        if all(key in obj for key in QUEST_KEYS):
-            keep(quests, obj["questId"], obj)
-        if all(key in obj for key in CHAPTER_KEYS):
-            keep(chapters, obj["chapterId"], obj)
-        for item in obj.values():
-            collect(item, quests, chapters)
-    elif isinstance(value, list):
-        for item in cast(list[Any], value):
-            collect(item, quests, chapters)
+    collect_objects(value, quests, chapters)
 
 
 def write_json(path: str, found: Found) -> None:
@@ -49,7 +33,7 @@ def write_json(path: str, found: Found) -> None:
         json.dump(dict(sorted(found.items())), file, ensure_ascii=False)
 
 
-def main(out: Path, *folders: Path, captures: tuple[Path, ...] = ()) -> None:
+def main(out: Path, *folders: Path, captures: tuple[Path, ...] = (), contributed: Path | None = None) -> None:
     quests: Found = {}
     chapters: Found = {}
     for folder in folders:
@@ -67,6 +51,15 @@ def main(out: Path, *folders: Path, captures: tuple[Path, ...] = ()) -> None:
                 collect(json.loads(path.read_text("utf-8")), quests, chapters)
             except (OSError, ValueError):
                 continue
+    # Contributions last (cgls contrib merge): they fill gaps, and replace one of ours only when
+    # they have more fields, since they may be older than ours.
+    if contributed is not None:
+        for name, found in (("quests.json", quests), ("chapters.json", chapters)):
+            path = contributed / name
+            if path.is_file():
+                for key, obj in json.loads(path.read_text("utf-8")).items():
+                    if len(obj) > len(found.get(int(key), {})):
+                        found[int(key)] = obj
     os.makedirs(out, exist_ok=True)
     ordered = dict(sorted(quests.items()))
     write_json(os.path.join(out, "quests.json"), quests)
