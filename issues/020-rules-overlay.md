@@ -1,0 +1,15 @@
+---
+title: Move game rules into editable files
+state: closed
+labels: [server]
+closed: 2026-11-17
+commits: [1507392]
+register: I-27
+---
+
+Gacha rates, training odds, stamina values and the fixed user's starting
+data are default TOML files in `offline-server/rules/`, one per topic; the
+code has no defaults. Changes go into the server's database (`[database]`),
+which holds only what differs from the defaults (rule values, pilot and KMF
+fields) plus the accounts. Files are read again when they change. Breaking:
+`[server] accounts` became `[database] path`. Not tested in the game yet.

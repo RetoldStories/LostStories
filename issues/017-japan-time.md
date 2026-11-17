@@ -1,0 +1,11 @@
+---
+title: Answer in Japan time
+state: closed
+labels: [server]
+closed: 2026-11-16
+commits: [48039f4]
+---
+
+All server times are sent in Japan time (+09:00), as the real server does.
+With UTC times the client's "today" was a day behind between 0:00 and 9:00
+Japan time.
