@@ -10,6 +10,8 @@ How the numbers work:
 
 Details live on the linked pages; this page holds the numbers and a one-line summary.
 
+This register covers the whole project, findings and decisions included. The server and plugin work, done and planned, is also kept as one file per issue in `issues/` at the repository root, ready to become GitHub issues; each of those files names its register entry, if it has one. When work starts or finishes, keep both in step (I-29, 2026-11-17).
+
 ## Waiting on you
 
 | No. | Issue | Details |
@@ -26,7 +28,6 @@ Details live on the linked pages; this page holds the numbers and a one-line sum
 |---|---|---|
 | I-6 | **Quests and battles in our server:** quest screens, `battle/start`, `battle/end`, `battle/skip`, `quest/story/end`. Inputs: quest definitions, six real battles, the rules for drops, stamina and first-clear rewards | [Actions and state updates](../../offline-server/docs/33-actions.md#quests-and-battles-as-captured-2026-11-14-to-16) |
 | I-28 | **Prepare the repository for GitHub** (planned for 2026-11-17): check every tracked file for private data (account ids, personal paths, the e-mail in commit authors), add a root README, decide on a licence (your decision) | [Backup and private data](91-backup-and-privacy.md) |
-| I-29 | **GitHub issues as files** (planned for 2026-11-17): one text file per issue in `issues/` for the server and plugin work, done and open, each with a short description of what was done or is planned (no findings) | this page |
 | I-7 | **Web endpoint tables** in `work/offline` are older than the web app files; rerun `cgls web endpoints` | [Our CLI and scripts](../tooling/51-cli.md) |
 
 ## Open questions
@@ -66,6 +67,7 @@ Details live on the linked pages; this page holds the numbers and a one-line sum
 
 | No. | Issue | Closed | Outcome |
 |---|---|---|---|
+| I-29 | **GitHub issues as files** | 2026-11-17 | Done: 30 files in `issues/` (`NNN-slug.md` with a header: title, state, labels, closed date, commits, register entry). 20 closed issues for the server and plugin work so far, 10 open ones for planned work, among them an in-game test of the features not yet tested. Test VM tooling left out (your decision). Numbered in the order the work happened, so GitHub's numbers match when they are created in that order |
 | I-27 | **Game rules as editable files** | 2026-11-17 | Done: default rules as TOML, one file per topic, in `offline-server/rules/` (gacha, training, stamina, fixed user), no defaults in the code. Changes go into the server's database (`[database]`, default `data/`, ignored by git), which holds only what differs from the defaults: changed rule values, changed pilots and KMFs, and the accounts. Read again when changed; not tested in the game yet. CSV for large tables noted as I-30 |
 | I-8 | **Gacha 10-pull order:** the real server shuffles the ten cards, ours put the guaranteed one last | 2026-11-16 | Fixed: our 10-pull shuffles (`1a91222`); not tested in the game yet |
 | I-12 | **Stamina refill rate:** 1 per `checkPeriod` 6, unit unknown | 2026-11-16 | Minutes: the in-game help says 1 per 6 minutes, and you confirmed it. Also recorded: pizza +50 / +100, Sakuradite refill (100, 30 a day, full but at least 100), refunds on retire, no refill above the maximum ([Actions](../../offline-server/docs/33-actions.md#quests-and-battles-as-captured-2026-11-14-to-16)). Built in our server the same day (`stamina.py`), with the server's times in Japan time |
