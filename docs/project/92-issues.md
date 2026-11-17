@@ -26,7 +26,7 @@ This register covers the whole project, findings and decisions included. The ser
 
 | No. | Issue | Details |
 |---|---|---|
-| I-6 | **Quests and battles in our server:** quest screens, `battle/start`, `battle/end`, `battle/skip`, `quest/story/end`. Inputs: quest definitions, six real battles, the rules for drops, stamina and first-clear rewards | [Actions and state updates](../../offline-server/docs/33-actions.md#quests-and-battles-as-captured-2026-11-14-to-16) |
+| I-6 | **Battles in our server:** `battle/start`, `battle/end`, `battle/skip`. Inputs: quest definitions, six real battles, the rules for drops, stamina and first-clear rewards. Quests without battles are built (2026-11-17: quest and chapter rows, opening, story episodes; [Quests](../../offline-server/docs/46-quests.md)) | [Actions and state updates](../../offline-server/docs/33-actions.md#quests-and-battles-as-captured-2026-11-14-to-16) |
 | I-7 | **Web endpoint tables** in `work/offline` are older than the web app files; rerun `cgls web endpoints` | [Our CLI and scripts](../tooling/51-cli.md) |
 
 ## Open questions

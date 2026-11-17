@@ -44,7 +44,7 @@ Dependencies: `cyclopts` 5.4, `UnityPy` 1.25.4, `Pillow` 13, `brotli` 1.2 (the v
 | `cgls web endpoints JS` | Endpoints, page models and native commands from a merged JS folder | `work/offline/*.tsv` |
 | `cgls web image-sheets [GROUP...]` | Contact sheets of the web images (groups `jp`, `text`, `ttl`, `banner`, `number`, `btn`, `icon`, `bg`, `none`) | `work/image-review` |
 | **quests** | | |
-| `cgls quests definitions` | Quest objects from cached server answers, no account fields | `work/offline/quests/` |
+| `cgls quests definitions` | Quest and chapter objects from cached server answers and the split captures (`--cache`, `--captures`; default all copies in `work/webcache-raw/` and all folders in `work/captures/`), no account fields | `work/offline/quests/` (`quests.json`, `quests.tsv`, `chapters.json`) |
 | `cgls quests events` | Expedition quest ids to story events, event map groups | `work/offline/expedition_events.tsv`, `event_map_groups.tsv` |
 | **code** | | |
 | `cgls code affectors` | Affector code table and parameter positions | `work/offline/affector_*.tsv` |

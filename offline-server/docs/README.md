@@ -22,6 +22,7 @@ Same rules as the project's notes (`CLAUDE.local.md` in the repository root): nu
 - [Gacha](43-gacha.md): banners, pick-ups, what a pull costs and answers, our implementation.
 - [Present box](44-presents.md): the inbox for rewards, its pages, receiving, our implementation.
 - [Deck formation](45-decks.md): deck rows, slots, saving and names, our implementation.
+- [Quests](46-quests.md): quest and chapter rows, when a quest opens, story episodes, our implementation.
 
 ## Related pages that stay in `docs/`
 

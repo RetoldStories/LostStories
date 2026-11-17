@@ -10,7 +10,8 @@ The pages 30 to 35 in this folder describe what the real server does. This page 
 - **Screens built on it (2026-11-15):** training, gacha, exchange, present box, decks, `money/init` ([Training](42-training.md), [Gacha](43-gacha.md), [Present box](44-presents.md), [Deck formation](45-decks.md)).
 - **Built 2026-11-16: stamina** (`item/use` with pizza, `money/use` with Sakuradite, the 6-minute refill on every page that reads `userStatusList`; [Actions](33-actions.md#quests-and-battles-as-captured-2026-11-14-to-16)). Charging stamina comes with the quest actions. Not tested in the game yet.
 - **Time zone (since 2026-11-16):** every server time is Japan time (`+09:00`), as on the real server. The client relies on it: some screens take the date part of a server time and add `T00:00:00+09:00` to get today's start, others show times in the PC's own time zone. Daily resets are at 0:00 Japan time (16:00 CET, 17:00 CEST). On a device set to another time zone the game therefore shows mixed times; on a device set to Japan time it is consistent (the user's observation with the real server, 2026-11-16). The test VM can run on Japan time for tests of daily resets.
-- **Not built:** quests and battles, most other actions, the tutorial.
+- **Built 2026-11-17: quests** without battles ([Quests](46-quests.md)): quest and chapter rows, main story quests opening by their conditions, story episodes (`quest/story/end`), the quest pages' fields. The fixed user starts cleared up to a quest set in the rules. Not tested in the game yet.
+- **Not built:** battles, most other actions, the tutorial.
 - **Tested with the real game** in the test VM ([Testing in a Hyper-V VM](../../docs/server/42-testing-in-a-vm.md)): boot, login and prologue on both routes (2026-11-13/14). With the fixed user, the main menu, profile, training, gacha, exchange, present box and decks work (2026-11-15). A new account still loops after the prologue at `tutorial/start`. Over HTTPS: TLS 1.3, a client without our CA is rejected.
 
 ## Routes
@@ -146,6 +147,7 @@ Python 3.12, hatch with uv, ruff, and strict type checking with basedpyright: ev
 | The database: layout, kinds | `src/offline_server/database.py`, `[database]` in `server.toml` |
 | Game rules: defaults, merging the changes, checks | `src/offline_server/rules.py`, the files in `rules/` (comments) |
 | The fixed user's data and how it is picked | `src/offline_server/seed.py`, `rules/fixed-user.toml` |
+| Quests: definitions, opening, story episodes, the objects added to answered rows | `src/offline_server/quests.py`, `VIEWS` in `src/offline_server/actions.py` |
 | Wire types: `Json`, `Body` and the helpers for reading JSON fields | `src/offline_server/wire.py` |
 | Wire models | `src/offline_server/models.py` |
 | Tests | `tests/` (each file's docstring); run with `hatch run python -m unittest discover tests` |
