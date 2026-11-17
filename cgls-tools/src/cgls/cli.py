@@ -154,17 +154,21 @@ def web_image_sheets(out: Path = WORK / "image-review", group: Annotated[list[st
 # quests -----------------------------------------------------------------------------------------
 
 @quests.command(name="definitions")
-def quests_definitions(out: Path = OFFLINE / "quests", cache: Annotated[list[Path] | None, Parameter(consume_multiple=True)] = None) -> None:
-    """Collect quest objects from cached server answers, without account fields.
+def quests_definitions(out: Path = OFFLINE / "quests", cache: Annotated[list[Path] | None, Parameter(consume_multiple=True)] = None,
+                       captures: Annotated[list[Path] | None, Parameter(consume_multiple=True)] = None) -> None:
+    """Collect quest and chapter objects from cached server answers and captures, without account fields.
 
     Parameters
     ----------
     cache
         Copies of the Chromium Cache folder. Default: every work/webcache-raw/*/Cache.
+    captures
+        Folders of split captures (*.response.json). Default: every folder in work/captures.
     """
     from cgls.web import quests as module
     folders = cache or sorted((WORK / "webcache-raw").glob("*/Cache"))
-    module.main(out, *folders)
+    split = captures or sorted(p for p in (WORK / "captures").glob("*") if p.is_dir())
+    module.main(out, *folders, captures=tuple(split))
 
 
 @quests.command(name="events")
