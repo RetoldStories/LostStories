@@ -9,7 +9,7 @@ server.toml.
 
 import tomllib
 from pathlib import Path
-from typing import overload
+from typing import Literal, overload
 
 from pydantic import BaseModel, ConfigDict
 
@@ -24,8 +24,13 @@ class ServerSettings(Settings):
   # Both or neither: with them the server speaks HTTPS.
   cert: Path | None = None
   key: Path | None = None
-  # Folder with one JSON file per account (store.py).
-  accounts: Path = Path("data/accounts")
+
+
+class DatabaseSettings(Settings):
+  # "files": one folder (database.py). Accounts and our changes to the
+  # default rules, pilots and KMFs.
+  kind: Literal["files"] = "files"
+  path: Path = Path("data")
 
 
 class ContentSettings(Settings):
@@ -40,6 +45,8 @@ class ContentSettings(Settings):
   training: Path | None = None
   # Gacha pools and rates (cgls server gacha-data).
   gacha: Path | None = None
+  # Default game rules, one TOML file per topic (rules.py).
+  rules: Path = Path("rules")
 
 
 class LoggingSettings(Settings):
@@ -68,6 +75,7 @@ class LoginSettings(Settings):
 
 class Config(Settings):
   server: ServerSettings = ServerSettings()
+  database: DatabaseSettings = DatabaseSettings()
   content: ContentSettings
   logging: LoggingSettings = LoggingSettings()
   login: LoginSettings = LoginSettings()
@@ -91,7 +99,8 @@ def load(path: str | Path) -> Config:
     if getattr(config.logging, name) == Path():
       setattr(config.logging, name, None)
   for section, names in (
-    (s, ("cert", "key", "accounts")),
+    (s, ("cert", "key")),
+    (config.database, ("path",)),
     (
       c,
       (
@@ -102,6 +111,7 @@ def load(path: str | Path) -> Config:
         "raw_data",
         "training",
         "gacha",
+        "rules",
       ),
     ),
     (config.logging, ("file", "game_file")),

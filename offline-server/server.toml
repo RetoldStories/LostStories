@@ -10,8 +10,15 @@ host = "192.168.250.1"
 port = 443
 cert = "../work/certs/server.crt"
 key = "../work/certs/server.key"
-# One JSON file per account; readable and editable by hand.
-accounts = "data/accounts"
+
+[database]
+# Accounts and our changes to the default rules, pilots and KMFs; ignored by
+# git. "files": one folder, everything readable and editable by hand:
+# accounts/<snsUserId>.json, rules/<topic>.toml (only the values changed),
+# pilots/<cardId>.toml and kmfs/<knightmareFrameCustomizeId>.toml (only the
+# fields changed, e.g. hp = 1200). Read again when a file changes.
+kind = "files"
+path = "data"
 
 [logging]
 # Always to the console; also to this file ("" for no file). --log overrides it.
@@ -42,6 +49,9 @@ training = "../work/offline/training.json"
 # Gacha pools and rates, made by `cgls server gacha-data` from captured rates
 # popups. Without it the pools are inferred (too big) and the rates fixed.
 gacha = "../work/offline/gacha.json"
+# Default game rules, one TOML file per topic (gacha, training, stamina, the
+# fixed user); change them in the database, not here.
+rules = "rules"
 
 [login]
 # true: every request gets one fixed account (tutorial finished, minimal

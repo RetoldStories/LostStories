@@ -1,0 +1,46 @@
+# Gacha rules (docs/43-gacha.md). Read again when this file changes.
+
+# Rate of each pick-up pilot in percent, out of normal_four_stars percent for
+# 4 stars, for banners without a captured rate: 1 percent, as the fan site
+# appmedia.jp gives for a selectable W-pick-up banner (your decision,
+# 2026-11-15: take its rates as correct). A captured banner keeps its own
+# (1795: 0.75 each).
+pickup_rate = 1.0
+normal_four_stars = 3.0
+# Limit-break quantity added per duplicate pilot (verified in the pull captures).
+duplicate_limit_break = 15
+# Chance that a piece of the pull animation starts a colour lower and is
+# promoted (5 of 100 captured cards). Off: every piece starts in its rarity
+# colour (your decision, 2026-11-15); 0.05 copies the real server.
+promotion_chance = 0.0
+
+# Rarity rates in per mille (CARD_4 to CARD_1, adding up to 1000), with the
+# name the rates popup shows. Used when a banner has no captured rates of its
+# own (cgls server gacha-data). These are the captured values.
+[rates.normal]
+name = "通常"
+cards = { CARD_4 = 30, CARD_3 = 150, CARD_2 = 400, CARD_1 = 420 }
+
+# The tenth card of a 10-pull: 3 stars or better.
+[rates.guaranteed]
+name = "★3以上確定時"
+cards = { CARD_4 = 30, CARD_3 = 970 }
+
+# Banners paid with ★4 tickets.
+[rates.four_stars]
+name = "通常"
+cards = { CARD_4 = 1000 }
+
+# Our own banners, not from the game: a PICKUP banner per entry, copied from
+# an existing banner (template: its look, art and costs) with new ids. Its
+# rate-up pilots should be limited, i.e. not in the standard pool, so only
+# this banner gives them (your decision, 2026-11-15).
+[[house_banners]]
+id = 9001
+template = 1001
+rate_up = [103048]  # Kallen, ナイトオブイレヴン (Knight of Eleven)
+description = "期間限定パイロット「ナイトオブイレヴン」紅月カレン ピックアップ！"
+# Exchange offers as [reward code, gacha points]: the limited pilot for 200
+# points as on the selectable banners, and the template banner's 4-star
+# ticket for 100 (your decision, 2026-11-15). Leave out for none.
+exchange = [["CARD_103048_1", 200], ["ITEM_GACHA_RANK_4_TICKET_1", 100]]

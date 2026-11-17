@@ -21,17 +21,10 @@ actions, not built yet.
 
 from datetime import datetime, timedelta
 
+from offline_server import rules
 from offline_server.actions import Action, ActionError, action
 from offline_server.store import JAPAN, now
 from offline_server.wire import Body, Json, as_json
-
-# Refill step when the row has none (the real account's ACP row).
-CHECK_PERIOD = 6
-PERIODIC_POINT = 1
-CURE_ITEMS = {"CURE_AP_50": 50, "CURE_AP_100": 100}
-MONEY_COST = 100
-MONEY_REFILL_MIN = 100
-MONEY_DAILY_LIMIT = 30
 
 
 def parse(text: str) -> datetime:
@@ -52,8 +45,9 @@ def refresh(act: Action, at: datetime | None = None) -> None:
   cap = act.find("userStatusList", "MAX_ACP")
   if acp is None or cap is None:
     return
-  period = acp.get("checkPeriod") or CHECK_PERIOD
-  step = acp.get("periodicPoint") or PERIODIC_POINT
+  r = rules.current().stamina
+  period = acp.get("checkPeriod") or r.check_period
+  step = acp.get("periodicPoint") or r.periodic_point
   point: int = acp["point"]
   maximum: int = cap["point"]
   checked = parse(acp["checkedAt"]) if acp.get("checkedAt") else at
@@ -99,7 +93,10 @@ def use_item(act: Action, body: Body) -> None:
   body = as_json(body)
   item_id = body.get("itemId")
   num = body.get("num")
-  if not isinstance(item_id, str) or item_id not in CURE_ITEMS:
+  if (
+    not isinstance(item_id, str)
+    or item_id not in rules.current().stamina.cure_items
+  ):
     raise ActionError("エラー", "このアイテムは使用できません。")
   if not isinstance(num, int) or num < 1:
     raise ActionError("エラー", "使用する数が正しくありません。")
@@ -109,7 +106,7 @@ def use_item(act: Action, body: Body) -> None:
     raise ActionError("エラー", "アイテムが足りません。")
   row["quantity"] -= num
   act.put("userItemList", row)
-  add(act, CURE_ITEMS[item_id] * num)
+  add(act, rules.current().stamina.cure_items[item_id] * num)
 
 
 def today_start() -> datetime:
@@ -144,12 +141,13 @@ def use_money(act: Action, body: Body) -> None:
   count: int = game_user.get("useMoneyDailyApCureCount") or 0
   if not last or parse(last) < today_start():
     count = 0
-  if count >= MONEY_DAILY_LIMIT:
+  r = rules.current().stamina
+  if count >= r.money_daily_limit:
     raise ActionError("スタミナ回復", "本日はこれ以上回復できません。")
-  spend_money(act, MONEY_COST)
+  spend_money(act, r.money_cost)
   acp = status(act, "ACP")
   missing = status(act, "MAX_ACP")["point"] - acp["point"]
-  add(act, max(missing, MONEY_REFILL_MIN))
+  add(act, max(missing, r.money_refill_min))
   act.update(
     "gameUser",
     useMoneyDailyApCureCount=count + 1,

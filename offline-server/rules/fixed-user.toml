@@ -1,0 +1,39 @@
+# Starting data of the fixed user ([login] fixed_user in server.toml), a
+# minimal made-up account (docs/40-our-server.md). Used only when the account
+# is made: start the server with --reset-fixed-user after a change.
+
+name = "テストユーザー"
+# Rank 20 and the cleared quest open training rooms 1 and 2; room 3 needs
+# rank 40 and stays locked, to test that state too.
+rank = 20
+# The first emblem in emblemList; the profile page needs one that exists.
+emblem = 10000
+# The first pilots of different characters, and the first KMFs with all
+# their parts.
+card_count = 3
+kmf_count = 3
+# Main story 2-22.
+quests = [102022]
+
+# Points per status id. Ids from the real menu page; values are guesses.
+[statuses]
+ACP = 50
+MAX_ACP = 50
+BTP = 5
+MAX_BTP = 5
+UEP = 0
+MAX_UEP = 100
+MAX_FRIEND = 30
+MAX_DECK = 10
+
+# Items by id: skip tickets, training notes, free Sakuradite, gacha tickets,
+# pizza.
+[items]
+SKIP_TRAINING = 10
+TRAINING_NOTE_TYPE_BRONZE = 50
+TRAINING_NOTE_RARITY_BRONZE = 50
+PRESENTED_MONEY = 1_000_000
+GACHA_TICKET = 100
+GACHA_RANK_4_TICKET = 10
+CURE_AP_50 = 10
+CURE_AP_100 = 5

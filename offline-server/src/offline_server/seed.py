@@ -4,8 +4,8 @@ Picked from the master lists, not copied from any real account: three
 starter cards at level 1 with their characters and default costumes, three
 KMFs with all their parts, a MAIN1 deck, the eight statuses, an empty arena
 entry, one background, the first emblem, the six pilot type ranks at level 1,
-a gameUser at rank RANK, main story 2-22 cleared (QUESTS) and a few items
-(ITEMS). Values the master lists do not give
+a gameUser at rank 20, main story 2-22 cleared and a few items. The numbers
+are rules (rules/fixed-user.toml). Values the master lists do not give
 (points, names, dates) are guesses. Fields come from the wire models in
 models.py and the field lists in work/offline/model_schemas.json.
 
@@ -17,60 +17,33 @@ weapon list when the account lacks any of its master parts, and the profile
 page then fails (every KMF of the real account owns all its parts, exactly one
 selected). gameUser shows the first card on the menu (myPageCard
 is its master row) and the first KMF part at home. Status ids are those of the
-real menu page; their points (STATUSES) are guesses. The profile page needs
-an emblem that exists (EMBLEM, the first in emblemList, which the real account
+real menu page; their points (rules) are guesses. The profile page needs
+an emblem that exists (the rules' emblem, the first in emblemList, which the real account
 also wears) and a rank row for every pilot type (ATTRIBUTES); the exp to rank 2
 is a guess (real rows: 1 at rank 3, 2 at ranks 4 to 8).
 
-RANK and QUESTS open training rooms 1 and 2 by their real conditions (room 3
-needs rank 40 and stays locked, to test that state too); ITEMS are skip
+The rank and the quest open training rooms 1 and 2 by their real conditions
+(room 3 needs rank 40 and stays locked, to test that state too); the items are skip
 tickets and the first training notes, to try finishing early and a bonus
 level-up (docs/42-training.md), and free gacha currency (Sakuradite, 1,000,000:
 over 300 10-pulls) and gacha tickets (docs/43-gacha.md), and pizza to refill
 stamina (stamina.py). The ACP row refills like the real one (checkPeriod 6,
 periodicPoint 1); the other statuses do not refill.
 
-The fixed account is made once, on first use. After a change here, start the
-server once with --reset-fixed-user so it is made again.
+The fixed account is made once, on first use. After a change here or in
+rules/fixed-user.toml, start the server once with --reset-fixed-user so it is
+made again.
 """
 
-import json
 import random
 from pathlib import Path
 from typing import Any
 
-from offline_server import stamina
+from offline_server import rules
 from offline_server.models import GameUser, UserCard, UserDeck, UserStatus
 from offline_server.store import new_row_id, now
 from offline_server.wire import Json
 
-CARD_COUNT = 3
-KMF_COUNT = 3
-NAME = "テストユーザー"
-# statusId: (point, max). Ids from the real menu page; values are guesses.
-STATUSES = {
-  "ACP": 50,
-  "MAX_ACP": 50,
-  "BTP": 5,
-  "MAX_BTP": 5,
-  "UEP": 0,
-  "MAX_UEP": 100,
-  "MAX_FRIEND": 30,
-  "MAX_DECK": 10,
-}
-EMBLEM = 10000
-RANK = 20
-QUESTS = [102022]
-ITEMS = {
-  "SKIP_TRAINING": 10,
-  "TRAINING_NOTE_TYPE_BRONZE": 50,
-  "TRAINING_NOTE_RARITY_BRONZE": 50,
-  "PRESENTED_MONEY": 1_000_000,
-  "GACHA_TICKET": 100,
-  "GACHA_RANK_4_TICKET": 10,
-  "CURE_AP_50": 10,
-  "CURE_AP_100": 5,
-}
 ATTRIBUTES = ["KING", "QUEEN", "ROOK", "BISHOP", "KNIGHT", "STAR"]
 # Card stats copied from the master card row into the account's card.
 CARD_STATS = [
@@ -91,7 +64,7 @@ CARD_STATS = [
 
 
 def load(master: Path, name: str) -> list[Json]:
-  return json.loads((Path(master) / f"{name}.json").read_text(encoding="utf-8"))
+  return rules.master_list(master, name)
 
 
 def starter_cards(cards: list[Json]) -> list[Json]:
@@ -102,7 +75,7 @@ def starter_cards(cards: list[Json]) -> list[Json]:
     if "rarity" in card and card["charaId"] not in charas:
       picked.append(card)
       charas.add(card["charaId"])
-    if len(picked) == CARD_COUNT:
+    if len(picked) == rules.current().fixed_user.card_count:
       break
   return picked
 
@@ -198,6 +171,7 @@ def game_user(
   created: str,
 ) -> Json:
   """gameUser with the first card on the menu and the first KMF at home."""
+  fixed = rules.current().fixed_user
   home: dict[str, Any] = {}
   for i in range(1, 7):
     master_id, user_id = part_ids[i - 1] if i <= len(part_ids) else (0, "")
@@ -213,8 +187,8 @@ def game_user(
     comment="",
     continuous_login_day_count=1,
     created_at=created,
-    emblem_id=EMBLEM,
-    experience=levels[RANK - 1]["experience"],
+    emblem_id=fixed.emblem,
+    experience=levels[fixed.rank - 1]["experience"],
     favorite_user_card_id=user_card_id,
     force_top_transition=False,
     free_gacha_at="",
@@ -241,18 +215,18 @@ def game_user(
     max_sortie_count=1,
     my_page_card=card,
     my_page_card_id=card["cardId"],
-    name=NAME,
+    name=fixed.name,
     password_notice=False,
     player_id=str(random.randrange(100_000_000, 1_000_000_000)),
-    rank=RANK,
+    rank=fixed.rank,
     received_guild_greeting_reward_at="",
     second_last_login_date=created,
     sex="MALE",
     sortie_count=0,
     sortie_started_at="",
     subscription_free_trial_count=0,
-    total_exp_for_current_level=levels[RANK - 1]["experience"],
-    total_exp_for_next_level=levels[RANK]["experience"],
+    total_exp_for_current_level=levels[fixed.rank - 1]["experience"],
+    total_exp_for_next_level=levels[fixed.rank]["experience"],
     use_money_daily_ap_cure_count=0,
     used_player_skill_at="",
     user_id=user["id"],
@@ -266,9 +240,11 @@ def minimal_account(
 ) -> tuple[dict[str, Json], dict[str, dict[str, Json]]]:
   """(objects, rows) for Store.save_changes: {model: object}, {model: {key: row}}."""
   created = now()
+  fixed = rules.current().fixed_user
+  acp = rules.current().stamina
   cards = starter_cards(load(master, "cardList"))
   user_cards = [user_card(card, created) for card in cards]
-  kmfs = load(master, "knightmareFrameList")[:KMF_COUNT]
+  kmfs = load(master, "knightmareFrameList")[: fixed.kmf_count]
   parts = load(master, "knightmareFrameCustomizeList")
   user_kmfs: list[Json] = []
   user_parts: list[Json] = []
@@ -292,14 +268,14 @@ def minimal_account(
     deck[f"userKnightmareFrameId{i}"] = kmf["userKnightmareFrameId"]
   statuses = [
     UserStatus(
-      check_period=stamina.CHECK_PERIOD if status_id == "ACP" else 0,
+      check_period=acp.check_period if status_id == "ACP" else 0,
       checked_at=created,
       created_at=created,
-      periodic_point=stamina.PERIODIC_POINT if status_id == "ACP" else 0,
+      periodic_point=acp.periodic_point if status_id == "ACP" else 0,
       point=point,
       status_id=status_id,
     ).model_dump(by_alias=True)
-    for status_id, point in STATUSES.items()
+    for status_id, point in fixed.statuses.items()
   ]
   arena: Json = {
     "arenaRank": "",
@@ -372,7 +348,11 @@ def minimal_account(
       background: {"backgroundGroupId": background, "createdAt": created}
     },
     "userEmblemList": {
-      EMBLEM: {"createdAt": created, "emblemId": EMBLEM, "userId": user["id"]}
+      fixed.emblem: {
+        "createdAt": created,
+        "emblemId": fixed.emblem,
+        "userId": user["id"],
+      }
     },
     "userQuestList": {
       q: {
@@ -382,7 +362,7 @@ def minimal_account(
         "clearedAt": created,
         "createdAt": created,
       }
-      for q in QUESTS
+      for q in fixed.quests
     },
     "userItemList": {
       i: {
@@ -392,7 +372,7 @@ def minimal_account(
         "total": 0,
         "createdAt": created,
       }
-      for i, n in ITEMS.items()
+      for i, n in fixed.items.items()
     },
     "userCardAttributeRankList": {
       a: {

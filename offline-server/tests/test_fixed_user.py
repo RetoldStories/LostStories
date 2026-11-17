@@ -12,7 +12,7 @@ import unittest
 from functools import partial
 from pathlib import Path
 
-from offline_server import seed
+from offline_server import rules, seed
 from offline_server.server import Handler, Server, Site
 from offline_server.store import FIXED_SNS_USER_ID, Store
 from offline_server.wire import Json
@@ -83,9 +83,11 @@ class FixedUserTest(Base):
     self.assertEqual(game_user["userId"], user["id"])
     self.assertEqual(game_user["myPageCardId"], 1)
     self.assertEqual(game_user["favoriteUserCardId"], cards[0]["userCardId"])
-    # Rank 20 (seed.RANK) opens training room 2; the fixture adds 50 a rank.
-    self.assertEqual(game_user["rank"], seed.RANK)
-    self.assertEqual(game_user["totalExpForNextLevel"], seed.RANK * 50)
+    # Rank 20 (rules/fixed-user.toml) opens training room 2; the fixture adds 50 a rank.
+    self.assertEqual(game_user["rank"], rules.current().fixed_user.rank)
+    self.assertEqual(
+      game_user["totalExpForNextLevel"], rules.current().fixed_user.rank * 50
+    )
     deck = self.store.load_rows(FIXED_SNS_USER_ID, "userDeckList")[0]
     self.assertEqual(deck["userCardId1"], cards[0]["userCardId"])
     parts = self.store.load_rows(
@@ -98,7 +100,7 @@ class FixedUserTest(Base):
     costumes = self.store.load_rows(FIXED_SNS_USER_ID, "userCostumeList")
     self.assertEqual([c["costumeId"] for c in costumes], [7])
     statuses = self.store.load_rows(FIXED_SNS_USER_ID, "userStatusList")
-    self.assertEqual(len(statuses), len(seed.STATUSES))
+    self.assertEqual(len(statuses), len(rules.current().fixed_user.statuses))
     self.assertIsNotNone(self.store.load_object(FIXED_SNS_USER_ID, "userArena"))
 
   def test_delete_account(self) -> None:
@@ -168,8 +170,12 @@ class PageTest(Base):
       "MyProfileTop",
       ["gameUser", "userEmblemList", "userCardAttributeRankList"],
     )
-    self.assertEqual(data["gameUser"]["emblemId"], seed.EMBLEM)
-    self.assertEqual(data["userEmblemList"][0]["emblemId"], seed.EMBLEM)
+    self.assertEqual(
+      data["gameUser"]["emblemId"], rules.current().fixed_user.emblem
+    )
+    self.assertEqual(
+      data["userEmblemList"][0]["emblemId"], rules.current().fixed_user.emblem
+    )
     ranks = data["userCardAttributeRankList"]
     self.assertEqual(
       sorted(r["attribute"] for r in ranks), sorted(seed.ATTRIBUTES)
