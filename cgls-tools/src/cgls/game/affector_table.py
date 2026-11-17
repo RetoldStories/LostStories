@@ -1,6 +1,6 @@
 """Build a table of the battle affector codes from the decompiled factories.
 
-Command: cgls code affectors
+Command: cgls game affectors
 Reads Zero.Battle.Affector/Battle{Passive,Active}AffectorFactory.cs, ArenaBattleActiveAffectorFactory.cs,
 the Instant*AffectorData classes in Zero.Battle, ParameterMappingKeyNamePresets.cs and
 Zero.Unit.Skill/AffectorCode.cs. For every affector code it records the factory, the target

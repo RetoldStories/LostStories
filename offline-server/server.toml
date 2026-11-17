@@ -45,14 +45,14 @@ models = "../work/offline/models.tsv"
 addressables = "C:/Users/<user>/AppData/LocalLow/dmm/ロススト/com.unity.addressables"
 filelist = "../work/offline/filelist.json"
 raw_data = "C:/Users/<user>/AppData/LocalLow/dmm/ロススト/raw_data"
-# Training rooms and card tables, made by `cgls server training-data`. Without
+# Training rooms and card tables, made by `cgls server training`. Without
 # it the training rooms are not offered.
 training = "../work/offline/training.json"
-# Gacha pools and rates, made by `cgls server gacha-data` from captured rates
+# Gacha pools and rates, made by `cgls server gacha` from captured rates
 # popups. Without it the pools are inferred (too big) and the rates fixed.
 gacha = "../work/offline/gacha.json"
 # Quest and chapter definitions (quests.json, chapters.json), made by `cgls
-# quests definitions`. Without it no quests are opened.
+# server quests`. Without it no quests are opened.
 quests = "../work/offline/quests"
 # Default game rules, one TOML file per topic (gacha, training, stamina, the
 # fixed user); change them in the database, not here.

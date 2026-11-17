@@ -1,6 +1,6 @@
 """Batch-decode CRI voice banks (.awb + .acb) to FLAC.
 
-Command: cgls media voice <sound dir> <out dir> [--jobs N]
+Command: cgls translation voice <sound dir> <out dir> [--jobs N]
 
 <sound dir> is e.g. raw_data/Sound/Voice (read only). Each bank is copied
 into a temporary folder under <out dir>/_tmp, decoded with vgmstream (all

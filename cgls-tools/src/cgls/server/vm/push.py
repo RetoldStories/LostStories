@@ -1,6 +1,6 @@
 """Push files into the Hyper-V test VM (docs/server/42-testing-in-a-vm.md).
 
-Commands: cgls vm scripts | game | cert | bepinex | gpu-driver
+Commands: cgls server vm scripts | game | cert | bepinex | gpu-driver
 Every command copies from this PC into the running VM with Copy-VMFile (through
 host/copy-files.ps1) and only reads the game folders. Copy-VMFile cannot write
 into the guest's system folders, so files bound there are staged in

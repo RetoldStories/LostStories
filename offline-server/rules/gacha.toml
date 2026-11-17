@@ -16,7 +16,7 @@ promotion_chance = 0.0
 
 # Rarity rates in per mille (CARD_4 to CARD_1, adding up to 1000), with the
 # name the rates popup shows. Used when a banner has no captured rates of its
-# own (cgls server gacha-data). These are the captured values.
+# own (cgls server gacha). These are the captured values.
 [rates.normal]
 name = "通常"
 cards = { CARD_4 = 30, CARD_3 = 150, CARD_2 = 400, CARD_1 = 420 }

@@ -41,11 +41,11 @@ class ContentSettings(Settings):
   addressables: Path | None = None
   filelist: Path | None = None
   raw_data: Path | None = None
-  # Training rooms and card tables (cgls server training-data).
+  # Training rooms and card tables (cgls server training).
   training: Path | None = None
-  # Gacha pools and rates (cgls server gacha-data).
+  # Gacha pools and rates (cgls server gacha).
   gacha: Path | None = None
-  # Quest and chapter definitions (cgls quests definitions).
+  # Quest and chapter definitions (cgls server quests).
   quests: Path | None = None
   # Default game rules, one TOML file per topic (rules.py).
   rules: Path = Path("rules")

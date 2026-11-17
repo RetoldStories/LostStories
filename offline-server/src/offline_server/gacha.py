@@ -5,7 +5,7 @@ Banners are the saved master list gachaScheduleList plus our own (house
 banners in rules/gacha.toml); cards come from cardList. Rates without
 captured data, the pick-up rate and the duplicate limit break are rules
 (rules/gacha.toml). Pools and rates come from
-[content] gacha, made by `cgls server gacha-data` from captured rates popups
+[content] gacha, made by `cgls server gacha` from captured rates popups
 (gacha/probability). Verified there: the rarity rates (normal 3 / 15 / 40 / 42
 percent for 4 to 1 stars, the 3-star-or-better lottery 3 / 97), an even rate
 within a rarity, the standard pool (9 / 19 / 32 / 167 pilots), and on a
@@ -63,7 +63,7 @@ type Lottery = tuple[str, dict[str, int], dict[int, float]]
 
 
 class Captured(TypedDict):
-  """A banner's captured pool and rates (cgls server gacha-data)."""
+  """A banner's captured pool and rates (cgls server gacha)."""
 
   pool: Pool
   lotteries: list[Json]
@@ -198,7 +198,7 @@ def configure(
   house: list[HouseBanner] | None = None,
 ) -> None:
   """Load banners and cards from the master lists, pools and rates from data
-  (cgls server gacha-data; None: the inferred pool and the rates of the
+  (cgls server gacha; None: the inferred pool and the rates of the
   rules), our own banners from the rules unless house is given."""
   global DATA
   g = rules.current().gacha
