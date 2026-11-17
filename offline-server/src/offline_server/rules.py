@@ -115,7 +115,8 @@ class FixedUserRules(Rule):
   card_count: int
   kmf_count: int
   statuses: dict[str, int]
-  quests: list[int]
+  # The quest the account has cleared up to: it and every quest it needs.
+  cleared_up_to: int
   items: dict[str, int]
 
 

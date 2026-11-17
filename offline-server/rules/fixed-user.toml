@@ -12,8 +12,11 @@ emblem = 10000
 # their parts.
 card_count = 3
 kmf_count = 3
-# Main story 2-22.
-quests = [102022]
+# Story progress: main story 2-22 (2章 PHASE 22) is cleared with every quest
+# it needs, directly or not (the battles and episodes before it). What
+# follows opens by the game's own conditions. A later quest id starts the
+# fixed user further on.
+cleared_up_to = 102022
 
 # Points per status id. Ids from the real menu page; values are guesses.
 [statuses]

@@ -45,6 +45,8 @@ class ContentSettings(Settings):
   training: Path | None = None
   # Gacha pools and rates (cgls server gacha-data).
   gacha: Path | None = None
+  # Quest and chapter definitions (cgls quests definitions).
+  quests: Path | None = None
   # Default game rules, one TOML file per topic (rules.py).
   rules: Path = Path("rules")
 
@@ -111,6 +113,7 @@ def load(path: str | Path) -> Config:
         "raw_data",
         "training",
         "gacha",
+        "quests",
         "rules",
       ),
     ),
