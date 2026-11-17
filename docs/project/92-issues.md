@@ -27,7 +27,6 @@ This register covers the whole project, findings and decisions included. The ser
 | No. | Issue | Details |
 |---|---|---|
 | I-6 | **Quests and battles in our server:** quest screens, `battle/start`, `battle/end`, `battle/skip`, `quest/story/end`. Inputs: quest definitions, six real battles, the rules for drops, stamina and first-clear rewards | [Actions and state updates](../../offline-server/docs/33-actions.md#quests-and-battles-as-captured-2026-11-14-to-16) |
-| I-28 | **Prepare the repository for GitHub** (planned for 2026-11-17): check every tracked file for private data (account ids, personal paths, the e-mail in commit authors), add a root README, decide on a licence (your decision) | [Backup and private data](91-backup-and-privacy.md) |
 | I-7 | **Web endpoint tables** in `work/offline` are older than the web app files; rerun `cgls web endpoints` | [Our CLI and scripts](../tooling/51-cli.md) |
 
 ## Open questions
@@ -61,6 +60,7 @@ This register covers the whole project, findings and decisions included. The ser
 | I-24 | **Chat:** the game connects to a fixed chat address; our server should redirect it once chat matters | [Status](../introduction/00-progress.md#later) |
 | I-25 | **Translation aids** (low priority): the videos for burned-in text, the voice lines for context | [Status](../introduction/00-progress.md#later) |
 | I-26 | **Times outside Japan:** the client shows some times in the device's zone and assumes Japan time elsewhere, so they disagree unless the device runs on Japan time. Planned (2026-11-16, for later): our server injects a script before `js/system/replacement.js` that runs the web app's clock on Japan time, so all times agree as on a Japanese device; bump the file's version stamp so the web view reloads it. Same injection point as for web text translation (I-20) | [Design and status](../../offline-server/docs/40-our-server.md#status) |
+| I-28 | **Prepare the repository for GitHub** (shelved 2026-11-17, your decision). Scan of 2026-11-17: personal paths in `offline-server/server.toml` and about ten docs and VM scripts; "Techpriest" in `book.toml`; only made-up account ids; no secrets. The history has your e-mail in every commit and deleted files not yet reviewed (old conversation and analysis pages, `AGENTS.md`, 26 one-off scripts). The CRIWARE key and quoted game text are in the docs. Your decisions: push the history as is, rewrite it, or start with one fresh commit; the author e-mail; the licence for code and docs; the key and game text (keep, remove, or a private repo). Then a root README with a disclaimer, and the GitHub issues from `issues/` | [Backup and private data](91-backup-and-privacy.md) |
 | I-30 | **Rules as CSV** (your note, 2026-11-17): the rules are TOML for now. Large uniform tables may suit CSV better, edited in a spreadsheet: drops (with I-6), enemies (`npcList`), quests, and maybe the pilot and KMF changes, login bonus, gacha exchange, shop and levels. Watch for Excel's semicolons and decimal commas on a German PC | [Design and status](../../offline-server/docs/40-our-server.md#database-and-game-rules) |
 
 ## Closed
