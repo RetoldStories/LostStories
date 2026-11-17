@@ -1,0 +1,596 @@
+# /// script
+# requires-python = ">=3.8"
+# dependencies = ["brotli==1.2.1"]
+# ///
+"""Collect the Lost Stories game data you have and the maintainer lacks, without personal data.
+
+Run it with uv, which brings Python and the one package it needs (brotli):
+
+  uv run collect_game_data.py
+
+It finds the game folder (or pass --game "D:\\Games\\codegeass"),
+and the maintainer's lists next to this script (game-manifest-*.tsv.gz, known-web-data-*.json.gz).
+It reads your game folders and changes nothing in them, and it sends nothing anywhere.
+
+Two parts, each compared with the maintainer's list and skipped if that list is missing:
+
+Game files (needs no package): every game content file in the install folder and the two cache
+  folders under AppData\\LocalLow, by path, size and SHA-256. Left out, never read: the web view's
+  browser profile, logs, crash reports and analytics.
+Web cache (needs brotli): the copy of the server's answers the game's built-in browser keeps, in
+  ...\\Vuplex.WebView\\chromium-cache\\Cache. Only this Cache folder is read, never the cookies,
+  the login or the browser storage beside it, and from it only game data is kept:
+    web app files (/web/...: code, layouts, images), the same for every player
+    game lists in page answers (events, gacha, shop, ...): a list is left out when its name is
+      one of your account's models or when it holds any account field (user ids, player names)
+    quest and chapter objects, taken out of your quest rows without the rows' fields (your
+      progress, dates)
+  As a last check, every item that contains text of your own account (your player name, comment
+  or ids, read from the same cache) is left out too.
+
+Writes into --out (default: lost-stories-data in the current folder):
+  report.txt  what was found, in plain words
+  report.tsv  the game files: added (you have it, the maintainer not), changed, missing
+  send-me.zip report.txt plus everything new or changed: send this file to the maintainer
+"""
+from __future__ import annotations
+
+import argparse
+import datetime
+import gzip
+import hashlib
+import json
+import os
+import re
+import shutil
+import struct
+import sys
+import tempfile
+import zipfile
+import zlib
+from pathlib import Path
+from typing import Any, Callable, Dict, Iterator, List, Optional, Set, Tuple, cast
+
+brotli_decompress: Optional[Callable[[bytes], bytes]]
+try:
+    import brotli  # pyright: ignore[reportMissingTypeStubs] (a C extension without types)
+
+    brotli_decompress = cast(Callable[[bytes], bytes], brotli.decompress)  # pyright: ignore[reportUnknownMemberType]
+except ImportError:
+    brotli_decompress = None
+
+# Typing aliases for Python 3.8 (the script's oldest Python), where the
+# builtin generics cannot be subscripted outside annotations.
+# (status, area, path, size, sha256, full path or None)
+Row = Tuple[str, str, str, int, str, Optional[Path]]
+# (area, path): (size, sha256)
+Manifest = Dict[Tuple[str, str], Tuple[int, str]]
+Json = Dict[str, Any]
+# (url, created, the four stream sizes, the four stream addresses)
+Entry = Tuple[str, int, Tuple[int, int, int, int], Tuple[int, int, int, int]]
+
+MANIFEST_HEADER = "# lost-stories game manifest 1"
+KNOWN_FORMAT = "lost-stories web data 1"
+INSTALL, DOWNLOADS, BUNDLES = "codegeass", "ロススト", "dmm_ロススト"
+# Download cache folders that hold game data; everything else there is personal or session data.
+DOWNLOAD_DATA = ("raw_data/", "com.unity.addressables/", "asset-bundle/")
+# The web view's HTTP cache, inside the downloads folder; its siblings (cookies, storage) are never read.
+WEB_CACHE = ("Vuplex.WebView", "chromium-cache", "Cache")
+DMM_PRODUCT = "codegeass"
+
+# Server answers: the game's host, and what in them is account data (also used by cgls web extract).
+HOST = "app.lost-stories.net"
+# ("received...": what the account has received, e.g. receivedLoginBonusTotalList.)
+ACCOUNT_DATA = re.compile(r"^(user|closedUser|gameUser|guild|unapproved|deleted|floating|present|room|itemRequest|received)", re.I)
+ACCOUNT_FIELD = re.compile(r'"(guildMemberId|memberId|userId|gameUserId|viewerId|friendId|playerName|myPageCard|ownFlag)"')
+# Fields of the account's user and gameUser whose text is searched for in everything sent.
+PRIVATE_FIELDS = ("id", "snsUserId", "userId", "playerId", "name", "comment", "guildId", "guildMemberId", "transferId")
+QUEST_KEYS = ("questId", "questType")
+# Quest fields that differ between snapshots of one account (verified 2026-11-17: 481 of 481
+# differences between two of the maintainer's own copies), left out when quests are compared.
+QUEST_DRIFT = ("questDropLotteryInfoList",)
+CHAPTER_KEYS = ("chapterId", "chapterType", "chapterNo")
+
+# Chromium's block-file cache (the web view's format).
+BLOCK_SIZES = {2: 256, 3: 1024, 4: 4096}
+HEADER_SIZE = 8192
+
+
+# Game files ---------------------------------------------------------------------------------------
+
+
+def included(area: str, path: str) -> bool:
+    """True for game content. `path` is relative to the area, with forward slashes."""
+    if area == INSTALL:
+        return not path.lower().endswith(".log")
+    if area == DOWNLOADS:
+        return path.startswith(DOWNLOAD_DATA)
+    if area == BUNDLES:
+        return path != "__info"  # the cache's own bookkeeping (timestamps)
+    return False
+
+
+def locallow() -> Path:
+    return Path(os.environ.get("USERPROFILE", str(Path.home()))) / "AppData" / "LocalLow"
+
+
+def default_roots(game: Path) -> dict[str, Path]:
+    return {INSTALL: Path(game), DOWNLOADS: locallow() / "dmm" / "ロススト", BUNDLES: locallow() / "Unity" / "dmm_ロススト"}
+
+
+def find_game() -> Optional[Path]:
+    """The install folder in the game's settings file (dmmgame.cnf), or None."""
+    config = Path(os.environ.get("APPDATA", "")) / "dmmgameplayer5" / "dmmgame.cnf"
+    try:
+        data = json.loads(config.read_text(encoding="utf-8"))
+        for content in data.get("contents", []):
+            if content.get("productId") == DMM_PRODUCT:
+                return Path(content["detail"]["path"])
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return None
+
+
+def game_files(roots: dict[str, Path]) -> Iterator[tuple[str, str, Path]]:
+    """Yield (area, relative path, full path) for every included file."""
+    for area, root in roots.items():
+        for folder, _, names in os.walk(root):
+            for name in names:
+                full = Path(folder) / name
+                rel = full.relative_to(root).as_posix()
+                if included(area, rel):
+                    yield area, rel, full
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as file:
+        for block in iter(lambda: file.read(1 << 22), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def read_manifest(path: Path) -> Manifest:
+    with gzip.open(path, "rt", encoding="utf-8") as file:
+        lines = file.read().splitlines()
+    if not lines or lines[0] != MANIFEST_HEADER:
+        sys.exit(f"{path} is not a game manifest")
+    manifest: Manifest = {}
+    for line in lines[1:]:
+        if line.startswith(("#", "area\t")):
+            continue
+        area, rel, size, digest = line.split("\t")
+        manifest[(area, rel)] = (int(size), digest)
+    return manifest
+
+
+def compare(manifest: Manifest, roots: dict[str, Path], quick: bool) -> List[Row]:
+    """Return report rows (status, area, path, size, sha256, full path or None)."""
+    rows: List[Row] = []
+    seen: set[tuple[str, str]] = set()
+    count = 0
+    for area, rel, full in game_files(roots):
+        count += 1
+        if count % 5000 == 0:
+            print(f"  {count} files checked")
+        seen.add((area, rel))
+        size = full.stat().st_size
+        known = manifest.get((area, rel))
+        # Bundle names carry a hash, so in quick mode same name and size counts as the same file.
+        if known and known[0] == size and quick and area == BUNDLES:
+            continue
+        digest = sha256(full)
+        if known is None:
+            rows.append(("added", area, rel, size, digest, full))
+        elif known != (size, digest):
+            rows.append(("changed", area, rel, size, digest, full))
+    for (area, rel), (size, digest) in sorted(manifest.items()):
+        if (area, rel) not in seen:
+            rows.append(("missing", area, rel, size, digest, None))
+    print(f"  {count} files checked")
+    return rows
+
+
+def write_report(rows: List[Row], path: Path) -> None:
+    with open(path, "w", encoding="utf-8", newline="") as file:
+        file.write("status\tarea\tpath\tsize\tsha256\n")
+        file.writelines(f"{status}\t{area}\t{rel}\t{size}\t{digest}\n" for status, area, rel, size, digest, _ in rows)
+
+
+# The web cache ------------------------------------------------------------------------------------
+
+
+class Cache:
+    """Read-only access to a copy of Chromium's block-file cache."""
+
+    def __init__(self, folder: str | Path) -> None:
+        self.folder = folder
+        self.blocks: dict[str, bytes] = {}
+
+    def read(self, addr: int, size: int) -> bytes:
+        if not addr & 0x80000000:
+            return b""
+        kind = (addr >> 28) & 7
+        if kind == 0:
+            with open(os.path.join(self.folder, f"f_{addr & 0x0FFFFFFF:06x}"), "rb") as file:
+                return file.read(size)
+        name = f"data_{(addr >> 16) & 0xFF}"
+        if name not in self.blocks:
+            with open(os.path.join(self.folder, name), "rb") as file:
+                self.blocks[name] = file.read()
+        start = HEADER_SIZE + (addr & 0xFFFF) * BLOCK_SIZES[kind]
+        return self.blocks[name][start:start + size]
+
+    def entries(self) -> Iterator[Entry]:
+        with open(os.path.join(self.folder, "data_1"), "rb") as file:
+            data = file.read()
+        for start in range(HEADER_SIZE, len(data) - 255, 256):
+            entry = data[start:start + 256]
+            created: int = struct.unpack_from("<Q", entry, 24)[0]
+            key_len: int
+            long_key: int
+            key_len, long_key = struct.unpack_from("<iI", entry, 32)
+            sizes: tuple[int, int, int, int] = struct.unpack_from("<4i", entry, 40)
+            addrs: tuple[int, int, int, int] = struct.unpack_from("<4I", entry, 56)
+            if not created or not 0 < key_len < 8192:
+                continue
+            key = self.read(long_key, key_len) if long_key else entry[96:96 + key_len]
+            match = re.search(rb"https?://[^\s\x00]+", key)
+            if match:
+                yield match.group().decode("ascii", "ignore"), created, sizes, addrs
+
+
+def decode(body: bytes) -> bytes:
+    """The body as the server meant it: brotli, gzip or deflate undone."""
+    decoders: list[Callable[[bytes], bytes]] = [gzip.decompress, zlib.decompress]
+    if brotli_decompress is not None:
+        decoders.insert(0, brotli_decompress)
+    for function in decoders:
+        try:
+            return function(body)
+        except Exception:
+            pass
+    return body
+
+
+def server_answers(cache: Cache) -> Iterator[tuple[str, int, bytes]]:
+    """(path after the host, created, decoded body) of every answer from the game's server, oldest first."""
+    found: list[tuple[int, str, Entry]] = []
+    for entry in cache.entries():
+        url, created, sizes, _ = entry
+        clean = url.split("?")[0]
+        if HOST + "/" in clean and 0 < sizes[1] < 64 * 1024 * 1024:
+            found.append((created, clean.split(HOST + "/", 1)[1], entry))
+    for created, path, (_, _, sizes, addrs) in sorted(found, key=lambda f: f[0]):
+        try:
+            yield path, created, decode(cache.read(addrs[1], sizes[1]))
+        except OSError:
+            continue
+
+
+def keep_largest(found: dict[int, Json], key: int, obj: Json) -> None:
+    """Of two objects with one id, the one with more fields wins, then the later one."""
+    if len(obj) >= len(found.get(key, {})):
+        found[key] = obj
+
+
+def collect_objects(value: Any, quests: dict[int, Json], chapters: dict[int, Json]) -> None:
+    """Quest and chapter objects anywhere in an answer (only the objects, never the rows around them)."""
+    if isinstance(value, dict):
+        obj = cast(Json, value)
+        if all(key in obj for key in QUEST_KEYS):
+            keep_largest(quests, obj["questId"], obj)
+        if all(key in obj for key in CHAPTER_KEYS):
+            keep_largest(chapters, obj["chapterId"], obj)
+        for item in obj.values():
+            collect_objects(item, quests, chapters)
+    elif isinstance(value, list):
+        for item in cast(List[Any], value):
+            collect_objects(item, quests, chapters)
+
+
+def game_lists(answer: Json) -> Iterator[tuple[str, List[Any]]]:
+    """(name, entries) of the lists in a page answer that are game data, not account data."""
+    for key, value in answer.items():
+        if not isinstance(value, list) or not value or ACCOUNT_DATA.match(key):
+            continue
+        if ACCOUNT_FIELD.search(json.dumps(value)):
+            continue
+        yield key, cast(List[Any], value)
+
+
+def private_texts(answer: Json, found: Set[str]) -> None:
+    """Texts of the account's own user and gameUser (ids, name, comment) in an answer."""
+    for model in ("user", "gameUser"):
+        obj = answer.get(model)
+        if isinstance(obj, dict):
+            for field in PRIVATE_FIELDS:
+                text = cast(Json, obj).get(field)
+                if isinstance(text, (str, int)) and len(str(text)) >= 2:
+                    found.add(str(text))
+
+
+def digest(value: Any) -> str:
+    """Short checksum of a JSON value, independent of key order."""
+    text = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+def quest_digest(quest: Json) -> str:
+    return digest({k: v for k, v in quest.items() if k not in QUEST_DRIFT})
+
+
+class WebData:
+    """Game data found in a web cache: web files, game lists, quests and chapters."""
+
+    def __init__(self) -> None:
+        self.web: dict[str, bytes] = {}  # path: newest body
+        self.lists: dict[str, dict[str, Any]] = {}  # name: {digest: entry}
+        self.quests: dict[int, Json] = {}
+        self.chapters: dict[int, Json] = {}
+        self.private: Set[str] = set()
+
+
+def read_web_cache(folder: Path) -> WebData:
+    data = WebData()
+    cache = Cache(folder)
+    for path, _, body in server_answers(cache):
+        if path.startswith("web/"):
+            data.web[path] = body  # oldest first, so the newest stays
+            continue
+        if not path.startswith("api/"):
+            continue
+        try:
+            answer = json.loads(body)
+        except ValueError:
+            continue
+        if not isinstance(answer, dict):
+            continue
+        answer = cast(Json, answer)
+        private_texts(answer, data.private)
+        collect_objects(answer, data.quests, data.chapters)
+        if path.startswith("api/page/"):
+            for name, entries in game_lists(answer):
+                by_digest = data.lists.setdefault(name, {})
+                for item in entries:
+                    by_digest[digest(item)] = item
+    return data
+
+
+def read_known(path: Path) -> Json:
+    with gzip.open(path, "rt", encoding="utf-8") as file:
+        known = json.load(file)
+    if not isinstance(known, dict) or cast(Json, known).get("format") != KNOWN_FORMAT:
+        sys.exit(f"{path} is not a list of known web data")
+    return cast(Json, known)
+
+
+def known_web_data(web_roots: List[Path], lists: Dict[str, List[Any]], quests: Dict[int, Json],
+                   chapters: Dict[int, Json]) -> Json:
+    """The maintainer's list (cgls contrib pack): checksums only, no content."""
+    web: dict[str, str] = {}
+    for root in web_roots:
+        for folder, _, names in os.walk(root):
+            for name in names:
+                full = Path(folder) / name
+                web.setdefault("web/" + full.relative_to(root).as_posix(), sha256(full))
+    return {
+        "format": KNOWN_FORMAT,
+        "web": web,
+        "lists": {name: sorted({digest(item) for item in items}) for name, items in lists.items()},
+        "quests": {str(k): quest_digest(v) for k, v in quests.items()},
+        "chapters": {str(k): digest(v) for k, v in chapters.items()},
+    }
+
+
+class NewWebData:
+    """What a web cache has that the maintainer's list does not."""
+
+    def __init__(self) -> None:
+        self.web: dict[str, bytes] = {}
+        self.lists: dict[str, List[Any]] = {}
+        self.quests: dict[int, Json] = {}
+        self.chapters: dict[int, Json] = {}
+        self.changed_quests = 0
+        self.changed_chapters = 0
+        self.private_left_out = 0
+
+    def count(self) -> int:
+        return len(self.web) + sum(len(v) for v in self.lists.values()) + len(self.quests) + len(self.chapters)
+
+
+def holds_private(value: bytes, private: Set[str]) -> bool:
+    return any(text.encode("utf-8") in value for text in private)
+
+
+def compare_web(data: WebData, known: Json) -> NewWebData:
+    new = NewWebData()
+    known_web: dict[str, str] = known["web"]
+    for path, body in sorted(data.web.items()):
+        if known_web.get(path) == hashlib.sha256(body).hexdigest():
+            continue
+        if holds_private(body, data.private):
+            new.private_left_out += 1
+        else:
+            new.web[path] = body
+    known_lists: dict[str, list[str]] = known["lists"]
+    for name, by_digest in sorted(data.lists.items()):
+        have = set(known_lists.get(name, []))
+        for key, item in by_digest.items():
+            if key in have:
+                continue
+            if holds_private(json.dumps(item, ensure_ascii=False).encode("utf-8"), data.private):
+                new.private_left_out += 1
+            else:
+                new.lists.setdefault(name, []).append(item)
+    for found, known_ids, target, kind, check in (
+        (data.quests, known["quests"], new.quests, "quests", quest_digest),
+        (data.chapters, known["chapters"], new.chapters, "chapters", digest),
+    ):
+        for key, obj in sorted(found.items()):
+            old = cast(Dict[str, str], known_ids).get(str(key))
+            if old == check(obj):
+                continue
+            if holds_private(json.dumps(obj, ensure_ascii=False).encode("utf-8"), data.private):
+                new.private_left_out += 1
+                continue
+            target[key] = obj
+            if old is not None and kind == "quests":
+                new.changed_quests += 1
+            elif old is not None:
+                new.changed_chapters += 1
+    return new
+
+
+def copy_web_cache(source: Path, temp: str) -> Path:
+    """A copy to read from, so the files stay consistent even if the game is open."""
+    copy = Path(temp) / "Cache"
+    shutil.copytree(source, copy)
+    return copy
+
+
+# Report and package -------------------------------------------------------------------------------
+
+
+def plain_report(rows: Optional[List[Row]], new: Optional[NewWebData], notes: List[str]) -> str:
+    lines = [f"Lost Stories game data, collected {datetime.date.today().isoformat()}", ""]
+    if rows is None:
+        lines.append("Game files: not compared.")
+    else:
+        added = [r for r in rows if r[0] == "added"]
+        changed = [r for r in rows if r[0] == "changed"]
+        size = sum(r[3] for r in added + changed) / 1048576
+        lines.append(f"Game files: {len(added)} the maintainer does not have, {len(changed)} that differ"
+                     f" ({size:,.1f} MB). The list of every file is in report.tsv.")
+    if new is None:
+        lines.append("Web cache: not read.")
+    else:
+        lines.append(f"Web cache: {new.count()} new or changed items.")
+        lines.append(f"  web app files: {len(new.web)}")
+        for name, items in sorted(new.lists.items()):
+            lines.append(f"  {name}: {len(items)} entries")
+        lines.append(f"  quests: {len(new.quests)} ({new.changed_quests} of them changed)")
+        for key, quest in sorted(new.quests.items()):
+            lines.append(f"    {key} {quest.get('name', '')}")
+        lines.append(f"  chapters: {len(new.chapters)} ({new.changed_chapters} of them changed)")
+        if new.private_left_out:
+            lines.append(f"  left out because they contain text of your own account: {new.private_left_out}")
+    lines += [""] + notes
+    return "\n".join(lines) + "\n"
+
+
+def write_package(path: Path, report: str, report_tsv: Optional[Path], rows: Optional[List[Row]],
+                  new: Optional[NewWebData]) -> None:
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, allowZip64=True) as archive:
+        archive.writestr("report.txt", report)
+        if report_tsv is not None:
+            archive.write(report_tsv, "report.tsv")
+        for _, area, rel, _, _, full in rows or []:
+            if full is not None:
+                archive.write(full, f"game/{area}/{rel}", zipfile.ZIP_STORED)
+        if new is not None:
+            for web_path, body in new.web.items():
+                archive.writestr(web_path, body)
+            for name, items in new.lists.items():
+                archive.writestr(f"lists/{name}.json", json.dumps(items, ensure_ascii=False))
+            if new.quests:
+                archive.writestr("quests/quests.json", json.dumps({str(k): v for k, v in new.quests.items()}, ensure_ascii=False))
+            if new.chapters:
+                archive.writestr("quests/chapters.json", json.dumps({str(k): v for k, v in new.chapters.items()}, ensure_ascii=False))
+
+
+def newest(folder: Path, pattern: str) -> Optional[Path]:
+    found = sorted(folder.glob(pattern))
+    return found[-1] if found else None
+
+
+def main() -> None:
+    # Japanese paths on a console with another code page.
+    reconfigure = getattr(sys.stdout, "reconfigure", None)
+    if reconfigure is not None:
+        reconfigure(encoding="utf-8", errors="replace")
+    here = Path(__file__).resolve().parent
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
+    parser.add_argument("--game", type=Path, help="the folder that holds ロススト.exe (default: from the game's settings)")
+    parser.add_argument("--manifest", type=Path, help="the maintainer's game file list (default: game-manifest-*.tsv.gz next to this script)")
+    parser.add_argument("--known", type=Path, help="the maintainer's web data list (default: known-web-data-*.json.gz next to this script)")
+    parser.add_argument("--cache", type=Path, help="a web cache folder to read instead of the game's")
+    parser.add_argument("--out", type=Path, default=Path("lost-stories-data"), help="output folder")
+    parser.add_argument("--list-only", action="store_true", help="write the reports only, pack nothing")
+    parser.add_argument("--quick", action="store_true", help="trust bundle names and sizes, hash fewer files")
+    parser.add_argument("--no-files", action="store_true", help="skip the game files")
+    parser.add_argument("--no-cache", action="store_true", help="skip the web cache")
+    args = parser.parse_args()
+    out: Path = args.out.resolve()
+    notes: List[str] = []
+
+    game: Optional[Path] = args.game or find_game()
+    manifest_path: Optional[Path] = args.manifest or newest(here, "game-manifest-*.tsv.gz")
+    known_path: Optional[Path] = args.known or newest(here, "known-web-data-*.json.gz")
+    roots = default_roots(game) if game else {}
+    if any(out == root.resolve() or root.resolve() in out.parents for root in roots.values()):
+        sys.exit("--out must not be inside a game folder")
+
+    rows: Optional[List[Row]] = None
+    report_tsv: Optional[Path] = None
+    if args.no_files:
+        notes.append("Game files skipped (--no-files).")
+    elif manifest_path is None:
+        notes.append("Game files skipped: the maintainer's list (game-manifest-*.tsv.gz) was not found.")
+    elif game is None or not (game / "ロススト.exe").is_file():
+        notes.append("Game files skipped: the game folder was not found. Pass it with --game \"<folder>\".")
+    else:
+        missing = [str(root) for root in roots.values() if not root.is_dir()]
+        if missing:
+            sys.exit("folder not found: " + ", ".join(missing))
+        print("reading the game file list")
+        manifest = read_manifest(manifest_path)
+        print(f"comparing your game files with {len(manifest)} files in the list")
+        rows = compare(manifest, roots, args.quick)
+
+    new: Optional[NewWebData] = None
+    if args.no_cache:
+        notes.append("Web cache skipped (--no-cache).")
+    elif known_path is None:
+        notes.append("Web cache skipped: the maintainer's list (known-web-data-*.json.gz) was not found.")
+    elif brotli_decompress is None:
+        notes.append("Web cache skipped: the package brotli is missing. Run this script with `uv run`,"
+                     " or install it with `python -m pip install brotli`.")
+    else:
+        source: Path = args.cache or locallow().joinpath("dmm", "ロススト", *WEB_CACHE)
+        if not (source / "data_1").is_file():
+            notes.append(f"Web cache skipped: no cache found in {source}.")
+        else:
+            print("reading the web cache")
+            temp = tempfile.mkdtemp()
+            try:
+                data = read_web_cache(copy_web_cache(source, temp))
+            finally:
+                shutil.rmtree(temp, ignore_errors=True)
+            new = compare_web(data, read_known(known_path))
+
+    out.mkdir(parents=True, exist_ok=True)
+    if rows is not None:
+        report_tsv = out / "report.tsv"
+        write_report(rows, report_tsv)
+    has_files = rows is not None and any(r[0] != "missing" for r in rows)
+    has_data = new is not None and new.count() > 0
+    if rows is None and new is None:
+        notes.append("Nothing was compared, see the lines above.")
+    elif not (has_files or has_data):
+        notes.append("Nothing new to send: thank you for checking.")
+    elif args.list_only:
+        notes.append("Nothing packed (--list-only).")
+    else:
+        notes.append("Send the file send-me.zip to the maintainer.")
+    report = plain_report(rows, new, notes)
+    (out / "report.txt").write_text(report, encoding="utf-8")
+    print(report)
+    if (has_files or has_data) and not args.list_only:
+        write_package(out / "send-me.zip", report, report_tsv, rows, new)
+        print(f"wrote {out / 'send-me.zip'}")
+    print(f"wrote {out / 'report.txt'}")
+
+
+if __name__ == "__main__":
+    main()
