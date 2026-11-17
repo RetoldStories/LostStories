@@ -3,9 +3,9 @@
 Commands:
   cgls contrib pack            the contributor folder (work/contrib), ready to zip: the script, its
                                README, the lock file if any, the list of the web data we have
-                               (checksums only) and the newest game manifest (cgls backup manifest)
+                               (checksums only) and the newest game manifest (cgls contrib manifest)
   cgls contrib merge ZIP...    store each send-me.zip (deduplicated), then apply the store
-  cgls contrib apply           put the store where the offline server reads it (again after cgls web extract)
+  cgls contrib apply           put the store where the offline server reads it (again after cgls server webapp)
 
 The store, work/contributions/store/, holds every contribution once:
   quests/quests.json, chapters.json   by id; of two objects the one with more fields wins, then the newer
@@ -16,7 +16,7 @@ The store, work/contributions/store/, holds every contribution once:
 A file that arrives with other content than the stored one is kept as it was and reported.
 
 Applying fills gaps and never overwrites, since a contribution may be older than our data: the
-quest definitions are built again with the store (cgls quests definitions; a contributed quest
+quest definitions are built again with the store (cgls server quests; a contributed quest
 replaces ours only when it has more fields), and list entries whose id the master list
 (work/webapp/master) lacks are added. The id is the first field unique in the list: <name>Id, id,
 the first field, or the first two fields together. Entries that differ from ours under the same
@@ -32,10 +32,10 @@ import zipfile
 from pathlib import Path
 from typing import Any, cast
 
-from cgls.contrib.collect_game_data import ACCOUNT_DATA, ACCOUNT_FIELD, digest, keep_largest, known_web_data
+from cgls.contrib.game_data.collect_game_data import ACCOUNT_DATA, ACCOUNT_FIELD, digest, keep_largest, known_web_data
 from cgls.paths import WORK
 
-CONTRIB = Path(__file__).resolve().parent / "contrib"
+CONTRIB = Path(__file__).resolve().parent / "game_data"
 SCRIPT = CONTRIB / "collect_game_data.py"
 README = CONTRIB / "README.txt"
 LOCK = SCRIPT.with_name(SCRIPT.name + ".lock")
@@ -84,7 +84,7 @@ def pack(out: Path) -> None:
     if manifests:
         shutil.copy2(manifests[-1], out / manifests[-1].name)
     print(f"web files {len(known['web'])}, lists {len(known['lists'])}, quests {len(quests)}, chapters {len(chapters)}")
-    print(f"game manifest: {manifests[-1].name if manifests else 'none (run cgls backup manifest): game files are not compared'}")
+    print(f"game manifest: {manifests[-1].name if manifests else 'none (run cgls contrib manifest): game files are not compared'}")
     print(f"lock file: {'yes' if LOCK.is_file() else 'none (uv lock --script): uv resolves brotli itself'}")
     print(f"wrote {out}: zip this folder for contributors")
 
@@ -216,7 +216,7 @@ def apply_lists() -> None:
 
 
 def apply() -> None:
-    from cgls.web import quests as module
+    from cgls.server import quests as module
 
     if (STORE / "quests").is_dir():
         print("quest definitions with the contributions:")

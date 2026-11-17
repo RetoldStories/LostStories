@@ -1,6 +1,6 @@
 """Inventory the textures in Unity bundles and build contact sheets to look for baked-in text.
 
-Command: cgls media textures <out dir> <group>[:<sample>] ...
+Command: cgls translation textures <out dir> <group>[:<sample>] ...
 <group> is a bundle id prefix from work/index/bundles.tsv (for example sprite_assets_ui/sprites),
 or "install" for the .assets and level files of the game folder. <sample> limits the number of bundles
 (fixed seed), all bundles when left out. Reads the game cache and game folder read-only (bytes are

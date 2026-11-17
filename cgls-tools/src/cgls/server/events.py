@@ -1,6 +1,6 @@
 """Map expedition quest event ids to story events and list each event's battle map group.
 
-Command: cgls quests events
+Command: cgls server events
 Inputs: quests.json from quest_definitions.py, endEventList.json and eventList.json from the
 master snapshot, bundles.tsv from catalog_index.py. Rule (verified for events 1720 and 1740):
 an event's expedition quests use eventId = story id + 1, reruns reuse the old story id.

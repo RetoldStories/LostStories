@@ -1,6 +1,6 @@
 """Check whether the Timeline caption lines also exist in the story text.
 
-Command: cgls story caption-match
+Command: cgls translation caption-match
 
 Inputs come from timeline_survey.py and export_story_text.py. Both sides are
 normalised (tags, white space, \\n and Japanese quote brackets removed), then

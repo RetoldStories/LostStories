@@ -1,6 +1,6 @@
 """Export every Japanese string from the extracted JSON to a table, with statistics.
 
-Command: cgls story export
+Command: cgls translation export
 Columns: file, json path, command, textId, voiceId, text (newlines written as \\n).
 """
 import collections

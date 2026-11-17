@@ -6,11 +6,22 @@ project root, which is the current folder unless CGLS_ROOT is set.
 import os
 from pathlib import Path
 
+from cgls.contrib.game_data.collect_game_data import find_game
+
 ROOT = Path(os.environ.get("CGLS_ROOT", ".")).resolve()
 WORK = ROOT / "work"
 TOOLS = ROOT / "tools"
+# Tables and data made by the commands, the bundle index, the decompiled code.
+OFFLINE = WORK / "offline"
+BUNDLES_TSV = WORK / "index" / "bundles.tsv"
+SRC = WORK / "src"
+STORY = WORK / "story"
+WEBAPP = WORK / "webapp"
+CAPTURES = WORK / "captures"
 
-INSTALL = Path(r"D:\Games\codegeass")
+# The game's install folder: CGLS_GAME, else where the game's settings have it (dmmgame.cnf), the
+# same lookup the contributor script uses.
+INSTALL = Path(os.environ["CGLS_GAME"]) if os.environ.get("CGLS_GAME") else find_game() or Path("codegeass-not-found")
 DATA = INSTALL / "ロススト_Data"
 LOCALLOW = Path.home() / "AppData" / "LocalLow" / "dmm" / "ロススト"
 CATALOG_DIR = LOCALLOW / "com.unity.addressables"

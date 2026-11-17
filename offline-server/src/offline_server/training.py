@@ -2,7 +2,7 @@
 
 Room definitions, the card experience table (expArr) and the stat growth
 table come from [content] training, a file made by `cgls server
-training-data` from a capture and the web app's CardUtil.js. Without it the
+training` from a capture and the web app's CardUtil.js. Without it the
 rooms are not offered and the actions answer an error.
 
 Rules, from the capture of 2026-11-15 unless marked as guesses:

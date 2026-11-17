@@ -1,7 +1,7 @@
 """Copy JSON bundles from the Unity cache to work/ and extract their TextAssets.
 
 Needs UnityPy. Run with tools\\unitypy\\.venv\\Scripts\\python.exe -I.
-Command: cgls game extract-json [--filter text]
+Command: cgls translation story-json [--filter text]
 The game cache is only read. Bundles are copied to <work dir>/bundles and text
 goes to <work dir>/json, in the folder layout of the bundle id.
 """

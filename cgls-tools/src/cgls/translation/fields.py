@@ -1,6 +1,6 @@
 """List the JSON fields of every story command found in the extracted story JSON.
 
-Command: cgls story fields
+Command: cgls translation fields
 Reads every .json file under <story json dir> (default work/story/json). A command file is a
 JSON object of groups, each group a list of one-key objects {commandName: {fields}}. For every
 command name the script records every field path (arrays shown as [], nested keys joined with

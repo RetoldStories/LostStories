@@ -1,6 +1,6 @@
 """Build endpoint and page tables from the extracted web app (static analysis, no network).
 
-Command: cgls web endpoints <js dir> <out dir>
+Command: cgls server endpoints <js dir> <out dir>
 Reads: system/apiPathMapping.js, common/storageKey.js and all other .js files.
 Writes: <out>/endpoints.tsv, pages.tsv, models.tsv, web_modules.tsv, commands.tsv, page_commands.tsv.
 The JS is minified, so the results are heuristic: payload and response fields are

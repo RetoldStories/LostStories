@@ -1,4 +1,4 @@
-# Copies files from this PC into a running Hyper-V VM (used by `cgls vm ...`).
+# Copies files from this PC into a running Hyper-V VM (used by `cgls server vm ...`).
 # -List is a JSON array of {"src": host path, "dst": guest path}. One process for
 # all files, so hundreds of files do not each start PowerShell. Needs membership
 # in Hyper-V Administrators and the VM's Guest Service Interface. Copy-VMFile
