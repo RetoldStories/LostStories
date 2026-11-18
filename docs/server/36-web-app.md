@@ -13,7 +13,7 @@ The folders `work/webapp/` and `work/webcache-raw/` hold private data.
 3. The page code fills its HTML templates from the stored lists.
 4. For a battle, the app passes JSON to Unity, so the names in a battle also come from the server.
 
-The master lists look global, not per account: `cardList` has 689 cards, against 106 owned. Our local copy is **a snapshot** of what this account opened: 47 page types and 47 lists (2026-11-09), extracted by `cgls server webapp` (which drops the account lists) into `work/webapp/master/`. Event screens that were never opened have no data, and new events add more.
+The master lists look global, not per account: `cardList` has 689 cards, against 106 owned. Our local copy is **a snapshot** of what this account opened: 47 page types and 47 lists (2026-11-09), extracted by `offline-server prepare webapp` (which drops the account lists) into `work/webapp/master/`. Event screens that were never opened have no data, and new events add more.
 
 ## Our copies of the web app files
 

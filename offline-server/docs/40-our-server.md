@@ -139,7 +139,11 @@ Python 3.12, hatch with uv, ruff, and strict type checking with basedpyright: ev
 
 | Topic | Where |
 |---|---|
-| Routes, start options (`--config`, `--host`, `--port`, `--http`, `--log`, `--reset-fixed-user`) | `src/offline_server/server.py` (module docstring, `serve`) |
+| The command line: `serve` with its options (`--config`, `--host`, `--port`, `--http`, `--log`, `--reset-fixed-user`), `prepare [STEP...]`, `certs [HOST...]` (since 2026-11-18) | `src/offline_server/cli.py` |
+| Routes | `src/offline_server/server.py` (module docstring) |
+| Model kinds (list or single object), read at start from the web app's `js/common/storageKey.js` in the `[content] web` folders (since 2026-11-18; before, `models.tsv` from `cgls server endpoints`) | `model_kinds` in `src/offline_server/server.py` |
+| Building the server's data: the steps, their inputs (`[prepare]`) and outputs (`[content]`) | `src/offline_server/prepare/` (each module's docstring); the cache rules are a copy of the contributor script's, checked by `tests/test_prepare.py` |
+| The certificate: local CA and server certificate | `src/offline_server/certs.py`; the CA's risk on players' PCs: I-32 ([Replacing the server](30-replacing-the-server.md#the-local-ca-on-other-peoples-pcs-open-i-32)) |
 | Settings | `server.toml` (comments) and `src/offline_server/config.py` |
 | Logging: line format, levels, the game log | `src/offline_server/logs.py` |
 | Store tables | `src/offline_server/store.py` |

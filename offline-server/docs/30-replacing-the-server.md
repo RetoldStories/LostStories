@@ -53,7 +53,7 @@ All verified, in the code or the game folder:
 
 ### The local CA on other people's PCs (open, I-32)
 
-Noted 2026-11-18, **must be solved before the first public release.** Both routes need our own CA (`cgls server certs`, `work/certs/cgls-ca.crt`) in the Windows certificate store of the PC that runs the game. In our test VM that is harmless. On a player's own PC it is a risk: a CA in the store is trusted for every website, so whoever holds its key (`cgls-ca.key`) could make a certificate for any site, for example a bank, and that PC would accept it. Today the key lies unprotected on the PC that makes the certificates, and it is valid for 10 years.
+Noted 2026-11-18, **must be solved before the first public release.** Both routes need our own CA (`offline-server certs`, `work/certs/cgls-ca.crt`) in the Windows certificate store of the PC that runs the game. In our test VM that is harmless. On a player's own PC it is a risk: a CA in the store is trusted for every website, so whoever holds its key (`cgls-ca.key`) could make a certificate for any site, for example a bank, and that PC would accept it. Today the key lies unprotected on the PC that makes the certificates, and it is valid for 10 years.
 
 Ways to limit it (not built, not tested):
 
