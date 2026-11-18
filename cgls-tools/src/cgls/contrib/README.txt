@@ -136,6 +136,8 @@ Add these to the line in step 4c, separated by spaces:
   --quick                       compare game files faster (trusts the
                                 names and sizes of downloaded game data)
   --list-only                   write the reports only, no send-me.zip
+  --out "D:\somewhere"          write the result into another folder
+                                (not inside a game folder)
   --version                     show the program's version
 
 Example:  uv run collect_game_data.py --no-files
@@ -169,7 +171,7 @@ WITHOUT UV
 
 If you already have Python 3.12, you can skip uv:
 
-  python -m pip install brotli
+  python -m pip install brotli==1.2.1
   python collect_game_data.py
 
 
