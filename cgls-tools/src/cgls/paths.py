@@ -6,7 +6,7 @@ project root, which is the current folder unless CGLS_ROOT is set.
 import os
 from pathlib import Path
 
-from cgls.contrib.collect_game_data import find_game
+from cgls.contrib import collect_game_data as contrib_script
 
 ROOT = Path(os.environ.get("CGLS_ROOT", ".")).resolve()
 WORK = ROOT / "work"
@@ -28,18 +28,14 @@ CONTRIB_CAPTURES = CONTRIB_STORE / "captures"
 
 # The game's install folder: CGLS_GAME, else where the game's settings have it (dmmgame.cnf), the
 # same lookup the contributor script uses.
-INSTALL = Path(os.environ["CGLS_GAME"]) if os.environ.get("CGLS_GAME") else find_game() or Path("codegeass-not-found")
+INSTALL = Path(os.environ["CGLS_GAME"]) if os.environ.get("CGLS_GAME") else contrib_script.find_game() or Path("codegeass-not-found")
+# The three game folders by area name, as the contributor script and the manifest see them.
+GAME_ROOTS = contrib_script.default_roots(INSTALL)
 DATA = INSTALL / "ロススト_Data"
-LOCALLOW = Path.home() / "AppData" / "LocalLow" / "dmm" / "ロススト"
+LOCALLOW = GAME_ROOTS[contrib_script.DOWNLOADS]
 CATALOG_DIR = LOCALLOW / "com.unity.addressables"
 RAW_DATA = LOCALLOW / "raw_data"
-WEBVIEW_CACHE = LOCALLOW / "Vuplex.WebView" / "chromium-cache" / "Cache"
-BUNDLE_CACHE = Path.home() / "AppData" / "LocalLow" / "Unity" / "dmm_ロススト"
-
-GAME_ROOTS = {
-    "codegeass": INSTALL,
-    "ロススト": LOCALLOW,
-    "dmm_ロススト": BUNDLE_CACHE,
-}
+WEBVIEW_CACHE = LOCALLOW.joinpath(*contrib_script.WEB_CACHE)
+BUNDLE_CACHE = GAME_ROOTS[contrib_script.BUNDLES]
 
 VGMSTREAM = TOOLS / "vgmstream-win64" / "vgmstream-cli.exe"

@@ -35,17 +35,16 @@ from pathlib import Path
 from typing import Any, cast
 
 from cgls.contrib.collect_game_data import ACCOUNT_DATA, ACCOUNT_FIELD, digest, keep_largest, known_web_data
-from cgls.paths import WORK
+from cgls.paths import CONTRIB_STORE as STORE, OFFLINE, WEBAPP, WORK
 
 CONTRIB = Path(__file__).resolve().parent
 SCRIPT = CONTRIB / "collect_game_data.py"
 README = CONTRIB / "README.txt"
 LOCK = SCRIPT.with_name(SCRIPT.name + ".lock")
-STORE = WORK / "contributions" / "store"
-MASTER = WORK / "webapp" / "master"
-QUESTS = WORK / "offline" / "quests"
+MASTER = WEBAPP / "master"
+QUESTS = OFFLINE / "quests"
 # Our web roots, as the server has them ([content] web).
-WEB_ROOTS = [WORK / "webapp" / "app" / "web", WORK / "fetched" / "web", WORK / "cache-web" / "web"]
+WEB_ROOTS = [WEBAPP / "app" / "web", WORK / "fetched" / "web", WORK / "cache-web" / "web"]
 
 type Json = dict[str, Any]
 
