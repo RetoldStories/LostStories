@@ -2,8 +2,8 @@
 episodes.
 
 Quest and chapter definitions come from [content] quests, the folder made by
-`cgls server quests` (quests.json, chapters.json). Without it no quests
-are opened and quest/story/end answers an error.
+`offline-server prepare quests` (quests.json, chapters.json). Without it no
+quests are opened and quest/story/end answers an error.
 
 Rules, from the captures of 2026-11-14 to 16 unless marked:
   a quest opens once its requiredQuestId and its previousOnlyStoryQuestId
