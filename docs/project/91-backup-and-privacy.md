@@ -56,6 +56,17 @@ A game patch came out on 2026-11-16. Before it was applied, the backup was check
 | SHA-256 | `7E8D007E11FAB90A79E03721F6AB70A3184A298436BF7266BA723C7361784E88` |
 | Checked | `7z t` passed on 2026-11-16. CRC of `asset-bundle-hash.csv` matches the source |
 
+### The patch applied (2026-11-18)
+
+You started the game on 2026-11-18 to apply the patch. **It changed no game content** (verified 2026-11-18, read-only):
+
+- The game deleted and downloaded again all 8,766 files in `ロススト\raw_data` (7.46 GB on disk, written 09:28:28 to 09:32:35), which matches the roughly 6 GB download you saw. Their content is byte-identical to before: the SHA-256 manifest made afterwards (`work/game-manifest-2026-11-18.tsv.gz`, started 09:36:32, after the game had closed) equals the one of 2026-11-17 for every one of the 77,660 game files.
+- The only changed game file is the download index `asset-bundle-hash.csv`: the same 68,869 lines in a different order (compared with its copy from the 2026-11-16 supplement, in `work/patch-2026-11-18/`).
+- No bundle in `dmm_ロススト` and no file of the installed program changed (`ロススト.exe` still from 2026-10-04).
+- New besides that: only logs and analytics files.
+
+So the backup (full backup plus the 2026-11-16 supplement) still holds the current game content, and no new supplement is needed. What the patch changed, if anything, would be on the server's side (its data and web app), which reaches this PC only through the web cache.
+
 ## Web cache cleared by mistake (2026-11-09)
 
 The Chromium web cache was cleared by accident. Everything else was unharmed. The cache was **not restored** (the game rebuilds it). Everything useful from it is in the project:

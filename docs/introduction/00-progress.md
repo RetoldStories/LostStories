@@ -19,7 +19,7 @@ The full history is in the [Project log](../project/90-log.md), and the commands
 
 **Other players can share what we lack** (2026-11-17, not yet used by anyone): one program, run with the free tool uv, finds the game files and the game data in their game's web cache (quests, story chapters, game lists, web pages) that we do not have, and packs only those into one file, never their account data ([Sharing game data](61-sharing-game-data.md)). We merge what they send with one command, without duplicates. How they send it to you is still open (I-3).
 
-**The game files are backed up:** a full backup plus a supplement with every change up to 2026-11-16, both tested. A game patch came out that day and is not applied yet; the backup holds the state before it ([Backup and private data](../project/91-backup-and-privacy.md)).
+**The game files are backed up:** a full backup plus a supplement with every change up to 2026-11-16, both tested. The game patch of that day, applied on 2026-11-18, changed no game file content, so the backup is still current ([Backup and private data](../project/91-backup-and-privacy.md#the-patch-applied-2026-11-18)).
 
 ## Next steps
 
@@ -30,7 +30,6 @@ The full history is in the [Project log](../project/90-log.md), and the commands
 
 ## Waiting on you
 
-- **I-1: the game patch.** Apply it; then a backup supplement of the patched state and a new list of game files for contributors (the sharing program itself passed its real test on your unpatched game, 2026-11-17).
 - **I-2: a new account** to capture the tutorial. No deadline, but it is the biggest gap in our data.
 - **I-3: how contributors should send in captures** and game files. The [contributor guide](60-capturing-for-contributors.md) only says "the maintainer" so far.
 - **I-4: whether to install BepInEx and XUnity in this PC's game folder.** So far they are only in the VM copy.
