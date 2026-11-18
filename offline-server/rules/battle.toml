@@ -1,0 +1,16 @@
+# Battle rules (docs/47-battles.md). Read again when this file changes.
+
+# Chance in per mille that an enemy carries a drop, rolled per enemy at
+# battle/start. The real rates are not sent; captured: about one enemy in
+# three (14 of 38, 14 of 51, 7 of 21, 11 of 30).
+drop_chance = 333
+# The drop is one entry of the quest's uniqueQuestDropRewardList (MISS left
+# out), each equally likely: a guess.
+# The drop boost item of battle/skip multiplies every drop (captured: 2).
+boost_item = "DAILY_QUEST_DROP_BOOST"
+boost_multiplier = 2
+# battle/skip costs one of this item (captured) and the quest's stamina.
+skip_item = "SKIP_QUEST"
+# Bond points per battle: the quest's bondsExp times this (captured: +3 with
+# bondsExp 1), for pilots below their highest bond level.
+bonds_factor = 3
