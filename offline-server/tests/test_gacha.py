@@ -88,10 +88,24 @@ MASTER: dict[str, list[Json]] = {
   "itemList": [
     {"itemId": "GACHA_RANK_4_TICKET", "name": "★4確定スカウトチケット"}
   ],
-  "knightmareFrameList": [{"knightmareFrameId": 50}],
+  "knightmareFrameList": [
+    {"knightmareFrameId": 50, "name": "KMF 50", "enName": "Kmf 50"}
+  ],
   "knightmareFrameCustomizeList": [
-    {"knightmareFrameCustomizeId": 5002, "knightmareFrameId": 50, "sortKey": 2},
-    {"knightmareFrameCustomizeId": 5001, "knightmareFrameId": 50, "sortKey": 1},
+    {
+      "knightmareFrameCustomizeId": 5002,
+      "knightmareFrameId": 50,
+      "sortKey": 2,
+      "fieldId": 7,
+      "field": {"fieldId": 7, "fieldTypeNo": 12},
+    },
+    {
+      "knightmareFrameCustomizeId": 5001,
+      "knightmareFrameId": 50,
+      "sortKey": 1,
+      "fieldId": 6,
+      "field": {"fieldId": 6, "fieldTypeNo": 10},
+    },
   ],
 }
 
@@ -338,6 +352,37 @@ class GachaTest(unittest.TestCase):
       [(5001, True), (5002, False)],
     )
     self.assertEqual(self.rows("userKnightmareFrameKeyList")[50]["quantity"], 1)
+
+  def test_bonus_kmf_from_the_rules(self) -> None:
+    gacha.configure(Path(self.tmp.name) / "master", bonus_kmfs={301: 50})
+    self.assertEqual(
+      {k: v for k, v in gacha.card_entry(301).items() if "nightmare" in k},
+      {
+        "knightmareFrameId": 50,
+        "knightmareFrameJpName": "KMF 50",
+        "knightmareFrameEnName": "Kmf 50",
+        "firstKnightmareFrameCustomizeId": 5001,  # the lower sortKey
+        "firstKnightmareFrameCustomizeFieldId": 6,
+        "firstKnightmareFrameCustomizeFieldTypeNo": 10,
+      },
+    )
+    entries: list[Json] = []
+
+    def pull_twice(act: Action) -> None:
+      entries.extend(gacha.give(act, 301, "now") for _ in range(2))
+
+    actions.apply(self.store, self.user, pull_twice)
+    self.assertNotIn("keyNum", entries[0])  # a new KMF
+    self.assertEqual(entries[1]["keyNum"], 1)  # owned now: core luminous
+    kmfs = self.rows("userKnightmareFrameList")
+    self.assertEqual([k["knightmareFrameId"] for k in kmfs.values()], [50])
+
+  def test_a_captured_bonus_kmf_wins_over_the_rules(self) -> None:
+    data = Path(self.tmp.name) / "gacha.json"
+    kmf = {"knightmareFrameId": 60, "knightmareFrameJpName": "KMF 60"}
+    data.write_text(json.dumps({"banners": {}, "bonusKmf": {"301": kmf}}))
+    gacha.configure(Path(self.tmp.name) / "master", data, bonus_kmfs={301: 50})
+    self.assertEqual(gacha.card_entry(301)["knightmareFrameId"], 60)
 
   def test_exchange_spends_the_banners_points(self) -> None:
     house = [

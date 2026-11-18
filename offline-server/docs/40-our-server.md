@@ -55,7 +55,7 @@ Since 2026-11-17 the server keeps its data in **one database, set in `[database]
 
 **The defaults** are read-only: the game's data saved locally (the master lists, `gacha.json`, `training.json`) and the **default rules in `[content] rules`** (`offline-server/rules/`, tracked), one TOML file per topic, each value with a comment on where it comes from:
 
-- `gacha.toml`: the rarity rates of banners without captured rates (normal, the guaranteed tenth card, ★4 tickets; per mille, adding up to 1000), the pick-up rate, the limit break per duplicate, the promotion chance of the pull animation, and our own banners (test banner 9001 with its exchange offers).
+- `gacha.toml`: the rarity rates of banners without captured rates (normal, the guaranteed tenth card, ★4 tickets; per mille, adding up to 1000), the pick-up rate, the limit break per duplicate, the promotion chance of the pull animation, bonus KMFs of pilots without a captured one (`bonus_kmfs`: Kallen's Bors), and our own banners (test banner 9001 with its exchange offers).
 - `training.toml`: the odds and the experience factor of each training result.
 - `stamina.toml`: the refill step, the pizza values and the Sakuradite refill (cost, minimum, daily limit).
 - `fixed-user.toml`: the fixed user's starting data. It is used only when the account is made, so start with `--reset-fixed-user` after a change.

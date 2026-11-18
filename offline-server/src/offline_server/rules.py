@@ -85,6 +85,8 @@ class GachaRules(Rule):
   normal_four_stars: float
   duplicate_limit_break: int
   promotion_chance: float
+  # Bonus KMFs of pilots without a captured one: cardId: knightmareFrameId
+  bonus_kmfs: dict[int, int]
   house_banners: list[HouseBanner]
 
 
@@ -205,6 +207,9 @@ def read(
     for name, kind in CHANGED_LISTS.items():
       for row_id, problem in check_changes(getattr(rules, kind), master, name):
         errors.append(f"{changes.sources[(kind, row_id)]}: {problem}")
+    for card_id, problem in check_bonus_kmfs(rules.gacha.bonus_kmfs, master):
+      where = place(folder, changes, ("gacha", "bonus_kmfs", card_id))
+      errors.append(f"{where}: {problem}")
     if errors:
       raise ValueError("\n".join(errors))
   return rules
@@ -246,6 +251,31 @@ def check_changes(
         game = type(row[field]).__name__
         problem = f"{field}: {type(value).__name__} where the game has {game}"
         problems.append((row_id, problem))
+  return problems
+
+
+def check_bonus_kmfs(
+  bonus: dict[int, int], master: Path
+) -> list[tuple[int, str]]:
+  """(cardId, problem) for bonus KMFs: unknown pilots, unknown KMFs or KMFs
+  without parts."""
+  if not bonus:
+    return []
+
+  def ids(name: str, field: str) -> set[int]:
+    return {r[field] for r in load_json(master, name)}
+
+  cards = ids("cardList", "cardId")
+  kmfs = ids("knightmareFrameList", "knightmareFrameId")
+  with_parts = ids("knightmareFrameCustomizeList", "knightmareFrameId")
+  problems: list[tuple[int, str]] = []
+  for card_id, kmf_id in bonus.items():
+    if card_id not in cards:
+      problems.append((card_id, "no such cardId in cardList"))
+    elif kmf_id not in kmfs:
+      problems.append((card_id, f"no such knightmareFrameId {kmf_id}"))
+    elif kmf_id not in with_parts:
+      problems.append((card_id, f"KMF {kmf_id} has no parts"))
   return problems
 
 
