@@ -35,6 +35,7 @@ The full history is in the [Project log](../project/90-log.md), and the commands
 
 ## Later
 
+- **I-32, the certificate on players' PCs** (high priority: must be solved before the first public release). Today the game trusts our server through a certificate authority of our own, imported on the PC running the game. That is fine in the test VM, but on a player's PC it would be trusted for every website. It has to be limited or replaced first.
 - **I-24, chat:** the game connects chat to a fixed address (`wss://chat.lost-stories.net`). Our server should change that once chat matters.
 - **I-26, times outside Japan:** the game shows consistent times only on a device set to Japan time. Our server could patch the web app to fix that.
 - **I-28, publishing on GitHub** (shelved): personal paths to remove, and your decisions on the git history, your e-mail in it, a licence, and the audio key and game text in the docs.
