@@ -13,7 +13,7 @@ The store, work/contributions/store/, holds every contribution once:
   game/<area>/<path>                  game files; not served yet (the server reads the game folders)
   captures/<recording>-<checksum>/    masked recordings (split calls), once per content; cgls server
                                       quests, training and gacha read them like our own captures
-  received.tsv                        one line per merged zip (date, file, checksum, counts)
+  received.tsv                        one line per merged zip (date, file, checksum, script version, counts)
 A file that arrives with other content than the stored one is kept as it was and reported.
 
 Applying fills gaps and never overwrites, since a contribution may be older than our data: the
@@ -119,8 +119,11 @@ def merge_zip(path: Path) -> None:
     recordings: dict[str, dict[str, bytes]] = {}
     conflicts: list[str] = []
     with zipfile.ZipFile(path) as archive:
+        # The script's version (about.json since 0.1.0; packages without it are older).
+        about = cast(Json, json.loads(archive.read("about.json"))) if "about.json" in archive.namelist() else {}
+        version = str(about.get("version", "unknown"))
         for name in archive.namelist():
-            if name.endswith("/") or name in ("report.txt", "report.tsv"):
+            if name.endswith("/") or name in ("report.txt", "report.tsv", "about.json"):
                 continue
             if not safe_name(name):
                 counts["refused"] += 1
@@ -169,9 +172,9 @@ def merge_zip(path: Path) -> None:
     STORE.mkdir(parents=True, exist_ok=True)
     with open(log, "a", encoding="utf-8", newline="\n") as file:
         if file.tell() == 0:
-            file.write("merged\tfile\tsha256\t" + "\t".join(counts) + "\tconflicts\n")
-        file.write("\t".join([datetime.date.today().isoformat(), path.name, checksum, *map(str, counts.values()), str(len(conflicts))]) + "\n")
-    print(f"{path.name}: " + ", ".join(f"{k} {v}" for k, v in counts.items()))
+            file.write("merged\tfile\tsha256\tversion\t" + "\t".join(counts) + "\tconflicts\n")
+        file.write("\t".join([datetime.date.today().isoformat(), path.name, checksum, version, *map(str, counts.values()), str(len(conflicts))]) + "\n")
+    print(f"{path.name} (collect_game_data {version}): " + ", ".join(f"{k} {v}" for k, v in counts.items()))
     for conflict in conflicts:
         print(f"  differs from the stored file, kept the stored one: {conflict}")
 

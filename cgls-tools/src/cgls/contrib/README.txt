@@ -143,6 +143,7 @@ Add these to the line in step 4c, separated by spaces:
   --captures "C:\lost-stories\recordings"
                                 also pack your mitmproxy recordings from
                                 that folder (see "RECORDINGS" below)
+  --version                     show the program's version
 
 Example:  uv run collect_game_data.py --no-files
 
