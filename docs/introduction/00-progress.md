@@ -2,7 +2,8 @@
 
 - **The game runs against our own server**, in a test VM: it starts, logs in, and reaches the main menu with a ready-made test account (the "fixed user").
 - **Working in the game:** the main menu, the profile, training, the gacha (with the real rates), the gacha exchange, the present box and deck formation.
-- **Next:** quests and battles. New accounts and the tutorial come last.
+- **Battles are built** (2026-11-18, not tried in the game yet), but only for the quests whose battle we captured: two of the main story so far.
+- **Next:** testing quests and battles in the VM, then the remaining screens. New accounts and the tutorial come last.
 - **Translation is on hold** (your decision).
 
 The full history is in the [Project log](../project/90-log.md), and the commands are on [Commands](01-commands.md).
@@ -15,7 +16,7 @@ The full history is in the [Project log](../project/90-log.md), and the commands
 
 **The real server is understood well enough to replace it.** What the game expects was read from its code, from the web app (complete locally, with a snapshot of the master data) and from four captures of real play ([Server documentation](../server/40-server-docs.md), [The web app](../server/36-web-app.md)).
 
-**Our server is growing screen by screen.** It handles the boot, login, page data and the game's own log. In the test VM ([Testing in a Hyper-V VM](../server/42-testing-in-a-vm.md)) the main menu, profile, training, gacha, exchange, present box and decks work. Its game rules (gacha rates, training odds, stamina, the test account's starting data) have defaults in the repository; your changes to them, and to single pilots and KMFs, go into the server's own data folder, which also holds the accounts and stays out of git. Changes are picked up while it runs (2026-11-17). The quest screens work without battles (2026-11-17, not tried in the game yet): the main story opens step by step as in the real game, and story episodes can be watched; the test account starts with the story cleared up to a point you choose in its rules. Not built yet: battles, most other screens, and new accounts with the tutorial. The server and plugin work, done and planned, is also written up as issue files in `issues/`, ready for GitHub (2026-11-17).
+**Our server is growing screen by screen.** It handles the boot, login, page data and the game's own log. In the test VM ([Testing in a Hyper-V VM](../server/42-testing-in-a-vm.md)) the main menu, profile, training, gacha, exchange, present box and decks work. Its game rules (gacha rates, training odds, stamina, the test account's starting data) have defaults in the repository; your changes to them, and to single pilots and KMFs, go into the server's own data folder, which also holds the accounts and stays out of git. Changes are picked up while it runs (2026-11-17). The quest screens work without battles (2026-11-17, not tried in the game yet): the main story opens step by step as in the real game, and story episodes can be watched; the test account starts with the story cleared up to a point you choose in its rules. Battles work too (2026-11-18, not tried in the game yet): starting, finishing and skipping a battle, with drops, stamina, experience and the first-clear rewards. The deck's side of a battle is built from the game's own lists and matches the real server's in our captures. The enemy waves, though, only come from the real server, so only quests whose battle we captured can be played: today two of the main story (4-24-3 and 4-24-4); the others wait for more captures (I-34). Not built yet: battles of the other quests, most other screens, and new accounts with the tutorial. The server and plugin work, done and planned, is also written up as issue files in `issues/`, ready for GitHub (2026-11-17).
 
 **Other players can share what we lack** (2026-11-17, not yet used by anyone): one program, run with the free tool uv, finds the game files and the game data in their game's web cache (quests, story chapters, game lists, web pages) that we do not have, and packs only those into one file, never their account data ([Sharing game data](61-sharing-game-data.md)). We merge what they send with one command, without duplicates. How they send it to you is still open (I-3).
 
@@ -23,10 +24,11 @@ The full history is in the [Project log](../project/90-log.md), and the commands
 
 ## Next steps
 
-1. **Battles** in our server: starting and finishing a battle. Nothing is needed to start; more battle captures would help. Your web cache only keeps the screens, not the battle results, so those need a traffic capture with your OK.
-2. **The remaining menu screens**, one by one: shop, missions, expedition, arena and so on. Captures of their actions help.
-3. **New accounts and the tutorial**, last (your decision). They need a capture of a fresh tutorial.
-4. **Translation** of story and events, once you give the go-ahead.
+1. **Testing quests and battles in the VM.** The test account would need to start late in the story (its rules) to reach the two playable battles.
+2. **More battles** (I-34): every captured battle makes one more quest playable. Your web cache keeps only the screens, not the battles, so each needs a traffic capture with your OK.
+3. **The remaining menu screens**, one by one: shop, missions, expedition, arena and so on. Captures of their actions help.
+4. **New accounts and the tutorial**, last (your decision). They need a capture of a fresh tutorial.
+5. **Translation** of story and events, once you give the go-ahead.
 
 ## Waiting on you
 
