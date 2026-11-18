@@ -41,6 +41,7 @@ The full history is in the [Project log](../project/90-log.md), and the commands
 - **I-26, times outside Japan:** the game shows consistent times only on a device set to Japan time. Our server could patch the web app to fix that.
 - **I-28, publishing on GitHub** (shelved): personal paths to remove, and your decisions on the git history, your e-mail in it, a licence, and the audio key and game text in the docs.
 - **I-30, rules as CSV:** the server's game rules are now TOML files you can edit. Big tables such as drops or enemy values may later be easier as CSV, edited in a spreadsheet.
+- **I-31, the server serves all game files** (shelved): our server should one day hold and serve everything the game downloads, from its own data folder, with the database moved there too (text files or SQLite still open).
 - **I-25, translation aids** (low priority): check the videos for text burned into the picture, and listen to voice lines for context. Decoding is otherwise not needed.
 
 ## Decided
