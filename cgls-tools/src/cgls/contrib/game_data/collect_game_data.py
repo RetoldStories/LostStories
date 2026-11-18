@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.8"
+# requires-python = "==3.12.*"
 # dependencies = ["brotli==1.2.1"]
 # ///
 """Collect the Lost Stories game data you have and the maintainer lacks, without personal data.
@@ -54,9 +54,9 @@ import tempfile
 import zipfile
 import zlib
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterator, List, Optional, Set, Tuple, cast
+from typing import Any, Callable, Iterator, cast
 
-brotli_decompress: Optional[Callable[[bytes], bytes]]
+brotli_decompress: Callable[[bytes], bytes] | None
 try:
     import brotli  # pyright: ignore[reportMissingTypeStubs] (a C extension without types)
 
@@ -64,15 +64,13 @@ try:
 except ImportError:
     brotli_decompress = None
 
-# Typing aliases for Python 3.8 (the script's oldest Python), where the
-# builtin generics cannot be subscripted outside annotations.
 # (status, area, path, size, sha256, full path or None)
-Row = Tuple[str, str, str, int, str, Optional[Path]]
+Row = tuple[str, str, str, int, str, Path | None]
 # (area, path): (size, sha256)
-Manifest = Dict[Tuple[str, str], Tuple[int, str]]
-Json = Dict[str, Any]
+Manifest = dict[tuple[str, str], tuple[int, str]]
+Json = dict[str, Any]
 # (url, created, the four stream sizes, the four stream addresses)
-Entry = Tuple[str, int, Tuple[int, int, int, int], Tuple[int, int, int, int]]
+Entry = tuple[str, int, tuple[int, int, int, int], tuple[int, int, int, int]]
 
 MANIFEST_HEADER = "# lost-stories game manifest 1"
 KNOWN_FORMAT = "lost-stories web data 1"
@@ -123,7 +121,7 @@ def default_roots(game: Path) -> dict[str, Path]:
     return {INSTALL: Path(game), DOWNLOADS: locallow() / "dmm" / "ロススト", BUNDLES: locallow() / "Unity" / "dmm_ロススト"}
 
 
-def find_game() -> Optional[Path]:
+def find_game() -> Path | None:
     """The install folder the DMM Game Player has for the game (its dmmgame.cnf), or None."""
     config = Path(os.environ.get("APPDATA", "")) / "dmmgameplayer5" / "dmmgame.cnf"
     try:
@@ -169,9 +167,9 @@ def read_manifest(path: Path) -> Manifest:
     return manifest
 
 
-def compare(manifest: Manifest, roots: dict[str, Path], quick: bool) -> List[Row]:
+def compare(manifest: Manifest, roots: dict[str, Path], quick: bool) -> list[Row]:
     """Return report rows (status, area, path, size, sha256, full path or None)."""
-    rows: List[Row] = []
+    rows: list[Row] = []
     seen: set[tuple[str, str]] = set()
     count = 0
     for area, rel, full in game_files(roots):
@@ -196,7 +194,7 @@ def compare(manifest: Manifest, roots: dict[str, Path], quick: bool) -> List[Row
     return rows
 
 
-def write_report(rows: List[Row], path: Path) -> None:
+def write_report(rows: list[Row], path: Path) -> None:
     with open(path, "w", encoding="utf-8", newline="") as file:
         file.write("status\tarea\tpath\tsize\tsha256\n")
         file.writelines(f"{status}\t{area}\t{rel}\t{size}\t{digest}\n" for status, area, rel, size, digest, _ in rows)
@@ -290,21 +288,21 @@ def collect_objects(value: Any, quests: dict[int, Json], chapters: dict[int, Jso
         for item in obj.values():
             collect_objects(item, quests, chapters)
     elif isinstance(value, list):
-        for item in cast(List[Any], value):
+        for item in cast(list[Any], value):
             collect_objects(item, quests, chapters)
 
 
-def game_lists(answer: Json) -> Iterator[tuple[str, List[Any]]]:
+def game_lists(answer: Json) -> Iterator[tuple[str, list[Any]]]:
     """(name, entries) of the lists in a page answer that are game data, not account data."""
     for key, value in answer.items():
         if not isinstance(value, list) or not value or ACCOUNT_DATA.match(key):
             continue
         if ACCOUNT_FIELD.search(json.dumps(value)):
             continue
-        yield key, cast(List[Any], value)
+        yield key, cast(list[Any], value)
 
 
-def private_texts(answer: Json, found: Set[str]) -> None:
+def private_texts(answer: Json, found: set[str]) -> None:
     """Texts of the account's own user and gameUser (ids, name, comment) in an answer."""
     for model in ("user", "gameUser"):
         obj = answer.get(model)
@@ -333,7 +331,7 @@ class WebData:
         self.lists: dict[str, dict[str, Any]] = {}  # name: {digest: entry}
         self.quests: dict[int, Json] = {}
         self.chapters: dict[int, Json] = {}
-        self.private: Set[str] = set()
+        self.private: set[str] = set()
 
 
 def read_web_cache(folder: Path) -> WebData:
@@ -370,8 +368,8 @@ def read_known(path: Path) -> Json:
     return cast(Json, known)
 
 
-def known_web_data(web_roots: List[Path], lists: Dict[str, List[Any]], quests: Dict[int, Json],
-                   chapters: Dict[int, Json]) -> Json:
+def known_web_data(web_roots: list[Path], lists: dict[str, list[Any]], quests: dict[int, Json],
+                   chapters: dict[int, Json]) -> Json:
     """The maintainer's list (cgls contrib pack): checksums only, no content."""
     web: dict[str, str] = {}
     for root in web_roots:
@@ -393,7 +391,7 @@ class NewWebData:
 
     def __init__(self) -> None:
         self.web: dict[str, bytes] = {}
-        self.lists: dict[str, List[Any]] = {}
+        self.lists: dict[str, list[Any]] = {}
         self.quests: dict[int, Json] = {}
         self.chapters: dict[int, Json] = {}
         self.changed_quests = 0
@@ -404,7 +402,7 @@ class NewWebData:
         return len(self.web) + sum(len(v) for v in self.lists.values()) + len(self.quests) + len(self.chapters)
 
 
-def holds_private(value: bytes, private: Set[str]) -> bool:
+def holds_private(value: bytes, private: set[str]) -> bool:
     return any(text.encode("utf-8") in value for text in private)
 
 
@@ -433,7 +431,7 @@ def compare_web(data: WebData, known: Json) -> NewWebData:
         (data.chapters, known["chapters"], new.chapters, "chapters", digest),
     ):
         for key, obj in sorted(found.items()):
-            old = cast(Dict[str, str], known_ids).get(str(key))
+            old = cast(dict[str, str], known_ids).get(str(key))
             if old == check(obj):
                 continue
             if holds_private(json.dumps(obj, ensure_ascii=False).encode("utf-8"), data.private):
@@ -473,7 +471,7 @@ ACCOUNT_OBJECTS = {"user", "gameUser", "closedUser"}
 MASKED = "MASKED"
 
 
-def tnet_load(data: bytes, pos: int) -> Tuple[Any, int]:
+def tnet_load(data: bytes, pos: int) -> tuple[Any, int]:
     """One tnetstring value at pos: (value, position after it)."""
     colon = data.index(b":", pos)
     start = colon + 1
@@ -493,7 +491,7 @@ def tnet_load(data: bytes, pos: int) -> Tuple[Any, int]:
     if kind == b"~":
         return None, after
     if kind == b"]":
-        items: List[Any] = []
+        items: list[Any] = []
         p = 0
         while p < len(payload):
             item, p = tnet_load(payload, p)
@@ -524,7 +522,7 @@ def text(value: Any) -> str:
 
 
 def header(message: Json, name: str) -> str:
-    items = cast(List[List[Any]], message.get("headers") or [])
+    items = cast(list[list[Any]], message.get("headers") or [])
     for item in items:
         if text(item[0]).lower() == name:
             return text(item[1])
@@ -562,12 +560,12 @@ def mask(value: Any, account: bool = False) -> Any:
                 out[k] = mask(v, k in ACCOUNT_OBJECTS)
         return out
     if isinstance(value, list):
-        return [mask(v) for v in cast(List[Any], value)]
+        return [mask(v) for v in cast(list[Any], value)]
     return value
 
 
 def mask_query(query: str) -> str:
-    parts: List[str] = []
+    parts: list[str] = []
     for part in query.split("&"):
         name, sep, _ = part.partition("=")
         parts.append(f"{name}={MASKED}" if sep and name in PERSON_KEYS else part)
@@ -587,8 +585,8 @@ class Capture:
 def export_flows(path: Path) -> Capture:
     """The game's API calls of a recording: bodies only, never headers, every person masked."""
     capture = Capture(path.stem)
-    calls: List[Tuple[str, str, Any, Any]] = []
-    private: Set[str] = set()
+    calls: list[tuple[str, str, Any, Any]] = []
+    private: set[str] = set()
     for flow in read_flows(path):
         request, response = flow.get("request"), flow.get("response")
         if flow.get("type") != "http" or not isinstance(request, dict) or not isinstance(response, dict):
@@ -610,7 +608,7 @@ def export_flows(path: Path) -> Capture:
         calls.append((api_path, query, sent, answer))
     for count, (api_path, query, sent, answer) in enumerate(calls, 1):
         name = f"{count:02d}_" + api_path[5:].replace("/", "_")
-        pairs: List[Tuple[str, Any]] = [("request", mask(sent)), ("response", mask(answer))]
+        pairs: list[tuple[str, Any]] = [("request", mask(sent)), ("response", mask(answer))]
         for kind, data in pairs:
             if kind == "request" and data is None and not query:
                 continue
@@ -627,8 +625,8 @@ def export_flows(path: Path) -> Capture:
 # Report and package -------------------------------------------------------------------------------
 
 
-def plain_report(rows: Optional[List[Row]], new: Optional[NewWebData], notes: List[str],
-                 captures: Optional[List[Capture]] = None) -> str:
+def plain_report(rows: list[Row] | None, new: NewWebData | None, notes: list[str],
+                 captures: list[Capture] | None = None) -> str:
     lines = [f"Lost Stories game data, collected {datetime.date.today().isoformat()}", ""]
     if rows is None:
         lines.append("Game files: not compared.")
@@ -660,8 +658,8 @@ def plain_report(rows: Optional[List[Row]], new: Optional[NewWebData], notes: Li
     return "\n".join(lines) + "\n"
 
 
-def write_package(path: Path, report: str, report_tsv: Optional[Path], rows: Optional[List[Row]],
-                  new: Optional[NewWebData], captures: Optional[List[Capture]] = None) -> None:
+def write_package(path: Path, report: str, report_tsv: Path | None, rows: list[Row] | None,
+                  new: NewWebData | None, captures: list[Capture] | None = None) -> None:
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, allowZip64=True) as archive:
         archive.writestr("report.txt", report)
         for capture in captures or []:
@@ -683,7 +681,7 @@ def write_package(path: Path, report: str, report_tsv: Optional[Path], rows: Opt
                 archive.writestr("quests/chapters.json", json.dumps({str(k): v for k, v in new.chapters.items()}, ensure_ascii=False))
 
 
-def newest(folder: Path, pattern: str) -> Optional[Path]:
+def newest(folder: Path, pattern: str) -> Path | None:
     found = sorted(folder.glob(pattern))
     return found[-1] if found else None
 
@@ -707,17 +705,17 @@ def main() -> None:
     parser.add_argument("--captures", type=Path, help="a folder of mitmproxy recordings (*.flows) to pack, masked")
     args = parser.parse_args()
     out: Path = args.out.resolve()
-    notes: List[str] = []
+    notes: list[str] = []
 
-    game: Optional[Path] = args.game or find_game()
-    manifest_path: Optional[Path] = args.manifest or newest(here, "game-manifest-*.tsv.gz")
-    known_path: Optional[Path] = args.known or newest(here, "known-web-data-*.json.gz")
+    game: Path | None = args.game or find_game()
+    manifest_path: Path | None = args.manifest or newest(here, "game-manifest-*.tsv.gz")
+    known_path: Path | None = args.known or newest(here, "known-web-data-*.json.gz")
     roots = default_roots(game) if game else {}
     if any(out == root.resolve() or root.resolve() in out.parents for root in roots.values()):
         sys.exit("--out must not be inside a game folder")
 
-    rows: Optional[List[Row]] = None
-    report_tsv: Optional[Path] = None
+    rows: list[Row] | None = None
+    report_tsv: Path | None = None
     if args.no_files:
         notes.append("Game files skipped (--no-files).")
     elif manifest_path is None:
@@ -733,7 +731,7 @@ def main() -> None:
         print(f"comparing your game files with {len(manifest)} files in the list")
         rows = compare(manifest, roots, args.quick)
 
-    new: Optional[NewWebData] = None
+    new: NewWebData | None = None
     if args.no_cache:
         notes.append("Web cache skipped (--no-cache).")
     elif known_path is None:
@@ -754,7 +752,7 @@ def main() -> None:
                 shutil.rmtree(temp, ignore_errors=True)
             new = compare_web(data, read_known(known_path))
 
-    captures: List[Capture] = []
+    captures: list[Capture] = []
     if args.captures is not None:
         recordings = sorted(Path(args.captures).glob("*.flows"))
         if not recordings:

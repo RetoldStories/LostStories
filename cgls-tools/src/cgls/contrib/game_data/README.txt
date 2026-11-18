@@ -51,7 +51,9 @@ WHAT YOU NEED
   Astral. It downloads the right version of Python (the language the
   program is written in) and the one extra piece it needs (brotli, a
   compression library by Google) all by itself, and keeps them in its own
-  folder. Nothing else is installed on your PC.
+  folder. Nothing else is installed on your PC. The exact versions
+  (Python 3.12, brotli 1.2.1) and their checksums are fixed in the file
+  collect_game_data.py.lock, so everyone gets the same, checked files.
   More about uv: https://docs.astral.sh/uv/
   Its source code: https://github.com/astral-sh/uv
 
@@ -89,7 +91,7 @@ Step 3: Unpack this package
 
   The folder now contains:
     collect_game_data.py         the program
-    collect_game_data.py.lock    the exact versions it uses (may be missing)
+    collect_game_data.py.lock    the exact versions it uses
     README.txt                   this text
     known-web-data-....json.gz   the maintainer's list of web data
     game-manifest-....tsv.gz     the maintainer's list of game files
@@ -233,7 +235,7 @@ The window closes immediately or something else goes wrong
 WITHOUT UV
 ----------
 
-If you already have Python 3.8 or newer, you can skip uv:
+If you already have Python 3.12, you can skip uv:
 
   python -m pip install brotli
   python collect_game_data.py
