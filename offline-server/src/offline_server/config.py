@@ -34,20 +34,33 @@ class DatabaseSettings(Settings):
 
 
 class ContentSettings(Settings):
-  # Web app folders, searched in order.
+  # Web app folders, searched in order; the first is the web app
+  # (offline-server prepare webapp).
   web: list[Path]
   master: Path
   addressables: Path | None = None
   filelist: Path | None = None
   raw_data: Path | None = None
-  # Training rooms and card tables (cgls server training).
+  # Training rooms and card tables (offline-server prepare training).
   training: Path | None = None
-  # Gacha pools and rates (cgls server gacha).
+  # Gacha pools and rates (offline-server prepare gacha).
   gacha: Path | None = None
-  # Quest and chapter definitions (cgls server quests).
+  # Quest and chapter definitions (offline-server prepare quests).
   quests: Path | None = None
   # Default game rules, one TOML file per topic (rules.py).
   rules: Path = Path("rules")
+
+
+class PrepareSettings(Settings):
+  # What offline-server prepare reads (prepare/__init__.py). Copies of the
+  # web view's Cache folder, one folder each with Cache in it.
+  cache_copies: Path | None = None
+  # Folders of split captures; each subfolder is one capture.
+  captures: list[Path] = []
+  # The contribution store (cgls contrib merge).
+  contributions: Path | None = None
+  # Where the web-files step writes; its web/ folder belongs in [content] web.
+  web_files: Path | None = None
 
 
 class LoggingSettings(Settings):
@@ -78,6 +91,7 @@ class Config(Settings):
   server: ServerSettings = ServerSettings()
   database: DatabaseSettings = DatabaseSettings()
   content: ContentSettings
+  prepare: PrepareSettings = PrepareSettings()
   logging: LoggingSettings = LoggingSettings()
   login: LoginSettings = LoginSettings()
 
@@ -115,11 +129,13 @@ def load(path: str | Path) -> Config:
         "rules",
       ),
     ),
+    (config.prepare, ("cache_copies", "contributions", "web_files")),
     (config.logging, ("file", "game_file")),
   ):
     for name in names:
       setattr(section, name, resolve(base, getattr(section, name)))
   c.web = [resolve(base, p) for p in c.web]
+  config.prepare.captures = [resolve(base, p) for p in config.prepare.captures]
   if (s.cert is None) != (s.key is None):
     raise SystemExit(f"{path}: server.cert and server.key go together")
   return config

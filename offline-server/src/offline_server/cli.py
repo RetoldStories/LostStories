@@ -2,13 +2,22 @@
 
 Commands (each reads its settings from server.toml, or --config):
   serve     start the server (server.py)
+  prepare   build the data the server reads from local copies (prepare/)
 """
 
 import io
 import sys
 from pathlib import Path
+from typing import Literal
 
 from cyclopts import App
+
+from offline_server import config as settings
+
+# The steps of offline-server prepare (prepare.STEPS).
+type Step = Literal[
+  "webapp", "web-files", "quests", "training", "gacha", "filelist"
+]
 
 # Only the first docstring line: the rest documents the module for readers.
 app = App(name="offline-server", help=(__doc__ or "").splitlines()[0])
@@ -51,6 +60,26 @@ def serve(
     log=log,
     reset_fixed_user=reset_fixed_user,
   )
+
+
+@app.command
+def prepare(*steps: Step, config: Path = Path("server.toml")) -> None:
+  """Build the data the server reads, from local copies only.
+
+  Reads the cache copies, captures and contributions named in [prepare] and
+  writes where [content] says the server reads it. Without STEPS all of them,
+  in this order: webapp, web-files, quests, training, gacha, filelist.
+
+  Parameters
+  ----------
+  steps
+      Only these steps (still in their order).
+  config
+      TOML settings file, see server.toml.
+  """
+  from offline_server import prepare as build
+
+  build.run(settings.load(config), list(steps))
 
 
 def main() -> None:
