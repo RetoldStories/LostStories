@@ -93,7 +93,7 @@ Our BepInEx plugins live in `plugins/<Name>/` at the project root, separate from
 
 A Harmony postfix on `Zero.Config.Environment.GetServerConnectionData` replaces the host in its result with ours (the `Host` setting, default `192.168.250.1`). Every host the game uses comes from there: the web app, the API, the catalogs and the bundles ([Replacing the server](../../offline-server/docs/30-replacing-the-server.md#redirect-without-the-hosts-file-bepinex)). This larger method was chosen over the one-line getters (`Domain`, `Scheme`), which Mono's JIT may inline. After patching, the plugin calls `Environment.SetServerConnectionType` once more, in case the game read its connection data before the plugin loaded.
 
-**HTTPS stays** (your decision, 2026-11-13). The server certificate also names `IP:192.168.250.1` (`cgls server certs --host app.lost-stories.net 192.168.250.1`), and the certificate authority is the same as for the hosts route, so the VM needs no new import. Verified 2026-11-14: the web view (Chromium) and Unity's requests accept it.
+**HTTPS stays** (your decision, 2026-11-13). The server certificate also names `IP:192.168.250.1` (`offline-server certs`), and the certificate authority is the same as for the hosts route, so the VM needs no new import. Verified 2026-11-14: the web view (Chromium) and Unity's requests accept it.
 
 ### Log forwarding
 
