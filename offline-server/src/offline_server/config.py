@@ -47,6 +47,8 @@ class ContentSettings(Settings):
   gacha: Path | None = None
   # Quest and chapter definitions (offline-server prepare quests).
   quests: Path | None = None
+  # Captured battle data per quest (offline-server prepare battles).
+  battles: Path | None = None
   # Default game rules, one TOML file per topic (rules.py).
   rules: Path = Path("rules")
 

@@ -18,7 +18,7 @@ from offline_server import config as settings
 
 # The steps of offline-server prepare (prepare.STEPS).
 type Step = Literal[
-  "webapp", "web-files", "quests", "training", "gacha", "filelist"
+  "webapp", "web-files", "quests", "battles", "training", "gacha", "filelist"
 ]
 
 # Only the first docstring line: the rest documents the module for readers.
@@ -70,7 +70,8 @@ def prepare(*steps: Step, config: Path = Path("server.toml")) -> None:
 
   Reads the cache copies, captures and contributions named in [prepare] and
   writes where [content] says the server reads it. Without STEPS all of them,
-  in this order: webapp, web-files, quests, training, gacha, filelist.
+  in this order: webapp, web-files, quests, battles, training, gacha,
+  filelist.
 
   Parameters
   ----------
