@@ -18,8 +18,13 @@ SRC = WORK / "src"
 STORY = WORK / "story"
 WEBAPP = WORK / "webapp"
 CAPTURES = WORK / "captures"
-# Recordings contributors sent (cgls contrib merge), read like our own captures.
-CONTRIB_CAPTURES = WORK / "contributions" / "store" / "captures"
+# Copies of the web view's Cache folder (private), one folder each with a Cache inside.
+WEBCACHE_COPIES = WORK / "webcache-raw"
+# What contributors sent (cgls contrib merge), each piece stored once.
+CONTRIB_STORE = WORK / "contributions" / "store"
+CONTRIB_QUESTS = CONTRIB_STORE / "quests"
+# Recordings contributors sent, read like our own captures.
+CONTRIB_CAPTURES = CONTRIB_STORE / "captures"
 
 # The game's install folder: CGLS_GAME, else where the DMM Game Player has it (dmmgame.cnf), the
 # same lookup the contributor script uses.

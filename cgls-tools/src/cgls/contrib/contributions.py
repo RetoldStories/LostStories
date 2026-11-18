@@ -231,13 +231,11 @@ def apply_lists() -> None:
 
 
 def apply() -> None:
-    from cgls.server import quests as module
+    from cgls.server import quests
 
-    if (STORE / "quests").is_dir():
+    if (STORE / "quests").is_dir() or (STORE / "captures").is_dir():
         print("quest definitions with the contributions:")
-        folders = sorted((WORK / "webcache-raw").glob("*/Cache"))
-        captures = tuple(sorted(p for p in (WORK / "captures").glob("*") if p.is_dir()))
-        module.main(QUESTS, *folders, captures=captures, contributed=STORE / "quests")
+        quests.build(QUESTS)
     if (STORE / "lists").is_dir():
         print("master lists:")
         apply_lists()

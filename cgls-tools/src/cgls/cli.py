@@ -183,10 +183,7 @@ def server_quests(out: Path = OFFLINE / "quests", cache: Annotated[list[Path] | 
         contributed recordings.
     """
     from cgls.server import quests
-    folders = cache or sorted((WORK / "webcache-raw").glob("*/Cache"))
-    split = captures or sorted(p for root in (CAPTURES, CONTRIB_CAPTURES) for p in root.glob("*") if p.is_dir())
-    store = WORK / "contributions" / "store" / "quests"
-    quests.main(out, *folders, captures=tuple(split), contributed=store if store.is_dir() else None)
+    quests.build(out, cache, captures)
 
 
 @server.command(name="training")
