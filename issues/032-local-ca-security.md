@@ -1,0 +1,16 @@
+---
+title: Make the local CA safe for players' PCs
+state: open
+labels: [server, plugin]
+register: I-32
+---
+
+High priority: must be solved before the first public release.
+
+The game trusts our server through our own CA in the Windows certificate
+store. On a player's PC that CA would be trusted for every website, so
+whoever has its key could fake any site for that PC. Limit or replace it:
+a CA restricted to our names, a CA per installation whose key is deleted
+after signing, or pinning our server certificate in the BepInEx plugin
+instead of trusting a CA system-wide. Also provide a way to remove the CA
+again. Details: offline-server/docs/30-replacing-the-server.md.

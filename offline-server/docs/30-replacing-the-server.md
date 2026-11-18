@@ -51,6 +51,17 @@ All verified, in the code or the game folder:
 | Bundle downloader certificate problem ([Boot sequence](31-boot-sequence.md#certificates)) | Remains | Remains (HTTPS kept) |
 | Also needed for the translation plugin | No | Yes, same BepInEx install |
 
+### The local CA on other people's PCs (open, I-32)
+
+Noted 2026-11-18, **must be solved before the first public release.** Both routes need our own CA (`cgls server certs`, `work/certs/cgls-ca.crt`) in the Windows certificate store of the PC that runs the game. In our test VM that is harmless. On a player's own PC it is a risk: a CA in the store is trusted for every website, so whoever holds its key (`cgls-ca.key`) could make a certificate for any site, for example a bank, and that PC would accept it. Today the key lies unprotected on the PC that makes the certificates, and it is valid for 10 years.
+
+Ways to limit it (not built, not tested):
+
+- **Name constraints:** make the CA valid only for our names (`app.lost-stories.net` and the server's address), so it cannot vouch for anything else. Open: whether Windows' certificate checks, Chromium in the web view and Unity's `UnityWebRequest` all honour name constraints.
+- **One CA per installation, its key deleted after signing:** each player makes their own CA, which signs the server certificate once and is then thrown away. Open: a new server certificate (needed at least every 398 days) then needs a new CA and a new import.
+- **No CA in the store at all:** let our BepInEx plugin accept exactly our server certificate (pinning it in the game process) instead of trusting a CA system-wide. Open: whether the web view (Chromium) and Unity's downloaders can be hooked for that.
+- **Removal:** a guide and a command to remove the CA again, as the capture guide does for mitmproxy's certificate.
+
 ## DMM launcher
 
 - The game needs three launcher arguments: `/access_token=`, `/viewer_id=`, `/onetime_token=`. Without them it shows "DMM GAMES PLAYERから起動して下さい。" and quits.
