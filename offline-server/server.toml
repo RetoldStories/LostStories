@@ -60,6 +60,9 @@ gacha = "../work/offline/gacha.json"
 # Quest and chapter definitions, quests.json and chapters.json (prepare
 # quests). Without it no quests are opened.
 quests = "../work/offline/quests"
+# The battles of the captured quests, battles.json (prepare battles). Other
+# quests have no battle data yet: battle/start refuses them.
+battles = "../work/offline/battles.json"
 # Default game rules, one TOML file per topic (gacha, training, stamina, the
 # fixed user); change them in the database, not here.
 rules = "rules"
