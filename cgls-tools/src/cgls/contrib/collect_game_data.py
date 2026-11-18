@@ -56,6 +56,10 @@ import zlib
 from pathlib import Path
 from typing import Any, Callable, Iterator, cast
 
+# The version of this script (SemVer). It goes into report.txt and send-me.zip (about.json), so the
+# maintainer knows which rules made a package; raise it with every change handed out.
+__version__ = "0.1.0"
+
 brotli_decompress: Callable[[bytes], bytes] | None
 try:
     import brotli  # pyright: ignore[reportMissingTypeStubs] (a C extension without types)
@@ -627,7 +631,8 @@ def export_flows(path: Path) -> Capture:
 
 def plain_report(rows: list[Row] | None, new: NewWebData | None, notes: list[str],
                  captures: list[Capture] | None = None) -> str:
-    lines = [f"Lost Stories game data, collected {datetime.date.today().isoformat()}", ""]
+    lines = [f"Lost Stories game data, collected {datetime.date.today().isoformat()}"
+             f" (collect_game_data {__version__})", ""]
     if rows is None:
         lines.append("Game files: not compared.")
     else:
@@ -659,8 +664,12 @@ def plain_report(rows: list[Row] | None, new: NewWebData | None, notes: list[str
 
 
 def write_package(path: Path, report: str, report_tsv: Path | None, rows: list[Row] | None,
-                  new: NewWebData | None, captures: list[Capture] | None = None) -> None:
+                  new: NewWebData | None, captures: list[Capture] | None = None, lists: list[Path | None] | None = None) -> None:
+    """`lists`: the maintainer's lists compared against, named in about.json."""
+    about = {"version": __version__, "collected": datetime.date.today().isoformat(),
+             "lists": [p.name for p in lists or [] if p is not None]}
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, allowZip64=True) as archive:
+        archive.writestr("about.json", json.dumps(about))
         archive.writestr("report.txt", report)
         for capture in captures or []:
             for name, body in capture.files.items():
@@ -703,6 +712,7 @@ def main() -> None:
     parser.add_argument("--no-files", action="store_true", help="skip the game files")
     parser.add_argument("--no-cache", action="store_true", help="skip the web cache")
     parser.add_argument("--captures", type=Path, help="a folder of mitmproxy recordings (*.flows) to pack, masked")
+    parser.add_argument("--version", action="version", version=f"collect_game_data {__version__}")
     args = parser.parse_args()
     out: Path = args.out.resolve()
     notes: list[str] = []
@@ -781,7 +791,7 @@ def main() -> None:
     (out / "report.txt").write_text(report, encoding="utf-8")
     print(report)
     if (has_files or has_data) and not args.list_only:
-        write_package(out / "send-me.zip", report, report_tsv, rows, new, captures)
+        write_package(out / "send-me.zip", report, report_tsv, rows, new, captures, [manifest_path, known_path])
         print(f"wrote {out / 'send-me.zip'}")
     print(f"wrote {out / 'report.txt'}")
 
