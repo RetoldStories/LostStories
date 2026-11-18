@@ -1,7 +1,7 @@
 # The game log as our BepInEx plugin forwards it, for the VS Code REST Client
 # extension (humao.rest-client). Start the server locally first, from
 # offline-server/:
-#   hatch run offline-server --host 127.0.0.1 --port 18080 --http
+#   hatch run offline-server serve --host 127.0.0.1 --port 18080 --http
 # One entry per line: time, level, source, message, separated by tabs. In the
 # message \n, \t and \\ stand for a line break, a tab and a backslash. The
 # entries land in data/game.log; the error also on the console, marked "game:".

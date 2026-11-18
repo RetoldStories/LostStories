@@ -1,6 +1,6 @@
 # Login against our offline server, for the VS Code REST Client extension
 # (humao.rest-client). Start the server locally first, from offline-server/:
-#   hatch run offline-server --host 127.0.0.1 --port 18080 --http
+#   hatch run offline-server serve --host 127.0.0.1 --port 18080 --http
 # and run the requests from top to bottom: "Send Request" above each one.
 # Needs [login] fixed_user = false (with true, every request gets the fixed account).
 # Never point @base at the real game server.
