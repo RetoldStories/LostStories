@@ -1,9 +1,14 @@
 ---
 title: Add a bonus KMF for Kallen on test banner 9001
-state: open
+state: closed
 labels: [server]
+closed: 2026-11-18
+commits: [e4db080]
 register: I-5
 ---
 
-Give the test banner's limited pilot a bonus KMF, like the real banners.
-Optional.
+The test banner's limited pilot, Kallen ナイトオブイレヴン (card 103048),
+brings her ボールス (Bors, KMF 2820) like the real bonus KMFs: a new KMF on
+the first pull, +1 core luminous after that, also when taken from the
+exchange. Set in `bonus_kmfs` in `rules/gacha.toml`, which gives a bonus
+KMF to any pilot without a captured one. Not tested in the game yet.

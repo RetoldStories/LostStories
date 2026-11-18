@@ -32,7 +32,6 @@ The full history is in the [Project log](../project/90-log.md), and the commands
 
 - **I-3: how contributors should send in captures** and game files. The [contributor guide](60-capturing-for-contributors.md) only says "the maintainer" so far.
 - **I-4: whether to install BepInEx and XUnity in this PC's game folder.** So far they are only in the VM copy.
-- **I-5: a bonus KMF for Kallen** on the test banner 9001, if you want one.
 
 ## Later
 
