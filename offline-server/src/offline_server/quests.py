@@ -18,7 +18,8 @@ Rules, from the captures of 2026-11-14 to 16 unless marked:
     rewardOnlyStory as free currency (PRESENTED_MONEY), and the quests it
     opens are answered with it
   a chapter row is made when its first quest opens, and user.partId and
-    chapterId follow the furthest main story chapter (both inferred)
+    chapterId follow the furthest main story chapter, by chapterId (both
+    inferred; chapterNo is not always a number: chapter 56 is 追)
 Quest rows are opened when a page reads userQuestList, as training rooms
 are. Rows are stored without the quest and chapter objects; those are added
 when the rows are answered (actions.VIEWS), so a new quests.json shows at
@@ -177,7 +178,8 @@ def open_chapters(act: Action, rows: dict[int, Json], created: str) -> None:
   ]
   if not main:
     return
-  furthest = max(main, key=lambda c: (c["partId"], int(c["chapterNo"])))
+  # chapterId follows the story; chapterNo is not always a number (追).
+  furthest = max(main, key=lambda c: c["chapterId"])
   user = act.get("user") or {}
   if (user.get("partId"), user.get("chapterId")) != (
     furthest["partId"],

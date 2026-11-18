@@ -48,6 +48,8 @@ CHAPTERS: dict[int, Json] = {
   c: {"chapterId": c, "chapterType": "MAIN", "chapterNo": str(c), "partId": 1}
   for c in (1, 2)
 }
+# An extra chapter (the real chapter 56) has no number.
+CHAPTERS[2]["chapterNo"] = "追"
 
 
 class QuestsTest(unittest.TestCase):
