@@ -18,9 +18,18 @@ from offline_server import rules
 from offline_server.database import FileDatabase
 
 CARDS = [
-  {"cardId": 101, "hp": 1000, "cost": 7, "name": "a", "rarity": {"x": 1}}
+  {"cardId": 101, "hp": 1000, "cost": 7, "name": "a", "rarity": {"x": 1}},
+  {"cardId": 103048, "hp": 1000},  # Kallen, in the shipped bonus_kmfs
 ]
-PARTS = [{"knightmareFrameCustomizeId": 5001, "cost": 5, "speed": 1.5}]
+PARTS = [
+  {
+    "knightmareFrameCustomizeId": 5001,
+    "knightmareFrameId": 2820,
+    "cost": 5,
+    "speed": 1.5,
+  }
+]
+KMFS = [{"knightmareFrameId": 2820}, {"knightmareFrameId": 30}]
 
 
 class RulesTest(unittest.TestCase):
@@ -35,6 +44,7 @@ class RulesTest(unittest.TestCase):
     (self.master / "knightmareFrameCustomizeList.json").write_text(
       json.dumps(PARTS)
     )
+    (self.master / "knightmareFrameList.json").write_text(json.dumps(KMFS))
     self.db = FileDatabase(root / "data")
     self.listeners = list(rules.STATE.listeners)
 
@@ -136,6 +146,14 @@ class RulesTest(unittest.TestCase):
       "999.toml: no such cardId",
     ):
       self.assertIn(problem, error)
+
+  def test_bad_bonus_kmfs_are_rejected(self) -> None:
+    self.change("rules/gacha.toml", "[bonus_kmfs]\n999 = 2820\n101 = 7\n")
+    error = self.broken()
+    self.assertIn("bonus_kmfs.999: no such cardId", error)
+    self.assertIn("bonus_kmfs.101: no such knightmareFrameId 7", error)
+    self.change("rules/gacha.toml", "[bonus_kmfs]\n101 = 30\n")
+    self.assertIn("bonus_kmfs.101: KMF 30 has no parts", self.broken())
 
   def test_a_nested_value_in_a_pilot_change_is_rejected(self) -> None:
     self.change("pilots/101.toml", "[rarity]\nx = 2\n")

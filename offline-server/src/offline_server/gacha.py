@@ -31,8 +31,9 @@ Guesses, marked as such in the docs:
     promotions (the rules' promotion_chance, your decision).
 Our own banners (rules): a test PICKUP banner with a limited pilot.
 Exchange: gacha/exchange spends a banner's points on its offers.
-Not built: the gacha history. Bonus KMFs only for pilots whose
-bonus is captured (gacha.json bonusKmf).
+Bonus KMFs: the captured ones (gacha.json bonusKmf), and the rules'
+bonus_kmfs for pilots without one (their first part by sortKey: a guess).
+Not built: the gacha history.
 """
 
 import json
@@ -167,6 +168,21 @@ def inferred_pool(
   return pool
 
 
+def bonus_entry(kmf: Json, parts: list[Json]) -> Json:
+  """The KMF fields of a card entry for a bonus KMF from the rules, like the
+  captured ones: the KMF and its first part by sortKey (a guess)."""
+  first = min(parts, key=lambda p: p.get("sortKey", 0))
+  field: Json = first.get("field") or {}
+  return {
+    "knightmareFrameId": kmf["knightmareFrameId"],
+    "knightmareFrameJpName": kmf["name"],
+    "knightmareFrameEnName": kmf["enName"],
+    "firstKnightmareFrameCustomizeId": first["knightmareFrameCustomizeId"],
+    "firstKnightmareFrameCustomizeFieldId": first["fieldId"],
+    "firstKnightmareFrameCustomizeFieldTypeNo": field.get("fieldTypeNo"),
+  }
+
+
 def load_captured(
   path: Path | None, cards: dict[int, Json]
 ) -> tuple[dict[int, Captured], int | None, dict[int, Json]]:
@@ -196,14 +212,17 @@ def configure(
   master: Path,
   data: Path | None = None,
   house: list[HouseBanner] | None = None,
+  bonus_kmfs: dict[int, int] | None = None,
 ) -> None:
   """Load banners and cards from the master lists, pools and rates from data
   (cgls server gacha; None: the inferred pool and the rates of the
-  rules), our own banners from the rules unless house is given."""
+  rules), our own banners and bonus KMFs from the rules unless given."""
   global DATA
   g = rules.current().gacha
   if house is None:
     house = g.house_banners
+  if bonus_kmfs is None:
+    bonus_kmfs = g.bonus_kmfs
 
   def load(name: str) -> list[Json]:
     return rules.master_list(master, name)
@@ -222,13 +241,19 @@ def configure(
   parts: dict[int, list[Json]] = {}
   for part in load("knightmareFrameCustomizeList"):
     parts.setdefault(part["knightmareFrameId"], []).append(part)
+  kmfs: dict[int, Json] = {
+    k["knightmareFrameId"]: k for k in load("knightmareFrameList")
+  }
+  for card_id, kmf_id in bonus_kmfs.items():
+    if card_id not in bonus and kmf_id in kmfs and parts.get(kmf_id):
+      bonus[card_id] = bonus_entry(kmfs[kmf_id], parts[kmf_id])
   standard = captured.get(standard_id) if standard_id is not None else None
   DATA = GachaData(
     cards=cards,
     charas={c["charaId"]: c for c in load("charaList")},
     schedules=schedules,
     exchange=exchange,
-    kmfs={k["knightmareFrameId"]: k for k in load("knightmareFrameList")},
+    kmfs=kmfs,
     items={i["itemId"]: i for i in load("itemList")},
     parts=parts,
     bonus_kmf=bonus,

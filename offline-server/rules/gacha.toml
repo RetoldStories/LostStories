@@ -31,6 +31,15 @@ cards = { CARD_4 = 30, CARD_3 = 970 }
 name = "通常"
 cards = { CARD_4 = 1000 }
 
+# Bonus KMFs of pilots whose bonus is not captured (gacha.json knows only the
+# pilots of captured pulls), as cardId = knightmareFrameId. A pulled pilot
+# brings it like a real bonus: a new KMF with its parts, the first by sortKey
+# selected, or +1 core luminous if owned. A captured bonus wins.
+[bonus_kmfs]
+# Kallen, ナイトオブイレヴン: ボールス (Bors), the KMF she flies as an enemy
+# (npcList, knightmareFrameCustomizeId 282001; your decision, 2026-11-18).
+103048 = 2820
+
 # Our own banners, not from the game: a PICKUP banner per entry, copied from
 # an existing banner (template: its look, art and costs) with new ids. Its
 # rate-up pilots should be limited, i.e. not in the standard pool, so only
