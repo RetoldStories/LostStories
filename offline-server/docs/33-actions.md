@@ -126,6 +126,9 @@ Payload fields and the response fields the cached code reads, per endpoint, are 
 
 ## Battle data
 
+Our implementation and the full rules: [Battles](47-battles.md).
+
+
 The web app hands the server's `battle` object to Unity with `PUSH_BATTLE`; Unity answers with `BattleLoadedData` and then the result (`QuestBattleResultData`: `result`, `isAchieveMission1` to `3`, `dropIdList`, `clearRank`, `defeatCount`, ...), which the app posts to `battle/end`. The start data is documented field by field in [Battle start format](35-battle-start-format.md).
 
 ## Quests and battles, as captured (2026-11-14 to 16)

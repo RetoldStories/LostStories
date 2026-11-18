@@ -30,7 +30,7 @@ Also from `offline-server/`. `prepare` reads only local copies (the cache copies
 | What | Command |
 |---|---|
 | Everything the server reads | `hatch run offline-server prepare` |
-| Only some steps, for example after a new capture | `hatch run offline-server prepare training gacha` (steps: `webapp`, `web-files`, `quests`, `training`, `gacha`, `filelist`) |
+| Only some steps, for example after a new capture | `hatch run offline-server prepare training gacha` (steps: `webapp`, `web-files`, `quests`, `battles`, `training`, `gacha`, `filelist`) |
 | New data from the game's web cache | With the game closed, copy `AppData\LocalLow\dmm\ロススト\Vuplex.WebView\chromium-cache\Cache` to `work\webcache-raw\live-<date>\Cache`, then `prepare` |
 | Server certificate (once; reuses the CA) | `hatch run offline-server certs` (for `app.lost-stories.net` and the `[server]` host) |
 
