@@ -1,0 +1,12 @@
+---
+title: Battle data for quests without a capture
+state: open
+labels: [server]
+register: I-34
+---
+
+`battle/start` needs the quest's waves and its enemies' battle values,
+which only the real server's answer carries. Today 5 quests have them (2 of
+the main story); the others are refused. Fill them in from more captures,
+or generate waves from the quest object (enemy types, bases, enemy count).
+See `offline-server/docs/47-battles.md`.
