@@ -34,10 +34,10 @@ import zipfile
 from pathlib import Path
 from typing import Any, cast
 
-from cgls.contrib.game_data.collect_game_data import ACCOUNT_DATA, ACCOUNT_FIELD, digest, keep_largest, known_web_data
+from cgls.contrib.collect_game_data import ACCOUNT_DATA, ACCOUNT_FIELD, digest, keep_largest, known_web_data
 from cgls.paths import WORK
 
-CONTRIB = Path(__file__).resolve().parent / "game_data"
+CONTRIB = Path(__file__).resolve().parent
 SCRIPT = CONTRIB / "collect_game_data.py"
 README = CONTRIB / "README.txt"
 LOCK = SCRIPT.with_name(SCRIPT.name + ".lock")
