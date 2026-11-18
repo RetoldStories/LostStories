@@ -18,7 +18,6 @@ This register covers the whole project, findings and decisions included. The ser
 |---|---|---|
 | I-3 | **Contributors:** how they send in captures and game files; the guides only say "the maintainer" | [Capturing game data](../introduction/60-capturing-for-contributors.md) |
 | I-4 | **BepInEx and XUnity in this PC's game folder,** or only in the VM copy as now | [BepInEx and our plugins](../tooling/53-bepinex.md) |
-| I-5 | **A bonus KMF for Kallen** on test banner 9001, if you want one | [Gacha](../../offline-server/docs/43-gacha.md) |
 
 ## Ready to do
 
@@ -66,6 +65,7 @@ This register covers the whole project, findings and decisions included. The ser
 
 | No. | Issue | Closed | Outcome |
 |---|---|---|---|
+| I-5 | **A bonus KMF for Kallen** on test banner 9001 | 2026-11-18 | Done, your decision: she brings her ボールス (Bors, KMF 2820), set in the new `bonus_kmfs` rule; not tested in the game yet | [Gacha](../../offline-server/docs/43-gacha.md) |
 | I-2 | **Tutorial capture with a new DMM account** | 2026-11-18 | Closed, your decision: not an open decision to discuss here. The tutorial work itself stays planned (issue `022`, last of the next steps) | [Tutorial flow](../../offline-server/docs/41-tutorial-flow.md) |
 | I-1 | **Game patch of 2026-11-16** | 2026-11-18 | Applied: no game content changed (all `raw_data` downloaded again, byte-identical; `asset-bundle-hash.csv` only reordered; version still 1.6.11), so no new backup supplement. New game manifest made and the contributor folder rebuilt. Today's web cache copied to `work/webcache-raw/live-2026-11-18` | [Backup](91-backup-and-privacy.md#the-patch-applied-2026-11-18) |
 | I-29 | **GitHub issues as files** | 2026-11-17 | Done: 30 files in `issues/` (`NNN-slug.md` with a header: title, state, labels, closed date, commits, register entry). 20 closed issues for the server and plugin work so far, 10 open ones for planned work, among them an in-game test of the features not yet tested. Test VM tooling left out (your decision). Numbered in the order the work happened, so GitHub's numbers match when they are created in that order |
