@@ -16,7 +16,7 @@ This register covers the whole project, findings and decisions included. The ser
 
 | No. | Issue | Details |
 |---|---|---|
-| I-1 | **Game patch of 2026-11-16:** apply it. Then: a backup supplement of the patched state and a new game manifest (`cgls contrib manifest`, then `cgls contrib pack`) for contributors. The contributor script's real test passed on the unpatched game (2026-11-17: 77,660 files, nothing added, changed or missing) | [Backup](91-backup-and-privacy.md), [Sharing game data](../introduction/61-sharing-game-files.md) |
+| I-1 | **Game patch of 2026-11-16:** apply it. Then: a backup supplement of the patched state and a new game manifest (`cgls contrib manifest`, then `cgls contrib pack`) for contributors. The contributor script's real test passed on the unpatched game (2026-11-17: 77,660 files, nothing added, changed or missing) | [Backup](91-backup-and-privacy.md), [Sharing game data](../introduction/61-sharing-game-data.md) |
 | I-2 | **Tutorial:** no capture yet, the biggest gap in our data. Needs a new account | [Tutorial flow](../../offline-server/docs/41-tutorial-flow.md) |
 | I-3 | **Contributors:** how they send in captures and game files; the guides only say "the maintainer" | [Capturing game data](../introduction/60-capturing-for-contributors.md) |
 | I-4 | **BepInEx and XUnity in this PC's game folder,** or only in the VM copy as now | [BepInEx and our plugins](../tooling/53-bepinex.md) |
