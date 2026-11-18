@@ -585,7 +585,7 @@ class Capture:
 
 
 def export_flows(path: Path) -> Capture:
-    """The game's API calls of a recording: bodies only, every person masked (like export_capture.py)."""
+    """The game's API calls of a recording: bodies only, never headers, every person masked."""
     capture = Capture(path.stem)
     calls: List[Tuple[str, str, Any, Any]] = []
     private: Set[str] = set()
