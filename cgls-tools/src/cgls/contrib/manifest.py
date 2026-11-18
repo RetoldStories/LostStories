@@ -9,14 +9,18 @@ import datetime
 import gzip
 from pathlib import Path
 
-from cgls.contrib.collect_game_data import MANIFEST_HEADER, game_files, sha256
+from cgls.contrib.collect_game_data import INSTALL, MANIFEST_HEADER, default_roots, game_files, sha256
 from cgls.paths import GAME_ROOTS
 
 
-def main(out: Path) -> None:
+def main(out: Path, game: Path | None = None) -> None:
+    """`game` is the install folder (holding ロススト.exe); default: CGLS_GAME or the DMM Game Player's."""
+    roots = default_roots(game) if game else GAME_ROOTS
+    if not (roots[INSTALL] / "ロススト.exe").is_file():
+        raise SystemExit(f"not the game's install folder (no ロススト.exe): {roots[INSTALL]}; pass it with --game")
     lines: list[str] = []
     total = 0
-    for count, (area, rel, full) in enumerate(game_files(GAME_ROOTS), 1):
+    for count, (area, rel, full) in enumerate(game_files(roots), 1):
         size = full.stat().st_size
         total += size
         lines.append(f"{area}\t{rel}\t{size}\t{sha256(full)}")

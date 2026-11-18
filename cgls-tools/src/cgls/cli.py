@@ -303,12 +303,18 @@ def contrib_pack(out: Path = WORK / "contrib") -> None:
 
 
 @contrib.command(name="manifest")
-def contrib_manifest(out: Path | None = None) -> None:
-    """Write path, size and SHA-256 of every game content file, the contributor script's game file list."""
+def contrib_manifest(out: Path | None = None, game: Path | None = None) -> None:
+    """Write path, size and SHA-256 of every game content file, the contributor script's game file list.
+
+    Parameters
+    ----------
+    game
+        The game's install folder (holding ロススト.exe). Default: CGLS_GAME, else the DMM Game Player's.
+    """
     import datetime
 
     from cgls.contrib import manifest
-    manifest.main(out or WORK / f"game-manifest-{datetime.date.today().isoformat()}.tsv.gz")
+    manifest.main(out or WORK / f"game-manifest-{datetime.date.today().isoformat()}.tsv.gz", game)
 
 
 @contrib.command(name="merge")
