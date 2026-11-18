@@ -1,7 +1,7 @@
 """Local stand-in for the game's web server (prototype).
 
-Usage: offline-server [--config server.toml] [--host H] [--port P] [--http] [--log F]
-                      [--reset-fixed-user]
+Usage: offline-server serve [--config server.toml] [--host H] [--port P] [--http]
+                            [--log F] [--reset-fixed-user]   (cli.py)
 Settings come from the TOML config (see server.toml); --host, --port and --log
 override its [server] section, --http ignores its cert and key.
 --reset-fixed-user deletes the fixed account, so it is made again from seed.py.
@@ -47,7 +47,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from cyclopts import App
 from loguru import logger
 
 from offline_server import (
@@ -552,37 +551,16 @@ def tls_context(cert: Path, key: Path) -> ssl.SSLContext:
   return context
 
 
-# Only the first docstring line: the rest documents the module for readers.
-app = App(name="offline-server", help=(__doc__ or "").splitlines()[0])
-
-
-@app.default
 def serve(
   *,
-  config: Path = Path("server.toml"),
+  config: Path,
   host: str | None = None,
   port: int | None = None,
   http: bool = False,
   log: Path | None = None,
   reset_fixed_user: bool = False,
 ) -> None:
-  """Start the server with the settings from CONFIG.
-
-  Parameters
-  ----------
-  config
-      TOML settings file, see server.toml.
-  host
-      Listen address, overrides [server] host.
-  port
-      Port, overrides [server] port.
-  http
-      Plain HTTP even if the config names cert and key.
-  log
-      Log file, overrides [logging] file.
-  reset_fixed_user
-      Delete the fixed account first, so it is made again from seed.py.
-  """
+  """Start the server with the settings from config (cli.py: serve)."""
   conf = settings.load(config)
   s, c = conf.server, conf.content
   host = host or s.host
@@ -638,7 +616,3 @@ def serve(
     srv.serve_forever()
   except KeyboardInterrupt:
     logger.info("stopped")
-
-
-if __name__ == "__main__":
-  app()

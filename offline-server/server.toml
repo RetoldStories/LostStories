@@ -1,6 +1,6 @@
 # Settings for offline-server. Relative paths are resolved against this file's
-# folder. Start with `hatch run offline-server` from offline-server/ (or pass
-# --config). --host, --port and --log on the command line override [server].
+# folder. Start with `hatch run offline-server serve` from offline-server/ (or
+# pass --config). --host, --port and --log on the command line override [server].
 
 [server]
 # 192.168.250.1:443 with TLS serves the test VM (docs/server/42-testing-in-a-vm.md).
