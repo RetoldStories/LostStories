@@ -1,6 +1,8 @@
 # Settings for offline-server. Relative paths are resolved against this file's
 # folder. Start with `hatch run offline-server serve` from offline-server/ (or
-# pass --config). --host, --port and --log on the command line override [server].
+# pass --config); `offline-server prepare` builds the data it reads ([content],
+# from [prepare]).
+# --host, --port and --log on the command line override [server].
 
 [server]
 # 192.168.250.1:443 with TLS serves the test VM (docs/server/42-testing-in-a-vm.md).
@@ -37,25 +39,45 @@ json_lines = false
 game_file = "data/game.log"
 
 [content]
-# Web app folders, searched in order; the last one holds files contributors sent
-# (cgls contrib merge) and may be missing.
+# What the server reads; `offline-server prepare` writes it. Web app folders,
+# searched in order: the first is the web app (prepare webapp; its
+# js/common/storageKey.js also gives the model kinds), the third every cached
+# web file (prepare web-files), the last the files contributors sent (cgls
+# contrib merge, may be missing).
 web = ["../work/webapp/app/web", "../work/fetched/web", "../work/cache-web/web", "../work/contributions/store/web"]
+# Game data lists of the page answers (prepare webapp).
 master = "../work/webapp/master"
 addressables = "C:/Users/<user>/AppData/LocalLow/dmm/ロススト/com.unity.addressables"
+# The game's on-demand file list (prepare filelist, from raw_data).
 filelist = "../work/offline/filelist.json"
 raw_data = "C:/Users/<user>/AppData/LocalLow/dmm/ロススト/raw_data"
-# Training rooms and card tables, made by `cgls server training`. Without
-# it the training rooms are not offered.
+# Training rooms and card tables (prepare training). Without it the training
+# rooms are not offered.
 training = "../work/offline/training.json"
-# Gacha pools and rates, made by `cgls server gacha` from captured rates
-# popups. Without it the pools are inferred (too big) and the rates fixed.
+# Gacha pools and rates from captured rates popups (prepare gacha). Without
+# it the pools are inferred (too big) and the rates fixed.
 gacha = "../work/offline/gacha.json"
-# Quest and chapter definitions (quests.json, chapters.json), made by `cgls
-# server quests`. Without it no quests are opened.
+# Quest and chapter definitions, quests.json and chapters.json (prepare
+# quests). Without it no quests are opened.
 quests = "../work/offline/quests"
 # Default game rules, one TOML file per topic (gacha, training, stamina, the
 # fixed user); change them in the database, not here.
 rules = "rules"
+
+[prepare]
+# What `offline-server prepare` reads; it never touches the live game folders
+# except raw_data. Copies of the web view's Cache folder (private: account
+# data), one folder each named by date with Cache in it; copy the live one
+# there by hand (C:/Users/<you>/AppData/LocalLow/dmm/ロススト/Vuplex.WebView/
+# chromium-cache/Cache, with the game closed).
+cache_copies = "../work/webcache-raw"
+# Folders of split captures (private), each subfolder one capture: ours and
+# the recordings contributors sent.
+captures = ["../work/captures", "../work/contributions/store/captures"]
+# What contributors sent (cgls contrib merge): quests and list entries.
+contributions = "../work/contributions/store"
+# Where prepare web-files writes; its web/ folder is the third in [content] web.
+web_files = "../work/cache-web"
 
 [login]
 # true: every request gets one fixed account (tutorial finished, minimal
