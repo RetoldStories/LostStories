@@ -15,8 +15,7 @@ capture of 2026-11-16 unless marked:
     fully but by at least 100 (the user's player knowledge, 2026-11-16)
 Guesses: the answers of money/use (never captured: the changed rows, as for
 item/use), the order of the Sakuradite paid (free first, as the gacha).
-Charging stamina for quests and the refill on a rank-up belong to the quest
-actions, not built yet.
+Charging stamina for battles and the refill on a rank-up are in battles.py.
 """
 
 from datetime import datetime, timedelta

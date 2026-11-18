@@ -52,6 +52,7 @@ from loguru import logger
 
 from offline_server import (
   actions,
+  battles,
   database,
   deck,
   gacha,
@@ -72,7 +73,7 @@ if TYPE_CHECKING:
   from loguru import Logger
 
 # Modules imported only to register their actions (@action).
-ACTION_MODULES = (deck, money, stamina, quests)
+ACTION_MODULES = (deck, money, stamina, quests, battles)
 
 TYPES = {
   ".js": "application/javascript",
@@ -603,6 +604,7 @@ def serve(
   def build() -> None:
     training.configure(c.training, c.master)
     gacha.configure(c.master, c.gacha)
+    battles.configure(c.battles, c.master)
 
   build()
   rules.on_change(build)
@@ -611,6 +613,8 @@ def serve(
     logger.warning("no training data ({}): rooms not offered", c.training)
   if not quests.enabled():
     logger.warning("no quest data ({}): no quests opened", c.quests)
+  if not battles.enabled():
+    logger.warning("no battle data ({}): no battles", c.battles)
   if reset_fixed_user:
     srv.site.store.delete_account(FIXED_SNS_USER_ID)
     logger.info("fixed account deleted, it is made again on first use")

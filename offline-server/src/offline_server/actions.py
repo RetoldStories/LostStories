@@ -87,13 +87,16 @@ KEYS = {
   "userSubscriptionList": "moneyCode",
   "userCommonMoneyBonusList": "moneyCode",
   "userBackgroundGroupList": "backgroundGroupId",
-  # Our own, not client models (HIDDEN_MODELS): the present box.
+  # Our own, not client models (HIDDEN_MODELS): the present box, the open
+  # battle runs.
   "presentList": "id",
   "presentHistoryList": "id",
+  "questResultList": "userQuestResultId",
 }
 # Rows the server stores per account but never answers as models: the
-# client sees presents only through the present box pages (presents.py).
-HIDDEN_MODELS = {"presentList", "presentHistoryList"}
+# client sees presents only through the present box pages (presents.py);
+# a battle run lives from battle/start to battle/end (battles.py).
+HIDDEN_MODELS = {"presentList", "presentHistoryList", "questResultList"}
 # The client stores these as one object each (`model` in models.tsv).
 OBJECT_MODELS = {"user", "gameUser", "userArena"}
 # Rows as the client gets them, for models whose stored rows lack fields the

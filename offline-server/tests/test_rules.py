@@ -112,8 +112,8 @@ class RulesTest(unittest.TestCase):
     self.assertIn("stamina.toml: refill_speed", error)
 
   def test_unknown_rules_file_is_rejected(self) -> None:
-    self.change("rules/battle.toml", "speed = 2\n")
-    self.assertIn("battle.toml: no such rules", self.broken())
+    self.change("rules/weather.toml", "rain = 2\n")
+    self.assertIn("weather.toml: no such rules", self.broken())
 
   def test_missing_default_is_rejected(self) -> None:
     self.write(self.defaults / "training.toml", "odds = { GOOD = 100 }\n")
