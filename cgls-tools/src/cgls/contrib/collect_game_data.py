@@ -86,7 +86,8 @@ DOWNLOAD_DATA = ("raw_data/", "com.unity.addressables/", "asset-bundle/")
 WEB_CACHE = ("Vuplex.WebView", "chromium-cache", "Cache")
 DMM_PRODUCT = "codegeass"
 
-# Server answers: the game's host, and what in them is account data (also used by cgls server webapp).
+# Server answers: the game's host, and what in them is account data (the offline server keeps a
+# copy in offline_server/prepare/webcache.py, checked by its tests).
 HOST = "app.lost-stories.net"
 # ("received...": what the account has received, e.g. receivedLoginBonusTotalList.)
 ACCOUNT_DATA = re.compile(r"^(user|closedUser|gameUser|guild|unapproved|deleted|floating|present|room|itemRequest|received)", re.I)

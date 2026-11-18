@@ -1,7 +1,8 @@
 """The `cgls` command: every analysis tool of this project behind one CLI.
 
 The groups follow the sections of the project's book (docs/): the game, translation, the server
-(with its test VM), contributors, the backup. Run it from the project root (<repo>) or set
+(analysis and its test VM; the server's own commands are in offline-server), contributors, the
+backup. Run it from the project root (<repo>) or set
 CGLS_ROOT; CGLS_GAME overrides the game folder found. Defaults point
 at the usual places under work/. Every command only reads the game folders; outputs go to work/
 or backup/.
@@ -14,12 +15,12 @@ from typing import Annotated
 
 from cyclopts import App, Parameter
 
-from cgls.paths import BUNDLES_TSV, CAPTURES, CONTRIB_CAPTURES, OFFLINE, RAW_DATA, ROOT, SRC, STORY, TOOLS, WEBAPP, WORK
+from cgls.paths import BUNDLES_TSV, OFFLINE, ROOT, SRC, STORY, TOOLS, WEBAPP, WORK
 
 app = App(name="cgls", help="Analysis tools for Code Geass: Lost Stories.", version=version("cgls-tools"))
 game = app.command(App(name="game", help="The installed game: catalogs, bundles, files and tables from its code."))
 translation = app.command(App(name="translation", help="Story text, story commands, captions, text in images, voices."))
-server = app.command(App(name="server", help="Our offline server: the data it reads, its certificates, the game's web app."))
+server = app.command(App(name="server", help="Our offline server project: the game's web API, its events, the test VM."))
 vm = server.command(App(name="vm", help="Push files into the Hyper-V test VM (needs it running)."))
 contrib = app.command(App(name="contrib", help="Contributors: the folder for them, our lists, merging what they send."))
 backup = app.command(App(name="backup", help="Compare the game folders with the backup and pack supplements."))
@@ -41,13 +42,6 @@ def game_textassets(out: Path, bundle: Annotated[list[Path], Parameter(consume_m
     """Write every TextAsset of the given bundle files to OUT (for example the prologue battles)."""
     from cgls.game import textassets
     textassets.main(out, *bundle)
-
-
-@game.command(name="filelist")
-def game_filelist(raw_data: Path = RAW_DATA, out: Path = OFFLINE / "filelist.json") -> None:
-    """Rebuild the game's local file list from the .info files in raw_data."""
-    from cgls.game import filelist
-    filelist.main(raw_data, out)
 
 
 @game.command(name="affectors")
@@ -140,82 +134,6 @@ def translation_voice(sound: Path, out: Path = WORK / "voice", jobs: int = 4) ->
 
 
 # server -----------------------------------------------------------------------------------------
-
-@server.command(name="certs")
-def server_certs(out: Path = WORK / "certs",
-                 host: Annotated[list[str], Parameter(consume_multiple=True)] = ["app.lost-stories.net"]) -> None:
-    """Make a local CA (reused if present) and a TLS certificate for our server.
-
-    Parameters
-    ----------
-    host
-        Host names the certificate is valid for. The first one is also its common name.
-    """
-    from cgls.server import certs
-    certs.main(out, host)
-
-
-@server.command(name="webapp")
-def server_webapp(work: Path = WEBAPP) -> None:
-    """Extract the web app and the game data lists from the live web cache (copies it first). Private output."""
-    from cgls.server import webapp
-    webapp.main(work)
-
-
-@server.command(name="web-files")
-def server_web_files(cache: Path, out: Path, label: str) -> None:
-    """Extract every /web/ file from a copy of a Chromium cache folder."""
-    from cgls.server import web_files
-    web_files.main(cache, out, label)
-
-
-@server.command(name="quests")
-def server_quests(out: Path = OFFLINE / "quests", cache: Annotated[list[Path] | None, Parameter(consume_multiple=True)] = None,
-                  captures: Annotated[list[Path] | None, Parameter(consume_multiple=True)] = None) -> None:
-    """Collect quest and chapter objects from cached server answers, captures and contributions, without account fields.
-
-    Parameters
-    ----------
-    cache
-        Copies of the Chromium Cache folder. Default: every work/webcache-raw/*/Cache.
-    captures
-        Folders of split captures (*.response.json). Default: every folder in work/captures and the
-        contributed recordings.
-    """
-    from cgls.server import quests
-    quests.build(out, cache, captures)
-
-
-@server.command(name="training")
-def server_training(captures: Annotated[list[Path], Parameter(consume_multiple=True)] = [CAPTURES, CONTRIB_CAPTURES],
-                    card_util: Path = WEBAPP / "app" / "web" / "js" / "util" / "CardUtil.js",
-                    out: Path = OFFLINE / "training.json") -> None:
-    """Collect the training rooms from captured answers and the card tables from the client.
-
-    Parameters
-    ----------
-    captures
-        Folders searched for *.response.json files (split captures; private, only room objects are kept).
-    card_util
-        The web app's CardUtil.js (exp and growth tables).
-    """
-    from cgls.server import training
-    training.main(captures, card_util, out)
-
-
-@server.command(name="gacha")
-def server_gacha(captures: Annotated[list[Path], Parameter(consume_multiple=True)] = [CAPTURES, CONTRIB_CAPTURES],
-                 out: Path = OFFLINE / "gacha.json") -> None:
-    """Collect gacha pools and rates from captured rates popups (gacha/probability).
-
-    Parameters
-    ----------
-    captures
-        Folders searched for split gacha/probability answers (private; only card ids and rates are kept).
-    """
-    from cgls.server import gacha
-    gacha.main(captures, out)
-
 
 @server.command(name="endpoints")
 def server_endpoints(js: Path, out: Path = OFFLINE) -> None:
@@ -319,7 +237,7 @@ def contrib_manifest(out: Path | None = None, game: Path | None = None) -> None:
 
 @contrib.command(name="merge")
 def contrib_merge(zips: list[Path]) -> None:
-    """Store contributors' send-me.zip files (deduplicated) and apply them for the offline server."""
+    """Store contributors' send-me.zip files (deduplicated); offline-server prepare uses them."""
     from cgls.contrib import contributions
     contributions.merge(zips)
 
