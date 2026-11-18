@@ -25,12 +25,11 @@ The full history is in the [Project log](../project/90-log.md), and the commands
 
 1. **Battles** in our server: starting and finishing a battle. Nothing is needed to start; more battle captures would help. Your web cache only keeps the screens, not the battle results, so those need a traffic capture with your OK.
 2. **The remaining menu screens**, one by one: shop, missions, expedition, arena and so on. Captures of their actions help.
-3. **New accounts and the tutorial**, last (your decision). They need a capture of a fresh tutorial, which takes a new account and your OK.
+3. **New accounts and the tutorial**, last (your decision). They need a capture of a fresh tutorial.
 4. **Translation** of story and events, once you give the go-ahead.
 
 ## Waiting on you
 
-- **I-2: a new account** to capture the tutorial. No deadline, but it is the biggest gap in our data.
 - **I-3: how contributors should send in captures** and game files. The [contributor guide](60-capturing-for-contributors.md) only says "the maintainer" so far.
 - **I-4: whether to install BepInEx and XUnity in this PC's game folder.** So far they are only in the VM copy.
 - **I-5: a bonus KMF for Kallen** on the test banner 9001, if you want one.
