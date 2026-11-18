@@ -5,7 +5,6 @@ Commands:
                                README, the lock file if any, the list of the web data we have
                                (checksums only) and the newest game manifest (cgls contrib manifest)
   cgls contrib merge ZIP...    store each send-me.zip (deduplicated), then apply the store
-  cgls contrib apply           put the store where the offline server reads it (again after cgls server webapp)
 
 The store, work/contributions/store/, holds every contribution once:
   quests/quests.json, chapters.json   by id; of two objects the one with more fields wins, then the newer
@@ -18,9 +17,10 @@ The store, work/contributions/store/, holds every contribution once:
 A file that arrives with other content than the stored one is kept as it was and reported.
 
 Applying fills gaps and never overwrites, since a contribution may be older than our data: the
-quest definitions are built again with the store (cgls server quests; a contributed quest
-replaces ours only when it has more fields), and list entries whose id the master list
-(work/webapp/master) lacks are added. The id is the first field unique in the list: <name>Id, id,
+quest definitions are built again with the store (cgls server quests, which reads the store
+itself; a contributed quest replaces ours only when it has more fields), and list entries whose
+id the master list (work/webapp/master) lacks are added; cgls server webapp adds them again after
+it rebuilt the master lists. The id is the first field unique in the list: <name>Id, id,
 the first field, or the first two fields together. Entries that differ from ours under the same
 id, and entries of lists without such an id, are listed in work/contributions/store/differs.tsv
 for review.
@@ -197,12 +197,13 @@ def entry_key(entry: Json, fields: tuple[str, ...]) -> str:
     return json.dumps([entry.get(f) for f in fields], ensure_ascii=False)
 
 
-def apply_lists() -> None:
+def apply_lists(master: Path = MASTER) -> None:
+    """Add the stored list entries the master lists lack (also called by cgls server webapp)."""
     differs: list[str] = []
     for path in sorted((STORE / "lists").glob("*.json")):
         name = path.stem
         entries: list[Any] = load_json(path)
-        target = MASTER / f"{name}.json"
+        target = master / f"{name}.json"
         current: list[Any] = load_json(target) if target.is_file() else []
         fields = id_fields(name, current or entries)
         if fields is None:

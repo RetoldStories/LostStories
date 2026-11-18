@@ -318,12 +318,6 @@ def contrib_merge(zips: list[Path]) -> None:
     contributions.merge(zips)
 
 
-@contrib.command(name="apply")
-def contrib_apply() -> None:
-    """Apply the stored contributions again (after cgls server webapp or cgls server quests)."""
-    from cgls.contrib import contributions
-    contributions.apply()
-
 
 # backup -----------------------------------------------------------------------------------------
 
