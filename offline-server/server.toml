@@ -41,7 +41,6 @@ game_file = "data/game.log"
 # (cgls contrib merge) and may be missing.
 web = ["../work/webapp/app/web", "../work/fetched/web", "../work/cache-web/web", "../work/contributions/store/web"]
 master = "../work/webapp/master"
-models = "../work/offline/models.tsv"
 addressables = "C:/Users/<user>/AppData/LocalLow/dmm/ロススト/com.unity.addressables"
 filelist = "../work/offline/filelist.json"
 raw_data = "C:/Users/<user>/AppData/LocalLow/dmm/ロススト/raw_data"

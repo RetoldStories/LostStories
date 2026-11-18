@@ -36,6 +36,7 @@ their text. Unknown files answer 404.
 
 import json
 import mimetypes
+import re
 import socket
 import ssl
 import time
@@ -155,14 +156,22 @@ GAME_LEVELS = {
 UNESCAPES = {"n": "\n", "t": "\t", "\\": "\\"}
 
 
-def load_models(path: Path) -> dict[str, str]:
-  """Model kinds by model name (collection or object), from models.tsv."""
-  kinds: dict[str, str] = {}
-  for line in Path(path).read_text(encoding="utf-8").splitlines()[1:]:
-    cols = line.split("\t")
-    if len(cols) >= 2:
-      kinds[cols[0]] = cols[1]
-  return kinds
+# The web app's table of storage keys: every model id with its kind.
+STORAGE_KEYS = "js/common/storageKey.js"
+
+
+def model_kinds(web_roots: list[Path]) -> dict[str, str]:
+  """Model kinds by model name ("collection" or "model"), from the web app's
+  storage keys (the first web folder that has them)."""
+  for root in web_roots:
+    path = root / STORAGE_KEYS
+    if path.is_file():
+      text = path.read_text(encoding="utf-8")
+      return dict(re.findall(r'([A-Za-z0-9_]+):"(model|collection)"', text))
+  raise SystemExit(
+    f"no {STORAGE_KEYS} in the [content] web folders:"
+    " run offline-server prepare webapp"
+  )
 
 
 def unescape(text: str) -> str:
@@ -191,7 +200,7 @@ class Site:
 
   web_roots: list[Path]
   master: Path
-  # Model kinds by name (load_models)
+  # Model kinds by name (model_kinds)
   kinds: dict[str, str]
   addressables: Path | None
   filelist: Path | None
@@ -577,7 +586,7 @@ def serve(
   srv.site = Site(
     web_roots=c.web,
     master=c.master,
-    kinds=load_models(c.models),
+    kinds=model_kinds(c.web),
     addressables=c.addressables,
     filelist=c.filelist,
     raw_data=c.raw_data,

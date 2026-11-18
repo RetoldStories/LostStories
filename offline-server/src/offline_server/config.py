@@ -37,7 +37,6 @@ class ContentSettings(Settings):
   # Web app folders, searched in order.
   web: list[Path]
   master: Path
-  models: Path
   addressables: Path | None = None
   filelist: Path | None = None
   raw_data: Path | None = None
@@ -107,7 +106,6 @@ def load(path: str | Path) -> Config:
       c,
       (
         "master",
-        "models",
         "addressables",
         "filelist",
         "raw_data",
