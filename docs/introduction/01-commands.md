@@ -30,8 +30,9 @@ From `offline-server/`:
 | What | Command |
 |---|---|
 | Unit tests | `hatch run python -m unittest discover tests` |
-| Lint with fixes, then format | `hatch fmt` |
-| Only check, change nothing | `hatch fmt --check` |
+| Lint with fixes | `hatch check code --fix` |
+| Format | `hatch check fmt --fix` |
+| Only check, change nothing | `hatch check code`, `hatch check fmt` |
 | Type check (strict) | `hatch run basedpyright` |
 
 ## A test session in the VM

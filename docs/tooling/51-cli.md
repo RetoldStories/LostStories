@@ -107,7 +107,7 @@ A separate hatch and uv project (Python prototype). Its commands, environments a
 |---|---|
 | `hatch run offline-server` | Start the server with `server.toml` |
 | `hatch run python -m unittest discover tests` | The tests |
-| `hatch fmt` | Lint with fixes, then format |
+| `hatch check code --fix`, `hatch check fmt --fix` | Lint with fixes, then format (ruff 0.17.5 with our `ruff.toml`; they replace the deprecated `hatch fmt`, since 2026-11-18) |
 | `hatch run basedpyright` | Type check (strict) |
 
 Its documentation (the server specification and design) is in [`offline-server/docs/`](../../offline-server/docs/README.md); certificates come from `cgls server certs`.
