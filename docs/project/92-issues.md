@@ -16,7 +16,6 @@ This register covers the whole project, findings and decisions included. The ser
 
 | No. | Issue | Details |
 |---|---|---|
-| I-1 | **Game patch of 2026-11-16:** apply it. Then: a backup supplement of the patched state and a new game manifest (`cgls contrib manifest`, then `cgls contrib pack`) for contributors. The contributor script's real test passed on the unpatched game (2026-11-17: 77,660 files, nothing added, changed or missing) | [Backup](91-backup-and-privacy.md), [Sharing game data](../introduction/61-sharing-game-data.md) |
 | I-2 | **Tutorial:** no capture yet, the biggest gap in our data. Needs a new DMM account | [Tutorial flow](../../offline-server/docs/41-tutorial-flow.md) |
 | I-3 | **Contributors:** how they send in captures and game files; the guides only say "the maintainer" | [Capturing game data](../introduction/60-capturing-for-contributors.md) |
 | I-4 | **BepInEx and XUnity in this PC's game folder,** or only in the VM copy as now | [BepInEx and our plugins](../tooling/53-bepinex.md) |
@@ -67,6 +66,7 @@ This register covers the whole project, findings and decisions included. The ser
 
 | No. | Issue | Closed | Outcome |
 |---|---|---|---|
+| I-1 | **Game patch of 2026-11-16** | 2026-11-18 | Applied: no game content changed (all `raw_data` downloaded again, byte-identical; `asset-bundle-hash.csv` only reordered; version still 1.6.11), so no new backup supplement. New game manifest made and the contributor folder rebuilt. Today's web cache copied to `work/webcache-raw/live-2026-11-18` | [Backup](91-backup-and-privacy.md#the-patch-applied-2026-11-18) |
 | I-29 | **GitHub issues as files** | 2026-11-17 | Done: 30 files in `issues/` (`NNN-slug.md` with a header: title, state, labels, closed date, commits, register entry). 20 closed issues for the server and plugin work so far, 10 open ones for planned work, among them an in-game test of the features not yet tested. Test VM tooling left out (your decision). Numbered in the order the work happened, so GitHub's numbers match when they are created in that order |
 | I-27 | **Game rules as editable files** | 2026-11-17 | Done: default rules as TOML, one file per topic, in `offline-server/rules/` (gacha, training, stamina, fixed user), no defaults in the code. Changes go into the server's database (`[database]`, default `data/`, ignored by git), which holds only what differs from the defaults: changed rule values, changed pilots and KMFs, and the accounts. Read again when changed; not tested in the game yet. CSV for large tables noted as I-30 |
 | I-8 | **Gacha 10-pull order:** the real server shuffles the ten cards, ours put the guaranteed one last | 2026-11-16 | Fixed: our 10-pull shuffles (`1a91222`); not tested in the game yet |
