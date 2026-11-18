@@ -20,13 +20,9 @@ It does:
   of the pages it showed you) and take out only game data: the game's web
   pages and pictures, game lists such as events and shop items, and the
   definitions of quests and story chapters;
-- only if you ask for it: pack recordings of the game's traffic that you
-  made with mitmproxy (see "RECORDINGS" below);
 - write a report you can read, and send-me.zip with the new data.
 
 It does NOT:
-- need mitmproxy or any recording: the game files and the web cache are
-  enough. Recordings are an extra for those who already make them.
 - send anything anywhere. It only writes files on your PC. You decide
   whether to send send-me.zip.
 - change, move or delete anything in your game folders.
@@ -141,72 +137,9 @@ Add these to the line in step 4c, separated by spaces:
   --quick                       compare game files faster (trusts the
                                 names and sizes of downloaded game data)
   --list-only                   write the reports only, no send-me.zip
-  --captures "C:\lost-stories\recordings"
-                                also pack your mitmproxy recordings from
-                                that folder (see "RECORDINGS" below)
   --version                     show the program's version
 
 Example:  uv run collect_game_data.py --no-files
-
-
-RECORDINGS (OPTIONAL, FOR PEOPLE WHO USE MITMPROXY)
----------------------------------------------------
-
-Why recordings are needed: the game talks to its server in two ways.
-When it opens a screen (the quest list, the shop, the gacha), it asks the
-server for that screen's data, and the game's built-in browser keeps a
-copy in its web cache. That copy is what this program reads anyway.
-But when you DO something (start a battle, finish it, watch a story
-episode, pull the gacha, train a pilot, buy in a shop), the game sends
-your action and the server answers with the result. Those answers are
-never kept anywhere on your PC: they are used once and gone.
-
-The server's answers to actions are the only place where this lives:
-- the contents of every battle: the enemy waves, when and where enemies
-  come in, their real strength, their skills and their behaviour, the
-  traps on the map, and which enemies drop something;
-- the results of a battle: rewards, drops, experience, the first-clear
-  and mission rewards, and stamina spent;
-- what finishing a story episode, a training or a quest gives, and what
-  opens next;
-- the results of gacha pulls, exchanges, shop purchases and other
-  actions, as the server really sends them.
-
-The game's own files do not contain any of this: without it, battles can
-not be rebuilt once the official server is gone. To share it, the game's
-traffic has to be recorded with mitmproxy, a free program that sits
-between the game and its server and saves what they send each other into
-a file ending in .flows.
-
-Recording needs some setup (mitmproxy itself, its certificate, admin
-rights). The project's guide "Capturing game data" explains it step by step
-(docs/introduction/60-capturing-for-contributors.md; ask the maintainer
-if you do not have it). mitmproxy itself: https://mitmproxy.org/
-Only record if you are comfortable with that. Its step 6, making the
-export, is not needed when you use this program: step 2 below does it.
-
-IMPORTANT: a .flows file contains private data: your login ID, session
-tokens, your player name, your chat. Never send a .flows file itself.
-
-This program can pack your recordings safely:
-
-  1. Put your .flows files into one folder, for example
-     C:\lost-stories\recordings
-  2. Run the program with that folder:
-
-       uv run collect_game_data.py --captures "C:\lost-stories\recordings"
-
-It reads the recordings on your PC and keeps only the game's answers and
-requests, never the headers (where your login ID and tokens are). It leaves
-out chat, payments, login and device reports completely. It masks every
-person: all IDs, and the names and comments of you, your friends, guild
-members and players in rankings. Anything that still contains your own
-name or IDs is left out, and the report says how many files that were.
-The cleaned recordings go into send-me.zip, in the folder "captures".
-
-You do not need mitmproxy for this step, only for making the recordings.
-Keep or delete the .flows files afterwards as you like, but keep them
-private.
 
 
 IF SOMETHING GOES WRONG

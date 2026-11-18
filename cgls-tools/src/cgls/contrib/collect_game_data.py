@@ -27,7 +27,8 @@ Web cache (needs brotli): the copy of the server's answers the game's built-in b
       progress, dates)
   As a last check, every item that contains text of your own account (your player name, comment
   or ids, read from the same cache) is left out too.
-Recordings (only with --captures FOLDER, needs brotli): traffic recorded with mitmproxy (*.flows).
+Recordings (only with --captures FOLDER, needs brotli; prepared for later, not in the README yet):
+  traffic recorded with mitmproxy (*.flows).
   Kept: the bodies of the game's API calls, never the headers (login id, tokens). Left out: chat,
   device reports, login and account changes, payments, SNS links. Every person is masked: ids
   wherever they appear, and names and comments of any object that has such an id (you, friends,
@@ -459,6 +460,8 @@ def copy_web_cache(source: Path, temp: str) -> Path:
 # Captures -----------------------------------------------------------------------------------------
 # Recordings of the game's traffic made with mitmproxy (.flows files), read without mitmproxy:
 # a .flows file is a sequence of tnetstrings, one dictionary per call.
+# Prepared for later and not used yet: the README does not mention recordings or --captures, so
+# contributors do not send any until recording is documented for them.
 
 # Calls left out completely: chat (free text of other players), device reports, login and account
 # changes (tokens, passwords), payments and subscriptions, and SNS links.
@@ -711,7 +714,7 @@ def main() -> None:
     parser.add_argument("--quick", action="store_true", help="trust bundle names and sizes, hash fewer files")
     parser.add_argument("--no-files", action="store_true", help="skip the game files")
     parser.add_argument("--no-cache", action="store_true", help="skip the web cache")
-    parser.add_argument("--captures", type=Path, help="a folder of mitmproxy recordings (*.flows) to pack, masked")
+    parser.add_argument("--captures", type=Path, help="a folder of mitmproxy recordings (*.flows) to pack, masked (not used yet)")
     parser.add_argument("--version", action="version", version=f"collect_game_data {__version__}")
     args = parser.parse_args()
     out: Path = args.out.resolve()
