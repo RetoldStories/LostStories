@@ -1,8 +1,10 @@
 ---
 title: Redirect the game's chat connection
+type: Feature
 state: open
-labels: [server, plugin]
-register: I-24
+status: Backlog
+labels: [component:offline-server, component:plugin, component:game-client]
+old-id: I-24
 ---
 
 The game connects to a fixed chat address. Our server should take that

@@ -1,7 +1,8 @@
 ---
 title: Serve a fixed user with minimal data
+type: Feature
 state: closed
-labels: [server]
+labels: [component:offline-server]
 closed: 2026-11-15
 commits: [7428b18]
 ---

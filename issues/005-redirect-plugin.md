@@ -1,7 +1,8 @@
 ---
 title: Add a BepInEx plugin that redirects the game
+type: Feature
 state: closed
-labels: [plugin]
+labels: [component:plugin]
 closed: 2026-11-13
 commits: [1cd1bde, cd5c54a]
 ---

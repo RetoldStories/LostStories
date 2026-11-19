@@ -1,10 +1,11 @@
 ---
 title: Move game rules into editable files
+type: Feature
 state: closed
-labels: [server]
+labels: [component:offline-server]
+old-id: I-27
 closed: 2026-11-17
 commits: [1507392]
-register: I-27
 ---
 
 Gacha rates, training odds, stamina values and the fixed user's starting

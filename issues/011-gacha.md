@@ -1,10 +1,11 @@
 ---
 title: Add the gacha
+type: Feature
 state: closed
-labels: [server]
+labels: [area:gacha, component:offline-server]
+old-id: I-8
 closed: 2026-11-16
 commits: [85acf60, 4e47668, 1a91222]
-register: I-8
 ---
 
 Single and 10-pulls, pick-up banners, bonus KMFs and the rates popup, with

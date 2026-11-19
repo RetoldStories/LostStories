@@ -1,7 +1,8 @@
 ---
 title: Add the present box
+type: Feature
 state: closed
-labels: [server]
+labels: [component:offline-server]
 closed: 2026-11-15
 commits: [64f9479]
 ---

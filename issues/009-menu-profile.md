@@ -1,7 +1,8 @@
 ---
 title: Make the main menu and profile work
+type: Feature
 state: closed
-labels: [server]
+labels: [component:offline-server]
 closed: 2026-11-15
 commits: [d38f0a9]
 ---

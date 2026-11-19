@@ -1,7 +1,9 @@
 ---
 title: Refill stamina
+type: Feature
 state: closed
-labels: [server]
+labels: [component:offline-server]
+old-id: I-12
 closed: 2026-11-16
 commits: [fc39505]
 ---

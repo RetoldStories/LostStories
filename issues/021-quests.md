@@ -1,10 +1,11 @@
 ---
 title: Add quests
+type: Feature
 state: closed
-labels: [server]
+labels: [area:quests, component:offline-server]
+old-id: I-6 (shared with 031)
 closed: 2026-11-17
 commits: [c78722c, d5a1b26]
-register: I-6
 ---
 
 The quest screens get their quest and chapter rows. Main story quests open

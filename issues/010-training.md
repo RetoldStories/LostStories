@@ -1,7 +1,8 @@
 ---
 title: Add training
+type: Feature
 state: closed
-labels: [server]
+labels: [area:training, component:offline-server]
 closed: 2026-11-15
 commits: [d096226]
 ---

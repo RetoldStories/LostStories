@@ -1,10 +1,11 @@
 ---
 title: Add battles
+type: Feature
 state: closed
-labels: [server]
+labels: [area:battles, component:offline-server]
+old-id: I-6
 closed: 2026-11-18
 commits: [03db237, 1929932]
-register: I-6
 ---
 
 The actions `battle/start`, `battle/end` and `battle/skip`: the battle data

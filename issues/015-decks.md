@@ -1,7 +1,8 @@
 ---
 title: Add deck formation
+type: Feature
 state: closed
-labels: [server]
+labels: [component:offline-server]
 closed: 2026-11-15
 commits: [b0b0dfd, 002281b]
 ---

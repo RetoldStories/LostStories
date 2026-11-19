@@ -1,7 +1,8 @@
 ---
 title: Add a generic helper for game actions
+type: Task
 state: closed
-labels: [server]
+labels: [component:offline-server]
 closed: 2026-11-15
 commits: [b5633ec]
 ---
