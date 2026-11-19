@@ -14,3 +14,10 @@ skip_item = "SKIP_QUEST"
 # Bond points per battle: the quest's bondsExp times this (captured: +3 with
 # bondsExp 1), for pilots below their highest bond level.
 bonds_factor = 3
+# The weakened retry after a loss (main story, NORMAL only; the enemies keep
+# 10 percent of their HP): one retry item, or else this much Sakuradite (free
+# first, then paid). The numbers are the ones battle/start sends (captured:
+# RETRY_KEY, 1, 50); the client offers the retry only if the account can pay.
+retry_item = "RETRY_KEY"
+retry_item_cost = 1
+retry_money_cost = 50
