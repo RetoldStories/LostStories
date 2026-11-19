@@ -43,6 +43,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TypedDict
 
+from loguru import logger
+
 from offline_server import rules, seed
 from offline_server.actions import RANDOM, Action, ActionError, Random, action
 from offline_server.rules import HouseBanner
@@ -605,10 +607,20 @@ def draw(act: Action, body: Body, rng: Random = RANDOM) -> None:
   }
   count.update(totalCount=count["totalCount"] + 1, gachaKind=kind)
   act.put("userGachaKindList", count)
-  act.extra["gachaAnimation"] = {
-    "effects": effects(entries, rng),
-    "cardList": entries,
-  }
+  fx = effects(entries, rng)
+  # For I-15: ties a client crash in the piece animation to the pull.
+  logger.info(
+    "gacha animation: banner {} dir1={} dir3={} dir4={} cards {}",
+    schedule["id"],
+    fx["direction1"],
+    fx["direction3"],
+    fx["direction4"],
+    " ".join(
+      f"{e['cardId']}:{p[0]}>{p[1]}/{p[2]}"
+      for e, p in zip(entries, fx["direction2"], strict=True)
+    ),
+  )
+  act.extra["gachaAnimation"] = {"effects": fx, "cardList": entries}
 
 
 @action("gacha/selectCard")
