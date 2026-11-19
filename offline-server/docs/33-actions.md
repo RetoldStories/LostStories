@@ -121,7 +121,7 @@ Payload fields and the response fields the cached code reads, per endpoint, are 
 | `POST battle/start` | `questId`, `deckType`, `areaId`, `mapId`, `challengeQuestDetailId`, `conditionIdList`, `oppUserArenaId`, `usedDailyQuestDropBoostItem`, `userCardIdList`, `userKnightmareFrameIdList` | state rows plus the `battle` object (see below). Arena: `arenaBattle`. Raid: `battle`. Errors: `resultCode: "error"` with `title` and `errorTxt` |
 | `POST battle/end` | `battleResult`, `userQuestResultId`, `userArenaResultId`, `arenaResult`, `challengeQuestDetailId` | `battleResult` (with `rewardList`), `gameUser`, `userQuestList`, `userItemList`, `userCardList`, `userStatusList`, the challenge lists, `userChapterList` on a chapter's first clear ([below](#quests-and-battles-as-captured-2026-11-14-to-16)) |
 | `POST battle/skip` | `questId`, `deckType`, `challengeQuestDetailId`, `usedDailyQuestDrop*` | `battleResult` plus the same state rows and `userDailyQuestList` ([below](#quests-and-battles-as-captured-2026-11-14-to-16)) |
-| `POST gacha/draw` | `gachaScheduleId`, `gachaBeanKind`, `cardId` | drawn cards (`userCardList` rows), `userItemList`, `userGachaGroupList`, `userGachaPointList`. `GET gacha/result` shows the result page |
+| `POST gacha/draw` | `gachaScheduleId`, `gachaBeanKind`, `cardId` | drawn cards (`userCardList` rows), `userItemList`, `userGachaGroupList`, `userGachaPointList`. `GET gacha/result/<id>` replays a past pull of the history ([Gacha](43-gacha.md)) |
 | `POST gacha/exchange`, `gacha/selectCard`, `gacha/probability` | `gachaExchangeId`, `num`; `cardIds`, `displayCardId`, `gachaScheduleId`; `gachaScheduleId` | state rows; probability table |
 
 ## Battle data
