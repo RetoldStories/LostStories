@@ -30,7 +30,7 @@ Nothing at the moment.
 | I-11 | Battles | The first clear's 2 `LIMIT_BREAK_RANK_3`: the reward for all missions? (inferred) | A first clear without all missions |
 | I-13 | Training | Room bonus factors in the experience (inferred), GREAT and EXCELLENT odds, the drop rule | Collect with a room bonus of 1 or more; many collects |
 | I-14 | Gacha | Rates and steps of pick-up and step-up banners; a new pilot of an unowned character; a new bonus KMF; paid Sakuradite; ticket pulls | Captures |
-| I-15 | Gacha | The piece animation's rare client crash (`NullReferenceException`, 1 in 18 before a fix) | Watching a crash |
+| I-15 | Gacha | The piece animation's rare client crash (`NullReferenceException`, 1 in 18 before a fix) | Watching a crash: the server log now has one line per pull (2026-11-19), match it with the client's `Player.log` stack trace. Reading the decompiled `PlayAsync` suggests a client timing problem (skip or scene exit while it waits), inferred, not verified |
 | I-16 | Gacha | The newer banner list (free event pull 1804, daily pull) and the gacha history: captured, not analysed or built | Build from `work/captures/gacha-rates/` |
 | I-17 | Exchange, present box | The real answers and the present comment text | One exchange and one receive, captured |
 | I-18 | Expeditions | 5 old expedition ids without a story event | A capture or research |
