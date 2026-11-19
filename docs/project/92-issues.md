@@ -51,9 +51,9 @@ Needs captured game data or a capture from real play; nothing happens without it
 | I-039 | Capture | [Capture the rates of the other banner types](../../issues/039-gacha-banner-rates.md) |  | `area:gacha`, `component:offline-server` |
 | I-041 | Capture | [Capture the real exchange and present box answers](../../issues/041-exchange-present-box-answers.md) |  | `area:exchange`, `component:offline-server` |
 | I-042 | Capture | [Find the story events of five expedition ids](../../issues/042-expedition-story-events.md) |  | `area:expeditions`, `component:offline-server` |
-| I-043 | Capture | [Add continuing a lost battle](../../issues/043-battle-retry.md) (sub-issue of I-034) | Playable offline | `area:battles`, `component:offline-server` |
 | I-050 | Capture | [Capture battle drop rates](../../issues/050-battle-drop-rates.md) (sub-issue of I-034) |  | `area:battles`, `state:human-work` |
 | I-051 | Capture | [Capture the enemy skills of quests](../../issues/051-battle-enemy-skills.md) (sub-issue of I-034) |  | `area:battles`, `state:human-work` |
+| I-056 | Capture | [Verify the weakened retry's charge](../../issues/056-verify-weakened-retry.md) |  | `area:battles`, `component:offline-server` |
 
 ## On hold
 
@@ -108,6 +108,7 @@ Planned for later.
 | I-024 | Feature | [Add a bonus KMF for Kallen on test banner 9001](../../issues/024-kallen-bonus-kmf.md) | 2026-11-18 | Done, your decision: she brings her ボールス (Bors, KMF 2820), set in the new `bonus_kmfs` rule; not tested in the game yet [Gacha](../../offline-server/docs/43-gacha.md) |
 | I-031 | Feature | [Add battles](../../issues/031-battles.md) | 2026-11-18 | Built, your decisions: only quests with a captured battle (I-034), the deck's battle data built from the master lists, drops one enemy in three, main story only. `battle/start`, `battle/end`, `battle/skip` pay drops, stamina, experience and clear rewards; not tested in the game yet [Battles](../../offline-server/docs/47-battles.md) |
 | I-033 | Feature | [Give the server its own command line](../../issues/033-server-cli.md) | 2026-11-18 |  |
+| I-043 | Feature | [Add the weakened retry of a lost battle](../../issues/043-battle-retry.md) | 2026-11-19 | `battle/start` sends `retryWeakenedData`; `battle/end` with `isRetryWeakened` takes one retry item or else 50 Sakuradite, once (a guess, verified by I-056); not tried in the game yet |
 | I-052 | Task | [Apply the game patch of 2026-11-16](../../issues/052-game-patch-2026-11-16.md) | 2026-11-18 |  |
 | I-053 | Task | [Refresh the web endpoint tables](../../issues/053-endpoint-tables.md) | 2026-11-19 |  |
 | I-054 | Task | [Keep the issues as files for GitHub](../../issues/054-issues-as-files.md) | 2026-11-17 |  |
