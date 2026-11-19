@@ -7,8 +7,11 @@ import json
 import random
 import tempfile
 import unittest
+from datetime import datetime
+from functools import partial
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 from offline_server import actions, gacha, presents, rules
 from offline_server.actions import Action
@@ -158,6 +161,71 @@ class GachaTest(unittest.TestCase):
       r[actions.KEYS[model]]: r
       for r in self.store.load_rows(self.user["snsUserId"], model)
     }
+
+  def pulls(self, count: int) -> list[Json]:
+    self.run_action(
+      "gacha/selectCard", {"gachaScheduleId": 1795, "cardIds": [401, 402]}
+    )
+    return [self.draw(1795, "SELECTABLE", seed=n) for n in range(count)]
+
+  def stored_history(self) -> list[Json]:
+    return self.store.load_rows(self.user["snsUserId"], "gachaHistoryList")
+
+  def test_history_lists_pulls_newest_first_and_replays_them(self) -> None:
+    answers = self.pulls(3)
+    for answer in answers:  # kept, but never answered as a model
+      self.assertNotIn("gachaHistoryList", answer)
+    page = gacha.page_fields(
+      "GachaHistory", partial(self.store.load_rows, self.user["snsUserId"])
+    )
+    entries = page["gachaHistoryList"]
+    self.assertEqual(page["gachaHistoryCount"], 3)
+    self.assertEqual(
+      [e["id"] for e in entries],
+      sorted((e["id"] for e in entries), reverse=True),
+    )
+    first = entries[0]
+    self.assertEqual(first["gachaScheduleId"], 1795)
+    self.assertEqual(first["gachaBeanKind"], "SELECTABLE")
+    self.assertEqual(
+      first["gachaSchedule"]["gachaKindList"], SELECTABLE["gachaKindList"]
+    )
+    self.assertEqual(
+      gacha.LONG_MAX - first["reverseCreatedAt"],
+      int(datetime.fromisoformat(first["createdAt"]).timestamp()),
+    )
+    # The newest entry replays the last pull: same pilots and animation.
+    replay = gacha.result(self.stored_history(), first["id"])["gachaAnimation"]
+    last = answers[-1]["gachaAnimation"]
+    self.assertEqual(replay["effects"], last["effects"])
+    self.assertEqual(
+      [c["cardId"] for c in replay["cardList"]],
+      [c["cardId"] for c in last["cardList"]],
+    )
+
+  def test_history_keeps_only_the_newest_pulls(self) -> None:
+    with mock.patch.object(gacha, "history_limit", return_value=3):
+      self.pulls(5)
+    stored = self.stored_history()
+    self.assertEqual(len(stored), 3)
+    self.run_action(
+      "gacha/selectCard", {"gachaScheduleId": 1795, "cardIds": [401, 402]}
+    )
+    page = gacha.page_fields(
+      "GachaHistory", partial(self.store.load_rows, self.user["snsUserId"])
+    )
+    self.assertEqual(page["gachaHistoryCount"], 3)
+
+  def test_history_result_of_an_unknown_pull_is_an_error(self) -> None:
+    self.pulls(1)
+    with self.assertRaises(actions.ActionError):
+      gacha.result(self.stored_history(), "NOSUCHPULL")
+
+  def test_history_leaves_out_pulls_of_banners_that_are_gone(self) -> None:
+    self.pulls(1)
+    row = self.stored_history()[0]
+    row["gachaScheduleId"] = 999
+    self.assertEqual(gacha.history_entries([row]), [])
 
   def test_selectable_banner_needs_its_pick_ups(self) -> None:
     with self.assertRaises(actions.ActionError):

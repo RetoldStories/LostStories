@@ -33,13 +33,16 @@ Our own banners (rules): a test PICKUP banner with a limited pilot.
 Exchange: gacha/exchange spends a banner's points on its offers.
 Bonus KMFs: the captured ones (gacha.json bonusKmf), and the rules'
 bonus_kmfs for pilots without one (their first part by sortKey: a guess).
-Not built: the gacha history.
+The history (2026-11-19): each pull is kept (rules' history_size), shown by
+the page GachaHistory and replayed by GET gacha/result/<id>.
+Not built: the newer banner list and the free daily pull.
 """
 
 import json
 import math
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import TypedDict
 
@@ -48,7 +51,7 @@ from loguru import logger
 from offline_server import rules, seed
 from offline_server.actions import RANDOM, Action, ActionError, Random, action
 from offline_server.rules import HouseBanner
-from offline_server.store import now
+from offline_server.store import new_row_id, now
 from offline_server.wire import Body, Json, as_json, json_list, json_obj
 
 # Banners with a fixed rate-up instead of a choice: their rate-up pilots are
@@ -275,6 +278,9 @@ def configure(
 def page_fields(name: str, rows: Callable[[str], list[Json]]) -> Json:
   """Fields the gacha pages carry besides their models; rows(model) loads
   the account's rows."""
+  if DATA is not None and name == "GachaHistory":
+    entries = history_entries(rows("gachaHistoryList"))
+    return {"gachaHistoryList": entries, "gachaHistoryCount": len(entries)}
   if DATA is None or name not in ("GachaTop", "GachaResult"):
     return {}
   out: Json = {
@@ -608,6 +614,7 @@ def draw(act: Action, body: Body, rng: Random = RANDOM) -> None:
   count.update(totalCount=count["totalCount"] + 1, gachaKind=kind)
   act.put("userGachaKindList", count)
   fx = effects(entries, rng)
+  record_history(act, schedule["id"], kind["beanKind"], created, entries, fx)
   # For I-040: ties a client crash in the piece animation to the pull.
   logger.info(
     "gacha animation: banner {} dir1={} dir3={} dir4={} cards {}",
@@ -621,6 +628,96 @@ def draw(act: Action, body: Body, rng: Random = RANDOM) -> None:
     ),
   )
   act.extra["gachaAnimation"] = {"effects": fx, "cardList": entries}
+
+
+# The history ---------------------------------------------------------------
+
+# reverseCreatedAt is Long.MAX_VALUE minus the pull's time in seconds since
+# 1970 (verified on five entries of the capture of 2026-11-16).
+LONG_MAX = 2**63 - 1
+
+
+def history_limit() -> int:
+  return rules.current().gacha.history_size
+
+
+def record_history(
+  act: Action,
+  schedule_id: int,
+  bean_kind: str,
+  created: str,
+  entries: list[Json],
+  fx: Json,
+) -> None:
+  """Keep a pull for the history screen, and the newest history_size ones.
+  Only the card ids and the animation values are stored: the cards are made
+  again from the game's lists when the pull is shown (inferred: the real
+  history replays the same entries)."""
+  pull_id = new_row_id()
+  act.put(
+    "gachaHistoryList",
+    {
+      "id": pull_id,
+      "gachaScheduleId": schedule_id,
+      "gachaBeanKind": bean_kind,
+      "bonusTimeFlg": False,
+      "createdAt": created,
+      "reverseCreatedAt": LONG_MAX
+      - int(datetime.fromisoformat(created).timestamp()),
+      "cardIds": [e["cardId"] for e in entries],
+      "effects": fx,
+    },
+  )
+  # ULIDs sort by time, so the oldest ids come first.
+  ids = sorted(str(r["id"]) for r in act.list("gachaHistoryList"))
+  for old in ids[: max(0, len(ids) - history_limit())]:
+    act.delete("gachaHistoryList", old)
+
+
+def history_entries(stored: list[Json]) -> list[Json]:
+  """The history page's list, newest first. The real entries carry the whole
+  banner; the client reads only its id, banner image and pull kinds
+  (GachaHistoryPopupView.js and its template, verified), so only those are
+  sent: the page stays small with a long history. Pulls of a banner or pull
+  kind our data no longer has are left out, the client cannot show them."""
+  gd = data()
+  out: list[Json] = []
+  for row in sorted(stored, key=lambda r: str(r["id"]), reverse=True):
+    schedule = gd.schedules.get(row["gachaScheduleId"])
+    if schedule is None or not any(
+      k["beanKind"] == row["gachaBeanKind"]
+      for k in schedule.get("gachaKindList", [])
+    ):
+      continue
+    banner = {"id": schedule["id"], "gachaKindList": schedule["gachaKindList"]}
+    if "overrideGachaBannerId" in schedule:
+      banner["overrideGachaBannerId"] = schedule["overrideGachaBannerId"]
+    out.append(
+      {
+        "id": row["id"],
+        "gachaScheduleId": row["gachaScheduleId"],
+        "gachaSchedule": banner,
+        "gachaBeanKind": row["gachaBeanKind"],
+        "bonusTimeFlg": row["bonusTimeFlg"],
+        "createdAt": row["createdAt"],
+        "reverseCreatedAt": row["reverseCreatedAt"],
+      }
+    )
+  return out
+
+
+def result(stored: list[Json], pull_id: str) -> Json:
+  """GET gacha/result/<id>: one past pull as the animation answer."""
+  row = next((r for r in stored if r["id"] == pull_id), None)
+  if row is None:
+    raise ActionError("エラー", "スカウト履歴が見つかりません。")
+  gd = data()
+  return {
+    "gachaAnimation": {
+      "effects": row["effects"],
+      "cardList": [card_entry(c) for c in row["cardIds"] if c in gd.cards],
+    }
+  }
 
 
 @action("gacha/selectCard")
