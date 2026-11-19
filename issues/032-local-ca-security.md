@@ -1,8 +1,12 @@
 ---
 title: Make the local CA safe for players' PCs
+type: Feature
 state: open
-labels: [server, plugin]
-register: I-32
+status: Ready
+labels: [area:security, component:offline-server, component:plugin]
+milestone: First public release
+priority: High
+old-id: I-32
 ---
 
 High priority: must be solved before the first public release.

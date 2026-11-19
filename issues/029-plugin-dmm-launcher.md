@@ -1,8 +1,12 @@
 ---
 title: Run the plugins with the DMM launcher
+type: Question
 state: open
-labels: [plugin]
-register: I-19
+status: On hold
+labels: [component:plugin, area:translation, component:game-client]
+milestone: Translation
+parent: 028
+old-id: I-19
 ---
 
 Check that the game starts through the DMM launcher with BepInEx and our

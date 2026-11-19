@@ -1,7 +1,8 @@
 ---
 title: Answer in Japan time
+type: Bug
 state: closed
-labels: [server]
+labels: [component:offline-server]
 closed: 2026-11-16
 commits: [48039f4]
 ---

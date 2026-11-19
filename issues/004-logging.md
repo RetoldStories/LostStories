@@ -1,7 +1,8 @@
 ---
 title: Log to the console and a rotating file
+type: Feature
 state: closed
-labels: [server]
+labels: [component:offline-server]
 closed: 2026-11-13
 commits: [23023e8]
 ---

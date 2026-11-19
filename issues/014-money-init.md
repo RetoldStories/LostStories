@@ -1,7 +1,8 @@
 ---
 title: Answer money/init
+type: Feature
 state: closed
-labels: [server]
+labels: [component:offline-server]
 closed: 2026-11-15
 commits: [e7a20a0, 5ac508c]
 ---

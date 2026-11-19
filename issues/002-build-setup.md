@@ -1,7 +1,8 @@
 ---
 title: Build the server with hatch, uv and ruff
+type: Task
 state: closed
-labels: [build, server]
+labels: [component:build, component:offline-server]
 closed: 2026-11-13
 commits: [a1e4c3e, efc26c1]
 ---

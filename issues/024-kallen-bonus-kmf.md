@@ -1,10 +1,11 @@
 ---
 title: Add a bonus KMF for Kallen on test banner 9001
+type: Feature
 state: closed
-labels: [server]
+labels: [area:gacha, component:offline-server]
+old-id: I-5
 closed: 2026-11-18
 commits: [e4db080]
-register: I-5
 ---
 
 The test banner's limited pilot, Kallen ナイトオブイレヴン (card 103048),

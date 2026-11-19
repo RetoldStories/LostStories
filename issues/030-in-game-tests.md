@@ -1,7 +1,10 @@
 ---
 title: Test the untested features in the game
+type: Task
 state: open
-labels: [server]
+status: Ready
+labels: [component:offline-server, area:gacha, area:training, area:quests]
+milestone: Playable offline
 ---
 
 Built but not tested in the game yet: training reset, the 10-pull shuffle,

@@ -1,7 +1,8 @@
 ---
 title: Forward the game's log to the server
+type: Feature
 state: closed
-labels: [plugin, server]
+labels: [component:plugin, component:offline-server]
 closed: 2026-11-14
 commits: [ed5803d, 68edab9]
 ---

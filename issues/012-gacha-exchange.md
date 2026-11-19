@@ -1,7 +1,8 @@
 ---
 title: Add the gacha exchange
+type: Feature
 state: closed
-labels: [server]
+labels: [area:gacha, area:exchange, component:offline-server]
 closed: 2026-11-15
 commits: [96bf706]
 ---

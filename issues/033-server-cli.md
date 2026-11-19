@@ -1,7 +1,8 @@
 ---
 title: Give the server its own command line
+type: Feature
 state: closed
-labels: [server, build]
+labels: [component:build, component:offline-server]
 closed: 2026-11-18
 commits: [dbf86f7, 4d3ad81, 2680503, 01260c4, d2c3763, c2f4370]
 ---

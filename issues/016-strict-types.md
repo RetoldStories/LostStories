@@ -1,7 +1,8 @@
 ---
 title: Type the server strictly
+type: Task
 state: closed
-labels: [server, build]
+labels: [component:build, component:offline-server]
 closed: 2026-11-16
 commits: [d79c844]
 ---
