@@ -21,6 +21,11 @@ battles): the waves are server data no client file has, so only captured
 quests can be played; others are refused (your decision, 2026-11-18).
 playerData is built from the deck (battle_data.py).
 
+The weakened retry (main story, NORMAL; the enemies keep 10 percent of their
+HP) happens in the client: battle/start sends playerData.retryWeakenedData
+(verified) and battle/end with isRetryWeakened true takes one retry item or
+else the Sakuradite, once (a guess: no capture of a retry).
+
 Guesses: which enemies drop and what (rules/battle.toml, I-050); a loss or
 retire charges nothing (the help text: spent stamina is returned); a better
 rank later pays the rank rewards not yet paid; the start is refused without
@@ -42,6 +47,8 @@ from offline_server.store import new_row_id, now
 from offline_server.wire import Body, Json, as_json, json_list, json_obj
 
 FREE_MONEY = "PRESENTED_MONEY"
+# Sakuradite in the order it is spent: free, free from events, paid.
+MONEY_ORDER = ("PRESENTED_MONEY", "EXTRA_MONEY", "MONEY")
 # Open runs: stored per account, never answered (actions.HIDDEN_MODELS).
 RUNS = "questResultList"
 # Ranks from best to worst, and the reward each pays on its first time.
@@ -342,6 +349,49 @@ def win(act: Action, quest: Json, units: list[Unit]) -> None:
   deck_exp(act, units, quest)
 
 
+# The weakened retry --------------------------------------------------------
+
+
+def quantity(act: Action, item_id: str) -> int:
+  row = act.find("userItemList", item_id)
+  return row["quantity"] if row else 0
+
+
+def retry_weakened_data(act: Action) -> Json:
+  """playerData.retryWeakenedData: what the account has and what the retry
+  costs (verified in six captured starts: RETRY_KEY, MONEY, and
+  PRESENTED_MONEY plus EXTRA_MONEY, 44,320 + 2,300 = 46,620)."""
+  rule = rules.current().battle
+  return {
+    "retryItemTotalNum": quantity(act, rule.retry_item),
+    "retryItemConsumptionNum": rule.retry_item_cost,
+    "moneyTotalNum": quantity(act, "MONEY"),
+    "presentMoneyTotalNum": sum(
+      quantity(act, i) for i in MONEY_ORDER if i != "MONEY"
+    ),
+    "consumptionNum": rule.retry_money_cost,
+  }
+
+
+def charge_retry(act: Action) -> None:
+  """A run that was retried weakened costs one retry item, or else the
+  Sakuradite, once (your decision, 2026-11-19; the real charge was never
+  captured: the client sends no request when the retry is confirmed, so
+  the flag in battle/end is where it is taken, inferred)."""
+  rule = rules.current().battle
+  if quantity(act, rule.retry_item) >= rule.retry_item_cost:
+    add_item(act, rule.retry_item, -rule.retry_item_cost)
+    return
+  cost = rule.retry_money_cost
+  if sum(quantity(act, i) for i in MONEY_ORDER) < cost:
+    raise ActionError("エラー", "リトライに必要なアイテムが足りません。")
+  for item_id in MONEY_ORDER:
+    used = min(quantity(act, item_id), cost)
+    if used:
+      add_item(act, item_id, -used)
+      cost -= used
+
+
 # Actions -------------------------------------------------------------------
 
 
@@ -361,16 +411,18 @@ def start(act: Action, body: Body, rng: Random = RANDOM) -> None:
     for r in act.list("userCardAttributeRankList")
   }
   closed = str(game_user.get("closeFunctions") or "")
+  player = player_data(
+    data().master,
+    units,
+    sex=game_user.get("sex") or "MALE",
+    ranks=ranks,
+    quest_row=row,
+    close_functions=[f for f in closed.split(",") if f],
+  )
+  player["retryWeakenedData"] = retry_weakened_data(act)
   battle = {
     "questData": battle_quest,
-    "playerData": player_data(
-      data().master,
-      units,
-      sex=game_user.get("sex") or "MALE",
-      ranks=ranks,
-      quest_row=row,
-      close_functions=[f for f in closed.split(",") if f],
-    ),
+    "playerData": player,
     "affiliationData": data().affiliations,
   }
   # One open run per account: an unfinished one is dropped.
@@ -430,6 +482,8 @@ def end(act: Action, body: Body) -> None:
   if quest is None or row is None:
     raise ActionError("エラー", "このバトルは終了できません。")
   result = json_obj(body, "battleResult")
+  if result.get("isRetryWeakened") is True:
+    charge_retry(act)
   drop_ids: list[str] = []
   rewards: list[Json] = []
   if result.get("result") == "WIN":

@@ -126,6 +126,9 @@ class BattleRules(Rule):
   boost_multiplier: int
   skip_item: str
   bonds_factor: int
+  retry_item: str
+  retry_item_cost: int
+  retry_money_cost: int
 
 
 class FixedUserRules(Rule):

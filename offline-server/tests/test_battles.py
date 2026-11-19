@@ -358,6 +358,70 @@ class BattlesTest(unittest.TestCase):
     self.assertEqual(self.rows("userStatusList")["ACP"]["point"], 50)
     self.assertEqual(self.rows("userQuestList")[100]["questStatus"], "OPENED")
 
+  def give(self, **items: int) -> None:
+    def fill(act: actions.Action) -> None:
+      for item_id, num in items.items():
+        act.put("userItemList", {"itemId": item_id, "quantity": num})
+
+    actions.apply(self.store, self.user, fill)
+
+  def test_start_sends_what_the_weakened_retry_costs(self) -> None:
+    self.give(RETRY_KEY=16, PRESENTED_MONEY=44320, EXTRA_MONEY=2300, MONEY=10)
+    data = self.start()["battle"]["playerData"]["retryWeakenedData"]
+    # The numbers of the captured starts (the free Sakuradite sums both).
+    self.assertEqual(
+      data,
+      {
+        "retryItemTotalNum": 16,
+        "retryItemConsumptionNum": 1,
+        "moneyTotalNum": 10,
+        "presentMoneyTotalNum": 46620,
+        "consumptionNum": 50,
+      },
+    )
+
+  def test_a_weakened_retry_costs_one_key_once(self) -> None:
+    self.give(RETRY_KEY=2, PRESENTED_MONEY=100)
+    answer = self.end(self.start(), result="LOSE", isRetryWeakened=True)
+    self.assertEqual(self.rows("userItemList")["RETRY_KEY"]["quantity"], 1)
+    self.assertEqual(
+      self.rows("userItemList")["PRESENTED_MONEY"]["quantity"], 100
+    )
+    self.assertTrue(answer["battleResult"]["isRetryWeakened"])
+    self.assertEqual(answer["userItemList"][0]["itemId"], "RETRY_KEY")
+
+  def test_without_a_key_a_weakened_retry_costs_sakuradite_free_first(
+    self,
+  ) -> None:
+    self.give(PRESENTED_MONEY=30, EXTRA_MONEY=15, MONEY=10)
+    self.end(self.start(), result="LOSE", isRetryWeakened=True)
+    items = self.rows("userItemList")
+    self.assertEqual(
+      (
+        items["PRESENTED_MONEY"]["quantity"],
+        items["EXTRA_MONEY"]["quantity"],
+        items["MONEY"]["quantity"],
+      ),
+      (0, 0, 5),
+    )
+
+  def test_a_plain_retry_costs_nothing(self) -> None:
+    self.give(RETRY_KEY=1, PRESENTED_MONEY=100)
+    self.end(self.start(), result="LOSE", isRetryWeakened=False)
+    self.assertEqual(self.rows("userItemList")["RETRY_KEY"]["quantity"], 1)
+    self.assertEqual(
+      self.rows("userItemList")["PRESENTED_MONEY"]["quantity"], 100
+    )
+
+  def test_a_weakened_retry_that_cannot_be_paid_is_refused(self) -> None:
+    self.give(PRESENTED_MONEY=49)
+    started = self.start()
+    with self.assertRaises(ActionError):
+      self.end(started, result="LOSE", isRetryWeakened=True)
+    self.assertEqual(
+      self.rows("userItemList")["PRESENTED_MONEY"]["quantity"], 49
+    )
+
   def test_a_run_ends_once(self) -> None:
     started = self.start()
     self.end(started)
