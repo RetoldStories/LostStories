@@ -16,34 +16,34 @@ The full history is in the [Project log](../project/90-log.md), and the commands
 
 **The real server is understood well enough to replace it.** What the game expects was read from its code, from the web app (complete locally, with a snapshot of the master data) and from four captures of real play ([Server documentation](../server/40-server-docs.md), [The web app](../server/36-web-app.md)).
 
-**Our server is growing screen by screen.** It handles the boot, login, page data and the game's own log. In the test VM ([Testing in a Hyper-V VM](../server/42-testing-in-a-vm.md)) the main menu, profile, training, gacha, exchange, present box and decks work. Its game rules (gacha rates, training odds, stamina, the test account's starting data) have defaults in the repository; your changes to them, and to single pilots and KMFs, go into the server's own data folder, which also holds the accounts and stays out of git. Changes are picked up while it runs (2026-11-17). The quest screens work without battles (2026-11-17, not tried in the game yet): the main story opens step by step as in the real game, and story episodes can be watched; the test account starts with the story cleared up to a point you choose in its rules. Battles work too (2026-11-18, not tried in the game yet): starting, finishing and skipping a battle, with drops, stamina, experience and the first-clear rewards. The deck's side of a battle is built from the game's own lists and matches the real server's in our captures. The enemy waves, though, only come from the real server, so only quests whose battle we captured can be played: today two of the main story (4-24-3 and 4-24-4); the others wait for more captures (I-34). Not built yet: battles of the other quests, most other screens, and new accounts with the tutorial. The server and plugin work, done and planned, is also written up as issue files in `issues/`, ready for GitHub (2026-11-17).
+**Our server is growing screen by screen.** It handles the boot, login, page data and the game's own log. In the test VM ([Testing in a Hyper-V VM](../server/42-testing-in-a-vm.md)) the main menu, profile, training, gacha, exchange, present box and decks work. Its game rules (gacha rates, training odds, stamina, the test account's starting data) have defaults in the repository; your changes to them, and to single pilots and KMFs, go into the server's own data folder, which also holds the accounts and stays out of git. Changes are picked up while it runs (2026-11-17). The quest screens work without battles (2026-11-17, not tried in the game yet): the main story opens step by step as in the real game, and story episodes can be watched; the test account starts with the story cleared up to a point you choose in its rules. Battles work too (2026-11-18, not tried in the game yet): starting, finishing and skipping a battle, with drops, stamina, experience and the first-clear rewards. The deck's side of a battle is built from the game's own lists and matches the real server's in our captures. The enemy waves, though, only come from the real server, so only quests whose battle we captured can be played: today two of the main story (4-24-3 and 4-24-4); the others wait for more captures (I-034). Not built yet: battles of the other quests, most other screens, and new accounts with the tutorial. The server and plugin work, done and planned, is also written up as issue files in `issues/`, ready for GitHub (2026-11-17).
 
-**Other players can share what we lack** (2026-11-17, not yet used by anyone): one program, run with the free tool uv, finds the game files and the game data in their game's web cache (quests, story chapters, game lists, web pages) that we do not have, and packs only those into one file, never their account data ([Sharing game data](61-sharing-game-data.md)). We merge what they send with one command, without duplicates. How they send it to you is still open (I-3).
+**Other players can share what we lack** (2026-11-17, not yet used by anyone): one program, run with the free tool uv, finds the game files and the game data in their game's web cache (quests, story chapters, game lists, web pages) that we do not have, and packs only those into one file, never their account data ([Sharing game data](61-sharing-game-data.md)). We merge what they send with one command, without duplicates. How they send it to you is still open (I-035).
 
 **The game files are backed up:** a full backup plus a supplement with every change up to 2026-11-16, both tested. The game patch of that day, applied on 2026-11-18, changed no game file content, so the backup is still current ([Backup and private data](../project/91-backup-and-privacy.md#the-patch-applied-2026-11-18)).
 
 ## Next steps
 
 1. **Testing quests and battles in the VM.** The test account would need to start late in the story (its rules) to reach the two playable battles.
-2. **More battles** (I-34): every captured battle makes one more quest playable. Your web cache keeps only the screens, not the battles, so each needs a traffic capture with your OK.
+2. **More battles** (I-034): every captured battle makes one more quest playable. Your web cache keeps only the screens, not the battles, so each needs a traffic capture with your OK.
 3. **The remaining menu screens**, one by one: shop, missions, expedition, arena and so on. Captures of their actions help.
 4. **New accounts and the tutorial**, last (your decision). They need a capture of a fresh tutorial.
 5. **Translation** of story and events, once you give the go-ahead.
 
 ## Waiting on you
 
-- **I-3: how contributors should send in captures** and game files. The [contributor guide](60-capturing-for-contributors.md) only says "the maintainer" so far.
-- **I-4: whether to install BepInEx and XUnity in this PC's game folder.** So far they are only in the VM copy.
+- **I-035: how contributors should send in captures** and game files. The [contributor guide](60-capturing-for-contributors.md) only says "the maintainer" so far.
+- **I-036: whether to install BepInEx and XUnity in this PC's game folder.** So far they are only in the VM copy.
 
 ## Later
 
-- **I-32, the certificate on players' PCs** (high priority: must be solved before the first public release). Today the game trusts our server through a certificate authority of our own, imported on the PC running the game. That is fine in the test VM, but on a player's PC it would be trusted for every website. It has to be limited or replaced first.
-- **I-24, chat:** the game connects chat to a fixed address (`wss://chat.lost-stories.net`). Our server should change that once chat matters.
-- **I-26, times outside Japan:** the game shows consistent times only on a device set to Japan time. Our server could patch the web app to fix that.
-- **I-28, publishing on GitHub** (shelved): personal paths to remove, and your decisions on the git history, your e-mail in it, a licence, and the audio key and game text in the docs.
-- **I-30, rules as CSV:** the server's game rules are now TOML files you can edit. Big tables such as drops or enemy values may later be easier as CSV, edited in a spreadsheet.
-- **I-31, the server serves all game files** (shelved): our server should one day hold and serve everything the game downloads, from its own data folder, with the database moved there too (text files or SQLite still open).
-- **I-25, translation aids** (low priority): check the videos for text burned into the picture, and listen to voice lines for context. Decoding is otherwise not needed.
+- **I-032, the certificate on players' PCs** (high priority: must be solved before the first public release). Today the game trusts our server through a certificate authority of our own, imported on the PC running the game. That is fine in the test VM, but on a player's PC it would be trusted for every website. It has to be limited or replaced first.
+- **I-025, chat:** the game connects chat to a fixed address (`wss://chat.lost-stories.net`). Our server should change that once chat matters.
+- **I-026, times outside Japan:** the game shows consistent times only on a device set to Japan time. Our server could patch the web app to fix that.
+- **I-048, publishing on GitHub** (shelved): personal paths to remove, and your decisions on the git history, your e-mail in it, a licence, and the audio key and game text in the docs.
+- **I-027, rules as CSV:** the server's game rules are now TOML files you can edit. Big tables such as drops or enemy values may later be easier as CSV, edited in a spreadsheet.
+- **I-049, the server serves all game files** (shelved): our server should one day hold and serve everything the game downloads, from its own data folder, with the database moved there too (text files or SQLite still open).
+- **I-047, translation aids** (low priority): check the videos for text burned into the picture, and listen to voice lines for context. Decoding is otherwise not needed.
 
 ## Decided
 

@@ -21,7 +21,7 @@ battles): the waves are server data no client file has, so only captured
 quests can be played; others are refused (your decision, 2026-11-18).
 playerData is built from the deck (battle_data.py).
 
-Guesses: which enemies drop and what (rules/battle.toml, I-9); a loss or
+Guesses: which enemies drop and what (rules/battle.toml, I-050); a loss or
 retire charges nothing (the help text: spent stamina is returned); a better
 rank later pays the rank rewards not yet paid; the start is refused without
 enough stamina; skipping needs a cleared quest; only one run is open at a
