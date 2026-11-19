@@ -33,10 +33,10 @@ Work that can start now.
 
 | ID | Type | Issue | Milestone | Labels |
 |---|---|---|---|---|
-| I-023 | Feature | [Add the newer banner list and gacha history](../../issues/023-gacha-banners-history.md) |  | `area:gacha`, `component:offline-server` |
 | I-030 | Task | [Test the untested features in the game](../../issues/030-in-game-tests.md) | Playable offline | `component:offline-server`, `area:gacha`, `area:training`, `area:quests` |
 | I-032 | Feature | [Make the local CA safe for players' PCs](../../issues/032-local-ca-security.md) (priority High) | First public release | `area:security`, `component:offline-server`, `component:plugin` |
 | I-040 | Bug | [Find the gacha piece animation crash](../../issues/040-gacha-animation-crash.md) | Playable offline | `area:gacha`, `component:game-client`, `component:offline-server` |
+| I-055 | Feature | [Add the newer banner list and the free daily pull](../../issues/055-gacha-banner-list-daily.md) |  | `area:gacha`, `component:offline-server` |
 
 ## Waiting for data
 
@@ -104,6 +104,7 @@ Planned for later.
 | I-019 | Task | [Store accounts as JSON files](../../issues/019-json-accounts.md) | 2026-11-16 |  |
 | I-020 | Feature | [Move game rules into editable files](../../issues/020-rules-overlay.md) | 2026-11-17 | Done: default rules as TOML, one file per topic, in `offline-server/rules/` (gacha, training, stamina, fixed user), no defaults in the code. Changes go into the server's database (`[database]`, default `data/`, ignored by git), which holds only what differs from the defaults: changed rule values, changed pilots and KMFs, and the accounts. Read again when changed; not tested in the game yet. CSV for large tables noted as I-027 |
 | I-021 | Feature | [Add quests](../../issues/021-quests.md) | 2026-11-17 |  |
+| I-023 | Feature | [Add the gacha history](../../issues/023-gacha-history.md) | 2026-11-19 | Every pull is kept (newest 100 by default, up to 1000), listed by `GachaHistory` and replayed by `gacha/result/<id>`; not tried in the game yet. The newer banner list and daily pull became I-055 |
 | I-024 | Feature | [Add a bonus KMF for Kallen on test banner 9001](../../issues/024-kallen-bonus-kmf.md) | 2026-11-18 | Done, your decision: she brings her ボールス (Bors, KMF 2820), set in the new `bonus_kmfs` rule; not tested in the game yet [Gacha](../../offline-server/docs/43-gacha.md) |
 | I-031 | Feature | [Add battles](../../issues/031-battles.md) | 2026-11-18 | Built, your decisions: only quests with a captured battle (I-034), the deck's battle data built from the master lists, drops one enemy in three, main story only. `battle/start`, `battle/end`, `battle/skip` pay drops, stamina, experience and clear rewards; not tested in the game yet [Battles](../../offline-server/docs/47-battles.md) |
 | I-033 | Feature | [Give the server its own command line](../../issues/033-server-cli.md) | 2026-11-18 |  |
@@ -150,4 +151,4 @@ Planned for later.
 | I-34 | I-034 |
 | I-35 | I-043 |
 
-I-6 was split into the quests (I-021) and the battles (I-031); the register's I-6 means I-031.
+I-6 was split into the quests (I-021) and the battles (I-031); the register's I-6 means I-031. I-16 was split into the history (I-023, done) and the banner list with the daily pull (I-055).
