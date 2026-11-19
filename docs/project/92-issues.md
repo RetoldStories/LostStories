@@ -37,6 +37,7 @@ Work that can start now.
 | I-032 | Feature | [Make the local CA safe for players' PCs](../../issues/032-local-ca-security.md) (priority High) | First public release | `area:security`, `component:offline-server`, `component:plugin` |
 | I-040 | Bug | [Find the gacha piece animation crash](../../issues/040-gacha-animation-crash.md) | Playable offline | `area:gacha`, `component:game-client`, `component:offline-server` |
 | I-055 | Feature | [Add the newer banner list and the free daily pull](../../issues/055-gacha-banner-list-daily.md) |  | `area:gacha`, `component:offline-server` |
+| I-058 | Feature | [Move the server's command line to Rust with clap and inquire](../../issues/058-rust-server-cli.md) |  | `component:offline-server`, `component:build` |
 
 ## Waiting for data
 
@@ -78,6 +79,7 @@ Planned for later.
 | I-025 | Feature | [Redirect the game's chat connection](../../issues/025-chat-redirect.md) |  | `component:offline-server`, `component:plugin`, `component:game-client` |
 | I-026 | Feature | [Run the web app's clock on Japan time](../../issues/026-web-clock.md) |  | `component:offline-server`, `component:game-client` |
 | I-027 | Feature | [Allow rules as CSV](../../issues/027-rules-csv.md) |  | `component:offline-server` |
+| I-057 | Feature | [Let the player build their account in an interactive setup](../../issues/057-account-setup-wizard.md) (sub-issue of I-058) |  | `component:offline-server` |
 
 ## Closed
 
