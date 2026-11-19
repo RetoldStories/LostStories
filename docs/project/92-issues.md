@@ -21,9 +21,7 @@ This register covers the whole project, findings and decisions included. The ser
 
 ## Ready to do
 
-| No. | Issue | Details |
-|---|---|---|
-| I-7 | **Web endpoint tables** in `work/offline` are older than the web app files; rerun `cgls server endpoints` | [Our CLI and scripts](../tooling/51-cli.md) |
+Nothing at the moment.
 
 ## Open questions
 
@@ -67,6 +65,7 @@ This register covers the whole project, findings and decisions included. The ser
 
 | No. | Issue | Closed | Outcome |
 |---|---|---|---|
+| I-7 | **Web endpoint tables** in `work/offline` | 2026-11-19 | Rerun over the merged web root (`work/webapp/app/web` plus `work/fetched/web`, 180 JS files, fetched last): `endpoints`, `pages`, `models`, `commands` and `page_commands` byte-identical to the tables of 2026-11-09 (211 endpoints, 157 with a caller, 66 pages, 72 models), so the web app code did not change. Only `web_modules.tsv` changed and was replaced: its `in_cache` column checks files next to the JS folder, and the old run had no `css` and `template` folders beside it, so all css and template rows said NO. Now 387 yes, 70 NO (the `test` and debug files not in the app) | [Our CLI and scripts](../tooling/51-cli.md) |
 | I-6 | **Battles in our server** | 2026-11-18 | Built, your decisions: only quests with a captured battle (I-34), the deck's battle data built from the master lists, drops one enemy in three, main story only. `battle/start`, `battle/end`, `battle/skip` pay drops, stamina, experience and clear rewards; not tested in the game yet | [Battles](../../offline-server/docs/47-battles.md) |
 | I-5 | **A bonus KMF for Kallen** on test banner 9001 | 2026-11-18 | Done, your decision: she brings her ボールス (Bors, KMF 2820), set in the new `bonus_kmfs` rule; not tested in the game yet | [Gacha](../../offline-server/docs/43-gacha.md) |
 | I-2 | **Tutorial capture with a new DMM account** | 2026-11-18 | Closed, your decision: not an open decision to discuss here. The tutorial work itself stays planned (issue `022`, last of the next steps) | [Tutorial flow](../../offline-server/docs/41-tutorial-flow.md) |
