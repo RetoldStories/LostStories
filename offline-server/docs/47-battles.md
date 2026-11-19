@@ -13,7 +13,7 @@ The `battle` object has three parts: `questData` (map, waves, enemies), `playerD
 - **A pilot flying their own KMF** (the KMF is in the card's `combinationKnightmareFrameIdList`): every skill of both is one level higher than the rows say, and `getInDedicatedKnightmareFrame` is true (verified, 8 pairs).
 - **Feature skills** of a pilot are the unlocked ones (`unlockedFeatureIdList` → `cardFeatureList`), listed once per pilot in `pilotFeatureSkillData` (verified).
 - **Extra skill effects** (`pilotSkillId3` to `5`) belong to skill 1 or 2: `pilotSkillParentIndexN` is the one with the same name (verified for all but one: the real server gives card 103046's fifth effect parent 1 although its name is skill 2's).
-- **Known gaps (2026-11-18):** one weapon-change skill (`556311`, Phantom Joker's second form) is in no master list, so its transformation is sent without a skill; one skill effect lacks `affector6ExcludeAffectorCodeGroupId`; `retryWeakenedData` (continuing a lost battle with items, I-043) is left out, as in the two battles that ship with the game.
+- **Known gaps (2026-11-18):** one weapon-change skill (`556311`, Phantom Joker's second form) is in no master list, so its transformation is sent without a skill; one skill effect lacks `affector6ExcludeAffectorCodeGroupId`; the two battles that ship with the game have no `retryWeakenedData`.
 - **`affiliationData`** is the same list in every answer; it is kept from the captures.
 
 ## `battle/start` (verified)
@@ -35,6 +35,13 @@ Request: `userQuestResultId` and `battleResult` (`result`, `isAchieveMission1` t
 - **Replays** pay only the drops (and experience).
 - The result page (`QuestResult`) answers no data: the client keeps the result itself.
 
+## The weakened retry (client verified, charge a guess)
+
+After a loss the client offers a plain retry (free, unlimited, in the client only: your experience and the code agree) and, on **main story quests at NORMAL difficulty only**, a weakened retry that gives the enemies 10 percent of their HP (`QuestEnemyTeam`). After a weakened retry, the client offers "stay easy" retries at no cost. The client sends no request when a retry is confirmed.
+
+- **`battle/start` carries `playerData.retryWeakenedData`** (verified in six captured starts): `retryItemTotalNum` (the account's `RETRY_KEY`, 16), `retryItemConsumptionNum` (1), `moneyTotalNum` (paid `MONEY`, 10), `presentMoneyTotalNum` (`PRESENTED_MONEY` plus `EXTRA_MONEY`, e.g. 44,320 + 2,300 = 46,620) and `consumptionNum` (50). The client offers the weakened retry for 1 retry item if it has one, else for 50 Sakuradite if free plus paid is enough, else says it cannot retry (`LoseLayer.cs`).
+- **The charge** was never captured: the only trace the server gets is `battleResult.isRetryWeakened` in `battle/end` (false in all captured ends), so it is probably taken there (inferred).
+
 ## `battle/skip` (verified)
 
 Request: `questId`, `deckType`, the deck, `usedDailyQuestDropBoostItem`. No battle: it costs one `SKIP_QUEST` and the quest's stamina, rolls the drops directly and answers `battleResult` (`result` `WIN`, missions false, `clearRank` `INVALID`, `dropIdList`, `rewardList`). With the boost, one `DAILY_QUEST_DROP_BOOST` is used and every drop counts double (11 drops of 2). Seen only for a daily quest.
@@ -48,6 +55,7 @@ Built 2026-11-18 (`src/offline_server/battles.py`, `battle_data.py`; tests in `t
 - **`battle/start`:** builds `playerData` as above and answers like the real server. The run (drops, deck, quest) is stored with the account until `battle/end`; only one run is open at a time, so a new start drops an unfinished one (inferred). The start is refused when stamina is below `usedAtp` (inferred: the real server charges at the end and its check is unknown).
 - **Drops** (`rules/battle.toml`; I-050, handed to humans): each enemy carries a drop with probability `drop_chance` (333 per mille), the item picked with equal weight from `uniqueQuestDropRewardList` without `MISS` (both guesses).
 - **`battle/end` on a win:** pays the collected drops (each id once, unknown ids nothing), charges `usedAtp`, adds `playerExp` (a rank-up by `levelList` raises `MAX_ACP` by the new ranks' `acp` and refills stamina: inferred from the help text), `cardExp` with training's level table, and bond points `bondsExp` × `bonds_factor` (3) below the highest bond level (bond levels do not rise: their table is unknown). The rank rewards are paid once each: a later clear with a better rank pays the ones still missing (inferred), the mission reward once all three missions are done, possibly over several runs (inferred). The quest row and chapter `maxDamage` follow; the quests it opens are opened.
+- **The weakened retry** (2026-11-19, your decision; not tried in the game yet): `battle/start` sends `retryWeakenedData` from the account's items; `battle/end` with `isRetryWeakened` true takes one `RETRY_KEY`, or else 50 Sakuradite (`PRESENTED_MONEY`, then `EXTRA_MONEY`, then `MONEY`), once, also if the retried run was lost again; refused if the account cannot pay. The costs and the item are in `rules/battle.toml`. Rewards stay as for any run (a guess). Verification: I-056.
 - **`battle/end` on a loss or retire:** nothing is paid or charged (the in-game help: spent stamina is returned). `returnStaminaOnFail` (event quests: 3) is not used; its meaning is unknown.
 - **`battle/skip`:** only for a cleared quest (inferred), with the skip item, the boost from `rules/battle.toml`; experience as for a win. `userDailyQuestList` is not built (no daily quests yet).
 - **Not built:** the mission lists in the answers (no missions yet), event, daily and challenge battles, arena, `battle/navi/start` and the event variants.
