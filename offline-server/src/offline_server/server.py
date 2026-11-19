@@ -17,6 +17,7 @@ Serves:  /web/<path>         static files from the [content] web folders, in ord
                              objects {} and lists [] when empty; other models as empty
                              placeholders; page fields of its own (PAGE_EXTRAS) empty
          /api/user/create    new account in the store (one JSON file), answered with its `user`
+         /api/gacha/result/<id>  GET: one past gacha pull of the account (gacha history)
          /api/<action>       POST: an action registered in actions.py, for the
                              account in X-User-Identity; answers with the rows it
                              changed, or 409 with title and errorTxt
@@ -122,6 +123,9 @@ PAGE_EXTRAS: dict[str, Json] = {
     "presentCount": 0,
   },
   **{page: QUEST_PAGE for page in QUEST_PAGES},
+  # The gacha history page (capture of 2026-11-16): the campaigns and events
+  # are the quest pages' fields; its list comes from gacha.page_fields.
+  "GachaHistory": QUEST_PAGE,
 }
 
 
@@ -401,6 +405,23 @@ class Handler(BaseHTTPRequestHandler):
       placeholders=len(missing),
     )
 
+  def gacha_result(self, pull_id: str) -> None:
+    """One past gacha pull of the account, for the history screen."""
+    sns_user_id, user = self.account()
+    try:
+      if user is None or sns_user_id is None:
+        raise actions.ActionError("エラー", "アカウントが見つかりません。")
+      answer = gacha.result(
+        self.site.store.load_rows(sns_user_id, "gachaHistoryList"), pull_id
+      )
+    except actions.ActionError as e:
+      error = json.dumps(e.answer(), ensure_ascii=False).encode("utf-8")
+      self.reply(actions.ERROR_STATUS, error)
+      self.note(actions.ERROR_STATUS, "WARNING", error=e.title)
+      return
+    self.reply_json(answer)
+    self.note(200, account="fixed" if self.site.fixed_user else "known")
+
   def user_create(self) -> None:
     headers = self.headers
     user = self.site.store.create_user(
@@ -488,6 +509,8 @@ class Handler(BaseHTTPRequestHandler):
       self.cdn(path[len(CDN_PREFIX) :])
     elif path.startswith("/api/page/") and self.command == "GET":
       self.page(path.split("/")[3], parse_qs(parts.query))
+    elif path.startswith("/api/gacha/result/") and self.command == "GET":
+      self.gacha_result(path[len("/api/gacha/result/") :])
     elif path == "/api/user/create" and self.command == "POST":
       self.user_create()
     elif path == CLIENT_ERROR_PATH and self.command == "POST":

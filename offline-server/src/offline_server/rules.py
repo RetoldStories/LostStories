@@ -23,7 +23,13 @@ from pathlib import Path
 from typing import Self
 
 from loguru import logger
-from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
+from pydantic import (
+  BaseModel,
+  ConfigDict,
+  Field,
+  ValidationError,
+  model_validator,
+)
 
 from offline_server.database import ENTRY_KINDS, Database, Overrides, Table
 from offline_server.wire import Json
@@ -86,6 +92,8 @@ class GachaRules(Rule):
   normal_four_stars: float
   duplicate_limit_break: int
   promotion_chance: float
+  # Pulls kept for the history screen, per account (1 to 1000)
+  history_size: int = Field(ge=1, le=1000)
   # Bonus KMFs of pilots without a captured one: cardId: knightmareFrameId
   bonus_kmfs: dict[int, int]
   house_banners: list[HouseBanner]

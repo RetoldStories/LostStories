@@ -13,6 +13,11 @@ duplicate_limit_break = 15
 # promoted (5 of 100 captured cards). Off: every piece starts in its rarity
 # colour (your decision, 2026-11-15); 0.05 copies the real server.
 promotion_chance = 0.0
+# Pulls kept per account for the history screen. The real server shows 50
+# (verified in the capture); more is your decision, 2026-11-19. The client
+# lists all of them, so a very long list may be slow (1000 is the limit,
+# not tried in the game yet).
+history_size = 100
 
 # Rarity rates in per mille (CARD_4 to CARD_1, adding up to 1000), with the
 # name the rates popup shows. Used when a banner has no captured rates of its
