@@ -39,3 +39,4 @@
 - [Project log](project/90-log.md)
 - [Backup and private data](project/91-backup-and-privacy.md)
 - [Open issues](project/92-issues.md)
+- [Work for humans](project/93-human-work.md)

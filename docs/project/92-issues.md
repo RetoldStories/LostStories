@@ -27,8 +27,6 @@ Nothing at the moment.
 
 | No. | Area | Question | What would settle it |
 |---|---|---|---|
-| I-9 | Battles | Drop rates: not sent by the server; meaning of `efficiency` in `questDropLotteryInfoList` | Many runs of one quest |
-| I-10 | Battles | Enemy skills of quests not captured (only `battle/start` has them) | More battle captures |
 | I-11 | Battles | The first clear's 2 `LIMIT_BREAK_RANK_3`: the reward for all missions? (inferred) | A first clear without all missions |
 | I-13 | Training | Room bonus factors in the experience (inferred), GREAT and EXCELLENT odds, the drop rule | Collect with a room bonus of 1 or more; many collects |
 | I-14 | Gacha | Rates and steps of pick-up and step-up banners; a new pilot of an unowned character; a new bonus KMF; paid Sakuradite; ticket pulls | Captures |
@@ -65,6 +63,8 @@ Nothing at the moment.
 
 | No. | Issue | Closed | Outcome |
 |---|---|---|---|
+| I-10 | **Enemy skills of quests not captured** (only `battle/start` has them) | 2026-11-19 | Handed to humans, your decision: filled in from battle captures that people supply. The agent does not work on it | [Work for humans](93-human-work.md) |
+| I-9 | **Battle drop rates:** not sent by the server; meaning of `efficiency` in `questDropLotteryInfoList` | 2026-11-19 | Handed to humans, your decision: settled by many captured runs of one quest, which people do, like translation and I-3. The agent does not work on it; the server keeps its guess (one enemy in three, equal weight) | [Work for humans](93-human-work.md) |
 | I-7 | **Web endpoint tables** in `work/offline` | 2026-11-19 | Rerun over the merged web root (`work/webapp/app/web` plus `work/fetched/web`, 180 JS files, fetched last): `endpoints`, `pages`, `models`, `commands` and `page_commands` byte-identical to the tables of 2026-11-09 (211 endpoints, 157 with a caller, 66 pages, 72 models), so the web app code did not change. Only `web_modules.tsv` changed and was replaced: its `in_cache` column checks files next to the JS folder, and the old run had no `css` and `template` folders beside it, so all css and template rows said NO. Now 387 yes, 70 NO (the `test` and debug files not in the app) | [Our CLI and scripts](../tooling/51-cli.md) |
 | I-6 | **Battles in our server** | 2026-11-18 | Built, your decisions: only quests with a captured battle (I-34), the deck's battle data built from the master lists, drops one enemy in three, main story only. `battle/start`, `battle/end`, `battle/skip` pay drops, stamina, experience and clear rewards; not tested in the game yet | [Battles](../../offline-server/docs/47-battles.md) |
 | I-5 | **A bonus KMF for Kallen** on test banner 9001 | 2026-11-18 | Done, your decision: she brings her ボールス (Bors, KMF 2820), set in the new `bonus_kmfs` rule; not tested in the game yet | [Gacha](../../offline-server/docs/43-gacha.md) |
