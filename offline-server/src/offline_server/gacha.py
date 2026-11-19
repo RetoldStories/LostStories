@@ -608,7 +608,7 @@ def draw(act: Action, body: Body, rng: Random = RANDOM) -> None:
   count.update(totalCount=count["totalCount"] + 1, gachaKind=kind)
   act.put("userGachaKindList", count)
   fx = effects(entries, rng)
-  # For I-15: ties a client crash in the piece animation to the pull.
+  # For I-040: ties a client crash in the piece animation to the pull.
   logger.info(
     "gacha animation: banner {} dir1={} dir3={} dir4={} cards {}",
     schedule["id"],

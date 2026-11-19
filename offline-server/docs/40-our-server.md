@@ -12,7 +12,7 @@ The pages 30 to 35 in this folder describe what the real server does. This page 
 - **Time zone (since 2026-11-16):** every server time is Japan time (`+09:00`), as on the real server. The client relies on it: some screens take the date part of a server time and add `T00:00:00+09:00` to get today's start, others show times in the PC's own time zone. Daily resets are at 0:00 Japan time (16:00 CET, 17:00 CEST). On a device set to another time zone the game therefore shows mixed times; on a device set to Japan time it is consistent (the user's observation with the real server, 2026-11-16). The test VM can run on Japan time for tests of daily resets.
 - **Built 2026-11-17: quests** without battles ([Quests](46-quests.md)): quest and chapter rows, main story quests opening by their conditions, story episodes (`quest/story/end`), the quest pages' fields. The fixed user starts cleared up to a quest set in the rules. Not tested in the game yet.
 - **Built 2026-11-18: battles** ([Battles](47-battles.md)): `battle/start`, `battle/end`, `battle/skip` for main story quests with a captured battle (today 2); the deck's battle data is built from the account and the master lists, checked against the captures. Stamina, experience, drops and clear rewards are paid. Not tested in the game yet.
-- **Not built:** battles of quests without a captured battle (I-34), most other actions, the tutorial.
+- **Not built:** battles of quests without a captured battle (I-034), most other actions, the tutorial.
 - **Tested with the real game** in the test VM ([Testing in a Hyper-V VM](../../docs/server/42-testing-in-a-vm.md)): boot, login and prologue on both routes (2026-11-13/14). With the fixed user, the main menu, profile, training, gacha, exchange, present box and decks work (2026-11-15). A new account still loops after the prologue at `tutorial/start`. Over HTTPS: TLS 1.3, a client without our CA is rejected.
 
 ## Routes
@@ -62,7 +62,7 @@ Since 2026-11-17 the server keeps its data in **one database, set in `[database]
 - `battle.toml`: the drop chance per enemy, the skip and drop boost items, the bond points per battle.
 - `fixed-user.toml`: the fixed user's starting data. It is used only when the account is made, so start with `--reset-fixed-user` after a change.
 
-Every rule must be in the default files; the code has no defaults (your decision, 2026-11-17). An unknown or missing key stops the server at start, naming the file and key. Default files and changes are **read again when one changes**, checked once per API request (your decision, 2026-11-17); a broken edit is logged as an error and the previous rules stay. Values that mirror the client's wire format (attribute fields, boost codes, model keys) stay in the code: changing them would break the game, not change a rule. Large uniform tables (drops, enemies, quests) may later be CSV files instead (I-30, [Open issues](../../docs/project/92-issues.md)).
+Every rule must be in the default files; the code has no defaults (your decision, 2026-11-17). An unknown or missing key stops the server at start, naming the file and key. Default files and changes are **read again when one changes**, checked once per API request (your decision, 2026-11-17); a broken edit is logged as an error and the previous rules stay. Values that mirror the client's wire format (attribute fields, boost codes, model keys) stay in the code: changing them would break the game, not change a rule. Large uniform tables (drops, enemies, quests) may later be CSV files instead (I-027, [Open issues](../../docs/project/92-issues.md)).
 
 ### How the client tells a new account from an existing one
 
@@ -145,7 +145,7 @@ Python 3.12, hatch with uv, ruff, and strict type checking with basedpyright: ev
 | Routes | `src/offline_server/server.py` (module docstring) |
 | Model kinds (list or single object), read at start from the web app's `js/common/storageKey.js` in the `[content] web` folders (since 2026-11-18; before, `models.tsv` from `cgls server endpoints`) | `model_kinds` in `src/offline_server/server.py` |
 | Building the server's data: the steps, their inputs (`[prepare]`) and outputs (`[content]`) | `src/offline_server/prepare/` (each module's docstring); the cache rules are a copy of the contributor script's, checked by `tests/test_prepare.py` |
-| The certificate: local CA and server certificate | `src/offline_server/certs.py`; the CA's risk on players' PCs: I-32 ([Replacing the server](30-replacing-the-server.md#the-local-ca-on-other-peoples-pcs-open-i-32)) |
+| The certificate: local CA and server certificate | `src/offline_server/certs.py`; the CA's risk on players' PCs: I-032 ([Replacing the server](30-replacing-the-server.md#the-local-ca-on-other-peoples-pcs-open-i-32)) |
 | Settings | `server.toml` (comments) and `src/offline_server/config.py` |
 | Logging: line format, levels, the game log | `src/offline_server/logs.py` |
 | Store tables | `src/offline_server/store.py` |

@@ -9,7 +9,7 @@ them the CA:
                              store
 An existing CA is reused, so a new server certificate needs no new import.
 Keys stay under work/ (private, not in git). Never import the CA on this PC;
-on players' PCs it is a risk until I-32 is solved (docs/30-replacing-the-
+on players' PCs it is a risk until I-032 is solved (docs/30-replacing-the-
 server.md).
 """
 
