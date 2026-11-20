@@ -3,6 +3,8 @@
 - **The game runs against our own server**, in a test VM: it starts, logs in, and reaches the main menu with a ready-made test account (the "fixed user").
 - **Working in the game:** the main menu, the profile, training, the gacha (with the real rates), the gacha exchange, the present box and deck formation.
 - **Battles are built** (2026-11-18, not tried in the game yet), but only for the quests whose battle we captured: two of the main story so far.
+- **Built 2026-11-19 (not tried in the game yet):** the gacha history screen and the weakened retry after a lost battle.
+- **Planned:** the server's command line moves to Rust, with an interactive setup for rebuilding your account (I-058, I-057).
 - **Next:** testing quests and battles in the VM, then the remaining screens. New accounts and the tutorial come last.
 - **Translation is on hold** (your decision).
 
@@ -37,6 +39,7 @@ The full history is in the [Project log](../project/90-log.md), and the commands
 
 ## Later
 
+- **I-058, the command line in Rust** (ready, not started): the server's command line, not the server, moves to Rust with `clap` and `inquire` soon. **I-057** builds on it: at the first start, an interactive setup lets you rebuild your existing account (Sakuradite, gold, pilots and KMFs, story progress) or start fresh. Its open questions stay open for now.
 - **I-032, the certificate on players' PCs** (high priority: must be solved before the first public release). Today the game trusts our server through a certificate authority of our own, imported on the PC running the game. That is fine in the test VM, but on a player's PC it would be trusted for every website. It has to be limited or replaced first.
 - **I-025, chat:** the game connects chat to a fixed address (`wss://chat.lost-stories.net`). Our server should change that once chat matters.
 - **I-026, times outside Japan:** the game shows consistent times only on a device set to Japan time. Our server could patch the web app to fix that.
