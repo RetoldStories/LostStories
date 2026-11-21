@@ -14,7 +14,7 @@
 | Help | `cgls --help`, `cgls <group> --help` |
 | Version | `cgls --version`; raise `version` in `cgls-tools/pyproject.toml` for a release |
 
-Run it from the project root: relative defaults such as `work/offline` are resolved there, or against `CGLS_ROOT` if that is set. The game locations are fixed in `cgls/paths.py`.
+Run it from the project root: relative defaults such as `work/server/offline` are resolved there, or against `CGLS_ROOT` if that is set. The game locations are fixed in `cgls/paths.py`.
 
 Dependencies: `cyclopts` 5.4, `UnityPy` 1.25.4, `Pillow` 13, `brotli` 1.2 (the versions already in use before, nothing new). Development: `basedpyright` 1.40.2 (since 2026-11-16, your OK).
 
@@ -27,27 +27,27 @@ The groups follow the sections of this book (since 2026-11-17): the game, transl
 | Command | What it does | Default output |
 |---|---|---|
 | **game** | | |
-| `cgls game catalog-index` | Maps every catalog bundle to its cache file | `work/index/bundles.tsv` |
+| `cgls game catalog-index` | Maps every catalog bundle to its cache file | `work/game/index/bundles.tsv` |
 | `cgls game textassets OUT BUNDLE...` | Writes every TextAsset of the given bundles (for example the prologue battle files) | `OUT/<name>.json` |
-| `cgls game affectors` | Affector code table and parameter positions (decompiled code in `work/src`) | `work/offline/affector_*.tsv` |
-| `cgls game battle-ui` | Battle UI and Timeline classes | `work/offline/battle_ui_classes.tsv` |
-| `cgls game strings` | Japanese string literals a player may see | `work/offline/code_japanese_strings.tsv` |
+| `cgls game affectors` | Affector code table and parameter positions (decompiled code in `work/game/src`) | `work/server/offline/affector_*.tsv` |
+| `cgls game battle-ui` | Battle UI and Timeline classes | `work/server/offline/battle_ui_classes.tsv` |
+| `cgls game strings` | Japanese string literals a player may see | `work/server/offline/code_japanese_strings.tsv` |
 | **translation** | | |
-| `cgls translation story-json [--filter]` | Copies the JSON bundles and extracts story and voice JSON | `work/story/json` |
-| `cgls translation export` | Every story line with speaker and place | `work/story/lines.tsv` |
-| `cgls translation fields` | Story command types and their fields | `work/offline/story_command_fields.tsv` |
-| `cgls translation timeline` | Timeline tracks and caption lines in the prefab bundles | `work/offline/timeline_*.tsv` |
-| `cgls translation caption-match` | Which caption lines also appear in the story JSON | `work/offline/caption_story_match.tsv` |
-| `cgls translation image-sheets [GROUP...]` | Contact sheets of the web images (groups `jp`, `text`, `ttl`, `banner`, `number`, `btn`, `icon`, `bg`, `none`) | `work/image-review` |
-| `cgls translation textures SPEC... [--out DIR]` | Texture list and contact sheets per bundle group | `work/bundle-textures` |
-| `cgls translation voice SOUND` | Voice banks to FLAC, resumable (needs vgmstream in `tools/` and ffmpeg) | `work/voice` |
+| `cgls translation story-json [--filter]` | Copies the JSON bundles and extracts story and voice JSON | `work/game/story/json` |
+| `cgls translation export` | Every story line with speaker and place | `work/game/story/lines.tsv` |
+| `cgls translation fields` | Story command types and their fields | `work/server/offline/story_command_fields.tsv` |
+| `cgls translation timeline` | Timeline tracks and caption lines in the prefab bundles | `work/server/offline/timeline_*.tsv` |
+| `cgls translation caption-match` | Which caption lines also appear in the story JSON | `work/server/offline/caption_story_match.tsv` |
+| `cgls translation image-sheets [GROUP...]` | Contact sheets of the web images (groups `jp`, `text`, `ttl`, `banner`, `number`, `btn`, `icon`, `bg`, `none`) | `work/scratch/image-review` |
+| `cgls translation textures SPEC... [--out DIR]` | Texture list and contact sheets per bundle group | `work/game/bundle-textures` |
+| `cgls translation voice SOUND` | Voice banks to FLAC, resumable (needs vgmstream in `tools/` and ffmpeg) | `work/game/voice` |
 | **server** | | |
-| `cgls server endpoints JS` | Endpoints, page models and native commands from a merged JS folder (analysis; the server no longer reads its `models.tsv`, it takes the model kinds from the web app's `storageKey.js`, 2026-11-18) | `work/offline/*.tsv` |
-| `cgls server events` | Expedition quest ids to story events, event map groups | `work/offline/expedition_events.tsv`, `event_map_groups.tsv` |
-| `cgls server vm scripts`, `game`, `cert`, `bepinex`, `gpu-driver` | Push files into the Hyper-V test VM with `Copy-VMFile` (VM running, Hyper-V Administrators). Guest scripts are package data in `cgls/server/vm/guest/`. Details: [Testing in a Hyper-V VM](../server/42-testing-in-a-vm.md#tooling) | Guest `C:\cgls-transfer\`, `C:\Games\codegeass\`; zips in `work/vm-transfer/` |
+| `cgls server endpoints JS` | Endpoints, page models and native commands from a merged JS folder (analysis; the server no longer reads its `models.tsv`, it takes the model kinds from the web app's `storageKey.js`, 2026-11-18) | `work/server/offline/*.tsv` |
+| `cgls server events` | Expedition quest ids to story events, event map groups | `work/server/offline/expedition_events.tsv`, `event_map_groups.tsv` |
+| `cgls server vm scripts`, `game`, `cert`, `bepinex`, `gpu-driver` | Push files into the Hyper-V test VM with `Copy-VMFile` (VM running, Hyper-V Administrators). Guest scripts are package data in `cgls/server/vm/guest/`. Details: [Testing in a Hyper-V VM](../server/42-testing-in-a-vm.md#tooling) | Guest `C:\cgls-transfer\`, `C:\Games\codegeass\`; zips in `work/vm/transfer/` |
 | **contrib** | | |
-| `cgls contrib manifest [--out FILE] [--game DIR]` | Path, size and SHA-256 of every game content file (personal folders left out), for the contributor script below. About 27 GB to read. `--game`: the install folder (holding `ロススト.exe`), default `CGLS_GAME` or the game's settings; any other folder is refused | `work/game-manifest-<date>.tsv.gz` |
-| `cgls contrib pack`, `merge` | The contributor folder, merging what contributors send: see [below](#contributor-package-cglscontribcollect_game_datapy-cgls-contrib) | `work/contrib/`, `work/contributions/store/` |
+| `cgls contrib manifest [--out FILE] [--game DIR]` | Path, size and SHA-256 of every game content file (personal folders left out), for the contributor script below. About 27 GB to read. `--game`: the install folder (holding `ロススト.exe`), default `CGLS_GAME` or the game's settings; any other folder is refused | `work/game/manifests/game-manifest-<date>.tsv.gz` |
+| `cgls contrib pack`, `merge` | The contributor folder, merging what contributors send: see [below](#contributor-package-cglscontribcollect_game_datapy-cgls-contrib) | `work/contributions/package/`, `work/contributions/store/` |
 | **backup** | | |
 | `cgls backup compare LISTING OUT` | Compares the three game folders with a `7z l -slt` listing of the full backup (size, CRC32) | `OUT` |
 | `cgls backup supplement DIFF OUT` | Packs added and changed files into a supplement archive, tests it (needs 7z, game closed) | `OUT` |
@@ -82,7 +82,7 @@ Output: `report.txt` (plain words), `report.tsv` (game files), `send-me.zip` (`a
 
 | Command | What it does | Output |
 |---|---|---|
-| `cgls contrib pack [--out DIR]` | The contributor folder, ready to zip: script, README, lock file, `known-web-data-<date>.json.gz` (checksums of our web files, master list entries, quests, chapters; no content) and the newest `work/game-manifest-*.tsv.gz` if there is one. Replaces older lists in the folder | `work/contrib/` |
+| `cgls contrib pack [--out DIR]` | The contributor folder, ready to zip: script, README, lock file, `known-web-data-<date>.json.gz` (checksums of our web files, master list entries, quests, chapters; no content) and the newest `work/game/manifests/game-manifest-*.tsv.gz` if there is one. Replaces older lists in the folder | `work/contributions/package/` |
 | `cgls contrib merge ZIP...` | Stores each `send-me.zip` once (by checksum) in `work/contributions/store/`, deduplicated: quests and chapters by id (more fields wins), list entries by content, web and game files by path (a differing second version is kept out and reported); recordings once per content in `captures/<recording>-<checksum>/`; paths that escape the folder are refused. Since 2026-11-18 it only stores: `offline-server prepare` reads the store (`[prepare] contributions` and `captures`), filling gaps and never overwriting: the quests and recordings into the quest definitions (a contributed quest replaces ours only with more fields), and list entries whose id the master list lacks (id = `<name>Id`, `id`, first key or first two keys, whichever is unique); differing entries and lists without an id go to `differs.tsv` for review | `work/contributions/store/` (`received.tsv`) |
 
 The server serves contributed web files from `work/contributions/store/web` (last `[content] web` folder). Contributed game files are stored but **not served yet**: the server reads downloads only from the game folders. **Snapshot lists:** some page lists hold the state of a moment (`eventList`, `charaBirthdayLoginBonusList`, `loginBonusList`, `viewIconList`), so merging adds their history; the client probably filters by date (unverified).
@@ -101,7 +101,7 @@ A separate hatch and uv project (Python prototype). Its commands, environments a
 | Command | What it does |
 |---|---|
 | `hatch run offline-server serve` | Start the server with `server.toml` |
-| `hatch run offline-server prepare [STEP...]` | Build what the server reads (`[content]`) from local copies (`[prepare]`: the cache copies in `work/webcache-raw/`, the captures, the contribution store). Steps, in this order: `webapp` (web app and master lists, newest of all copies; then the contributed list entries), `web-files` (every cached `/web/` file into `work/cache-web/`), `quests`, `battles` (the captured battles' `questData`, since 2026-11-18), `training`, `gacha`, `filelist` (from `raw_data`). Since 2026-11-18; before, `cgls server …` and `cgls game filelist`. Tested 2026-11-18 on the real data (scratch outputs): `quests` (4,998), `chapters`, `quests.tsv`, `training.json` and `gacha.json` byte-identical to the old commands' files; `filelist.json` identical to the old code on today's `raw_data` (the stored one is from 2026-11-08); the 33 master lists byte-identical, `_pages.json` larger (pages of all five copies). 14 lists in `work/webapp/master` (2026-11-08, clean game data) come from no current cache copy; `prepare` never deletes a list, so they stay. About 80 s for all steps |
+| `hatch run offline-server prepare [STEP...]` | Build what the server reads (`[content]`) from local copies (`[prepare]`: the cache copies in `work/web/webcache-raw/`, the captures, the contribution store). Steps, in this order: `webapp` (web app and master lists, newest of all copies; then the contributed list entries), `web-files` (every cached `/web/` file into `work/web/cache-web/`), `quests`, `battles` (the captured battles' `questData`, since 2026-11-18), `training`, `gacha`, `filelist` (from `raw_data`). Since 2026-11-18; before, `cgls server …` and `cgls game filelist`. Tested 2026-11-18 on the real data (scratch outputs): `quests` (4,998), `chapters`, `quests.tsv`, `training.json` and `gacha.json` byte-identical to the old commands' files; `filelist.json` identical to the old code on today's `raw_data` (the stored one is from 2026-11-08); the 33 master lists byte-identical, `_pages.json` larger (pages of all five copies). 14 lists in `work/web/webapp/master` (2026-11-08, clean game data) come from no current cache copy; `prepare` never deletes a list, so they stay. About 80 s for all steps |
 | `hatch run offline-server certs [HOST...]` | Local CA (made once, then reused) and the server's TLS certificate at `[server] cert` and `key`, default for `app.lost-stories.net` and the `[server]` host. Uses the OpenSSL from Git for Windows with its own minimal config (the bundled default config has a broken `v3_ca` section). Valid 397 days (Chromium limit 398). The CA must not go onto players' PCs as it is (I-032) |
 | `hatch run python -m unittest discover tests` | The tests |
 | `hatch check code --fix`, `hatch check fmt --fix` | Lint with fixes, then format (ruff 0.17.5 with our `ruff.toml`; they replace the deprecated `hatch fmt`, since 2026-11-18) |

@@ -5,7 +5,7 @@
 - **Visible text sits in exactly ten fields** (below). Everything else is ids, file names, positions and timing.
 - **The web app opens native scenes** (battle, story, gacha, title) with 51 `PUSH_*` and `POP_*` commands. Only a few of them carry data from the server.
 
-Read from `work/src` and the story JSON. Nothing was run.
+Read from `work/game/src` and the story JSON. Nothing was run.
 
 ## Story commands
 

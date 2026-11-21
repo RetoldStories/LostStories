@@ -60,8 +60,8 @@ A game patch came out on 2026-11-16. Before it was applied, the backup was check
 
 You started the game on 2026-11-18 to apply the patch. **It changed no game content** (verified 2026-11-18, read-only):
 
-- The game deleted and downloaded again all 8,766 files in `ロススト\raw_data` (7.46 GB on disk, written 09:28:28 to 09:32:35), which matches the roughly 6 GB download you saw. Their content is byte-identical to before: the SHA-256 manifest made afterwards (`work/game-manifest-2026-11-18.tsv.gz`, started 09:36:32, after the game had closed) equals the one of 2026-11-17 for every one of the 77,660 game files.
-- The only changed game file is the download index `asset-bundle-hash.csv`: the same 68,869 lines in a different order (compared with its copy from the 2026-11-16 supplement, in `work/patch-2026-11-18/`).
+- The game deleted and downloaded again all 8,766 files in `ロススト\raw_data` (7.46 GB on disk, written 09:28:28 to 09:32:35), which matches the roughly 6 GB download you saw. Their content is byte-identical to before: the SHA-256 manifest made afterwards (`work/game/manifests/game-manifest-2026-11-18.tsv.gz`, started 09:36:32, after the game had closed) equals the one of 2026-11-17 for every one of the 77,660 game files.
+- The only changed game file is the download index `asset-bundle-hash.csv`: the same 68,869 lines in a different order (compared with its copy from the 2026-11-16 supplement, in `work/updates/patch-2026-11-18/`).
 - No bundle in `dmm_ロススト` and no file of the installed program changed (`ロススト.exe` still from 2026-10-04).
 - New besides that: only logs and analytics files.
 
@@ -71,8 +71,8 @@ So the backup (full backup plus the 2026-11-16 supplement) still holds the curre
 
 The Chromium web cache was cleared by accident. Everything else was unharmed. The cache was **not restored** (the game rebuilds it). Everything useful from it is in the project:
 
-- `work/webcache-raw/` holds raw copies of the cache from the backup and from after the clear (**private**, account data).
-- `work/cache-web/web/` holds every web file from both copies.
+- `work/web/webcache-raw/` holds raw copies of the cache from the backup and from after the clear (**private**, account data).
+- `work/web/cache-web/web/` holds every web file from both copies.
 - The 661 images that existed nowhere else were fetched again from the server with your OK ([The web app](../server/36-web-app.md)).
 
 ## Private data (do not share)
@@ -80,7 +80,7 @@ The Chromium web cache was cleared by accident. Everything else was unharmed. Th
 | Where | Why |
 |---|---|
 | `backup/` | Contains the web view's cookies, local storage and cached responses with account data |
-| `work/webapp/`, `work/webcache-raw/` | Taken from the web cache. Account lists are filtered out of `work/webapp/`, but it is not fully reviewed |
+| `work/web/webapp/`, `work/web/webcache-raw/` | Taken from the web cache. Account lists are filtered out of `work/web/webapp/`, but it is not fully reviewed |
 | `LocalLow\dmm\ロススト\Vuplex.WebView` | The original source |
 | `work/captures/` | Traffic captures of the real game (2026-11-14): tokens, account ids, the account's deck and items |
 

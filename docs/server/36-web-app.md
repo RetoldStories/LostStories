@@ -4,7 +4,7 @@ The game's menus are a web app. Unity shows `https://app.lost-stories.net/web/in
 
 The complete web app code is local, and so is a snapshot of the master data, taken from the web view's cache. Four captures of real play hold the server's real answers for several screens.
 
-The folders `work/webapp/` and `work/webcache-raw/` hold private data.
+The folders `work/web/webapp/` and `work/web/webcache-raw/` hold private data.
 
 ## How the menus get their data
 
@@ -13,7 +13,7 @@ The folders `work/webapp/` and `work/webcache-raw/` hold private data.
 3. The page code fills its HTML templates from the stored lists.
 4. For a battle, the app passes JSON to Unity, so the names in a battle also come from the server.
 
-The master lists look global, not per account: `cardList` has 689 cards, against 106 owned. Our local copy is **a snapshot** of what this account opened: 47 page types and 47 lists (2026-11-09), extracted by `offline-server prepare webapp` (which drops the account lists) into `work/webapp/master/`. Event screens that were never opened have no data, and new events add more.
+The master lists look global, not per account: `cardList` has 689 cards, against 106 owned. Our local copy is **a snapshot** of what this account opened: 47 page types and 47 lists (2026-11-09), extracted by `offline-server prepare webapp` (which drops the account lists) into `work/web/webapp/master/`. Event screens that were never opened have no data, and new events add more.
 
 ## Our copies of the web app files
 
@@ -21,14 +21,14 @@ The web app code is complete: all 180 JavaScript modules, 138 templates and 69 s
 
 The files come from four folders:
 
-- **`work/webapp/app/web`:** the web app files extracted from the web cache (2026-11-08).
-- **`work/cache-web/web`:** every `/web/` file from the raw cache copies of 2026-11-06, 2026-11-09 and 2026-11-12, with a `_manifest.tsv`.
-- **`work/fetched/web`:** files fetched from the server: JavaScript, templates, stylesheets, `announcement.json`, `maintenance.json` and 1,394 images.
-- **`work/webcache-raw/`:** the raw cache copies themselves (**private**: account data).
+- **`work/web/webapp/app/web`:** the web app files extracted from the web cache (2026-11-08).
+- **`work/web/cache-web/web`:** every `/web/` file from the raw cache copies of 2026-11-06, 2026-11-09 and 2026-11-12, with a `_manifest.tsv`.
+- **`work/web/fetched/web`:** files fetched from the server: JavaScript, templates, stylesheets, `announcement.json`, `maintenance.json` and 1,394 images.
+- **`work/web/webcache-raw/`:** the raw cache copies themselves (**private**: account data).
 
 Some things worth knowing about these files:
 
-- **HTTP 403 means "does not exist".** Twenty-one images and the debug files answered with a 111-byte `AccessDenied` body. Their names (`XXX`, `dummy`, `temp`) are placeholders. The list is in `work/offline/image_403.txt`.
+- **HTTP 403 means "does not exist".** Twenty-one images and the debug files answered with a 111-byte `AccessDenied` body. Their names (`XXX`, `dummy`, `temp`) are placeholders. The list is in `work/server/offline/image_403.txt`.
 - **`system/replacement.js` is not a complete file list.** Some screens load extra JSON (`maintenance.json`, `announcement.json`).
 - **38 `.png` references are not needed.** They sit in three partial stylesheets that nothing loads; the real stylesheets use `.webp` versions.
 - **The announcement queue** is every `image/...` path in `json/announcement/announcement.json` that is in none of the folders above.
@@ -49,7 +49,7 @@ All of these were plain anonymous `GET` requests to `https://app.lost-stories.ne
 | 2026-11-09 | Debug files `Backdoors.css`, `Backdoors.js` | 2 | both 403, stopped |
 | 2026-11-09 | `advfontmaterialdata.bundle` | 1 | 200 |
 | 2026-11-10 | Announcement images, first batch (the rest was blocked by a permission check) | 5 | all 200 |
-| 2026-11-12 | The remaining 198 announcement images (26.4 MB), 3 to 4 s apart, 22:17 to 22:31; log in `work/offline/announcement_fetch_log.tsv` | 198 | all 200 |
+| 2026-11-12 | The remaining 198 announcement images (26.4 MB), 3 to 4 s apart, 22:17 to 22:31; log in `work/server/offline/announcement_fetch_log.tsv` | 198 | all 200 |
 
 The captures below are different: they only recorded what the game itself sent during normal play. Nothing was sent or changed by us.
 

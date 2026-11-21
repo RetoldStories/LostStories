@@ -87,7 +87,7 @@ The client lights a bonus button (`canEnhance`) when the account holds enough of
 
 Built 2026-11-15 (`src/offline_server/training.py`, tests in `tests/test_training.py`). **Works in the VM** (2026-11-15): page, `start`, `immediate`, `complete`, `completeAll`, `rarityBonusLvUp`, `pilotBonusLvUp`, `immediateAll`, no errors in the game. Not yet tried in the game: `reset`.
 
-- **Data:** `offline-server prepare training` writes `work/offline/training.json` with the room objects from the split captures and `expArr` and the growth table from `CardUtil.js`; `[content] training` points to it. Without it no rooms are offered.
+- **Data:** `offline-server prepare training` writes `work/server/offline/training.json` with the room objects from the split captures and `expArr` and the growth table from `CardUtil.js`; `[content] training` points to it. Without it no rooms are offered.
 - **Rooms:** rows are made and unlocked whenever a page reads `userTrainingList` (as the real server does). Conditions: room 1 quest `102022` (main story 2-22) `CLEARED`, room 2 rank 20, room 3 rank 40 (your decision, 2026-11-15: the real conditions). An open room that never trained gets `status` `OPENED` (a guess; any status but the four known ones shows as free).
 - **All 8 actions:** `start`, `immediate`, `immediateAll`, `complete`, `completeAll`, `reset`, `rarityBonusLvUp`, `pilotBonusLvUp`, with the rules above. Errors (locked room, room busy, too few items, training not finished) answer a popup and leave the account unchanged.
 - **Guesses:** result odds GOOD 70, GREAT 25, EXCELLENT 5 (%); item drops one roll per hour and item; at the level cap the experience is set to 0.
