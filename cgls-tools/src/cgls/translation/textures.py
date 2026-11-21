@@ -1,7 +1,7 @@
 """Inventory the textures in Unity bundles and build contact sheets to look for baked-in text.
 
 Command: cgls translation textures <out dir> <group>[:<sample>] ...
-<group> is a bundle id prefix from work/index/bundles.tsv (for example sprite_assets_ui/sprites),
+<group> is a bundle id prefix from work/game/index/bundles.tsv (for example sprite_assets_ui/sprites),
 or "install" for the .assets and level files of the game folder. <sample> limits the number of bundles
 (fixed seed), all bundles when left out. Reads the game cache and game folder read-only (bytes are
 loaded into memory, nothing is written there).
@@ -19,7 +19,7 @@ from typing import Any
 import UnityPy
 from PIL import Image, ImageDraw
 
-from cgls.paths import BUNDLE_CACHE as CACHE, DATA, WORK
+from cgls.paths import BUNDLE_CACHE as CACHE, BUNDLES_TSV, DATA
 CW, CH, COLS, PER = 256, 144, 5, 30
 BACKGROUND = (112, 112, 112)
 
@@ -32,7 +32,7 @@ def bundles(prefix: str, sample: int) -> list[tuple[str, str]]:
                        if p.suffix == ".assets" or p.name.startswith("level") and not p.suffix)
     else:
         found = []
-        with open(WORK / "index" / "bundles.tsv", encoding="utf-8") as f:
+        with open(BUNDLES_TSV, encoding="utf-8") as f:
             for r in csv.DictReader(f, delimiter="\t"):
                 n = r["bundle_id"].replace("{Zero.Config.Environment.URL}/", "")
                 if n.startswith(prefix + "/") and r["exists"] == "1":

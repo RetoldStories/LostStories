@@ -1,7 +1,7 @@
 """Build labelled contact sheets of the web images, grouped by what their file names suggest.
 
 Command: cgls translation image-sheets <out dir> [group ...]
-Reads: work/cache-web/web/image and work/fetched/web/image (a file in both counts once).
+Reads: work/web/cache-web/web/image and work/web/fetched/web/image (a file in both counts once).
 Writes: <out dir>/<group>_NN.png (30 images per sheet, 5 columns, index number in the corner)
 and <out dir>/<group>_NN.txt (index, file name, size). Groups: jp, text, ttl, banner, number,
 btn, icon, bg, none (no keyword in the name). The sample is drawn with a fixed seed, so the same
@@ -16,9 +16,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from cgls.paths import WORK
+from cgls.paths import WEB_CACHE_FILES, WEB_FETCHED
 
-ROOTS = [WORK / "cache-web" / "web" / "image", WORK / "fetched" / "web" / "image"]
+ROOTS = [WEB_CACHE_FILES / "web" / "image", WEB_FETCHED / "web" / "image"]
 TAGS = {
     "jp_suffix": r"_JP(\.|_)",
     "text_": r"(^|/|_)text",

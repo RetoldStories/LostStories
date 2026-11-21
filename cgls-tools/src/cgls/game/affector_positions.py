@@ -1,11 +1,11 @@
 """Find the parameter positions of every affector class (static, regex based).
 
-Reads work/src/Zero.Battle.Affector and the creator/behaviour classes named in
-work/offline/affector_codes.tsv. For each class it walks the base chain and collects
+Reads work/game/src/Zero.Battle.Affector and the creator/behaviour classes named in
+work/server/offline/affector_codes.tsv. For each class it walks the base chain and collects
   - the members of every `enum Parameter` (position names, in order, base first),
   - every `parameters[N]` / `Parameters[N]` read with the field it is stored in,
   - the Parse helpers used (int.TryParse, float.TryParse, bool, enum).
-Writes work/offline/affector_positions.tsv (class, chain, enum_names, reads).
+Writes work/server/offline/affector_positions.tsv (class, chain, enum_names, reads).
 Nothing is executed. Heuristic: a class with neither enum nor reads is listed as 'none found'.
 """
 import csv

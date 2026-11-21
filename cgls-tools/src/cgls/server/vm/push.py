@@ -16,14 +16,13 @@ from typing import Any
 # (file on this PC, path in the guest)
 type Pair = tuple[Path, str]
 
-from cgls.paths import BUNDLE_CACHE, INSTALL, LOCALLOW, WORK
+from cgls.paths import BUNDLE_CACHE, INSTALL, LOCALLOW
 
 HERE = Path(__file__).parent
 GUEST = HERE / "guest"
 TRANSFER = "C:\\cgls-transfer"
 GAME = "C:\\Games\\codegeass"
 DEFAULT_VM = "CGLS Test VM"
-VM_TRANSFER = WORK / "vm-transfer"
 # The three parts of the game copy (docs/42, step 3). Not copied: the web
 # view's browser profile with the account's cookies, crash reports, analytics, logs.
 # zip name: (folder, items to pack, excluded names, expected file count)

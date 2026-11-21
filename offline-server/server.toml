@@ -10,8 +10,8 @@
 # cert/key or use https in requests/login.http.
 host = "192.168.250.1"
 port = 443
-cert = "../work/certs/server.crt"
-key = "../work/certs/server.key"
+cert = "../work/server/certs/server.crt"
+key = "../work/server/certs/server.key"
 
 [database]
 # Accounts and our changes to the default rules, pilots and KMFs; ignored by
@@ -44,25 +44,25 @@ game_file = "data/game.log"
 # js/common/storageKey.js also gives the model kinds), the third every cached
 # web file (prepare web-files), the last the files contributors sent (cgls
 # contrib merge, may be missing).
-web = ["../work/webapp/app/web", "../work/fetched/web", "../work/cache-web/web", "../work/contributions/store/web"]
+web = ["../work/web/webapp/app/web", "../work/web/fetched/web", "../work/web/cache-web/web", "../work/contributions/store/web"]
 # Game data lists of the page answers (prepare webapp).
-master = "../work/webapp/master"
+master = "../work/web/webapp/master"
 addressables = "C:/Users/<user>/AppData/LocalLow/dmm/ロススト/com.unity.addressables"
 # The game's on-demand file list (prepare filelist, from raw_data).
-filelist = "../work/offline/filelist.json"
+filelist = "../work/server/offline/filelist.json"
 raw_data = "C:/Users/<user>/AppData/LocalLow/dmm/ロススト/raw_data"
 # Training rooms and card tables (prepare training). Without it the training
 # rooms are not offered.
-training = "../work/offline/training.json"
+training = "../work/server/offline/training.json"
 # Gacha pools and rates from captured rates popups (prepare gacha). Without
 # it the pools are inferred (too big) and the rates fixed.
-gacha = "../work/offline/gacha.json"
+gacha = "../work/server/offline/gacha.json"
 # Quest and chapter definitions, quests.json and chapters.json (prepare
 # quests). Without it no quests are opened.
-quests = "../work/offline/quests"
+quests = "../work/server/offline/quests"
 # The battles of the captured quests, battles.json (prepare battles). Other
 # quests have no battle data yet: battle/start refuses them.
-battles = "../work/offline/battles.json"
+battles = "../work/server/offline/battles.json"
 # Default game rules, one TOML file per topic (gacha, training, stamina, the
 # fixed user); change them in the database, not here.
 rules = "rules"
@@ -73,14 +73,14 @@ rules = "rules"
 # data), one folder each named by date with Cache in it; copy the live one
 # there by hand (C:/Users/<you>/AppData/LocalLow/dmm/ロススト/Vuplex.WebView/
 # chromium-cache/Cache, with the game closed).
-cache_copies = "../work/webcache-raw"
+cache_copies = "../work/web/webcache-raw"
 # Folders of split captures (private), each subfolder one capture: ours and
 # the recordings contributors sent.
 captures = ["../work/captures", "../work/contributions/store/captures"]
 # What contributors sent (cgls contrib merge): quests and list entries.
 contributions = "../work/contributions/store"
 # Where prepare web-files writes; its web/ folder is the third in [content] web.
-web_files = "../work/cache-web"
+web_files = "../work/web/cache-web"
 
 [login]
 # true: every request gets one fixed account (tutorial finished, minimal

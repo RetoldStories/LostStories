@@ -4,7 +4,7 @@ The groups follow the sections of the project's book (docs/): the game, translat
 (analysis and its test VM; the server's own commands are in offline-server), contributors, the
 backup. Run it from the project root (<repo>) or set
 CGLS_ROOT; CGLS_GAME overrides the game folder found. Defaults point
-at the usual places under work/. Every command only reads the game folders; outputs go to work/
+at the usual places under work/ (layout: docs/tooling/54-work-folder.md). Every command only reads the game folders; outputs go to work/
 or backup/.
 """
 import io
@@ -15,7 +15,8 @@ from typing import Annotated
 
 from cyclopts import App, Parameter
 
-from cgls.paths import BUNDLES_TSV, OFFLINE, ROOT, SRC, STORY, TOOLS, WEBAPP, WORK
+from cgls.paths import (BUNDLE_TEXTURES, BUNDLES_TSV, CERTS, CONTRIB_PACKAGE, IMAGE_REVIEW, MANIFESTS, OFFLINE, ROOT, SRC,
+                        STORY, TOOLS, VM_TRANSFER, VOICE, WEBAPP)
 
 app = App(name="cgls", help="Analysis tools for Code Geass: Lost Stories.", version=version("cgls-tools"))
 game = app.command(App(name="game", help="The installed game: catalogs, bundles, files and tables from its code."))
@@ -111,7 +112,7 @@ def translation_caption_match(captions: Path = OFFLINE / "timeline_captions.tsv"
 
 
 @translation.command(name="image-sheets")
-def translation_image_sheets(out: Path = WORK / "image-review",
+def translation_image_sheets(out: Path = IMAGE_REVIEW,
                              group: Annotated[list[str] | None, Parameter(consume_multiple=True)] = None) -> None:
     """Draw contact sheets of the web images, per folder group (text in images)."""
     from cgls.translation import image_sheets
@@ -120,14 +121,14 @@ def translation_image_sheets(out: Path = WORK / "image-review",
 
 @translation.command(name="textures")
 def translation_textures(spec: Annotated[list[str], Parameter(consume_multiple=True)],
-                         out: Path = WORK / "bundle-textures") -> None:
+                         out: Path = BUNDLE_TEXTURES) -> None:
     """List textures and draw contact sheets for bundle groups (`<prefix>[:<sample>]` or `install`)."""
     from cgls.translation import textures
     textures.main(out, spec)
 
 
 @translation.command(name="voice")
-def translation_voice(sound: Path, out: Path = WORK / "voice", jobs: int = 4) -> None:
+def translation_voice(sound: Path, out: Path = VOICE, jobs: int = 4) -> None:
     """Decode the CRI voice banks to FLAC (copies each bank first, resumable). Needs vgmstream and ffmpeg."""
     from cgls.translation import voice
     voice.main(sound, out, jobs)
@@ -168,7 +169,7 @@ def vm_scripts(name: str = VM_NAME, guest_user: str = "Test") -> None:
 
 
 @vm.command(name="game")
-def vm_game(name: str = VM_NAME, out: Path = WORK / "vm-transfer", repack: bool = False) -> None:
+def vm_game(name: str = VM_NAME, out: Path = VM_TRANSFER, repack: bool = False) -> None:
     """Pack the game copy as three zips (reused if present) and copy them into the VM.
 
     Parameters
@@ -181,7 +182,7 @@ def vm_game(name: str = VM_NAME, out: Path = WORK / "vm-transfer", repack: bool 
 
 
 @vm.command(name="cert")
-def vm_cert(name: str = VM_NAME, ca: Path = WORK / "certs" / "cgls-ca.crt") -> None:
+def vm_cert(name: str = VM_NAME, ca: Path = CERTS / "cgls-ca.crt") -> None:
     """Copy our CA certificate into the VM (import it there as admin)."""
     from cgls.server.vm import push
     push.cert(name, ca)
@@ -214,7 +215,7 @@ def vm_gpu_driver(name: str = VM_NAME) -> None:
 # contrib ----------------------------------------------------------------------------------------
 
 @contrib.command(name="pack")
-def contrib_pack(out: Path = WORK / "contrib") -> None:
+def contrib_pack(out: Path = CONTRIB_PACKAGE) -> None:
     """Write the contributor folder, ready to zip: the script, its README and the lists of what we have."""
     from cgls.contrib import contributions
     contributions.pack(out)
@@ -232,7 +233,7 @@ def contrib_manifest(out: Path | None = None, game: Path | None = None) -> None:
     import datetime
 
     from cgls.contrib import manifest
-    manifest.main(out or WORK / f"game-manifest-{datetime.date.today().isoformat()}.tsv.gz", game)
+    manifest.main(out or MANIFESTS / f"game-manifest-{datetime.date.today().isoformat()}.tsv.gz", game)
 
 
 @contrib.command(name="merge")

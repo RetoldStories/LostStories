@@ -11,14 +11,37 @@ from cgls.contrib import collect_game_data as contrib_script
 ROOT = Path(os.environ.get("CGLS_ROOT", ".")).resolve()
 WORK = ROOT / "work"
 TOOLS = ROOT / "tools"
-# Tables and data made by the commands, the bundle index, the decompiled code.
-OFFLINE = WORK / "offline"
-BUNDLES_TSV = WORK / "index" / "bundles.tsv"
-SRC = WORK / "src"
-STORY = WORK / "story"
-WEBAPP = WORK / "webapp"
-# What contributors sent (cgls contrib merge), each piece stored once.
-CONTRIB_STORE = WORK / "contributions" / "store"
+# The layout of work/ (docs/tooling/54-work-folder.md): what comes from the game's files, from its
+# web side, what the server reads, plus captures, contributions, updates, the VM and scratch.
+GAME = WORK / "game"
+WEB = WORK / "web"
+SERVER = WORK / "server"
+CAPTURES = WORK / "captures"
+CONTRIBUTIONS = WORK / "contributions"
+UPDATES = WORK / "updates"
+VM = WORK / "vm"
+SCRATCH = WORK / "scratch"
+
+# From the game's files: the bundle index, the decompiled code, story, voices, textures, file lists.
+BUNDLES_TSV = GAME / "index" / "bundles.tsv"
+SRC = GAME / "src"
+STORY = GAME / "story"
+VOICE = GAME / "voice"
+BUNDLE_TEXTURES = GAME / "bundle-textures"
+MANIFESTS = GAME / "manifests"
+# The web side: the web app and master lists, the web files of the game's cache and fetched ones.
+WEBAPP = WEB / "webapp"
+WEB_CACHE_FILES = WEB / "cache-web"
+WEB_FETCHED = WEB / "fetched"
+# What the offline server reads: tables and data made by the commands, its certificates.
+OFFLINE = SERVER / "offline"
+CERTS = SERVER / "certs"
+# Contributors: the folder for them (cgls contrib pack) and what they sent (cgls contrib merge),
+# each piece stored once.
+CONTRIB_PACKAGE = CONTRIBUTIONS / "package"
+CONTRIB_STORE = CONTRIBUTIONS / "store"
+VM_TRANSFER = VM / "transfer"
+IMAGE_REVIEW = SCRATCH / "image-review"
 
 # The game's install folder: CGLS_GAME, else where the game's settings have it (dmmgame.cnf), the
 # same lookup the contributor script uses.

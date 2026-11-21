@@ -1,7 +1,7 @@
 """Contributions: the folder for contributors and merging what they send back.
 
 Commands:
-  cgls contrib pack            the contributor folder (work/contrib), ready to zip: the script, its
+  cgls contrib pack            the contributor folder (work/contributions/package), ready to zip: the script, its
                                README, the guided setup.ps1, the lock file if any, the list of the web data we have
                                (checksums only) and the newest game manifest (cgls contrib manifest)
   cgls contrib merge ZIP...    store each send-me.zip (deduplicated)
@@ -30,7 +30,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from cgls.contrib.collect_game_data import ACCOUNT_DATA, ACCOUNT_FIELD, digest, keep_largest, known_web_data
-from cgls.paths import CONTRIB_STORE as STORE, OFFLINE, WEBAPP, WORK
+from cgls.paths import CONTRIB_STORE as STORE, MANIFESTS, OFFLINE, WEB_CACHE_FILES, WEB_FETCHED, WEBAPP
 
 CONTRIB = Path(__file__).resolve().parent
 SCRIPT = CONTRIB / "collect_game_data.py"
@@ -40,7 +40,7 @@ LOCK = SCRIPT.with_name(SCRIPT.name + ".lock")
 MASTER = WEBAPP / "master"
 QUESTS = OFFLINE / "quests"
 # Our web roots, as the server has them ([content] web).
-WEB_ROOTS = [WEBAPP / "app" / "web", WORK / "fetched" / "web", WORK / "cache-web" / "web"]
+WEB_ROOTS = [WEBAPP / "app" / "web", WEB_FETCHED / "web", WEB_CACHE_FILES / "web"]
 
 type Json = dict[str, Any]
 
@@ -68,7 +68,7 @@ def pack(out: Path) -> None:
     chapters: dict[int, Json] = {int(k): v for k, v in load_json(QUESTS / "chapters.json").items()}
     roots = [r for r in WEB_ROOTS + [STORE / "web"] if r.is_dir()]
     known = known_web_data(roots, master_lists(), quests, chapters)
-    manifests = sorted(WORK.glob("game-manifest-*.tsv.gz"))
+    manifests = sorted(MANIFESTS.glob("game-manifest-*.tsv.gz"))
     out.mkdir(parents=True, exist_ok=True)
     # Older lists would sit next to the new ones; only files this command writes are removed.
     for old in [*out.glob("known-web-data-*.json.gz"), *out.glob("game-manifest-*.tsv.gz"), out / LOCK.name]:
