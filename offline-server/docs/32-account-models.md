@@ -8,7 +8,7 @@
 
 Types: `int`, `str`, `bool`, `list`, `object`. Nested objects are master rows.
 
-These field lists describe the per-account part of a page response. Field names and types were taken from the cached responses, **never values**. Working file: `work/offline/model_schemas.json` (private).
+These field lists describe the per-account part of a page response. Field names and types were taken from the cached responses, **never values**. Working file: `work/server/offline/model_schemas.json` (private).
 
 ## Models and fields
 

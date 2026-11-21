@@ -7,7 +7,7 @@
 5. **Rewards are not computed here.** The client reports drops, clear rank and missions. The server turns them into rewards.
 6. Modes: `NORMAL`, `ARENA`, `ARENA_DEFENSE_SETTING`, `GUILD_RAID`.
 
-Read from `work/src` (`Zero.Battle*`, `Zero.Unit*`). Nothing was run. Verified from code unless marked *inferred* or *heuristic*.
+Read from `work/game/src` (`Zero.Battle*`, `Zero.Unit*`). Nothing was run. Verified from code unless marked *inferred* or *heuristic*.
 
 ## Flow
 
@@ -26,7 +26,7 @@ Read from `work/src` (`Zero.Battle*`, `Zero.Unit*`). Nothing was run. Verified f
 
 ## Skills (affectors)
 
-Mapped by script (`cgls game affectors`), output `work/offline/affector_codes.tsv` and `affector_codes_positions.tsv`. **Heuristic.**
+Mapped by script (`cgls game affectors`), output `work/server/offline/affector_codes.tsv` and `affector_codes_positions.tsv`. **Heuristic.**
 
 | Family | Codes | Examples |
 |---|---|---|

@@ -28,6 +28,7 @@
 - [Tools](tooling/50-tools.md)
 - [Our CLI and scripts](tooling/51-cli.md)
 - [BepInEx and our plugins](tooling/53-bepinex.md)
+- [The work folder](tooling/54-work-folder.md)
 
 # For AI agents
 

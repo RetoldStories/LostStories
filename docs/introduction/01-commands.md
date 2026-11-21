@@ -12,7 +12,7 @@ From `<repo>\offline-server`:
 hatch run offline-server serve
 ```
 
-Stop it with `Ctrl+C`. It reads `server.toml`. That file is set up for the test VM: it listens on `192.168.250.1:443` with HTTPS, using the certificate in `work/certs/`, and with the fixed user on. Logs go to the console, `data/server.log`, and on route B `data/game.log`.
+Stop it with `Ctrl+C`. It reads `server.toml`. That file is set up for the test VM: it listens on `192.168.250.1:443` with HTTPS, using the certificate in `work/server/certs/`, and with the fixed user on. Logs go to the console, `data/server.log`, and on route B `data/game.log`.
 
 | Variant | Command |
 |---|---|
@@ -31,7 +31,7 @@ Also from `offline-server/`. `prepare` reads only local copies (the cache copies
 |---|---|
 | Everything the server reads | `hatch run offline-server prepare` |
 | Only some steps, for example after a new capture | `hatch run offline-server prepare training gacha` (steps: `webapp`, `web-files`, `quests`, `battles`, `training`, `gacha`, `filelist`) |
-| New data from the game's web cache | With the game closed, copy `AppData\LocalLow\dmm\ロススト\Vuplex.WebView\chromium-cache\Cache` to `work\webcache-raw\live-<date>\Cache`, then `prepare` |
+| New data from the game's web cache | With the game closed, copy `AppData\LocalLow\dmm\ロススト\Vuplex.WebView\chromium-cache\Cache` to `work\web\webcache-raw\live-<date>\Cache`, then `prepare` |
 | Server certificate (once; reuses the CA) | `hatch run offline-server certs` (for `app.lost-stories.net` and the `[server]` host) |
 
 ### Tests and code style
