@@ -2,7 +2,7 @@
 
 Commands:
   cgls contrib pack            the contributor folder (work/contrib), ready to zip: the script, its
-                               README, the lock file if any, the list of the web data we have
+                               README, the guided setup.ps1, the lock file if any, the list of the web data we have
                                (checksums only) and the newest game manifest (cgls contrib manifest)
   cgls contrib merge ZIP...    store each send-me.zip (deduplicated)
 
@@ -35,6 +35,7 @@ from cgls.paths import CONTRIB_STORE as STORE, OFFLINE, WEBAPP, WORK
 CONTRIB = Path(__file__).resolve().parent
 SCRIPT = CONTRIB / "collect_game_data.py"
 README = CONTRIB / "README.txt"
+SETUP = CONTRIB / "setup.ps1"
 LOCK = SCRIPT.with_name(SCRIPT.name + ".lock")
 MASTER = WEBAPP / "master"
 QUESTS = OFFLINE / "quests"
@@ -74,6 +75,7 @@ def pack(out: Path) -> None:
         old.unlink(missing_ok=True)
     shutil.copy2(SCRIPT, out / SCRIPT.name)
     shutil.copy2(README, out / README.name)
+    shutil.copy2(SETUP, out / SETUP.name)
     if LOCK.is_file():
         shutil.copy2(LOCK, out / LOCK.name)
     (out / f"known-web-data-{today}.json.gz").write_bytes(gzip.compress(json.dumps(known).encode("utf-8"), mtime=0))

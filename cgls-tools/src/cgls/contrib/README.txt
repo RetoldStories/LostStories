@@ -46,6 +46,9 @@ WHAT YOU NEED
 
 - A Windows PC with the game installed and
   played at least once.
+- Windows 10 or 11. Administrator rights are needed only for recording
+  (optional, see "RECORDINGS"), not for the rest. winget (part of current
+  Windows 10 and 11) installs uv; without it there is a second way.
 - An internet connection for the first run (step 1 and step 4).
 - About 1 GB of free disk space, more if you have many new game files.
 - A program called "uv". It is free and open source, made by the company
@@ -58,6 +61,242 @@ WHAT YOU NEED
   More about uv: https://docs.astral.sh/uv/
   Its source code: https://github.com/astral-sh/uv
 
+
+THE EASY WAY: setup.ps1
+-----------------------
+
+The folder contains a script, setup.ps1, that does everything in "THE STEPS"
+below for you: it installs uv, optionally sets up recording, and runs the
+program. It explains each step before it does it, and it never changes
+anything on your PC without a typed "y". It sends nothing anywhere, and it
+only runs the programs it names in its explanations. If you prefer to do it
+all by hand, skip to "THE STEPS": they are exactly what the script does.
+
+How to start it
+
+  a) Close the game. Unpack this package (step 3 below).
+  b) Open the folder in Windows Explorer, click into the address bar, type
+     powershell and press Enter. A PowerShell window opens in that folder.
+     A normal window is right: the script itself needs no administrator
+     rights. Only the recording window needs them, and the script opens
+     that one for you after asking (see "-Record").
+  c) Run:
+
+       powershell -ExecutionPolicy Bypass -File .\setup.ps1
+
+Why "-ExecutionPolicy Bypass": the script is not digitally signed, so by
+default Windows refuses to run it ("running scripts is disabled on this
+system"). This option lifts that for this one run only; it changes no
+setting on your PC. The script works with Windows PowerShell 5.1 (the one
+that comes with Windows 10 and 11) and with PowerShell 7.
+
+How it talks to you
+
+  - It starts with a welcome and a numbered outline of what it will do. Then
+    it asks "Would you like to see a more detailed list of what I will do?"
+    and, after that, "Ready to continue?". Answering n there stops it with
+    "no changes have been made".
+  - Every step starts with a line beginning "~~>" and a few lines that say
+    what it does, why, where the software comes from (with links to its
+    source code) and how to undo it. Then it asks you.
+  - You answer with y or n and Enter. There is no default: Enter alone is
+    not an answer, and anything else is asked again.
+  - n skips an optional step. If a step is needed for the rest, n stops the
+    script with a message that says what you can do instead; the step you
+    declined has changed nothing.
+  - It never assumes an answer. If it cannot ask you (for example because it
+    was started from another program, with no terminal), it stops with the
+    message "There is no terminal to ask you in", unless you add -Yes.
+  - At the end it prints "Reminders": things to remember (for example "the
+    certificate is still trusted, remove it") and what to send to the
+    maintainer. If something goes wrong it prints "oh no!", the error and a
+    request to copy all the text of the window and send it to the
+    maintainer. It sends nothing itself.
+
+What it does, mode by mode
+
+You start exactly one mode (or none). Each mode asks before every step.
+
+1) Without an option: the guided setup.
+
+   Step uv. If uv is already installed (found on your PATH or in one of its
+   usual folders), it says so and goes on. Otherwise it shows the command
+   "winget install --id=astral-sh.uv -e" and asks. uv comes from the winget
+   community repository; it is free and open source (made by Astral,
+   https://github.com/astral-sh/uv). If winget is missing or did not work,
+   it offers uv's official installer instead, and asks separately: it
+   downloads https://astral.sh/uv/install.ps1 and runs it; that puts uv in
+   %USERPROFILE%\.local\bin and adds that folder to your user PATH. If you
+   decline both, it stops and points you to
+   https://docs.astral.sh/uv/getting-started/installation/ . After either
+   install it looks for uv again, and reminds you that PowerShell windows
+   that were already open do not see uv until they are restarted.
+
+   Step "Optional: set up recording". It explains what recordings are for
+   and asks whether you want mitmproxy installed and its certificate made
+   (the two steps below). Say n if you only want to share game files and
+   cache data; you can do it later with -Record. It does NOT trust the
+   certificate: that is a separate command.
+
+   Step "look for game data and pack it". It reminds you to close the game
+   and that comparing the game files reads about 27 GB (10 to 30 minutes;
+   the first start also downloads Python and brotli), then asks and runs
+   "uv run collect_game_data.py" in the folder of the script. The result is
+   in the folder lost-stories-data next to the script: report.txt (read it)
+   and send-me.zip. If you gave -Game, it passes it on as --game.
+
+2) The mitmproxy step (used by the guided setup and by -Record).
+
+   mitmproxy is the free, open source program that records the game's
+   traffic (https://mitmproxy.org, source
+   https://github.com/mitmproxy/mitmproxy). The script installs version
+   12.3.1 into its own folder, mitmproxy-env, inside the recording folder
+   (default C:\lost-stories-capture, change it with -Folder), using uv:
+   "uv venv" (only if the folder does not exist yet) and "uv pip install
+   --python <folder> mitmproxy==12.3.1". Nothing else on your PC changes.
+   If that exact version is already there, the step is skipped; if another
+   version is there, the script warns and asks before installing 12.3.1
+   into it. Afterwards it runs "mitmdump --version" and stops with an error
+   if it does not report 12.3.1. Undo: delete the mitmproxy-env folder, or
+   run -Uninstall.
+
+3) The certificate step (used by the guided setup and by -Record).
+
+   mitmproxy makes its own certificate the first time it runs. If
+   %USERPROFILE%\.mitmproxy\mitmproxy-ca-cert.cer exists already, the step
+   is skipped. Otherwise the script warns you that this folder also holds
+   the certificate's SECRET KEY and must never be shared, asks, then starts
+   mitmdump hidden (it listens on your own PC only, 127.0.0.1), waits up to
+   30 seconds until the file appears, and stops it again. Making the
+   certificate does not make your PC trust it.
+
+4) -TrustCertificate: trust the certificate.
+
+   Needs the certificate file from step 3; if it is missing the script says
+   so and stops. If your Windows user already trusts it, it says "nothing
+   to do". Otherwise it explains that the game only talks to servers it
+   trusts, shows the certificate's thumbprint, and says exactly what it
+   will do: add the file to the "Trusted Root Certification Authorities" of
+   YOUR Windows user (not the whole PC). Windows then shows a security
+   warning: click Yes. The script warns that while the certificate is
+   trusted and mitmproxy is running, mitmproxy can read this PC's secure
+   connections, and that you must remove it right after recording. After
+   adding it, it checks that the certificate really is trusted (it fails
+   if you clicked No) and finishes with a reminder to remove it.
+
+5) -Record: record, pack, clean up.
+
+   a) It makes sure uv, mitmproxy and the certificate exist (the steps
+      above, skipped where already done).
+   b) It checks that your Windows user trusts the certificate. If not, it
+      stops and tells you to run  .\setup.ps1 -TrustCertificate  first.
+   c) It shows the warnings (your account, your decision; the terms of
+      service; only play normally; never send the .flows file) and asks
+      "I understand and want to record. Continue?".
+   d) It asks for a name for the recording (letters, digits, - and _, for
+      example battle-4-24-3; Enter accepts recording-<date>-<time>). The
+      recording is saved as <name>.flows in the recording folder.
+   e) It explains what is about to happen and asks "Open the administrator
+      window and start recording?". If you say y, Windows asks "Do you want
+      to allow this app to make changes?": click Yes. A second PowerShell
+      window opens as administrator and runs mitmweb (the same command as
+      step R3 below: only the game's built-in browser, only the game
+      server app.lost-stories.net). A browser tab opens with mitmweb's
+      view. The script waits. Leave that window open, then:
+        - start the game, AFTER mitmweb is
+          running, and play what you want to record;
+        - when you are done, close the game, click into the administrator
+          window, press Ctrl+C, then Enter to close it.
+      The window is always separate, even if you started the script as
+      administrator, so Ctrl+C there does not stop the script.
+      If you say n, the script prints the exact command to run yourself in
+      a PowerShell "as administrator", and waits for you to press Enter
+      when you have stopped it.
+   f) If no .flows file (or an empty one) is there afterwards, it reminds
+      you to check that the game was started after mitmweb, and skips
+      packing. Otherwise it explains what the cleaning removes (see step
+      R6) and asks "Pack only the recording?": y packs just the recording
+      (seconds, adds --no-files --no-cache), n also compares your game
+      files (10 to 30 minutes). It then asks "Run the collector now?" and
+      runs it with --captures <recording folder>. Look through
+      lost-stories-data\send-me.zip before sending it (step R6).
+   g) If the certificate is still trusted, it offers to remove it right
+      away (the next mode). Say y.
+
+6) -RemoveCertificate: remove the certificate.
+
+   Lists every certificate in your user's trusted roots whose name contains
+   "mitmproxy" (name, thumbprint, expiry date) and asks before removing
+   them. Windows may ask you to confirm: click Yes. Afterwards it checks
+   that none is left. If you say n, it reminds you that the certificate
+   stays trusted until you remove it.
+
+7) -Uninstall: undo what the script installed.
+
+   It reads its receipt (see below) and asks for each item:
+   - the certificate, as in -RemoveCertificate (it can do this even
+     without a receipt);
+   - the mitmproxy-env folder, only if it really is a Python environment
+     (it contains pyvenv.cfg), so it cannot delete the wrong folder; your
+     recordings in the folder around it stay;
+   - %USERPROFILE%\.mitmproxy (the certificate and its secret key), only if
+     the script created it, never if it was already there;
+   - uv: if the script installed it with winget, it offers "winget
+     uninstall --id astral-sh.uv -e". If the script used uv's official
+     installer, it prints how to remove it by hand ("uv cache clean", then
+     delete uv.exe, uvx.exe and uvw.exe in %USERPROFILE%\.local\bin). If uv
+     was on your PC before, it leaves it alone.
+   It never deletes your recordings (.flows), lost-stories-data or your
+   game folders. When nothing is left to undo, it deletes its receipt.
+
+Options
+
+  -Yes       answers y to every question, for unattended use. It prints each
+             question with "y (-Yes)" so you can see what was answered.
+             Without -Yes and without a terminal, the script stops.
+  -WhatIf    a dry run: it walks through every step, says "[WhatIf] would:
+             ..." for each change, and changes nothing. Use it to see what
+             the script would do. With -Yes as well, the dry run needs no
+             typing:  powershell -ExecutionPolicy Bypass -File .\setup.ps1
+             -WhatIf -Yes
+  -Folder    where mitmproxy and the recordings live (default
+             C:\lost-stories-capture).
+  -Game      the game's install folder, if the program cannot find it (the
+             folder with ロススト.exe); passed on as --game.
+
+The receipt
+
+The script writes down what it did in
+%LOCALAPPDATA%\lost-stories-setup\receipt.json: whether it installed uv
+(and how), where mitmproxy is, the certificate's thumbprint, whether it
+created %USERPROFILE%\.mitmproxy, the version of the script and the time.
+Only -Uninstall reads it. Nothing is ever sent from it. A dry run (-WhatIf)
+writes nothing.
+
+If the script stops or complains
+
+  "running scripts is disabled on this system"
+      You left out -ExecutionPolicy Bypass, see "How to start it".
+  "There is no terminal to ask you in"
+      Start it in a normal PowerShell window (not from another program), or
+      add -Yes.
+  "winget finished but uv was not found" / "uv was installed but I cannot
+  find it"
+      Close the window, open a new PowerShell in the folder, run it again.
+  "collect_game_data.py must be next to this script"
+      Unpack the whole package into one folder (step 3).
+  "The certificate was not added" / "A mitmproxy certificate is still
+  there"
+      You clicked No in the Windows warning. Run the same command again and
+      click Yes.
+  "mitmdump did not create ... within 30 seconds"
+      Run it again. If it keeps failing, do the steps by hand (RECORDINGS,
+      step R2).
+  "The mitmproxy certificate is not trusted ... yet"
+      Run  .\setup.ps1 -TrustCertificate  first.
+  Anything else
+      Copy ALL the text of the window (select it with the mouse, then press
+      Enter) and send it to the maintainer.
 
 THE STEPS
 ---------
@@ -93,6 +332,7 @@ Step 3: Unpack this package
     collect_game_data.py         the program
     collect_game_data.py.lock    the exact versions it uses
     README.txt                   this text
+    setup.ps1                    guided setup (see "THE EASY WAY")
     known-web-data-....json.gz   the maintainer's list of web data
     game-manifest-....tsv.gz     the maintainer's list of game files
                                  (may be missing; then game files are skipped)
@@ -193,6 +433,19 @@ Please read this first:
   connections, so you must REMOVE IT AFTERWARDS (step R7).
 
 What you need: Windows 10 or 11, the game working, uv (step 1 above), and about 15 minutes for the setup.
+
+The easy way: setup.ps1 (see "THE EASY WAY") does steps R1 to R8 for you,
+with an explanation and a y/n question before each:
+
+  .\setup.ps1 -TrustCertificate     once, before recording (step R2)
+  .\setup.ps1 -Record               installs mitmproxy if needed, opens the
+                                    administrator window for you (step R3),
+                                    packs the recording (step R6) and offers
+                                    to remove the certificate (step R7)
+  .\setup.ps1 -RemoveCertificate    removes the certificate (step R7) if you
+                                    skipped it or answered n
+
+The steps below are what it does, for those who prefer to do it by hand.
 
 All commands below are for PowerShell. Make a folder for the recordings
 and work in it:
@@ -337,6 +590,8 @@ not when you only open a screen.
 IF SOMETHING GOES WRONG
 -----------------------
 
+(Messages of setup.ps1 are explained at the end of "THE EASY WAY".)
+
 "'uv' is not recognized as an internal or external command"
   uv is not installed yet, or the window was opened before it was. Do
   step 1, then close the black window and open a new one (step 4).
@@ -392,8 +647,12 @@ You can delete the folder C:\lost-stories when the maintainer has your
 file. uv keeps its downloads in its own cache; "uv cache clean" removes
 them, and "winget uninstall astral-sh.uv" removes uv itself.
 
+If you used setup.ps1: .\setup.ps1 -Uninstall removes what it installed
+(it asks for each item; see "THE EASY WAY").
+
 If you made recordings: make sure mitmproxy's certificate is removed (step
-R7), and delete the folder C:\lost-stories-capture (it holds the private
-.flows files) and, if you do not want to record again, the mitmproxy-env
-folder inside it and %USERPROFILE%\.mitmproxy (it holds the certificate's
-secret key).
+R7, or .\setup.ps1 -RemoveCertificate), and delete the folder
+C:\lost-stories-capture (it holds the private .flows files) and, if you do
+not want to record again, the mitmproxy-env folder inside it and
+%USERPROFILE%\.mitmproxy (it holds the certificate's secret key).
+setup.ps1 -Uninstall never deletes your recordings: that is up to you.
