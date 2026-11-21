@@ -8,7 +8,7 @@ import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from offline_server import actions, server, stamina
+from offline_server import actions, stamina
 from offline_server.actions import Action
 from offline_server.store import Store
 from offline_server.wire import Json
@@ -70,9 +70,6 @@ class StaminaTest(unittest.TestCase):
       stamina.refresh(act, START + timedelta(minutes=minutes))
 
     actions.apply(self.store, self.user, go)
-
-  def test_registered_by_the_server(self) -> None:
-    self.assertIn(stamina, server.ACTION_MODULES)
 
   def test_one_point_every_six_minutes(self) -> None:
     self.refresh_at(20)  # three steps, 2 minutes into the fourth

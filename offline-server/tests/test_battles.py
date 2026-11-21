@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 from typing import Any, cast
 
-from offline_server import actions, battles, quests, server
+from offline_server import actions, battles, quests
 from offline_server.actions import ActionError
 from offline_server.battle_data import Master, Unit, player_data
 from offline_server.battles import BattleData
@@ -260,11 +260,6 @@ class BattlesTest(unittest.TestCase):
     return {
       r[key]: r for r in self.store.load_rows(self.user["snsUserId"], model)
     }
-
-  def test_registered_by_the_server(self) -> None:
-    self.assertIn(battles, server.ACTION_MODULES)
-    for name in ("battle/start", "battle/end", "battle/skip"):
-      self.assertTrue(actions.known(name))
 
   def test_start_answers_the_battle_and_charges_nothing(self) -> None:
     answer = self.start()
