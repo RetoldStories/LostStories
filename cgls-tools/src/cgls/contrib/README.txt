@@ -20,9 +20,14 @@ It does:
   of the pages it showed you) and take out only game data: the game's web
   pages and pictures, game lists such as events and shop items, and the
   definitions of quests and story chapters;
+- only if you ask for it: pack recordings of the game's traffic that you
+  made with mitmproxy (see "RECORDINGS" below);
 - write a report you can read, and send-me.zip with the new data.
 
 It does NOT:
+- need mitmproxy or any recording: the game files and the web cache are
+  enough. Recordings are an extra, and they need more setup (admin rights
+  and a certificate), so read the section before you decide.
 - send anything anywhere. It only writes files on your PC. You decide
   whether to send send-me.zip.
 - change, move or delete anything in your game folders.
@@ -136,11 +141,197 @@ Add these to the line in step 4c, separated by spaces:
   --quick                       compare game files faster (trusts the
                                 names and sizes of downloaded game data)
   --list-only                   write the reports only, no send-me.zip
+  --captures "C:\lost-stories-capture"
+                                also pack your mitmproxy recordings from
+                                that folder (see "RECORDINGS" below)
   --out "D:\somewhere"          write the result into another folder
                                 (not inside a game folder)
   --version                     show the program's version
 
 Example:  uv run collect_game_data.py --no-files
+
+
+RECORDINGS (OPTIONAL, NEEDS ADMIN RIGHTS AND A CERTIFICATE)
+-----------------------------------------------------------
+
+Why recordings are needed: when the game opens a screen (the quest list,
+the shop, the gacha), the server's answer is kept in the game's web cache,
+and this program reads that anyway. But when you DO something (start or
+finish a battle, watch a story episode, pull the gacha, train, buy), the
+server answers with the result, and that answer is never kept on your PC.
+
+Those answers are the only place where this lives:
+- the contents of every battle: enemy waves, their real strength, skills
+  and behaviour, traps, and which enemies drop something;
+- the results of a battle: rewards, drops, experience, first-clear and
+  mission rewards, stamina spent;
+- what finishing a story episode, a training or a quest gives, and what
+  opens next;
+- the real results of gacha pulls, exchanges and purchases.
+
+The game's own files contain none of it. Without it the battles cannot be
+rebuilt once the official servers are gone.
+
+To record, you use mitmproxy, a free program that listens to the game's
+traffic and saves it into a file ending in .flows. It only listens: it
+does not change the game, sends nothing extra to the server and does not
+touch your game files.
+
+Please read this first:
+- It is your account and your decision. Recording the game's traffic may
+  go against the game's terms of service, and nobody can promise it is
+  without risk for your account. Only do it if you are fine with that.
+- A .flows file contains private data: your login ID, session tokens, your
+  player name and your chat. NEVER send a .flows file. This program makes
+  a cleaned copy for you (step R6), and that is what you send.
+- Only play normally. mitmproxy can also change or repeat requests. Never
+  use that against the real server: it would be cheating and could get
+  your account banned.
+- You need ADMINISTRATOR rights for the recording (step R3), and you must
+  install mitmproxy's certificate on your PC for it (step R2). While that
+  certificate is installed, mitmproxy could read your PC's secure
+  connections, so you must REMOVE IT AFTERWARDS (step R7).
+
+What you need: Windows 10 or 11, the game working, uv (step 1 above), and about 15 minutes for the setup.
+
+All commands below are for PowerShell. Make a folder for the recordings
+and work in it:
+
+  mkdir C:\lost-stories-capture
+  cd C:\lost-stories-capture
+
+Step R1: Install mitmproxy (only once)
+
+  This installs version 12.3.1 into a folder of its own, using uv. It
+  does not change anything else on your PC:
+
+    uv venv mitmproxy-env
+    uv pip install --python mitmproxy-env mitmproxy==12.3.1
+
+  The programs are then mitmproxy-env\Scripts\mitmdump.exe and
+  mitmproxy-env\Scripts\mitmweb.exe. mitmproxy is free and open source:
+  https://mitmproxy.org (source: https://github.com/mitmproxy/mitmproxy).
+  Its installer from https://mitmproxy.org/downloads/ works too; then the
+  commands mitmdump and mitmweb work in any PowerShell window.
+
+Step R2: Create and trust the certificate (only the first time)
+
+  Run mitmdump once and stop it right away with Ctrl+C:
+
+    mitmproxy-env\Scripts\mitmdump.exe
+
+  This creates mitmproxy's own certificate in %USERPROFILE%\.mitmproxy.
+  NEVER share that folder: it contains the certificate's secret key.
+
+  The game only talks to servers it trusts, so trust the certificate for
+  your Windows user only:
+
+    Import-Certificate -FilePath "$env:USERPROFILE\.mitmproxy\mitmproxy-ca-cert.cer" -CertStoreLocation Cert:\CurrentUser\Root
+
+  Windows shows a security warning and asks whether to install the
+  certificate. Click Yes.
+
+Step R3: Start the recording (as administrator)
+
+  Open PowerShell AS ADMINISTRATOR (Start menu, type powershell,
+  right-click, "Run as administrator"), go to your folder and start:
+
+    cd C:\lost-stories-capture
+    mitmproxy-env\Scripts\mitmweb.exe --mode "local:Vuplex WebView" --allow-hosts "app\.lost-stories\.net" --save-stream-file "training1.flows"
+
+  What this means:
+  - --mode "local:Vuplex WebView": record only the game's built-in
+    browser (the game's menus are a web page inside the game). Nothing
+    else on your PC is touched and no proxy settings change.
+  - --allow-hosts "app\.lost-stories\.net": look only inside the traffic
+    of the game's server. Everything else passes through.
+  - --save-stream-file "training1.flows": the file the recording goes
+    into. Name each recording for what you do, for example tutorial.flows.
+
+  A browser tab opens with mitmweb's view; you can watch the requests
+  appear, but you do not have to.
+
+Step R4: Play
+
+  Start the game AFTER mitmweb is running, and
+  do what is asked below. Take it slowly: every step once, in a clear
+  order. Write down what you did, in order (for example "started room 1
+  for 1 hour, finished early, collected"). A screenshot before and after
+  of anything with numbers (levels, items) helps to check the data.
+
+Step R5: Stop the recording
+
+  Close the game. Then press Ctrl+C in the administrator window. The
+  .flows file is now complete.
+
+Step R6: Clean and pack the recording
+
+  In the normal window, in the folder with this program (not the
+  administrator window), run:
+
+    uv run collect_game_data.py --captures "C:\lost-stories-capture"
+
+  This reads your .flows files on your PC only (it sends nothing; mitmproxy
+  is not needed for it) and packs them, together with any other game data
+  you have and we lack, into lost-stories-data\send-me.zip. Add
+  --no-files --no-cache to pack only the recordings.
+
+  What it removes:
+  - all headers (they hold your login ID, session and tokens);
+  - chat, login, account and password changes, SNS links, payments and
+    device reports;
+  - every person's IDs, and the names and comments of you, your friends,
+    guild members and players in rankings (replaced by MASKED);
+  - anything that still holds your own name or IDs, as a last check
+    (counted in report.txt);
+  - pictures, scripts and other static files (we have those).
+
+  Please look through it before you send it: open a few files in the zip
+  (Notepad works) and search for your player name and ID. If anything
+  personal is still in there, do not send it; tell the maintainer.
+
+Step R7: Remove the certificate (do not skip this)
+
+  In an administrator PowerShell:
+
+    certutil -user -delstore Root mitmproxy
+
+  Windows asks you to confirm the deletion: click Yes. Check that it is
+  gone (this must print nothing):
+
+    Get-ChildItem Cert:\CurrentUser\Root | Where-Object Subject -match 'mitmproxy'
+
+  If you want to record again later, repeat step R2's Import-Certificate
+  command (the certificate files stay in %USERPROFILE%\.mitmproxy) and
+  remove it again afterwards.
+
+Step R8: Send the result
+
+  Send send-me.zip as in step 5, with your notes from step R4. Do NOT
+  send the .flows file or anything from %USERPROFILE%\.mitmproxy. You can
+  delete the .flows file afterwards, or keep it private.
+
+What helps most right now (2026-11-21): what happens when you DO something,
+not when you only open a screen.
+- Main story battles, from the quest screen to the result screen. Only
+  five quests have their battle data so far; every other quest is
+  refused by the server until someone records it. One battle per quest is
+  enough.
+- Other actions: levelling up or limit-breaking a pilot or KMF, shop
+  purchases, sending out and collecting an expedition, collecting mission
+  rewards, an arena battle.
+- Gacha pulls the maintainer has not seen: a pick-up or step-up banner
+  (also its details popup, 詳細), a new pilot of a character you do not
+  own yet, a single pull, a pull with paid currency or a ticket, and an
+  exchange with gacha points.
+- The gacha exchange and receiving one present from the present box.
+- Training collects with a room bonus of 1 or more.
+- A brand-new account's tutorial from the very first start (needs a new
+  account): the biggest gap, we have never seen what the server sends
+  a new player.
+- Anything else you do anyway, including ordinary training collects and
+  many battles of the same quest: random results (drops, training) need
+  many samples.
 
 
 IF SOMETHING GOES WRONG
@@ -160,6 +351,25 @@ IF SOMETHING GOES WRONG
 "Web cache skipped: the package brotli is missing"
   You started the program with "python" instead of "uv run". Use the line
   from step 4c.
+
+While recording, the game shows connection errors
+  The certificate is not trusted: repeat step R2's Import-Certificate
+  command. If it still fails, stop the recording (Ctrl+C); the game works
+  normally again without it.
+
+mitmweb shows no requests
+  Check that PowerShell runs as administrator and that the game was
+  started AFTER mitmweb.
+
+"mitmweb.exe is not recognized"
+  Use the full path as in step R3 and run it from the folder where you
+  did step R1.
+
+"Recordings skipped: no .flows file in ..."
+  The folder given to --captures has no .flows file. Check the path.
+
+certutil says the certificate was not found
+  It is already removed; check with the Get-ChildItem line in step R7.
 
 The window closes immediately or something else goes wrong
   Copy the text from the black window (select it with the mouse, then
@@ -181,3 +391,9 @@ AFTERWARDS
 You can delete the folder C:\lost-stories when the maintainer has your
 file. uv keeps its downloads in its own cache; "uv cache clean" removes
 them, and "winget uninstall astral-sh.uv" removes uv itself.
+
+If you made recordings: make sure mitmproxy's certificate is removed (step
+R7), and delete the folder C:\lost-stories-capture (it holds the private
+.flows files) and, if you do not want to record again, the mitmproxy-env
+folder inside it and %USERPROFILE%\.mitmproxy (it holds the certificate's
+secret key).
