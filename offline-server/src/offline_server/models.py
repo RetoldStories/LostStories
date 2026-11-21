@@ -1,6 +1,6 @@
 """Wire models for the per-account page models (generated once from the cached responses).
 
-Field names and types come from `work/offline/model_schemas.json`, which records names and JSON
+Field names and types come from `work/server/offline/model_schemas.json`, which records names and JSON
 types of the cached page responses and never values. Python names are snake_case, the wire names are
 camelCase aliases. Embedded master rows (`quest`, `myPageCard`, ...) are kept as plain dicts.
 A field is optional when it was null or missing in some cached row.

@@ -532,7 +532,7 @@ class CapturedPlayerDataTest(unittest.TestCase):
 
   def test_the_captured_battles(self) -> None:
     def load(name: str, key: str) -> dict[Any, Json]:
-      path = WORK / "webapp" / "master" / f"{name}.json"
+      path = WORK / "web" / "webapp" / "master" / f"{name}.json"
       return {r[key]: r for r in json.loads(path.read_text("utf-8"))}
 
     master = Master(
