@@ -128,6 +128,7 @@ def load(path: str | Path) -> Config:
         "training",
         "gacha",
         "quests",
+        "battles",
         "rules",
       ),
     ),
