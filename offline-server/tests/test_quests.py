@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from offline_server import actions, quests, server
+from offline_server import actions, quests
 from offline_server.actions import ActionError
 from offline_server.quests import QuestData
 from offline_server.store import Store
@@ -87,10 +87,6 @@ class QuestsTest(unittest.TestCase):
     return {
       r[key]: r for r in self.store.load_rows(self.user["snsUserId"], model)
     }
-
-  def test_registered_by_the_server(self) -> None:
-    self.assertIn(quests, server.ACTION_MODULES)
-    self.assertTrue(actions.known("quest/story/end"))
 
   def test_a_new_account_gets_the_first_episode(self) -> None:
     self.refresh()

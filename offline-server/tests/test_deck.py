@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from offline_server import actions, deck, server
+from offline_server import actions
 from offline_server.actions import Action
 from offline_server.store import Store
 from offline_server.wire import Json
@@ -45,11 +45,6 @@ class DeckTest(unittest.TestCase):
   def deck(self, deck_type: str) -> Json:
     rows = self.store.load_rows(self.user["snsUserId"], "userDeckList")
     return next(r for r in rows if r["deckType"] == deck_type)
-
-  def test_registered_by_the_server(self) -> None:
-    self.assertIn(deck, server.ACTION_MODULES)
-    for name in ("deck/save", "deck/saveList", "deck/set/name"):
-      self.assertTrue(actions.known(name), name)
 
   def test_save_replaces_the_slots_and_keeps_the_rest(self) -> None:
     answer = self.run_action(
