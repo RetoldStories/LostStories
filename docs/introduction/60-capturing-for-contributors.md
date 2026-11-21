@@ -148,20 +148,22 @@ Send `send-me.zip` to the project maintainer, together with your notes from step
 
 ## What we need
 
-These are the recordings that help most right now (updated 2026-11-15). Check [Progress and next steps](00-progress.md) for the current list.
+These are the recordings that help most right now (updated 2026-11-21, after the battles were built on the server). The same list is in the contributor package's `README.txt`.
 
 **What matters most is what happens when you *do* something**, not when you only open a screen: we already have what most screens need to open, but hardly any of the server's answers to actions.
 
 | Priority | What to record | Notes |
 |---|---|---|
-| High | **The tutorial with a brand-new account**, from the very first start to the main menu | Needs a new DMM account. This is the biggest gap: we have never seen what the server sends a new player |
-| Medium | **A main story battle**, from the quest screen to the result screen | One event battle is all we have |
+| High | **Main story battles**, from the quest screen to the result screen, one per quest | Our server can start a battle only for the 5 quests we have captured (2 of the main story: 4-24-3 and 4-24-4); it refuses every other quest ([I-034](../../issues/034-battle-data-gaps.md)). Each new quest is one more that can be played |
+| High | **The tutorial with a brand-new account**, from the very first start to the main menu | Needs a new DMM account. We have never seen what the server sends a new player; new accounts come last, but this is the biggest gap |
 | Medium | **Actions on other screens:** levelling up or limit-breaking a pilot or KMF, buying in the shop, sending out and collecting an expedition, collecting mission rewards, an arena battle | Each action we see once tells us how the server changes an account |
-| Low | **Training: collecting a room that has a bonus level of 1 or more**, with pilots whose rarity or type the bonus covers | Settles how the room bonuses enter the experience. Collect, collect all, finish early and reset themselves are not needed any more |
-| Low | **Gacha:** a pull that gives a pilot of a character you do not have yet, a single pull, a pull with paid currency or a ticket, an exchange with gacha points; the details (詳細) popup of any **rate-up or step-up banner** | We have only seen 10-pulls with free currency, and the rates of the standard, ticket and selectable banners |
-| Low | Anything else you do anyway, including ordinary training collects | Training results and item drops are random: many collects help us learn the odds |
+| Medium | **Gacha pulls we have not seen:** a rate-up or step-up banner (also its details (詳細) popup), a pilot of a character you do not have yet, a single pull, a pull with paid currency or a ticket, an exchange with gacha points | Our rates for these are guesses ([I-039](../../issues/039-gacha-banner-rates.md)) |
+| Low | **One gacha exchange and receiving one present** from the present box | Our answers are built from the web app's code, and the present's comment text is made up ([I-041](../../issues/041-exchange-present-box-answers.md)) |
+| Low | **Training: collecting a room that has a bonus level of 1 or more**, with pilots whose rarity or type the bonus covers | Settles how room bonuses enter the experience ([I-038](../../issues/038-training-room-bonus.md)) |
+| Low | **Many battles of one quest**, and many ordinary training collects | Drops and training results are random: only many samples show the odds ([I-050](../../issues/050-battle-drop-rates.md)) |
+| Low | **A first clear of a quest without finishing all its missions** | Shows whether the first-clear reward depends on the missions ([I-037](../../issues/037-first-clear-rank-reward.md)) |
 
-**Already covered, no need to record again:** opening the screens of a normal account (47 screens), gacha 10-pulls with free premium currency (duplicates and one new pilot of an owned character), one event battle, starting, finishing early and collecting trainings without room bonuses.
+**Already covered, no need to record again:** opening the screens of a normal account (47 screens), gacha 10-pulls with free premium currency (duplicates and one new pilot of an owned character), the 5 battles above, starting, finishing early and collecting trainings without room bonuses.
 
 ## If something goes wrong
 
