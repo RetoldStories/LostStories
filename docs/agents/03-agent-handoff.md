@@ -9,8 +9,9 @@ Notes for AI agents picking up this project: where the work stands, how a screen
 3. Server work: `offline-server/docs/README.md` and the spec page of the screen at hand.
 4. Status for humans and the user's pending decisions: [Status and next steps](../introduction/00-progress.md).
 
-## Current state (2026-11-19)
+## Current state (2026-11-21)
 
+- **Built 2026-11-21, tested only with `-WhatIf`: the contributor setup script** `cgls-tools/src/cgls/contrib/setup.ps1` (details and what is untested: [Our CLI and scripts](../tooling/51-cli.md); README section THE EASY WAY; cgls-tools 0.5.0; pack copies it). Real runs of its install, certificate and elevation paths are the user's to do. Not committed.
 - **Planned 2026-11-19 (issues only, nothing built):** I-058 moves the server's CLI (not the server) to Rust with `clap` + `inquire` (Cyclopts-based `cli.py` today: `serve|prepare|certs`; cargo/rustc 1.100.0 present; flags win over prompts, prompts only on a terminal). I-057 (sub-issue, Backlog): interactive account-setup wizard (fresh vs rebuilt user, currencies, story progress, nested pilot/KMF prompts, `profile.toml`); `inquire` suggested over `cliclack`, to verify on crates.io; fresh user blocked on I-022; open points left open.
 
 - **Built 2026-11-18, not tested in the game: battles (commits `10dfe41`..`5a6db65`) (I-031 closed, issue 031; spec `offline-server/docs/47-battles.md`).** `battles.py` (`battle/start|end|skip`), `battle_data.py` (playerData from card rows, selected part rows, `cardList`/`knightmareFrameCustomizeList`; dedicated KMF = +1 skill levels; replay test vs 5 captured starts in `tests/test_battles.py`, skipped without `work/`), `prepare/battles.py` → `[content] battles` = `work/offline/battles.json` (questData of 424103, 424104, 917001-3, drops stripped). Runs stored in hidden model `questResultList`. `rules/battle.toml` (drop 333‰, skip/boost items, bonds ×3). Uncaptured quests refused (user, I-034); retry left out (I-043). Fix: `quests.open_chapters` sorted by `int(chapterNo)`, crashed on chapter 56 `追` → `chapterId`. offline-server 0.3.0. Tests 111 OK, basedpyright 0, ruff clean; real-data smoke of 424103 OK. VM: fixed user must reach ch. 56 (`cleared_up_to` before 424103, `--reset-fixed-user`).
@@ -60,6 +61,7 @@ Notes for AI agents picking up this project: where the work stands, how a screen
 - mitmproxy local mode: `flow.request.host` is the IP; the name is `pretty_host`. mitmproxy has a built-in addon called `export`: do not name a class `Export`.
 - The mitmproxy CA stays in the user Root store (user's decision); captures still need the user's OK each time.
 - Contributor-guide rule (remove the CA) is for other people's PCs, not this one.
+- **Never test an installer script by dot-sourcing it with mocks and no guard** (2026-11-21): `. setup.ps1 -WhatIf -Yes` does not keep `-WhatIf` for the functions, so `winget install` and uv's installer really ran (same uv version, no lasting change found). Test with `-WhatIf` on the script itself, or set `$WhatIfPreference` after dot-sourcing and throw if it is not set.
 - Real server answers leave out empty fields (deck slots) and bonus lists that are not due (`loginBonusList`): send fields the client tests for presence only when they have content.
 
 ## Open technical questions

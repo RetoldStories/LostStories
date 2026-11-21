@@ -50,6 +50,8 @@ Options, added to the line in step 4:
 
 **Without uv:** with Python 3.12 installed, run `python -m pip install brotli` once, then `python collect_game_data.py`. Without brotli the program still compares the game files and says the web cache was skipped.
 
+**The easy way (since 2026-11-21):** the package also holds `setup.ps1`, a guided PowerShell script that installs uv, runs the program and, if wanted, sets up recording. It explains every step and asks y/n before it changes anything; `-WhatIf` shows what it would do. Start it with `powershell -ExecutionPolicy Bypass -File .\setup.ps1`. The steps above are what it does by hand.
+
 ## Recordings (optional, for people who use mitmproxy)
 
 **In the package since 2026-11-21 (script 0.2.0):** the package's `README.txt` explains the whole recording, step by step (it needs administrator rights and mitmproxy's certificate, which must be removed afterwards), so contributors do not need this repository. This guide and [Capturing game data](60-capturing-for-contributors.md) are the long form.

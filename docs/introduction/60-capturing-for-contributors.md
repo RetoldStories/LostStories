@@ -42,6 +42,10 @@ Either way works:
 
 To clean and pack your recordings you also need the contributor package and uv from [Sharing game data](61-sharing-game-data.md).
 
+## The easy way
+
+The contributor package's `setup.ps1` does steps 1 to 8 below with an explanation and a y/n question before each: `.\setup.ps1 -TrustCertificate` once, `.\setup.ps1 -Record` (installs mitmproxy if needed, opens the administrator window itself, packs the recording, offers to remove the certificate) and `.\setup.ps1 -RemoveCertificate`. The steps below are what it does, for doing it by hand.
+
 ## The steps
 
 All commands are for **PowerShell**. Make a folder for your recordings first, for example `C:\lost-stories-capture`, and work in it:
