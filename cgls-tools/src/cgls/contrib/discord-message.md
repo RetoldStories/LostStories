@@ -1,0 +1,25 @@
+**Contributor script: please read `README.txt` first**
+
+The package has a guided script, `setup.ps1`. Read the README before you run it: it explains every step, option and message.
+
+**What it does**
+The script checks your game for data I don't have yet and puts only that into one file, `send-me.zip`, together with a short report in plain words so you can see what's inside. If you don't have the small helper tool it needs (*uv*), it offers to install it first. Before every step it tells you what it is about to do and asks if that's okay, so nothing happens behind your back.
+
+Optionally, it can also record what the game and its server say to each other while you play (`-Record`). That is the only part that takes more effort: it needs administrator rights and a temporary security certificate, which you have to remove again afterwards. The README explains this in detail, and the script offers to do the removal for you.
+
+**What it does NOT do**
+- Send anything anywhere. You decide whether to send `send-me.zip`.
+- Change, move or delete anything in your game folders.
+- Take account data (name, ID, friends, guild, progress, items, purchases, login, cookies).
+- Delete your recordings.
+
+**Run it**
+1. Close the game and unzip the package to a simple folder, for example `C:\lost-stories` (not inside the game folder).
+2. Open PowerShell in that folder: open the folder in Explorer, click into the address bar at the top (where the path is shown), type `powershell` and press Enter. A blue window opens, already in that folder.
+3. Copy this line into the window (right-click pastes) and press Enter:
+```
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+```
+(`-ExecutionPolicy Bypass` because the script isn't signed; this run only.) Add `-WhatIf` for a dry run, `.\setup.ps1 -Uninstall` to undo.
+
+Look through `send-me.zip` before sending. **Never send a `.flows` file.** First version: if something breaks, send me the text from the window.
