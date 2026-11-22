@@ -205,6 +205,27 @@ def vm_bepinex(name: str = VM_NAME, bepinex: Path = TOOLS / "BepInEx",
     push.bepinex(name, bepinex, plugin, None if no_corlib else corlib)
 
 
+@vm.command(name="push")
+def vm_push(name: str = VM_NAME, guest_user: str = "Test", ca: Path = CERTS / "cgls-ca.crt",
+            bepinex: Path = TOOLS / "BepInEx",
+            plugin: Path = ROOT / "plugins" / "CglsRedirect" / "bin" / "CglsRedirect.dll",
+            corlib: Path = TOOLS / "corlib-2021.3", no_corlib: bool = False,
+            game: bool = False, out: Path = VM_TRANSFER, repack: bool = False, gpu_driver: bool = False) -> None:
+    """Push what the VM needs in one command: scripts, CA certificate, BepInEx and the plugin.
+
+    Parameters
+    ----------
+    game
+        Also pack and copy the three game zips (about 27 GB, first-time setup only).
+    repack
+        With game: pack again even if the zips exist.
+    gpu_driver
+        Also stage this PC's NVIDIA driver (after every driver update on this PC).
+    """
+    from cgls.server.vm import push
+    push.everything(name, guest_user, ca, bepinex, plugin, None if no_corlib else corlib, game, out, repack, gpu_driver)
+
+
 @vm.command(name="gpu-driver")
 def vm_gpu_driver(name: str = VM_NAME) -> None:
     """Stage this PC's NVIDIA driver in the VM for GPU partitioning."""

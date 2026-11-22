@@ -1,6 +1,6 @@
 """Push files into the Hyper-V test VM (docs/server/42-testing-in-a-vm.md).
 
-Commands: cgls server vm scripts | game | cert | bepinex | gpu-driver
+Commands: cgls server vm push | scripts | game | cert | bepinex | gpu-driver
 Every command copies from this PC into the running VM with Copy-VMFile (through
 host/copy-files.ps1) and only reads the game folders. Copy-VMFile cannot write
 into the guest's system folders, so files bound there are staged in
@@ -120,7 +120,7 @@ def bepinex(vm: str, bepinex_dir: Path, plugin: Path, corlib: Path | None) -> No
     search_path = ""
     if corlib:
         if not (corlib / "mscorlib.dll").is_file():
-            raise SystemExit(f"no mscorlib.dll in {corlib} (see docs/server/42-testing-in-a-vm.md, route B)")
+            raise SystemExit(f"no mscorlib.dll in {corlib} (see docs/server/42-testing-in-a-vm.md)")
         pairs += [(f, f"{GAME}\\BepInEx\\corlib\\{f.name}") for f in sorted(corlib.glob("*.dll"))]
         search_path = "BepInEx\\corlib"
     with tempfile.TemporaryDirectory() as tmp:
@@ -132,6 +132,35 @@ def bepinex(vm: str, bepinex_dir: Path, plugin: Path, corlib: Path | None) -> No
     print(f"dll_search_path_override = {search_path or '(empty)'}")
     print(f"Guest: BepInEx log in {GAME}\\BepInEx\\LogOutput.log; "
           f"to switch it off set enabled = false in {GAME}\\doorstop_config.ini.")
+
+
+def everything(vm: str, guest_user: str, ca: Path, bepinex_dir: Path, plugin: Path, corlib: Path | None,
+               with_game: bool, out: Path, repack: bool, with_gpu_driver: bool) -> None:
+    """scripts, cert and bepinex, optionally the game zips and the GPU driver, in one go.
+
+    Everything is checked before the first copy, so a missing file stops it early.
+    """
+    needed = [ca, plugin, bepinex_dir / "winhttp.dll"] + ([corlib / "mscorlib.dll"] if corlib else [])
+    missing = [str(f) for f in needed if not f.is_file()]
+    if missing:
+        raise SystemExit("missing on this PC (plugin: dotnet build plugins\\CglsRedirect -c Release):\n  "
+                         + "\n  ".join(missing))
+    scripts(vm, guest_user)
+    cert(vm, ca)
+    bepinex(vm, bepinex_dir, plugin, corlib)
+    if with_game:
+        game(vm, out, repack)
+    if with_gpu_driver:
+        gpu_driver(vm)
+    print("Guest, in this order:")
+    steps = ["(admin) Import-Certificate -FilePath C:\\cgls-transfer\\cgls-ca.crt -CertStoreLocation Cert:\\LocalMachine\\Root"]
+    if with_gpu_driver:
+        steps.append("(admin) powershell -ExecutionPolicy Bypass -File C:\\cgls-transfer\\install-gpu-driver.ps1, then restart the VM")
+    if with_game:
+        steps.append("(playing user) powershell -ExecutionPolicy Bypass -File C:\\cgls-transfer\\unpack.ps1")
+    steps += ["(admin) check-net.ps1", "check-bepinex.ps1 after the first game start"]
+    for number, step in enumerate(steps, 1):
+        print(f"  {number}. {step}")
 
 
 def gpu_driver(vm: str) -> None:
