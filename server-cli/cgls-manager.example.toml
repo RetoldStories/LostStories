@@ -1,0 +1,13 @@
+# Settings of cgls-manager. Copy this file to cgls-manager.toml (read from the
+# current folder) or name it with --config. Every key is optional; a flag on the
+# command line overrides the file. Relative paths are taken from this file's
+# folder.
+
+# The server's folder.
+# server_dir = "../offline-server"
+
+# Python of the server's environment (default: .venv/default in server_dir).
+# python = "../offline-server/.venv/default/Scripts/python.exe"
+
+# The server's settings file (default: server.toml in server_dir).
+# server_config = "../offline-server/server.toml"
