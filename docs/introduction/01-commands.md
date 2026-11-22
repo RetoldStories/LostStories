@@ -75,6 +75,10 @@ From `<repo>`. Full list: [Our CLI and scripts](../tooling/51-cli.md).
 | Help | `hatch run tools:cgls --help`, `... <group> --help` |
 | Set up or update its environment | `hatch env create tools` (downloads packages: ask first) |
 | Push into the VM | `cgls server vm scripts`, `cgls server vm cert`, `cgls server vm bepinex`, `cgls server vm game [--repack]`, `cgls server vm gpu-driver` |
+| Run a command | `cgls-tools\.venv\Scripts\cgls.exe <group> <command>` |
+| Help | `cgls-tools\.venv\Scripts\cgls.exe --help`, `... <group> --help` |
+| Set up or update its environment | `cd cgls-tools`, then `uv sync` (only with new dependencies: ask first) |
+| Push into the VM | `cgls server vm push [--game]` (scripts, certificate, BepInEx and plugin; `--game` adds the game zips, `--gpu-driver` the NVIDIA driver), or one at a time: `cgls server vm scripts`, `cgls server vm cert`, `cgls server vm bepinex`, `cgls server vm game [--repack]`, `cgls server vm gpu-driver` |
 
 ## Our BepInEx plugin
 
