@@ -215,11 +215,3 @@ class Store:
           objects, rows = seed(user)
           self.save_changes(FIXED_SNS_USER_ID, objects, rows, {})
       return user
-
-  def delete_account(self, sns_user_id: str) -> None:
-    """Remove an account and all its rows."""
-    with self.lock:
-      path = self.path(sns_user_id)
-      if path is not None:
-        path.unlink(missing_ok=True)
-      self.cache.pop(sns_user_id, None)

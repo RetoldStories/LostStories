@@ -76,11 +76,6 @@ class StoreTest(unittest.TestCase):
       sorted(p.name for p in self.folder.iterdir()), [f"{self.sns}.json"]
     )
 
-  def test_delete_account(self) -> None:
-    self.store.delete_account(self.sns)
-    self.assertIsNone(self.store.find_user(self.sns))
-    self.assertEqual(list(self.folder.iterdir()), [])
-
 
 if __name__ == "__main__":
   unittest.main()

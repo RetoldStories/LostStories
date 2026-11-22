@@ -103,14 +103,6 @@ class FixedUserTest(Base):
     self.assertEqual(len(statuses), len(rules.current().fixed_user.statuses))
     self.assertIsNotNone(self.store.load_object(FIXED_SNS_USER_ID, "userArena"))
 
-  def test_delete_account(self) -> None:
-    self.store.fixed_user(self.seed)
-    self.store.delete_account(FIXED_SNS_USER_ID)
-    self.assertIsNone(self.store.find_user(FIXED_SNS_USER_ID))
-    self.assertEqual(
-      self.store.load_rows(FIXED_SNS_USER_ID, "userCardList"), []
-    )
-
 
 class PageTest(Base):
   """Pages over HTTP on 127.0.0.1."""

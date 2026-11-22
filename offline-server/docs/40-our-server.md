@@ -60,7 +60,7 @@ Since 2026-11-17 the server keeps its data in **one database, set in `[database]
 - `training.toml`: the odds and the experience factor of each training result.
 - `stamina.toml`: the refill step, the pizza values and the Sakuradite refill (cost, minimum, daily limit).
 - `battle.toml`: the drop chance per enemy, the skip and drop boost items, the bond points per battle.
-- `fixed-user.toml`: the fixed user's starting data. It is used only when the account is made, so start with `--reset-fixed-user` after a change.
+- `fixed-user.toml`: the fixed user's starting data. It is used only when the account is made, so run `cgls-manager user delete` (server stopped) after a change.
 
 Every rule must be in the default files; the code has no defaults (your decision, 2026-11-17). An unknown or missing key stops the server at start, naming the file and key. Default files and changes are **read again when one changes**, checked once per API request (your decision, 2026-11-17); a broken edit is logged as an error and the previous rules stay. Values that mirror the client's wire format (attribute fields, boost codes, model keys) stay in the code: changing them would break the game, not change a rule. Large uniform tables (drops, enemies, quests) may later be CSV files instead (I-027, [Open issues](../../docs/project/92-issues.md)).
 
@@ -141,7 +141,7 @@ Python 3.12, hatch with uv, ruff, and strict type checking with basedpyright: ev
 
 | Topic | Where |
 |---|---|
-| The command line: `serve` with its options (`--config`, `--host`, `--port`, `--http`, `--log`, `--reset-fixed-user`), `prepare [STEP...]`, `certs [HOST...]` (since 2026-11-18) | `src/offline_server/cli.py` |
+| The command line: `serve` with its options (`--config`, `--host`, `--port`, `--http`, `--log`), `prepare [STEP...]`, `certs [HOST...]` (since 2026-11-18) | `src/offline_server/cli.py` |
 | Routes | `src/offline_server/server.py` (module docstring) |
 | Model kinds (list or single object), read at start from the web app's `js/common/storageKey.js` in the `[content] web` folders (since 2026-11-18; before, `models.tsv` from `cgls server endpoints`) | `model_kinds` in `src/offline_server/server.py` |
 | Building the server's data: the steps, their inputs (`[prepare]`) and outputs (`[content]`) | `src/offline_server/prepare/` (each module's docstring); the cache rules are a copy of the contributor script's, checked by `tests/test_prepare.py` |

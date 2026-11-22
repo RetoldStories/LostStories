@@ -1,10 +1,9 @@
 """Local stand-in for the game's web server (prototype).
 
 Usage: offline-server serve [--config server.toml] [--host H] [--port P] [--http]
-                            [--log F] [--reset-fixed-user]   (cli.py)
+                            [--log F]   (cli.py)
 Settings come from the TOML config (see server.toml); --host, --port and --log
 override its [server] section, --http ignores its cert and key.
---reset-fixed-user deletes the fixed account, so it is made again from seed.py.
 Binds to 127.0.0.1 unless host names another local address (for a test VM on
 an internal switch). With cert and key it speaks HTTPS. Never contacts any
 other host.
@@ -67,7 +66,7 @@ from offline_server import (
   training,
 )
 from offline_server import config as settings
-from offline_server.store import FIXED_SNS_USER_ID, Store, now
+from offline_server.store import Store, now
 from offline_server.wire import Json, Seed
 
 if TYPE_CHECKING:
@@ -591,7 +590,6 @@ def serve(
   port: int | None = None,
   http: bool = False,
   log: Path | None = None,
-  reset_fixed_user: bool = False,
 ) -> None:
   """Start the server with the settings from config (cli.py: serve)."""
   conf = settings.load(config)
@@ -638,9 +636,6 @@ def serve(
     logger.warning("no quest data ({}): no quests opened", c.quests)
   if not battles.enabled():
     logger.warning("no battle data ({}): no battles", c.battles)
-  if reset_fixed_user:
-    srv.site.store.delete_account(FIXED_SNS_USER_ID)
-    logger.info("fixed account deleted, it is made again on first use")
   logger.info(
     "listening on {}://{}:{}{}",
     "https" if tls else "http",
