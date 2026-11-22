@@ -8,7 +8,7 @@ Same rules as the project's notes (`CLAUDE.local.md` in the repository root): nu
 
 ### The game's server (what a replacement must do)
 
-- [Replacing the server](30-replacing-the-server.md): can a local server replace the real one? Hosts, the BepInEx redirect, DMM login and launcher, how the web app talks to the server.
+- [Replacing the server](30-replacing-the-server.md): can a local server replace the real one? The BepInEx redirect, DMM login and launcher, how the web app talks to the server.
 - [Boot sequence and transport](31-boot-sequence.md): what the game requests at start, native commands, certificates.
 - [Account models](32-account-models.md): field lists of the per-account data.
 - [Actions and state updates](33-actions.md): how actions update state (merge keys, deletions, answer shape), every endpoint, rewards.

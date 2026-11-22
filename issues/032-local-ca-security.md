@@ -18,3 +18,6 @@ a CA restricted to our names, a CA per installation whose key is deleted
 after signing, or pinning our server certificate in the BepInEx plugin
 instead of trusting a CA system-wide. Also provide a way to remove the CA
 again. Details: server/docs/30-replacing-the-server.md.
+
+Since 2026-11-22 the BepInEx plugin is the only redirect, so pinning our
+certificate in the plugin is the natural fit.

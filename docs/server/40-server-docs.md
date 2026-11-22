@@ -7,7 +7,7 @@ Open those files in an editor or a repository viewer. The links below work there
 | Page | Content |
 |---|---|
 | [Index](../../server/docs/README.md) | Why the pages live there, rules, related pages |
-| [Replacing the server](../../server/docs/30-replacing-the-server.md) | Can a local server replace the real one? Hosts, the BepInEx redirect, DMM login and launcher, API |
+| [Replacing the server](../../server/docs/30-replacing-the-server.md) | Can a local server replace the real one? The BepInEx redirect, DMM login and launcher, API |
 | [Boot sequence and transport](../../server/docs/31-boot-sequence.md) | What the game requests at start, native commands, certificates |
 | [Account models](../../server/docs/32-account-models.md) | Field lists of the per-account data |
 | [Actions and state updates](../../server/docs/33-actions.md) | How actions update state, every endpoint, rewards |
