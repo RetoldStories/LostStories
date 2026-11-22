@@ -7,7 +7,6 @@ namespace Cgls.Redirect
   internal sealed class Settings
   {
     public string Host { get; private set; }
-    public bool Redirect { get; private set; }
     public bool ForwardLogs { get; private set; }
 
     public string LogUrl
@@ -24,12 +23,6 @@ namespace Cgls.Redirect
           "Host",
           "192.168.250.1",
           "Our server: host, optionally with :port. The scheme stays https."
-        ).Value,
-        Redirect = config.Bind(
-          "Server",
-          "Redirect",
-          true,
-          "Send the game's traffic to Host instead of app.lost-stories.net."
         ).Value,
         ForwardLogs = config.Bind(
           "Logging",

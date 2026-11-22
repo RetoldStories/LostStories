@@ -1,8 +1,9 @@
 // BepInEx 5 plugin for the test VM (docs/server/42-testing-in-a-vm.md). Entry point:
-// reads the settings and switches the two parts on.
+// reads the settings, applies the redirect and switches log forwarding on.
 // - Redirect (ServerConnectionPatch): game traffic goes to our offline server
-//   instead of app.lost-stories.net, so the VM needs no hosts entry.
-// - Log forwarding (Logging/): every BepInEx log entry, including the game's
+//   instead of app.lost-stories.net. This is how the game reaches our server;
+//   there is no hosts-file route.
+// - Log forwarding (Logging/, optional): every BepInEx log entry, including the game's
 //   own Unity log, goes to our server while the game runs.
 using BepInEx;
 using Cgls.Redirect.Logging;
@@ -23,10 +24,7 @@ namespace Cgls.Redirect
         BepInEx.Logging.Logger.Listeners.Add(new LogListener(queue));
         LogRunner.Start(new LogSender(queue, settings.LogUrl, Logger), Logger);
       }
-      if (settings.Redirect)
-      {
-        ServerConnectionPatch.Apply(new Harmony(PluginInfo.PLUGIN_GUID), settings.Host);
-      }
+      ServerConnectionPatch.Apply(new Harmony(PluginInfo.PLUGIN_GUID), settings.Host);
       Logger.LogInfo(
         "Server " + Zero.Config.Environment.Domain + ", CDN " + Zero.Config.Environment.URL
           + (settings.ForwardLogs ? ", logs to " + settings.LogUrl : "")
