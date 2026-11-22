@@ -16,10 +16,19 @@ Today the command line is `offline_server/cli.py`, built with Cyclopts. It has t
 - The crates would be `clap` (derive API, argument parsing) and `inquire` (prompts, chosen over `cliclack` in issue 057; to be checked on crates.io). Adding them needs your OK with name, version and source first, as for any package.
 - A prompt only runs on a terminal (`std::io::IsTerminal`), and flags always win over prompts, so scripts and services never block.
 
+## Decided (2026-11-19)
+
+- **Scope:** the whole command line moves to Rust (`serve`, `prepare`, `certs` and the prompts); only the core server stays Python. The Rust program is the management tool.
+- **Name and place:** the folder is `server-cli/`; the program's display name is "CG: LS - Server Manager" (a crate name cannot hold spaces or a colon, so the package gets a plain name).
+- **Step by step:** one small change per commit, each checked by you before the next. Every ported piece runs next to its Python original on the real `work/` data and must give the same output (scripted checks, skipped without `work/`). The Python original stays until you accept its Rust replacement.
+- **Order:** skeleton with `clap`; `serve` as a launcher of the Python core server; reading `server.toml`; `certs`; the `prepare` steps one by one (`filelist`, `web_files`, `battles`, `lists`, `training`, `quests`, `webapp`, `gacha`, then the cache reader and the runner); prompts with `inquire` (the wizard of issue 057 last); removal of the Python command line and Cyclopts.
+- `Cargo.lock` is committed, `target/` ignored. Each crate needs your OK first (name, version, source).
+- **Accounts (2026-11-20):** the manager owns them as `user create|delete|list|show|manage` (`manage` is a stub for the later interactive menu). The server loses `--reset-fixed-user`, `[login]` and its seeding at the end of the seeding port; the code both share lives in the `server-common/` crate (a Cargo workspace with `server-cli/`).
+
 ## Open for later
 
-- What the Rust program does for each command: start the Python server as a child process, call it, or take over a command completely. `prepare` and `certs` hold their logic in Python today (many steps for `prepare`); whether it is ported or called is not decided.
-- Where the project lives in the repository (a new folder next to `offline-server/`), and the git rules for it in `CLAUDE.local.md` (the repository tracks only the listed folders).
+- The git rules for `server-cli/` in `CLAUDE.local.md` (the repository tracks only the listed folders).
+- `certs` today calls the `openssl` program; whether Rust does the same or uses a crate such as `rcgen` is decided at that step.
 - How the settings in `server.toml` are read in Rust, and the shared profile format with issue 057.
 - Packaging: one binary, and how the Python server is found and started.
 - Relation to the server rewrite in another language that the docs plan for later, and to issue 049 (the content folder built by `prepare`) and issue 032 (the local CA).
