@@ -4,7 +4,7 @@
 
 Our plugins:
 
-- **The server redirect and log forwarding, `plugins/CglsRedirect/`** ("CGLS server redirect", 0.2.0), is built and **works in the test VM** (verified 2026-11-14). Without a hosts entry, the game reaches our server through the plugin alone (web view, API, catalogs), and its log arrives live in `server/data/game.log`.
+- **The server redirect and log forwarding, `plugins/CglsRedirect/`** ("CGLS server redirect", 0.3.0), is built and **works in the test VM** (verified 2026-11-14). The plugin is the only way the game reaches our server (your decision, 2026-11-22; no hosts entry). It reaches it through the plugin alone (web view, API, catalogs), and its log arrives live in `server/data/game.log`.
 - **The story translation plugin** is planned and on hold, like the translation ([Translation](../game/20-translation.md#how-a-translation-should-get-in)).
 
 There is one catch: **BepInEx only starts with complete core libraries.** The game ships stripped versions of `mscorlib`, `System.Core` and `System` that lack functions BepInEx and Harmony call, so we give BepInEx complete Unity 2021.3 copies found on this PC ([below](#the-games-stripped-core-libraries)).
@@ -91,9 +91,9 @@ Our BepInEx plugins live in `plugins/<Name>/` at the project root, separate from
 
 ### Redirect
 
-A Harmony postfix on `Zero.Config.Environment.GetServerConnectionData` replaces the host in its result with ours (the `Host` setting, default `192.168.250.1`). Every host the game uses comes from there: the web app, the API, the catalogs and the bundles ([Replacing the server](../../server/docs/30-replacing-the-server.md#redirect-without-the-hosts-file-bepinex)). This larger method was chosen over the one-line getters (`Domain`, `Scheme`), which Mono's JIT may inline. After patching, the plugin calls `Environment.SetServerConnectionType` once more, in case the game read its connection data before the plugin loaded.
+A Harmony postfix on `Zero.Config.Environment.GetServerConnectionData` replaces the host in its result with ours (the `Host` setting, default `192.168.250.1`). Every host the game uses comes from there: the web app, the API, the catalogs and the bundles ([Replacing the server](../../server/docs/30-replacing-the-server.md#redirect-with-bepinex)). This larger method was chosen over the one-line getters (`Domain`, `Scheme`), which Mono's JIT may inline. After patching, the plugin calls `Environment.SetServerConnectionType` once more, in case the game read its connection data before the plugin loaded.
 
-**HTTPS stays** (your decision, 2026-11-13). The server certificate also names `IP:192.168.250.1` (`offline-server certs`), and the certificate authority is the same as for the hosts route, so the VM needs no new import. Verified 2026-11-14: the web view (Chromium) and Unity's requests accept it.
+**HTTPS stays** (your decision, 2026-11-13). The server certificate also names `IP:192.168.250.1` (`offline-server certs`), and the VM trusts our local certificate authority (`cgls-ca.crt`). Verified 2026-11-14: the web view (Chromium) and Unity's requests accept it.
 
 ### Log forwarding
 
@@ -110,7 +110,7 @@ The plugin adds a listener to BepInEx's log. That log also receives the game's o
 The settings are in `BepInEx\config\cgls.redirect.cfg`, written with their defaults on the first start:
 
 - `[Server] Host` (default `192.168.250.1`): our server, optionally with `:port`. The scheme stays `https`.
-- `[Server] Redirect` (default `true`): `false` turns the redirect off and keeps only the log forwarding (for the hosts route with BepInEx).
+- The redirect is always on. The `[Server] Redirect` switch of 0.2.0 was removed in 0.3.0 (a leftover entry in an old config file is ignored).
 - `[Logging] Forward` (default `true`): `false` turns the log forwarding off.
 
 ### Code
@@ -175,7 +175,7 @@ Looked at and not used:
 ## Installing and checking in the VM
 
 - **Push** from the host, with the game closed in the VM (loaded files cannot be replaced: `0x800704C8`): `cgls server vm bepinex` copies BepInEx, the plugin, the complete libraries and the changed `doorstop_config.ini` ([Our CLI](51-cli.md)). `--no-corlib` leaves the libraries out and clears the setting.
-- **Check** in the guest, after the game started once: `check-bepinex.ps1` shows the files, Doorstop's settings, which `winhttp.dll` the game loaded, the hosts lines, the plugin settings, the newest preloader crash log, BepInEx lines from `Player.log` and the end of `LogOutput.log` ([Testing in a Hyper-V VM](../server/42-testing-in-a-vm.md#tooling)).
+- **Check** in the guest, after the game started once: `check-bepinex.ps1` shows the files, Doorstop's settings, which `winhttp.dll` the game loaded, the hosts lines (a line for the game's server must not exist), the plugin settings, the newest preloader crash log, BepInEx lines from `Player.log` and the end of `LogOutput.log` ([Testing in a Hyper-V VM](../server/42-testing-in-a-vm.md#tooling)).
 - **Switch off** in the guest: `enabled = false` in `C:\Games\codegeass\doorstop_config.ini`, or delete `winhttp.dll` there.
 
 ## XUnity.AutoTranslator (optional)

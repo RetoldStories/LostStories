@@ -13,6 +13,7 @@ cargo manager serve
 ```
 
 Stop it with `Ctrl+C`. It reads `server/server.toml`, your own copy of `server/server.example.toml` (git ignores the copy, so your paths stay private; replace `<user>` in it with your Windows user name). The example is set up for the test VM: it listens on `192.168.250.1:443` with HTTPS, using the certificate in `local/work/server/certs/`, and with the fixed user on. Logs go to the console, `data/server.log`, and on route B `data/game.log`.
+Stop it with `Ctrl+C`. It reads `server.toml`. That file is set up for the test VM: it listens on `192.168.250.1:443` with HTTPS, using the certificate in `local/work/server/certs/`, and with the fixed user on. Logs go to the console, `data/server.log`, and `data/game.log`.
 
 | Variant | Command |
 |---|---|
@@ -60,7 +61,7 @@ In this order. Background: [Testing in a Hyper-V VM](../server/42-testing-in-a-v
 | 5 | Host, project root | Only after changes: `cgls server vm scripts` (guest scripts), `cgls server vm bepinex` (plugin, game closed in the VM) |
 | 6 | Guest | Desktop: `Start CGLS test.cmd` (runs `start-cgls.ps1`) |
 | 7 | Host | Watch the server console and `server\data\game.log` |
-| 8 | Guest | If something is wrong: `check-bepinex.ps1`, `show-log.ps1`, `check-net.ps1 -NoHosts` (admin) |
+| 8 | Guest | If something is wrong: `check-bepinex.ps1`, `show-log.ps1`, `check-net.ps1` (admin) |
 
 Guest scripts run as `powershell -ExecutionPolicy Bypass -File C:\cgls-transfer\<script>`.
 

@@ -18,15 +18,15 @@ Can a local server replace `app.lost-stories.net`, so that the game runs offline
 
 | Host | Used for | Offline |
 |---|---|---|
-| `app.lost-stories.net` | `/web/*`, `/api/*`, `/ab/...` (catalog, file list, bundles) | **Redirect to our server**: hosts file or our BepInEx plugin, both with a local certificate (both work, [Testing in a Hyper-V VM](../../docs/server/42-testing-in-a-vm.md)) |
+| `app.lost-stories.net` | `/web/*`, `/api/*`, `/ab/...` (catalog, file list, bundles) | **Redirect to our server** with our BepInEx plugin and a local certificate (works, [Testing in a Hyper-V VM](../../docs/server/42-testing-in-a-vm.md)) |
 | the SDK host | Hourly login check | Not needed. Its callbacks are empty, so a failure changes nothing |
 | `submit.backtrace.io`, AWS | Crash reports, push notifications | Not needed. Nothing at boot waits for them |
 
-## Redirect without the hosts file (BepInEx)
+## Redirect with BepInEx
 
-Added 2026-11-13 from the code. **Works in the game** since 2026-11-14 ([BepInEx and our plugins](../../docs/tooling/53-bepinex.md)).
+Chosen 2026-11-22 (your decision; the hosts file is not used). Found 2026-11-13 from the code, **works in the game** since 2026-11-14 ([BepInEx and our plugins](../../docs/tooling/53-bepinex.md)).
 
-**A BepInEx plugin sends all game traffic to our server, so no hosts entry is needed.** We kept HTTPS, so the local certificate stays (it also names the server's IP address).
+**A BepInEx plugin sends all game traffic to our server.** No hosts entry and no system change are needed. We kept HTTPS, so the local certificate stays (it also names the server's IP address).
 
 All verified, in the code or the game folder:
 
@@ -41,32 +41,22 @@ All verified, in the code or the game folder:
 
 **Plain HTTP** (not used, your decision 2026-11-13: only if HTTPS fails) would also need `Scheme` patched, and it is unknown whether the web view runs the web app normally from an `http://` origin and whether `UnityWebRequest` and the bundle downloader allow it.
 
-**Hosts file versus plugin:**
-
-| | Hosts file + local certificate | BepInEx plugin |
-|---|---|---|
-| Changes to the system | Hosts file, certificate store (admin rights) | None outside the game folder |
-| Changes to the game folder | None | BepInEx files (`winhttp.dll`, `BepInEx/`, complete core libraries) |
-| Risk of hitting the real server by mistake | Real server unreachable while the entry is set | Removing the plugin restores the real server |
-| Bundle downloader certificate problem ([Boot sequence](31-boot-sequence.md#certificates)) | Remains | Remains (HTTPS kept) |
-| Also needed for the translation plugin | No | Yes, same BepInEx install |
-
 ### The local CA on other people's PCs (open, I-032)
 
-Noted 2026-11-18, **must be solved before the first public release.** Both routes need our own CA (`offline-server certs`, `local/work/server/certs/cgls-ca.crt`) in the Windows certificate store of the PC that runs the game. In our test VM that is harmless. On a player's own PC it is a risk: a CA in the store is trusted for every website, so whoever holds its key (`cgls-ca.key`) could make a certificate for any site, for example a bank, and that PC would accept it. Today the key lies unprotected on the PC that makes the certificates, and it is valid for 10 years.
+Noted 2026-11-18, **must be solved before the first public release.** The redirect needs our own CA (`offline-server certs`, `local/work/server/certs/cgls-ca.crt`) in the Windows certificate store of the PC that runs the game. In our test VM that is harmless. On a player's own PC it is a risk: a CA in the store is trusted for every website, so whoever holds its key (`cgls-ca.key`) could make a certificate for any site, for example a bank, and that PC would accept it. Today the key lies unprotected on the PC that makes the certificates, and it is valid for 10 years.
 
 Ways to limit it (not built, not tested):
 
 - **Name constraints:** make the CA valid only for our names (`app.lost-stories.net` and the server's address), so it cannot vouch for anything else. Open: whether Windows' certificate checks, Chromium in the web view and Unity's `UnityWebRequest` all honour name constraints.
 - **One CA per installation, its key deleted after signing:** each player makes their own CA, which signs the server certificate once and is then thrown away. Open: a new server certificate (needed at least every 398 days) then needs a new CA and a new import.
-- **No CA in the store at all:** let our BepInEx plugin accept exactly our server certificate (pinning it in the game process) instead of trusting a CA system-wide. Open: whether the web view (Chromium) and Unity's downloaders can be hooked for that.
+- **No CA in the store at all:** let our BepInEx plugin accept exactly our server certificate (pinning it in the game process) instead of trusting a CA system-wide. This fits the chosen redirect best, since the plugin is in the game anyway. Open: whether the web view (Chromium) and Unity's downloaders can be hooked for that.
 - **Removal:** a guide and a command to remove the CA again, as the capture guide does for mitmproxy's certificate.
 
 ## Start arguments
 
 - The game needs three start arguments: `/access_token=`, `/viewer_id=`, `/onetime_token=`.
 - **Simplest offline start (no patch):** run `ロススト.exe /access_token=x /viewer_id=1 /onetime_token=y`.
-- **Never** start the game with the real account while the hosts file points at a local server.
+- **Never** start the game with the real account while the plugin is installed in the game folder it uses: the plugin would send the real account's traffic to our server.
 
 ## How the web app talks to the server
 
@@ -96,4 +86,4 @@ Moved to [Events, quests and battle data](../../docs/server/34-events-and-quests
 
 - The real `POST` responses: only a traffic capture of the live server would show them. Captured so far (2026-11-16): six battles (`battle/start`, `battle/end`), a `battle/skip`, eleven story episodes and the screens of training, gacha and decks ([The web app](../../docs/server/36-web-app.md#captures-of-the-games-traffic)); missing above all the tutorial and the other menu screens' actions.
 
-Settled by the live test in the VM (2026-11-13/14, [Testing in a Hyper-V VM](../../docs/server/42-testing-in-a-vm.md)): the game starts against our server with a hosts entry or our BepInEx plugin, the web view and Unity's requests trust a local certificate, and dummy start arguments are accepted.
+Settled by the live test in the VM (2026-11-13/14, [Testing in a Hyper-V VM](../../docs/server/42-testing-in-a-vm.md)): the game starts against our server through our BepInEx plugin, the web view and Unity's requests trust a local certificate, and dummy start arguments are accepted.
