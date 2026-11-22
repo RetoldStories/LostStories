@@ -1,0 +1,30 @@
+# The Rust part of the project: a virtual workspace, one folder per crate.
+#   server-cli/     cgls-manager, the management command line (issue 058)
+#   server-common/  code shared by the manager and a later Rust server
+# Versions of third-party crates are set once here; a crate says
+# `name.workspace = true`. Each new crate needs the project owner's OK first.
+
+[workspace]
+resolver = "3"
+members = ["server-cli", "server-common"]
+
+[workspace.package]
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+cgls-server-common = { path = "server-common" }
+clap = { version = "4.6.9", features = ["derive", "cargo"] }
+comfy-table = { version = "8.0.1", default-features = false }
+ctrlc = "3.5.3"
+derive_more = { version = "2.1.1", features = ["display", "from_str"] }
+nutype = { version = "0.8.0", features = ["serde"] }
+serde = { version = "1.0.229", features = ["derive"] }
+toml = "1.2.1"
+serde_with = "3.25.0"
+thiserror = "2.0.21"
+indexmap = { version = "2.14.2", features = ["serde"] }
+jiff = "1.0.1"
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
+uuid = { version = "1.29.3", features = ["v4"] }
+tempfile = "3"

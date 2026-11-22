@@ -10,3 +10,4 @@ dist/
 /offline-server/data/
 /plugins/*/bin/
 /plugins/*/obj/
+/target/
