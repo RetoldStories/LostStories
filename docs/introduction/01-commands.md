@@ -18,7 +18,7 @@ Stop it with `Ctrl+C`. It reads `server.toml`. That file is set up for the test 
 |---|---|
 | Only on this PC, plain HTTP (quick check in a browser) | `hatch run offline-server serve --host 127.0.0.1 --port 8080 --http` |
 | Other settings file | `hatch run offline-server serve --config other.toml` |
-| Make the fixed account again from scratch | `hatch run offline-server serve --reset-fixed-user` |
+| Make the fixed account again from scratch | `cgls-manager user delete` (server stopped; `cgls-manager` is the Rust CLI of `server-cli/`) |
 | All options | `hatch run offline-server serve --help` |
 
 `192.168.250.1` exists only while the VM's internal switch is up. If the server cannot bind to it, use `127.0.0.1`. Details: [Design and status](../../offline-server/docs/40-our-server.md), the docstrings of `offline-server/src/offline_server/cli.py` and `server.py`, and the comments in `server.toml`.
