@@ -33,7 +33,6 @@ def serve(
   port: int | None = None,
   http: bool = False,
   log: Path | None = None,
-  reset_fixed_user: bool = False,
 ) -> None:
   """Start the server with the settings from CONFIG.
 
@@ -49,8 +48,6 @@ def serve(
       Plain HTTP even if the config names cert and key.
   log
       Log file, overrides [logging] file.
-  reset_fixed_user
-      Delete the fixed account first, so it is made again from the rules.
   """
   from offline_server import server
 
@@ -60,7 +57,6 @@ def serve(
     port=port,
     http=http,
     log=log,
-    reset_fixed_user=reset_fixed_user,
   )
 
 

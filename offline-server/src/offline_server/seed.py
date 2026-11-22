@@ -32,8 +32,8 @@ stamina (stamina.py). The ACP row refills like the real one (checkPeriod 6,
 periodicPoint 1); the other statuses do not refill.
 
 The fixed account is made once, on first use. After a change here or in
-rules/fixed-user.toml, start the server once with --reset-fixed-user so it is
-made again.
+rules/fixed-user.toml, run `cgls-manager user delete` (server stopped) so it is made
+again.
 """
 
 import random
