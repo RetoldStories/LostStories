@@ -1,7 +1,7 @@
 # Checks BepInEx and our plugin in the VM's game copy (run in the VM after the
 # game was started once). Shows whether the loader files are in place, whether
-# the hosts file still redirects the game (then it does not use the plugin's
-# redirect), and the end of BepInEx's own log.
+# the hosts file still has a line for the game's server (the plugin does the
+# redirect, so there must be none), and the end of BepInEx's own log.
 param([int]$Lines = 40)
 
 $game = 'C:\Games\codegeass'
@@ -45,7 +45,7 @@ Write-Host '--- Hosts lines for lost-stories'
 $hosts = Select-String -LiteralPath 'C:\Windows\System32\drivers\etc\hosts' -Pattern 'lost-stories' -ErrorAction SilentlyContinue
 if ($hosts) { $hosts | ForEach-Object { Write-Host "  $($_.Line.Trim())" } } else { Write-Host '  none' }
 $active = $hosts | Where-Object { $_.Line -match '^\s*[0-9].*\sapp\.lost-stories\.net' }
-if ($active) { Write-Host '  -> the hosts file redirects the game (route A); run check-net.ps1 -NoHosts for route B' -ForegroundColor Yellow }
+if ($active) { Write-Host '  -> the hosts file redirects the game; the plugin does that, run check-net.ps1 to remove the line' -ForegroundColor Yellow }
 
 Write-Host '--- Plugin settings'
 Get-Content -LiteralPath (Join-Path $bep 'config\cgls.redirect.cfg') -ErrorAction SilentlyContinue |
