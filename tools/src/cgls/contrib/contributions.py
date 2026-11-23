@@ -4,7 +4,8 @@ Commands:
   cgls contrib pack            the contributor folder (local/work/contributions/package), ready to zip: the script, its
                                README, the guided setup.ps1, the lock file if any, the list of the web data we have
                                (checksums only) and the newest game manifest (cgls contrib manifest)
-  cgls contrib merge ZIP...    store each send-me.zip (deduplicated)
+  cgls contrib merge ZIP...    store each send-me.zip (deduplicated), after checking its game files against its
+                               report.tsv (sizes, checksums, CRC); a package that fails is refused whole
 
 The store, local/work/contributions/store/, holds every contribution once:
   quests/quests.json, chapters.json   by id; of two objects the one with more fields wins, then the newer
@@ -20,9 +21,11 @@ prepare reads the quests, recordings and list entries from it, filling gaps and 
 overwriting, since a contribution may be older than our data (offline_server/prepare/lists.py);
 it serves the web files from it.
 """
+import csv
 import datetime
 import gzip
 import hashlib
+import io
 import json
 import shutil
 import zipfile
@@ -107,7 +110,60 @@ def store_file(target: Path, body: bytes, conflicts: list[str]) -> bool:
     return True
 
 
-def merge_zip(path: Path) -> None:
+class PackageError(ValueError):
+    """The zip does not match its own report.tsv."""
+
+
+REPORT_COLUMNS = ("status", "area", "path", "size", "sha256")
+PROGRESS_EVERY = 5000
+
+
+def verify_zip(archive: zipfile.ZipFile) -> int:
+    """Check the game files against report.tsv; return how many were verified.
+
+    Every `added` or `changed` row needs its file at game/<area>/<path> with the reported size and SHA-256 (reading
+    it also tests the CRC), and the zip may hold no game file without a row. `missing` rows are files the contributor
+    lacks and are not in the zip. Raises PackageError naming the first problems.
+    """
+    if "report.tsv" not in archive.namelist():
+        raise PackageError("report.tsv is missing (a package from the script's 0.2.0 or later has it)")
+    reader = csv.DictReader(io.StringIO(archive.read("report.tsv").decode("utf-8"), newline=""), delimiter="\t")
+    if tuple(reader.fieldnames or ()) != REPORT_COLUMNS:
+        raise PackageError(f"report.tsv columns must be {', '.join(REPORT_COLUMNS)}")
+    sizes = {info.filename: info.file_size for info in archive.infolist()}
+    problems: list[str] = []
+    expected: set[str] = set()
+    for done, row in enumerate(reader, 1):
+        if row["status"] == "missing":
+            continue
+        name = f"game/{row['area']}/{row['path']}"
+        expected.add(name)
+        if name not in sizes:
+            problems.append(f"not in the zip: {name}")
+            continue
+        if sizes[name] != int(row["size"]):
+            problems.append(f"size {sizes[name]}, report {row['size']}: {name}")
+            continue
+        checksum = hashlib.sha256()
+        try:
+            with archive.open(name) as file:
+                while chunk := file.read(1 << 20):
+                    checksum.update(chunk)
+        except zipfile.BadZipFile:
+            problems.append(f"CRC error: {name}")
+            continue
+        if checksum.hexdigest() != row["sha256"]:
+            problems.append(f"checksum differs from the report: {name}")
+        if done % PROGRESS_EVERY == 0:
+            print(f"  verified {done} report rows ...", flush=True)
+    problems += [f"not in the report: {name}" for name in sizes if name.startswith("game/") and name not in expected]
+    if problems:
+        shown = "\n  ".join(problems[:5])
+        raise PackageError(f"{len(problems)} problem(s), first:\n  {shown}")
+    return len(expected)
+
+
+def merge_zip(path: Path, verify: bool = True) -> None:
     checksum = hashlib.sha256(path.read_bytes()).hexdigest()
     log = STORE / "received.tsv"
     if log.is_file() and checksum in log.read_text(encoding="utf-8"):
@@ -117,6 +173,12 @@ def merge_zip(path: Path) -> None:
     recordings: dict[str, dict[str, bytes]] = {}
     conflicts: list[str] = []
     with zipfile.ZipFile(path) as archive:
+        if verify:
+            try:
+                print(f"{path.name}: verified {verify_zip(archive)} game files against report.tsv")
+            except PackageError as error:
+                print(f"{path.name}: refused, nothing stored: {error}")
+                return
         # The script's version (about.json since 0.1.0; packages without it are older).
         about = cast(Json, json.loads(archive.read("about.json"))) if "about.json" in archive.namelist() else {}
         version = str(about.get("version", "unknown"))
@@ -177,7 +239,7 @@ def merge_zip(path: Path) -> None:
         print(f"  differs from the stored file, kept the stored one: {conflict}")
 
 
-def merge(zips: list[Path]) -> None:
+def merge(zips: list[Path], verify: bool = True) -> None:
     for path in zips:
-        merge_zip(path)
+        merge_zip(path, verify)
     print("stored in", STORE, "- run `hatch run server:offline-server prepare` to use them")
