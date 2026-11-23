@@ -258,10 +258,18 @@ def contrib_manifest(out: Path | None = None, game: Path | None = None) -> None:
 
 
 @contrib.command(name="merge")
-def contrib_merge(zips: list[Path]) -> None:
-    """Store contributors' send-me.zip files (deduplicated); offline-server prepare uses them."""
+def contrib_merge(zips: list[Path], *, no_verify: bool = False) -> None:
+    """Store contributors' send-me.zip files (deduplicated); offline-server prepare uses them.
+
+    Each zip is first checked against its report.tsv (size, SHA-256, CRC of every game file); one that fails is refused.
+
+    Parameters
+    ----------
+    no_verify
+        Store without that check (it hashes every file: 19 s for a 7 GB zip).
+    """
     from cgls.contrib import contributions
-    contributions.merge(zips)
+    contributions.merge(zips, verify=not no_verify)
 
 
 
