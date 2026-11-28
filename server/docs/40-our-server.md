@@ -61,6 +61,9 @@ Since 2026-11-17 the server keeps its data in **one database, set in `[database]
 - `stamina.toml`: the refill step, the pizza values and the Sakuradite refill (cost, minimum, daily limit).
 - `battle.toml`: the drop chance per enemy, the skip and drop boost items, the bond points per battle.
 - `fixed-user.toml`: the fixed user's starting data. It is used only when the account is made, so run `cgls-manager user delete` (server stopped) after a change.
+- `battle.toml`: the drop chance per enemy, the skip and drop boost items, the bond points per battle, the daily quest drops and the price of an extra daily clear.
+- `login.toml`: the order of the weekly login bonus tables.
+- `fixed-user.toml`: the fixed user's starting data. It is used only when the account is made, so start with `--reset-fixed-user` after a change.
 
 Every rule must be in the default files; the code has no defaults (your decision, 2026-11-17). An unknown or missing key stops the server at start, naming the file and key. Default files and changes are **read again when one changes**, checked once per API request (your decision, 2026-11-17); a broken edit is logged as an error and the previous rules stay. Values that mirror the client's wire format (attribute fields, boost codes, model keys) stay in the code: changing them would break the game, not change a rule. Large uniform tables (drops, enemies, quests) may later be CSV files instead (I-027, [Open issues](../../docs/project/92-issues.md)).
 
