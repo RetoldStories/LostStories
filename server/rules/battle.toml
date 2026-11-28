@@ -21,3 +21,18 @@ bonds_factor = 3
 retry_item = "RETRY_KEY"
 retry_item_cost = 1
 retry_money_cost = 50
+
+# Daily quests (docs/47-battles.md, measured in 31 captured runs of 26 quests,
+# 2026-11-24 to 28): 278 of 1,105 enemies carried a drop. In the card revision quests
+# 130 of 200 drops were crystals and 70 badges; each kind's share is split
+# equally between its items in the quest's drop list. The real weights are
+# not sent, these are what the captures show.
+daily_drop_chance = 250
+# One more clear a day (up to the daily type's maxAdditionalCount) costs this
+# much Sakuradite, free first: the client's number (25); the server's charge
+# was never captured.
+daily_increase_cost = 25
+
+[daily_drop_weights]
+CARD_CRYSTAL = 65
+CARD_BADGE = 35

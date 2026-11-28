@@ -8,8 +8,9 @@ quests are opened and quest/story/end answers an error.
 Rules, from the captures of 2026-11-14 to 16 unless marked:
   a quest opens once its requiredQuestId and its previousOnlyStoryQuestId
     (where set) are cleared and its openDate has passed; it is answered as an
-    OPENED row with isNew; only main story quests are opened for now
-    (OPENED_TYPES)
+    OPENED row with isNew; only main story and daily quests are
+    opened for now (OPENED_TYPES); daily quests open down their tiers (requiredQuestId) and
+    stay CLEARED, their limit is in daily.py
   an extra battle whose candidateQuestId is cleared before its requirements
     gets a CANDIDATE row first (shown locked; seen in the cache copy of
     2026-11-17), which becomes OPENED once they are cleared (the createdAt
@@ -37,7 +38,7 @@ from offline_server.store import JAPAN, now
 from offline_server.wire import Body, Json, as_json
 
 # Quest types whose quests are opened (the others come with their screens).
-OPENED_TYPES = {"MAIN"}
+OPENED_TYPES = {"MAIN", "DAILY"}
 FREE_MONEY = "PRESENTED_MONEY"
 OPENED = "OPENED"
 # Shown but locked: an extra battle whose candidateQuestId is cleared but

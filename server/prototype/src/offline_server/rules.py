@@ -139,6 +139,11 @@ class BattleRules(Rule):
   retry_item: str
   retry_item_cost: int
   retry_money_cost: int
+  # Daily quests: per mille per enemy, the share of each kind of item (by
+  # item code prefix), and the Sakuradite one more clear costs.
+  daily_drop_chance: int
+  daily_drop_weights: dict[str, int]
+  daily_increase_cost: int
 
 
 class FixedUserRules(Rule):

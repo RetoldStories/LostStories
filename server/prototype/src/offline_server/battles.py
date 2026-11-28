@@ -16,6 +16,8 @@ the result. Verified in the captures of 2026-11-14 to 16 unless marked:
   battle/skip {questId, usedDailyQuestDropBoostItem, ...} costs a skip item
     and the stamina, rolls the drops directly (the boost item doubles them)
     and answers a battleResult like battle/end
+Daily quests (daily.py) are the same battles with a clear limit per daily
+type, counted at a win or a skip, and double drops on the type's bonus day.
 questData comes from the captured battles ([content] battles, prepare
 battles): the waves are server data no client file has, so only captured
 quests can be played; others are refused (your decision, 2026-11-18).
@@ -40,7 +42,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from offline_server import quests, rules, stamina, training
+from offline_server import daily, quests, rules, stamina, training
 from offline_server.actions import RANDOM, Action, ActionError, Random, action
 from offline_server.battle_data import Master, Unit, player_data
 from offline_server.store import new_row_id, now
@@ -164,18 +166,43 @@ def drop_id(rng: Random) -> str:
   )
 
 
+def pick_weighted(pool: list[Json], kinds: dict[str, int], rng: Random) -> Json:
+  """One entry of the pool: each kind of item (by code prefix, as in the
+  rules; an item of no listed kind is a kind of its own, weight 1) has its
+  share, split equally between its distinct items."""
+
+  def kind(entry: Json) -> str:
+    code: str = entry["genericCode"]
+    return next((p for p in kinds if code.startswith(p)), code)
+
+  items = list({e["genericCode"]: e for e in pool}.values())
+  size = {k: sum(1 for e in items if kind(e) == k) for k in map(kind, items)}
+  return rng.choices(
+    items, weights=[kinds.get(kind(e), 1) / size[kind(e)] for e in items]
+  )[0]
+
+
 def roll_drop(quest: Json, rng: Random) -> Json | None:
-  """One enemy's drop ({code, num}) or None."""
-  if rng.randrange(1000) >= rules.current().battle.drop_chance:
+  """One enemy's drop ({code, num}) or None. Daily quests use their own
+  measured chance and item shares, the others equal weights (guesses)."""
+  r = rules.current().battle
+  daily_quest = daily.is_daily(quest)
+  if rng.randrange(1000) >= (
+    r.daily_drop_chance if daily_quest else r.drop_chance
+  ):
     return None
   pool = [
-    r
-    for r in json_list(quest, "uniqueQuestDropRewardList")
-    if r.get("genericCode") != "MISS" and r.get("presentType") == "ITEM"
+    e
+    for e in json_list(quest, "uniqueQuestDropRewardList")
+    if e.get("genericCode") != "MISS" and e.get("presentType") == "ITEM"
   ]
   if not pool:
     return None
-  pick = rng.choice(pool)
+  pick = (
+    pick_weighted(pool, r.daily_drop_weights, rng)
+    if daily_quest
+    else rng.choice(pool)
+  )
   return {"code": pick["genericCode"], "num": pick.get("num") or 1}
 
 
@@ -221,11 +248,11 @@ def add_item(act: Action, item_id: str, num: int) -> None:
   act.put("userItemList", row)
 
 
-def pay_drops(act: Action, drops: list[Json], times: int = 1) -> list[Json]:
-  """Give the drops; the rewardList entries."""
+def pay_drops(act: Action, drops: list[Json], times: float = 1) -> list[Json]:
+  """Give the drops, each multiplied by times; the rewardList entries."""
   rewards: list[Json] = []
   for drop in drops:
-    num = drop["num"] * times
+    num = round(drop["num"] * times)
     add_item(act, drop["code"], num)
     rewards.append({"type": "ITEM", "code": drop["code"], "num": num})
   return rewards
@@ -403,6 +430,7 @@ def start(act: Action, body: Body, rng: Random = RANDOM) -> None:
   if quest_data is None:
     raise ActionError("エラー", "このバトルは準備中です。")
   units = deck_units(act, body)
+  daily.check(act, quest)
   check_stamina(act, quest)
   battle_quest, drops = with_drops(quest_data, quest, rng)
   game_user = act.get("gameUser") or {}
@@ -435,6 +463,10 @@ def start(act: Action, body: Body, rng: Random = RANDOM) -> None:
       "userQuestResultId": run_id,
       "questId": quest["questId"],
       "drops": drops,
+      # The drop boost item is used up when the run is won (a guess); the
+      # flag counts only if the account has the item.
+      "boost": bool(body.get("usedDailyQuestDropBoostItem"))
+      and quantity(act, rules.current().battle.boost_item) > 0,
       "userCardIdList": [u.card["userCardId"] for u in units],
       "userKnightmareFrameIdList": [
         u.kmf["userKnightmareFrameId"] for u in units
@@ -491,7 +523,12 @@ def end(act: Action, body: Body) -> None:
       d for d in json_list(result, "dropIdList") if d in run["drops"]
     ]
     drop_ids = list(dict.fromkeys(collected))
-    rewards = pay_drops(act, [run["drops"][d] for d in drop_ids])
+    boost = rules.current().battle
+    times = daily.coefficient(quest)
+    if run.get("boost") and quantity(act, boost.boost_item) > 0:
+      add_item(act, boost.boost_item, -1)
+      times *= boost.boost_multiplier
+    rewards = pay_drops(act, [run["drops"][d] for d in drop_ids], times)
     units = [
       Unit(card, kmf, {})
       for card, kmf in zip(
@@ -508,6 +545,7 @@ def end(act: Action, body: Body) -> None:
     done = cleared_row(row, quest, result, now())
     pay_clear(act, row, done, quest)
     act.put("userQuestList", done)
+    daily.count_clear(act, quest)
     chapter_damage(
       act, quest, json_obj(result, "battleResultDetailData").get("maxDamage")
     )
@@ -525,16 +563,18 @@ def skip(act: Action, body: Body, rng: Random = RANDOM) -> None:
   if quest_data is None:
     raise ActionError("エラー", "このバトルは準備中です。")
   units = deck_units(act, body)
+  daily.check(act, quest)
   check_stamina(act, quest)
   r = rules.current().battle
   add_item(act, r.skip_item, -1)
-  times = 1
+  times = daily.coefficient(quest)
   if body.get("usedDailyQuestDropBoostItem"):
     add_item(act, r.boost_item, -1)
-    times = r.boost_multiplier
+    times *= r.boost_multiplier
   _, drops = with_drops(quest_data, quest, rng)
   rewards = pay_drops(act, list(drops.values()), times)
   win(act, quest, units)
+  daily.count_clear(act, quest)
   act.put("userQuestList", row)
   act.extra["battleResult"] = {
     "result": "WIN",
