@@ -53,6 +53,7 @@ from loguru import logger
 from offline_server import (
   actions,
   battles,
+  daily,
   database,
   deck,
   gacha,
@@ -74,7 +75,7 @@ if TYPE_CHECKING:
   from loguru import Logger
 
 # Modules imported only to register their actions (@action).
-ACTION_MODULES = (deck, money, stamina, quests, battles, shop)
+ACTION_MODULES = (deck, money, stamina, quests, battles, daily, shop)
 
 TYPES = {
   ".js": "application/javascript",

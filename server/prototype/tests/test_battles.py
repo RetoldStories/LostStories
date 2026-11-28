@@ -9,6 +9,7 @@ import json
 import random
 import tempfile
 import unittest
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
 
@@ -17,7 +18,7 @@ from offline_server.actions import ActionError
 from offline_server.battle_data import Master, Unit, player_data
 from offline_server.battles import BattleData
 from offline_server.quests import QuestData
-from offline_server.store import Store
+from offline_server.store import JAPAN, Store
 from offline_server.wire import Json
 
 # The real data on this PC (private, not in git): the captures of
@@ -113,6 +114,43 @@ NEXT: Json = {
   "onlyStory": True,
   "requiredQuestId": 100,
 }
+ALL_DAYS = {
+  day: "2.0"
+  for day in (
+    "MONDAY",
+    "TUESDAY",
+    "WEDNESDAY",
+    "THURSDAY",
+    "FRIDAY",
+    "SATURDAY",
+    "SUNDAY",
+  )
+}
+# 500 is a daily quest on its bonus day (every day here), 501 and 502 are
+# the two tiers of a type with a limit of 2 clears and 1 extra and no bonus.
+BONUS_DAILY: Json = {
+  **QUEST,
+  "questId": 500,
+  "questType": "DAILY",
+  "dailyType": {
+    "name": "BONUS",
+    "dayOfWeekCoefficientMap": ALL_DAYS,
+    "maxClearCount": 3,
+    "maxAdditionalCount": 3,
+  },
+}
+PLAIN_DAILY_TYPE: Json = {
+  "name": "PLAIN",
+  "dayOfWeekCoefficientMap": {},
+  "maxClearCount": 2,
+  "maxAdditionalCount": 1,
+}
+PLAIN_DAILY: Json = {
+  **QUEST,
+  "questId": 501,
+  "questType": "DAILY",
+  "dailyType": PLAIN_DAILY_TYPE,
+}
 QUEST_DATA: Json = {
   "questId": 100,
   "waveData": [
@@ -145,7 +183,7 @@ class BattlesTest(unittest.TestCase):
     self.user = self.store.create_user(viewer_id="1", tutorial_id=None)
     self.saved = quests.DATA, battles.DATA
     quests.DATA = QuestData(
-      quests={100: QUEST, 101: NEXT},
+      quests={100: QUEST, 101: NEXT, 500: BONUS_DAILY, 501: PLAIN_DAILY},
       chapters={
         1: {
           "chapterId": 1,
@@ -156,7 +194,10 @@ class BattlesTest(unittest.TestCase):
       },
     )
     battles.DATA = BattleData(
-      quests={100: QUEST_DATA}, affiliations=[], master=MASTER, levels=LEVELS
+      quests={100: QUEST_DATA, 500: QUEST_DATA, 501: QUEST_DATA},
+      affiliations=[],
+      master=MASTER,
+      levels=LEVELS,
     )
     actions.apply(self.store, self.user, self.fill)
 
@@ -213,7 +254,8 @@ class BattlesTest(unittest.TestCase):
     act.put("userStatusList", {"statusId": "MAX_ACP", "point": 50})
     act.put("userItemList", {"itemId": "SKIP_QUEST", "quantity": 1})
     act.put("userChapterList", {"chapterId": 1, "maxDamage": 0})
-    act.put("userQuestList", quests.new_row(100, "then"))
+    for quest_id in (100, 500, 501):
+      act.put("userQuestList", quests.new_row(quest_id, "then"))
 
   def run_action(self, name: str, body: Json, **kw: Any) -> Json:
     if kw:
@@ -451,6 +493,89 @@ class BattlesTest(unittest.TestCase):
     self.assertEqual(items["DAILY_QUEST_DROP_BOOST"]["quantity"], 0)
     with self.assertRaises(ActionError):
       self.run_action("battle/skip", body, rng=AlwaysDrop(1))
+
+  def clear(self, quest_id: int) -> Json:
+    return self.end(self.start(quest_id))
+
+  def test_a_daily_type_has_a_clear_limit_that_resets_at_midnight(self) -> None:
+    answer = self.clear(501)
+    self.assertEqual(next(iter(answer["userDailyQuestList"][0])), "dailyType")
+    self.assertEqual(answer["userDailyQuestList"][0]["dailyClearCount"], 1)
+    self.clear(501)
+    with self.assertRaises(ActionError):
+      self.start(501)
+    yesterday = datetime.now(JAPAN) - timedelta(days=1)
+
+    def new_day(act: actions.Action) -> None:
+      row = act.find("userDailyQuestList", "PLAIN") or {}
+      act.put(
+        "userDailyQuestList", {**row, "recentClearedAt": yesterday.isoformat()}
+      )
+
+    actions.apply(self.store, self.user, new_day)
+    self.assertEqual(
+      self.clear(501)["userDailyQuestList"][0]["dailyClearCount"], 1
+    )
+
+  def test_extra_clears_cost_sakuradite_and_are_limited(self) -> None:
+    self.give(PRESENTED_MONEY=30, MONEY=10)
+    increase = {"dailyType": "PLAIN"}
+    with self.assertRaises(ActionError):
+      self.run_action("money/increase/dailyquest", {"dailyType": "NONE"})
+    self.clear(501)
+    self.clear(501)
+    free = self.rows("userItemList")["PRESENTED_MONEY"]["quantity"]
+    answer = self.run_action("money/increase/dailyquest", increase)
+    self.assertEqual(answer["userDailyQuestList"][0]["dailyAdditionalCount"], 1)
+    self.assertEqual(
+      self.rows("userItemList")["PRESENTED_MONEY"]["quantity"], free - 25
+    )
+    self.assertEqual(self.rows("userItemList")["MONEY"]["quantity"], 10)
+    self.assertEqual(
+      self.clear(501)["userDailyQuestList"][0]["dailyClearCount"], 3
+    )
+    with self.assertRaises(ActionError):
+      self.run_action("money/increase/dailyquest", increase)
+
+  def test_an_extra_clear_must_be_paid(self) -> None:
+    self.give(PRESENTED_MONEY=24)
+    with self.assertRaises(ActionError):
+      self.run_action("money/increase/dailyquest", {"dailyType": "PLAIN"})
+    self.assertNotIn("PLAIN", self.rows("userDailyQuestList"))
+
+  def test_the_bonus_day_doubles_every_drop(self) -> None:
+    gold = self.clear(500)["battleResult"]["rewardList"][0]["num"]
+    plain = self.clear(501)["battleResult"]["rewardList"][0]["num"]
+    self.assertEqual((gold, plain), (20, 10))
+
+  def test_a_skip_counts_as_a_clear(self) -> None:
+    self.clear(501)
+    body = {"questId": 501, **DECK, "usedDailyQuestDropBoostItem": False}
+    self.give(SKIP_QUEST=1)
+    answer = self.run_action("battle/skip", body, rng=AlwaysDrop(1))
+    self.assertEqual(answer["userDailyQuestList"][0]["dailyClearCount"], 2)
+
+  def test_daily_drops_split_by_kind(self) -> None:
+    seen: list[list[float]] = []
+
+    class Recorder(AlwaysDrop):
+      def choices(self, population: Any, weights: Any = None, **kw: Any) -> Any:
+        seen.append(list(weights))
+        return population[:1]
+
+    pool = [
+      {"presentType": "ITEM", "genericCode": code, "num": 1}
+      for code in (
+        "CARD_CRYSTAL_ROOK_GOLD",
+        "CARD_BADGE_BLACKNIGHTS_GOLD",
+        "CARD_BADGE_BRITANNIA_GOLD",
+        "CARD_BADGE_BLACKNIGHTS_GOLD",
+      )
+    ]
+    quest = {**PLAIN_DAILY, "uniqueQuestDropRewardList": pool}
+    drop = battles.roll_drop(quest, Recorder(1))
+    self.assertEqual(seen, [[65, 17.5, 17.5]])
+    self.assertEqual(drop, {"code": "CARD_CRYSTAL_ROOK_GOLD", "num": 1})
 
 
 class PlayerDataTest(unittest.TestCase):
