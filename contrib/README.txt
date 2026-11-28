@@ -572,6 +572,13 @@ not when you only open a screen.
   five quests have their battle data so far; every other quest is
   refused by the server until someone records it. One battle per quest is
   enough.
+  You do not have to win: the whole battle (waves, enemies, drops) is in
+  the answer to the battle's start, which arrives before the fight
+  begins, and starting costs no stamina. If a quest is too hard or too
+  long, you may leave once the battle screen has appeared. Whether
+  leaving early works, and what the game sends then, is untested: if you
+  try it, tell us what happened. Win at least one battle of each new
+  kind (a first clear, a quest type we lack) so we also see the result.
 - Other actions: levelling up or limit-breaking a pilot or KMF, shop
   purchases, sending out and collecting an expedition, collecting mission
   rewards, an arena battle.
