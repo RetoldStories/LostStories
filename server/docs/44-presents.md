@@ -38,7 +38,7 @@ Built 2026-11-15 (`src/offline_server/presents.py`, tests in `tests/test_gacha.p
 - **The list:** newest first, all on one page, the conversion flags worked out when it is listed (a pilot: 15 rockets per copy; a KMF: 1 core luminous per copy).
 - **Receiving:** items added; pilots and KMFs as in a gacha pull (new rows, or rockets and core luminous). Received presents move to the history (the last 100 are kept, with `receivedAt`). A present already gone answers `expired`.
 - **MyPage `presentCount`:** the number of presents waiting.
-- **Not built:** pages (everything on page 1), expiry, the KMF holding limit, presents that play a pull animation, other senders (missions, events, login bonuses).
+- **Not built:** pages (everything on page 1), expiry, the KMF holding limit, presents that play a pull animation, other senders (missions, events; the login bonus is paid straight to the account, not through the box, your decision 2026-11-28).
 
 ### VM test 2026-11-15
 
