@@ -2,7 +2,7 @@
 
 - **The game runs against our own server**, in a test VM: it starts, logs in, and reaches the main menu with a ready-made test account (the "fixed user").
 - **Working in the game:** the main menu, the profile, training, the gacha (with the real rates), the gacha exchange, the present box and deck formation.
-- **Battles are built** (2026-11-18, not tried in the game yet), but only for the quests whose battle we captured: two of the main story so far.
+- **Battles are built** (2026-11-18, not tried in the game yet), but only for the quests whose battle we captured: two of the main story, three events and 26 of the 30 daily quests so far. **Daily quests are built too** (2026-11-28, not tried in the game yet): the daily limit per type, extra clears for 25 Sakuradite and the double-drop bonus day. Four daily quests still need a capture (`515001` to `515003`, `516002`: their types had no clear left when you recorded).
 - **Built 2026-11-19 (not tried in the game yet):** the gacha history screen and the weakened retry after a lost battle.
 - **Project folders reorganised (2026-11-30, on a branch, not merged):** the server, the tools and the plugins each have their own folder and everything runs from the repository root ([Project layout](02-project-layout.md)).
 - **Planned:** the server's command line moves to Rust, with an interactive setup for rebuilding your account (I-058, I-057).
@@ -27,7 +27,7 @@ The full history is in the [Project log](../project/90-log.md), and the commands
 
 ## Next steps
 
-1. **Testing quests and battles in the VM.** The test account would need to start late in the story (its rules) to reach the two playable battles.
+1. **Testing quests and battles in the VM.** The test account would need to start late in the story (its rules) to reach the playable main story battles (the daily quests need no story progress).
 2. **More battles** (I-034): every captured battle makes one more quest playable. Your web cache keeps only the screens, not the battles, so each needs a traffic capture with your OK.
 3. **The remaining menu screens**, one by one: shop, missions, expedition, arena and so on. Captures of their actions help.
 4. **New accounts and the tutorial**, last (your decision). They need a capture of a fresh tutorial.
