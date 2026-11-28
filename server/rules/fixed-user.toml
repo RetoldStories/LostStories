@@ -18,6 +18,10 @@ kmf_count = 3
 # fixed user further on.
 cleared_up_to = 102022
 
+# Days the account has logged in before its first login: the first menu page
+# then pays login day login_day_count + 1 (the total bonus counts these days).
+login_day_count = 0
+
 # Points per status id. Ids from the real menu page; values are guesses.
 [statuses]
 ACP = 50

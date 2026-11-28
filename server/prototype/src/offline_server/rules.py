@@ -41,6 +41,7 @@ FILES = {
   "training": "training.toml",
   "stamina": "stamina.toml",
   "battle": "battle.toml",
+  "login": "login.toml",
   "fixed_user": "fixed-user.toml",
 }
 # Master list: entry kind (pilots, kmfs) changed in the database
@@ -146,6 +147,11 @@ class BattleRules(Rule):
   daily_increase_cost: int
 
 
+class LoginRules(Rule):
+  # The weekly login bonus patterns in the order the weeks take them.
+  patterns: list[str]
+
+
 class FixedUserRules(Rule):
   name: str
   rank: int
@@ -155,6 +161,8 @@ class FixedUserRules(Rule):
   statuses: dict[str, int]
   # The quest the account has cleared up to: it and every quest it needs.
   cleared_up_to: int
+  # Days the account has logged in before its first login here.
+  login_day_count: int
   items: dict[str, int]
 
 
@@ -163,6 +171,7 @@ class Rules(Rule):
   training: TrainingRules
   stamina: StaminaRules
   battle: BattleRules
+  login: LoginRules
   fixed_user: FixedUserRules
   pilots: Changes
   kmfs: Changes
