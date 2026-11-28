@@ -569,8 +569,9 @@ Step R8: Send the result
 What helps most right now (2026-11-21): what happens when you DO something,
 not when you only open a screen.
 - Main story battles, from the quest screen to the result screen. Only
-  five quests have their battle data so far; every other quest is
-  refused by the server until someone records it. One battle per quest is
+  a few quests have their battle data so far (two of the main story,
+  three events and most daily quests); every other quest is refused by
+  the server until someone records it. One battle per quest is
   enough.
   You do not have to win: the whole battle (waves, enemies, drops) is in
   the answer to the battle's start, which arrives before the fight
