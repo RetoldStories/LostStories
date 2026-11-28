@@ -282,13 +282,15 @@ def known(name: str) -> bool:
   return name in HANDLERS
 
 
-def apply(store: Store, user: Json, change: Callable[[Action], None]) -> None:
+def apply(store: Store, user: Json, change: Callable[[Action], None]) -> Json:
   """Run change(Action) for an account outside a request's action, e.g.
-  to make rows a page reads; the changes are saved, nothing is answered."""
+  to make rows a page reads; the changes are saved and nothing is answered,
+  but the action's own fields (extra) are returned for the page to use."""
   with store.lock:
     act = Action(store, user)
     change(act)
     act.save()
+  return act.extra
 
 
 def run(store: Store, name: str, sns_user_id: str | None, body: Body) -> Json:

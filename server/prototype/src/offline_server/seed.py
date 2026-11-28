@@ -37,12 +37,13 @@ again.
 """
 
 import random
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 from offline_server import quests, rules
 from offline_server.models import GameUser, UserCard, UserDeck, UserStatus
-from offline_server.store import new_row_id, now
+from offline_server.store import JAPAN, new_row_id, now
 from offline_server.wire import Json
 
 ATTRIBUTES = ["KING", "QUEEN", "ROOK", "BISHOP", "KNIGHT", "STAR"]
@@ -173,6 +174,12 @@ def game_user(
 ) -> Json:
   """gameUser with the first card on the menu and the first KMF at home."""
   fixed = rules.current().fixed_user
+  # The account last logged in yesterday, so its first menu page is a login.
+  last_login = (
+    (datetime.now(JAPAN) - timedelta(days=1))
+    .replace(hour=0, minute=0, second=0, microsecond=0)
+    .isoformat()
+  )
   home: dict[str, Any] = {}
   for i in range(1, 7):
     master_id, user_id = part_ids[i - 1] if i <= len(part_ids) else (0, "")
@@ -186,7 +193,7 @@ def game_user(
     cleared_native_cache_at="",
     close_functions="",
     comment="",
-    continuous_login_day_count=1,
+    continuous_login_day_count=0,
     created_at=created,
     emblem_id=fixed.emblem,
     experience=levels[fixed.rank - 1]["experience"],
@@ -197,7 +204,7 @@ def game_user(
     guild_id="",
     guild_member_id="",
     last_access_date=created,
-    last_login_date=created,
+    last_login_date=last_login,
     login_bonus_birthday_get_at="",
     login_bonus_comeback_get_at="",
     login_bonus_comeback_get_day=0,
@@ -212,7 +219,7 @@ def game_user(
     login_bonus_start_dash_pattern="",
     login_bonus_total_get_at="",
     login_bonus_total_get_day=0,
-    login_day_count=1,
+    login_day_count=fixed.login_day_count,
     max_sortie_count=1,
     my_page_card=card,
     my_page_card_id=card["cardId"],
@@ -221,7 +228,7 @@ def game_user(
     player_id=str(random.randrange(100_000_000, 1_000_000_000)),
     rank=fixed.rank,
     received_guild_greeting_reward_at="",
-    second_last_login_date=created,
+    second_last_login_date=last_login,
     sex="MALE",
     sortie_count=0,
     sortie_started_at="",

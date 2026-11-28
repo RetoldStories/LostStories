@@ -12,7 +12,8 @@ import unittest
 from functools import partial
 from pathlib import Path
 
-from offline_server import rules, seed
+from offline_server import login, rules, seed
+from offline_server.login import LoginData
 from offline_server.server import Handler, Server, Site
 from offline_server.store import FIXED_SNS_USER_ID, Store
 from offline_server.wire import Json
@@ -154,6 +155,30 @@ class PageTest(Base):
     self.assertEqual(data["presentCount"], 0)
     # Present, even empty, it would open the login bonus popup.
     self.assertNotIn("loginBonusList", data)
+
+  def test_the_first_menu_page_of_a_day_pays_the_login_bonus(self) -> None:
+    saved = login.DATA
+    self.addCleanup(setattr, login, "DATA", saved)
+    login.DATA = LoginData(
+      weeks={
+        "A1": [
+          {"pattern": "A1", "day": d, "rewardCodes": f"ITEM_GOLD_{d}"}
+          for d in range(1, 8)
+        ]
+      },
+      totals=[{"day": 1, "rewardCodes": "ITEM_PRESENTED_MONEY_5"}],
+    )
+    self.start(fixed_user=True)
+    first = self.page("MyPage", ["userItemList"])
+    self.assertEqual(len(first["loginBonusList"]), 7)
+    self.assertEqual(first["receivedLoginBonusTotalList"][0]["day"], 1)
+    self.assertEqual(first["gameUser"]["loginDayCount"], 1)
+    items = {r["itemId"]: r["quantity"] for r in first["userItemList"]}
+    self.assertEqual(items["GOLD"], 1)
+    # Later pages of the day show no popup and pay nothing.
+    second = self.page("MyPage", ["userItemList"])
+    self.assertNotIn("loginBonusList", second)
+    self.assertEqual(second["gameUser"]["loginDayCount"], 1)
 
   def test_profile_with_the_fixed_user(self) -> None:
     # The profile template reads both without checks (blank page otherwise).

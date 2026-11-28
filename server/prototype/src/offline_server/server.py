@@ -57,6 +57,7 @@ from offline_server import (
   database,
   deck,
   gacha,
+  login,
   logs,
   money,
   presents,
@@ -109,7 +110,8 @@ QUEST_PAGES = [
 # Page fields that are not models (seen in the capture), answered empty for
 # now (your decision, 2026-11-15). MyPage's login bonus fields (loginBonusList,
 # loginBonusTotalList, loginBonusPeriod and the other *LoginBonus*List) are
-# left out: the client opens a bonus popup for any such list present, even an
+# left out here and added by login.py on the page that makes the day's login:
+# the client opens a bonus popup for any such list present, even an
 # empty one, and that popup cannot render without days (black screen, VM test
 # 2026-11-15). The real server leaves out the bonuses that are not due.
 PAGE_EXTRAS: dict[str, Json] = {
@@ -377,6 +379,11 @@ class Handler(BaseHTTPRequestHandler):
       actions.apply(self.site.store, user, quests.refresh)
       # Opening a chapter can move user.partId and chapterId.
       user = self.site.store.find_user(sns_user_id) or user
+    # The first menu page of a day is the login: it pays the login bonus and
+    # its answer carries the bonus popup's fields (login.py).
+    login_fields: Json = {}
+    if user is not None and name == "MyPage":
+      login_fields = actions.apply(self.site.store, user, login.process)
     out: Json = {}
     missing: list[str] = []
     for key in dict.fromkeys(ids + PAGE_ALWAYS.get(name, [])):
@@ -409,6 +416,7 @@ class Handler(BaseHTTPRequestHandler):
     out.update(gacha.page_fields(name, rows, game_user))
     out.update(presents.page_fields(name, rows))
     out.update(shop.page_fields(name))
+    out.update(login_fields)
     self.reply_json(out)
     self.note(
       200,
@@ -640,6 +648,7 @@ def serve(
     gacha.configure(c.master, c.gacha)
     battles.configure(c.battles, c.master)
     shop.configure(c.master)
+    login.configure(c.master)
 
   build()
   rules.on_change(build)

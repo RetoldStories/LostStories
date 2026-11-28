@@ -1,0 +1,7 @@
+# Login bonus rules (docs/49-login-bonus.md). Read again when this file changes.
+
+# The weekly bonus tables (pattern of loginBonusList) in the order the weeks
+# take them, a new one every Monday 0:00 Japan time, then round again. The
+# real server showed A1 in the week of 2026-11-16 and A2 in the week of
+# 2026-11-23; the rest of the order is a guess.
+patterns = ["A1", "A2", "A3", "A4"]
