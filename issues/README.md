@@ -31,7 +31,7 @@ commits: the commits that did the work
 | File header | GitHub | Values |
 |---|---|---|
 | `type` | Issue type | Feature (something to build), Bug (something broken), Task (chore, or finished work), Question (open question to research), Capture (needs captured game data), Decision (waits on the user). Task, Bug and Feature are GitHub's defaults; Question, Capture and Decision are custom types (up to 25 are allowed). A type can be changed later. |
-| `labels` | Labels (per repository) | `component:` offline-server, game-client, plugin, tooling, docs, build. `area:` gacha, battles, training, quests, expeditions, exchange, translation, security. `state:human-work` (done by people, not the agent) |
+| `labels` | Labels (per repository) | `component:` offline-server, game-client, plugin, tooling, docs, build. `area:` gacha, battles, training, quests, login, expeditions, exchange, translation, security. `state:human-work` (done by people, not the agent) |
 | `status` | Project field "Status" | Backlog, Ready, Waiting on you, Waiting for data, On hold; closed issues are Done |
 | `milestone` | Milestone (per repository, no due dates) | Playable offline, First public release, Translation |
 | `parent` | Sub-issue relation (up to 100 per parent) | The parent is a file number |
