@@ -37,7 +37,7 @@ Recordings (only with --captures FOLDER, needs brotli; how to record: README.txt
 Writes into --out (default: lost-stories-data in the current folder):
   report.txt  what was found, in plain words
   report.tsv  the game files: added (you have it, the maintainer not), changed, missing
-  send-me.zip report.txt plus everything new or changed: send this file to the maintainer
+  send-me.zip report.txt plus everything new or changed: upload this file to a file hoster and send the link to the maintainer
 """
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ from typing import Any, Callable, Iterator, cast
 
 # The version of this script (SemVer). It goes into report.txt and send-me.zip (about.json), so the
 # maintainer knows which rules made a package; raise it with every change handed out.
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 brotli_decompress: Callable[[bytes], bytes] | None
 try:
@@ -789,7 +789,7 @@ def main() -> None:
     elif args.list_only:
         notes.append("Nothing packed (--list-only).")
     else:
-        notes.append("Send the file send-me.zip to the maintainer.")
+        notes.append("Upload send-me.zip to a file hoster (for example MEGA or MediaFire) and send the link to the maintainer.")
     report = plain_report(rows, new, notes, captures)
     (out / "report.txt").write_text(report, encoding="utf-8")
     print(report)
