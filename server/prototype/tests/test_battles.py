@@ -548,6 +548,19 @@ class BattlesTest(unittest.TestCase):
     plain = self.clear(501)["battleResult"]["rewardList"][0]["num"]
     self.assertEqual((gold, plain), (20, 10))
 
+  def test_the_boost_does_not_stack_with_the_bonus_day(self) -> None:
+    self.give(DAILY_QUEST_DROP_BOOST=1)
+    started = self.run_action(
+      "battle/start",
+      {"questId": 500, **DECK, "usedDailyQuestDropBoostItem": True},
+      rng=AlwaysDrop(1),
+    )
+    reward = self.end(started)["battleResult"]["rewardList"][0]["num"]
+    self.assertEqual(reward, 20)
+    self.assertEqual(
+      self.rows("userItemList")["DAILY_QUEST_DROP_BOOST"]["quantity"], 0
+    )
+
   def test_a_skip_counts_as_a_clear(self) -> None:
     self.clear(501)
     body = {"questId": 501, **DECK, "usedDailyQuestDropBoostItem": False}

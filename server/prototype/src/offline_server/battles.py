@@ -527,7 +527,9 @@ def end(act: Action, body: Body) -> None:
     times = daily.coefficient(quest)
     if run.get("boost") and quantity(act, boost.boost_item) > 0:
       add_item(act, boost.boost_item, -1)
-      times *= boost.boost_multiplier
+      # Not multiplied: on a bonus day the real server paid the boost's factor
+      # once, not twice (captured 2026-11-29: 511 on a Sunday).
+      times = max(times, boost.boost_multiplier)
     rewards = pay_drops(act, [run["drops"][d] for d in drop_ids], times)
     units = [
       Unit(card, kmf, {})
@@ -570,7 +572,9 @@ def skip(act: Action, body: Body, rng: Random = RANDOM) -> None:
   times = daily.coefficient(quest)
   if body.get("usedDailyQuestDropBoostItem"):
     add_item(act, r.boost_item, -1)
-    times *= r.boost_multiplier
+    # Not multiplied: on a bonus day the real server paid the boost's factor
+    # once, not twice (captured 2026-11-29: 511 on a Sunday).
+    times = max(times, r.boost_multiplier)
   _, drops = with_drops(quest_data, quest, rng)
   rewards = pay_drops(act, list(drops.values()), times)
   win(act, quest, units)
