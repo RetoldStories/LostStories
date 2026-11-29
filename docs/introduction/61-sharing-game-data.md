@@ -37,7 +37,7 @@ The game downloads most of its content after you install it, and the game's serv
    - `report.txt` says in plain words what was found: how many game files, web files, list entries, quests and chapters are new.
    - `report.tsv` lists every game file difference: *added* (you have it, we do not), *changed* (your copy differs), *missing* (we have it, you do not; nothing to do).
    - `send-me.zip` holds the report and everything new. If nothing is new, there is no zip and nothing to send.
-6. **Send `send-me.zip` to the maintainer.**
+6. **Upload `send-me.zip` to a file hoster of your choice**, for example MEGA or MediaFire, **and send the download link to the maintainer.** Set the link so that only people who have it can open it, and do not post it in public.
 
 Options, added to the line in step 4:
 
