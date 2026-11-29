@@ -2,10 +2,11 @@
 
 - **The game runs against our own server**, in a test VM: it starts, logs in, and reaches the main menu with a ready-made test account (the "fixed user").
 - **Working in the game:** the main menu, the profile, training, the gacha (with the real rates), the gacha exchange, the present box and deck formation.
-- **Battles are built** (2026-11-18, not tried in the game yet), but only for the quests whose battle we captured: two of the main story, three events and 26 of the 30 daily quests so far. **Daily quests are built too** (2026-11-28, not tried in the game yet): the daily limit per type, extra clears for 25 Sakuradite and the double-drop bonus day. **The daily login bonus is built too** (2026-11-28, not tried in the game yet): the first menu page of a day pays the weekly reward and the total milestones. Four daily quests still need a capture (`515001` to `515003`, `516002`: their types had no clear left when you recorded).
+- **Battles are built** (2026-11-18, not tried in the game yet), but only for the quests whose battle we captured: two of the main story, three events and all 30 daily quests. **Daily quests are built too** (2026-11-28, not tried in the game yet): the daily limit per type, extra clears for 25 Sakuradite and the double-drop bonus day. **The daily login bonus is built too** (2026-11-28, not tried in the game yet): the first menu page of a day pays the weekly reward and the total milestones. The last four daily quests were captured on 2026-11-29. The drop boost item turned out not to stack with the bonus weekday; our server is fixed accordingly.
 - **Built 2026-11-19 (not tried in the game yet):** the gacha history screen and the weakened retry after a lost battle.
 - **Project folders reorganised (2026-11-30, on a branch, not merged):** the server, the tools and the plugins each have their own folder and everything runs from the repository root ([Project layout](02-project-layout.md)).
 - **Planned:** the server's command line moves to Rust, with an interactive setup for rebuilding your account (I-058, I-057).
+- **The gacha's free pulls are built** (2026-11-28, I-055, not tried in the game yet): the free 10-pull of banner 1804 (one per day, unused days are kept) and the free daily pull of the standard banner.
 - **Next:** testing quests and battles in the VM, then the remaining screens. New accounts and the tutorial come last.
 - **Translation is on hold** (your decision).
 
