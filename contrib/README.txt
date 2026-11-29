@@ -4,7 +4,8 @@ LOST STORIES: SHARING YOUR GAME DATA
 Thank you for helping! This package contains a small program that looks at
 your copy of Code Geass: Lost Stories and finds the game data you have but
 the maintainer does not. It packs only that data into one file,
-send-me.zip, which you then send to the maintainer.
+send-me.zip, which you then upload to a file hoster of your choice (for
+example MEGA or MediaFire) and send the link to the maintainer.
 
 You do not need to know anything about programming. Follow the steps below
 one by one. It takes about 15 minutes the first time, most of it waiting.
@@ -360,13 +361,17 @@ Step 5: Read the report and send the file
   C:\lost-stories now has a folder "lost-stories-data" with:
     report.txt    the report in plain words
     report.tsv    the full list of game files (for the maintainer)
-    send-me.zip   everything new: send this file to the maintainer
+    send-me.zip   everything new: upload this file (see below)
 
   If the report says "Nothing new to send", there is no send-me.zip and
   you are done. Thank you all the same!
 
-  Send send-me.zip the way you agreed with the maintainer. It can be large
-  if it contains game files.
+  Upload send-me.zip to a file hoster of your choice, for example MEGA
+  or MediaFire, and send the download link to the maintainer. Look through
+  the zip first (see above). Set the link so that only people who have it
+  can open it, and send it to the maintainer only; do not post it in public.
+  The file can be large if it contains game files. Delete it from the
+  hoster once the maintainer has it.
 
 
 OPTIONS
@@ -562,15 +567,15 @@ Step R7: Remove the certificate (do not skip this)
 
 Step R8: Send the result
 
-  Send send-me.zip as in step 5, with your notes from step R4. Do NOT
-  send the .flows file or anything from %USERPROFILE%\.mitmproxy. You can
+  Upload send-me.zip and send the link as in step 5, with your notes from
+  step R4. Do NOT send the .flows file or anything from %USERPROFILE%\.mitmproxy. You can
   delete the .flows file afterwards, or keep it private.
 
 What helps most right now (2026-11-21): what happens when you DO something,
 not when you only open a screen.
 - Main story battles, from the quest screen to the result screen. Only
   a few quests have their battle data so far (two of the main story,
-  three events and most daily quests); every other quest is refused by
+  three events and all daily quests); every other quest is refused by
   the server until someone records it. One battle per quest is
   enough.
   You do not have to win: the whole battle (waves, enemies, drops) is in
@@ -580,6 +585,8 @@ not when you only open a screen.
   leaving early works, and what the game sends then, is untested: if you
   try it, tell us what happened. Win at least one battle of each new
   kind (a first clear, a quest type we lack) so we also see the result.
+  (Why: the battle's start gives us the quest. Only the end of the battle
+  shows what the server pays for a win, and which drops you collected.)
 - Other actions: levelling up or limit-breaking a pilot or KMF, shop
   purchases, sending out and collecting an expedition, collecting mission
   rewards, an arena battle.

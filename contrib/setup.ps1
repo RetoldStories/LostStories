@@ -37,7 +37,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $Mode = $PSCmdlet.ParameterSetName
-$SetupVersion = '0.1.0'
+$SetupVersion = '0.1.1'
 $MitmproxyVersion = '12.3.1'
 $EnvDir = Join-Path $Folder 'mitmproxy-env'
 $CertDir = Join-Path $env:USERPROFILE '.mitmproxy'
@@ -568,7 +568,7 @@ function Invoke-Guided {
     Write-Info 'Please close the game first. The result goes into the folder lost-stories-data next to this script.'
     if (Confirm-Action 'Run the collector now?') {
         Invoke-Collector $uv @()
-        Add-Reminder "Send lost-stories-data\send-me.zip (in $PSScriptRoot) to the maintainer, if it was made. Look at report.txt first."
+        Add-Reminder "Look at report.txt, then upload lost-stories-data\send-me.zip (in $PSScriptRoot), if it was made, to a file hoster such as MEGA or MediaFire and send the link to the maintainer."
     }
     else {
         Add-Reminder 'The collector was not run. Run it later with this script, or:  uv run collect_game_data.py'
@@ -667,7 +667,7 @@ function Invoke-Record {
         }
         if (Confirm-Action 'Run the collector now?') {
             Invoke-Collector $uv $extra
-            Add-Reminder "Look through lost-stories-data\send-me.zip (in $PSScriptRoot): open a few files and search for your player name and id. Send it only if nothing personal is left. NEVER send the .flows file."
+            Add-Reminder "Look through lost-stories-data\send-me.zip (in $PSScriptRoot): open a few files and search for your player name and id. Upload it (MEGA, MediaFire or similar) and send the link to the maintainer only if nothing personal is left. NEVER send the .flows file."
         }
     }
 
