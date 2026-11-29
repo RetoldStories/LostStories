@@ -6,7 +6,8 @@
 drop_chance = 333
 # The drop is one entry of the quest's uniqueQuestDropRewardList (MISS left
 # out), each equally likely: a guess.
-# The drop boost item of battle/skip multiplies every drop (captured: 2).
+# The drop boost item multiplies every drop (captured: 2); on a bonus day
+# it does not stack with the bonus.
 boost_item = "DAILY_QUEST_DROP_BOOST"
 boost_multiplier = 2
 # battle/skip costs one of this item (captured) and the quest's stamina.
