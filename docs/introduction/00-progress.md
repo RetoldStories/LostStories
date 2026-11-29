@@ -36,7 +36,7 @@ The full history is in the [Project log](../project/90-log.md), and the commands
 
 ## Waiting on you
 
-- **I-035: how contributors should send in captures** and game files. The [contributor guide](60-capturing-for-contributors.md) only says "the maintainer" so far.
+- **I-035: where contributors send the link.** Decided 2026-11-29: they upload `send-me.zip` to a file hoster of their choice (for example MEGA or MediaFire) and send the download link. Still open: the channel the link goes to (the guides say "the maintainer").
 - **I-036: whether to install BepInEx and XUnity in this PC's game folder.** So far they are only in the VM copy.
 
 ## Later
