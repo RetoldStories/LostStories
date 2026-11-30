@@ -1,6 +1,6 @@
 # CG: LS - Server Manager
 
-The management command line of the offline server for Code Geass: Lost Stories. It starts the server, builds the data the server reads from local copies, and makes the TLS certificate. The core server itself stays in `../offline-server/` (Python); this program only manages it.
+The management command line of the offline server for Code Geass: Lost Stories. It starts the server, builds the data the server reads from local copies, and makes the TLS certificate. The core server itself stays in `../prototype/` (Python); this program only manages it.
 
 It replaces the Python command line `offline-server serve | prepare | certs` one piece at a time ([issue 058](../../issues/058-rust-server-cli.md)). Until a command is ported, the Rust program says so and exits with code 2; use the Python original in the meantime.
 
