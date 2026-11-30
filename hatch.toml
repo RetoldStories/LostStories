@@ -39,7 +39,8 @@ types = 'basedpyright --project "{root}/server/prototype"'
 path = ".venv/tools"
 installer = "uv"
 skip-install = true
-env-vars = { PYTHONPATH = "{root}/tools/src" }
+# contrib/ is on the path because the tools import the standalone contributor script.
+env-vars = { PYTHONPATH = "{root}/tools/src{;}{root}/contrib" }
 dependencies = [
   "cyclopts>=5.4,<6",
   "UnityPy==1.25.4",

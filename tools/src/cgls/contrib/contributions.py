@@ -29,10 +29,11 @@ import zipfile
 from pathlib import Path
 from typing import Any, cast
 
-from cgls.contrib.collect_game_data import ACCOUNT_DATA, ACCOUNT_FIELD, digest, keep_largest, known_web_data
-from cgls.paths import CONTRIB_STORE as STORE, MANIFESTS, OFFLINE, WEB_CACHE_FILES, WEB_FETCHED, WEBAPP
+from collect_game_data import ACCOUNT_DATA, ACCOUNT_FIELD, digest, keep_largest, known_web_data
+from cgls.paths import CONTRIB_STORE as STORE, MANIFESTS, OFFLINE, ROOT, WEB_CACHE_FILES, WEB_FETCHED, WEBAPP
 
-CONTRIB = Path(__file__).resolve().parent
+# The contributor program is a standalone folder, not part of the tools package.
+CONTRIB = ROOT / "contrib"
 SCRIPT = CONTRIB / "collect_game_data.py"
 README = CONTRIB / "README.txt"
 SETUP = CONTRIB / "setup.ps1"

@@ -10,6 +10,7 @@ The layout was restructured on 2026-11-30 (branch `restructure-layout`). Before 
 |---|---|
 | `server/` | Everything that replaces the game's server: `manager/` (the Rust management command line `cgls-manager`), `common/` (the Rust code the manager and a later Rust server share), `prototype/` (the Python prototype server, `src/` and `tests/`), the data it reads (`rules/`, `requests/`, `server.toml`, `data/`) and `docs/` (its specification) |
 | `tools/` | The maintainer's command line `cgls`: analysing the game's files, the translation work, the test VM, contributors, the backup |
+| `contrib/` | The contributor program, a standalone folder you can zip for contributors: `collect_game_data.py` with its lock file, `README.txt`, the guided `setup.ps1` and the text of the call for contributions. It holds no maintainer code; `cgls contrib pack` copies it into the package |
 | `plugins/` | BepInEx plugins in C#, one folder per plugin |
 | `docs/` | This book (mdBook) |
 | `issues/` | Every issue as a file, ready for GitHub |
@@ -35,4 +36,4 @@ The Python programs are not installed as packages. Each hatch environment has it
 
 ## Still to do
 
-The contributor program is still inside `tools/src/cgls/contrib/`, because the maintainer's code imports it. It is meant to be a standalone folder, `contrib/`, that can be zipped for contributors without any maintainer code. The other local folders (`work/`, `backup/`, `contributions/`, `book/`) may move into `local/` too; that touches many paths and is a separate step.
+The other local folders (`work/`, `backup/`, `contributions/`, `book/`) may move into `local/` too; that touches many paths and is a separate step.

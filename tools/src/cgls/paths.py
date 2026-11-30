@@ -6,7 +6,7 @@ project root, which is the current folder unless CGLS_ROOT is set.
 import os
 from pathlib import Path
 
-from cgls.contrib import collect_game_data as contrib_script
+import collect_game_data as contrib_script
 
 ROOT = Path(os.environ.get("CGLS_ROOT", ".")).resolve()
 WORK = ROOT / "work"

@@ -18,10 +18,7 @@ from offline_server.server import model_kinds
 from offline_server.wire import Json
 
 # The contributor script, which keeps its own copy of the cache rules.
-SCRIPT = (
-  Path(__file__).resolve().parents[3]
-  / "tools/src/cgls/contrib/collect_game_data.py"
-)
+SCRIPT = Path(__file__).resolve().parents[3] / "contrib/collect_game_data.py"
 
 
 def contributor_script() -> ModuleType:
@@ -32,7 +29,7 @@ def contributor_script() -> ModuleType:
   return module
 
 
-@unittest.skipUnless(SCRIPT.is_file(), "tools/ is not next to server/")
+@unittest.skipUnless(SCRIPT.is_file(), "contrib/ is not next to server/")
 class SameRulesAsTheContributorScript(unittest.TestCase):
   def test_constants(self) -> None:
     script = contributor_script()
