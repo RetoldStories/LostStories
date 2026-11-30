@@ -569,22 +569,29 @@ Step R8: Send the result
   step R4. Do NOT send the .flows file or anything from %USERPROFILE%\.mitmproxy. You can
   delete the .flows file afterwards, or keep it private.
 
-What helps most right now (2026-11-21): what happens when you DO something,
+What helps most right now (2026-11-30): what happens when you DO something,
 not when you only open a screen.
-- Main story battles, from the quest screen to the result screen. Only
-  a few quests have their battle data so far (two of the main story,
+- Battles, as many different quests as you can (checked 2026-11-30).
+  Only a few quests have their battle data so far (two of the main story,
   three events and all daily quests); every other quest is refused by
-  the server until someone records it. One battle per quest is
-  enough.
-  You do not have to win: the whole battle (waves, enemies, drops) is in
-  the answer to the battle's start, which arrives before the fight
-  begins, and starting costs no stamina. If a quest is too hard or too
-  long, you may leave once the battle screen has appeared. Whether
-  leaving early works, and what the game sends then, is untested: if you
-  try it, tell us what happened. Win at least one battle of each new
-  kind (a first clear, a quest type we lack) so we also see the result.
-  (Why: the battle's start gives us the quest. Only the end of the battle
-  shows what the server pays for a win, and which drops you collected.)
+  the server until someone records it. You do NOT have to play or win:
+  the whole battle (waves, enemies, drops) is in the answer to the
+  battle's start, which arrives before the fight begins. So for each
+  quest: open it, start the battle, wait until the battle screen has
+  appeared, then retire. Retiring works (the game sends a normal "retire"
+  and the server answers with almost nothing) and should cost no
+  stamina. Repeat that for as many quests as you can open: main story,
+  events, side stories, everything. Quests you have not cleared yet work
+  too.
+  Two extras are welcome, but only on top of that:
+  - Skip a battle you have already cleared (with a skip ticket), the
+    same quest several times if you like. A skip rolls the drops without
+    a battle, so many skips show the drop chances. A skip gives no quest
+    data, so it does not replace entering and retiring.
+  - Fully play and win a few battles, above all the first clear of a
+    quest or of a quest type we lack. Only the end of a battle shows what
+    the server pays for a win and which drops you collected.
+  In your notes (step R4) say which battle you retired, skipped or won.
 - Other actions: levelling up or limit-breaking a pilot or KMF, shop
   purchases, sending out and collecting an expedition, collecting mission
   rewards, an arena battle.
@@ -598,7 +605,7 @@ not when you only open a screen.
   account): the biggest gap, we have never seen what the server sends
   a new player.
 - Anything else you do anyway, including ordinary training collects and
-  many battles of the same quest: random results (drops, training) need
+  many skips of the same quest: random results (drops, training) need
   many samples.
 
 
