@@ -1,6 +1,6 @@
 {
-  "include": ["src"],
+  "include": ["src", "../contrib/collect_game_data.py"],
   "pythonVersion": "3.12",
   "typeCheckingMode": "strict",
-  "extraPaths": ["src"]
+  "extraPaths": ["src", "../contrib"]
 }

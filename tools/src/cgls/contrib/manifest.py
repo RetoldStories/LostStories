@@ -1,7 +1,7 @@
 """Write the manifest of the live game folders for contributors (read-only on the game data).
 
 Output: a gzipped TSV (area, path, size, SHA-256) of every game content file, for the
-contributor script cgls/contrib/collect_game_data.py, which finds the files a contributor has
+contributor script contrib/collect_game_data.py, which finds the files a contributor has
 and we lack. The personal folders are left out by the same rule the contributor script uses,
 so the manifest holds no account data.
 """
@@ -9,7 +9,7 @@ import datetime
 import gzip
 from pathlib import Path
 
-from cgls.contrib.collect_game_data import INSTALL, MANIFEST_HEADER, default_roots, game_files, sha256
+from collect_game_data import INSTALL, MANIFEST_HEADER, default_roots, game_files, sha256
 from cgls.paths import GAME_ROOTS
 
 

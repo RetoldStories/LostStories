@@ -1,3 +1,3 @@
 # Only the prototype server is linted and formatted, by its own ruff.toml in
-# server/prototype/ (ruff uses the nearest file); tools/ keeps the style it has.
-extend-exclude = ["tools"]
+# server/prototype/ (ruff uses the nearest file); tools/ and contrib/ keep the style they have.
+extend-exclude = ["tools", "contrib"]
