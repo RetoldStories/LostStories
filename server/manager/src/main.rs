@@ -1,6 +1,7 @@
 //! CG: LS - Server Manager: the management command line of the offline
 //! server. It replaces `offline-server serve | prepare | certs` step by step
-//! (issue 058); a command that is not ported yet only says so.
+//! (issue 058; `prepare` is called `bootstrap` here); a command that is not
+//! ported yet only says so.
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -14,7 +15,7 @@ mod user;
 
 use settings::Settings;
 
-/// The steps of `prepare`, in the order they run.
+/// The steps of `bootstrap`, in the order they run.
 #[derive(Clone, Copy, Debug, ValueEnum)]
 enum Step {
   Webapp,
@@ -80,7 +81,7 @@ enum Command {
   },
 
   /// Build the data the server reads, from local copies only
-  Prepare {
+  Bootstrap {
     /// Only these steps (still in their order); without any, all of them
     steps: Vec<Step>,
   },
@@ -103,12 +104,22 @@ impl Command {
       Command::User {
         ..
       } => "user",
-      Command::Prepare {
+      Command::Bootstrap {
         ..
-      } => "prepare",
+      } => "bootstrap",
       Command::Certs {
         ..
       } => "certs",
+    }
+  }
+
+  /// The Python command this one replaces, for the "not ported" message.
+  fn python_original(&self) -> &'static str {
+    match self {
+      Command::Bootstrap {
+        ..
+      } => "prepare",
+      other => other.name(),
     }
   }
 }
@@ -149,8 +160,9 @@ fn main() -> ExitCode {
     } => certs::run(&server_config, hosts),
     other => {
       let name = other.name();
+      let original = other.python_original();
       eprintln!(
-        "error: {name}: not ported to Rust yet: use `offline-server {name}`"
+        "error: {name}: not ported to Rust yet: use `offline-server {original}`"
       );
       ExitCode::from(2)
     }

@@ -2,18 +2,18 @@
 
 The management command line of the offline server for Code Geass: Lost Stories. It starts the server, builds the data the server reads from local copies, and makes the TLS certificate. The core server itself stays in `../prototype/` (Python); this program only manages it.
 
-It replaces the Python command line `offline-server serve | prepare | certs` one piece at a time ([issue 058](../../issues/058-rust-server-cli.md)). Until a command is ported, the Rust program says so and exits with code 2; use the Python original in the meantime.
+It replaces the Python command line `offline-server serve | prepare | certs` one piece at a time (`prepare` is called `bootstrap` in Rust) ([issue 058](../../issues/058-rust-server-cli.md)). Until a command is ported, the Rust program says so and exits with code 2; use the Python original in the meantime.
 
 ## Status
 
 | Command | State | Python original |
 |---|---|---|
 | `serve` | ported 2026-11-20 (launcher; checked on localhost) | `offline-server serve` |
-| `prepare [STEP...]` | arguments only, not ported | `offline-server prepare` |
+| `bootstrap [STEP...]` | arguments only, not ported | `offline-server prepare` (renamed in Rust only) |
 | `certs [HOST...]` | ported 2026-11-20 (calls `openssl` on PATH as Python does; checked against Python's certificates) | `offline-server certs` |
 | `user create\|delete\|list\|show\|manage` | new in Rust (2026-11-20); `create` is step 1 of porting the seeding (the `user` only), `delete` replaces `serve --reset-fixed-user`, `manage` is a stub | `seed.py` (still in the server); the reset option is gone |
 
-Planned next, in order: the shared readers in `cgls-server-common` (web cache, master lists, rules), the `prepare` steps one by one, then interactive prompts (`inquire`) and the account setup of [issue 057](../../issues/057-account-setup-wizard.md). The Python command line is removed only after you have accepted each Rust replacement.
+Planned next, in order: the shared readers in `cgls-server-common` (web cache, master lists, rules), the `bootstrap` steps one by one, then interactive prompts (`inquire`) and the account setup of [issue 057](../../issues/057-account-setup-wizard.md). The Python command line is removed only after you have accepted each Rust replacement.
 
 ## Names
 
@@ -32,7 +32,7 @@ The Rust toolchain is installed on this PC (cargo and rustc 1.100.0, edition 202
 ```text
 cargo build
 cargo manager --help
-cargo manager prepare web-files quests
+cargo manager bootstrap web-files quests
 ```
 
 The binary ends up in `../../target/debug/cgls-manager` (`target/` is not tracked).
@@ -50,7 +50,7 @@ Three options apply to every command and are accepted before or after it: `--con
   - **`user list`**: a table (`comfy-table`) of every account's name (the game user's, `-` while there is none) and snsUserId.
   - **`user show [ACCOUNT]`**: one account's id, file, creation time, name, tutorial state, objects and row counts; without an id, the fixed user.
   - **`user manage`**: the interactive account menu; a stub for now (exits with a message).
-- **`prepare [STEP...]`**: build the server's data from local copies only. Without steps, all of them run, in this order: `webapp`, `web-files`, `quests`, `battles`, `training`, `gacha`, `filelist`. With steps, only those run, still in that order.
+- **`bootstrap [STEP...]`** (Python: `prepare`): build the server's data from local copies only. Without steps, all of them run, in this order: `webapp`, `web-files`, `quests`, `battles`, `training`, `gacha`, `filelist`. With steps, only those run, still in that order.
 - **`certs [HOST...]`**: make a local CA (reused if present) and the server's certificate for the given host names and IP addresses; the first is also the common name. Without hosts: `app.lost-stories.net` and the server's own `[server] host` (unless it is a loopback address). It needs `[server] cert` and `key` in the server config and the `openssl` on PATH (Git for Windows has one); the CA, `cgls-ca.crt` and its key, goes next to the certificate and is reused, so only a new CA needs a new import in the VM.
 
 ### Settings file
