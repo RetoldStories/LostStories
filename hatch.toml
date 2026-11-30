@@ -9,8 +9,9 @@
 # Nothing here is installed as a package: each environment gets its own
 # dependencies and finds its source folder through PYTHONPATH. Versions of
 # the two programs are `__version__` in their packages (server/prototype/
-# src/offline_server, tools/src/cgls). Both programs are to be replaced by
-# the Rust workspace, after which this file goes away.
+# src/offline_server, tools/src/cgls). The `server` environment goes away
+# when the Rust workspace replaces the Python prototype; `tools` (cgls) stays
+# Python, so this file, pyproject.toml and ruff.toml stay with it.
 
 # Lockfiles per environment: pylock.<env>.toml (PEP 751).
 lock-envs = true

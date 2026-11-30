@@ -9,7 +9,7 @@ The layout was restructured on 2026-11-30 (branch `restructure-layout`). Before 
 | Folder | What is in it |
 |---|---|
 | `server/` | Everything that replaces the game's server: `manager/` (the Rust management command line `cgls-manager`), `common/` (the Rust code the manager and a later Rust server share), `prototype/` (the Python prototype server, `src/` and `tests/`), the data it reads (`rules/`, `requests/`, `server.toml`, `data/`) and `docs/` (its specification) |
-| `tools/` | The maintainer's command line `cgls`: analysing the game's files, the translation work, the test VM, contributors, the backup |
+| `tools/` | The maintainer's command line `cgls` (stays Python): analysing the game's files, the translation work, the test VM, contributors, the backup |
 | `contrib/` | The contributor program, a standalone folder you can zip for contributors: `collect_game_data.py` with its lock file, `README.txt`, the guided `setup.ps1` and the text of the call for contributions. It holds no maintainer code; `cgls contrib pack` copies it into the package |
 | `plugins/` | BepInEx plugins in C#, one folder per plugin |
 | `docs/` | This book (mdBook) |
@@ -31,4 +31,4 @@ The root also holds the config of each tool, in the tool's own file: `Cargo.toml
 | Rust build, tests and format | `cargo build`, `cargo test`, `cargo +nightly fmt` |
 | This book | `mdbook build` |
 
-The Python programs are not installed as packages. Each hatch environment has its own dependencies (`server`, `tools`) and finds its source folder through `PYTHONPATH`. The first run of an environment creates it and downloads its packages, so ask before you do that on a new machine. The two Python programs are to be replaced by the Rust workspace, after which `hatch.toml`, `pyproject.toml` and the lockfiles go away.
+The Python programs are not installed as packages. Each hatch environment has its own dependencies (`server`, `tools`) and finds its source folder through `PYTHONPATH`. The first run of an environment creates it and downloads its packages, so ask before you do that on a new machine. The `server` environment goes away when the Rust workspace replaces the Python prototype server. The maintainer's tools (`cgls`) stay Python, so `hatch.toml`, `pyproject.toml` and the `tools` lockfile stay.
