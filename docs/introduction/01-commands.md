@@ -6,45 +6,45 @@ Shells: "admin" means a PowerShell started as administrator. Everything else run
 
 ## Run the offline server
 
-From `<repo>\offline-server`:
+From `<repo>`:
 
 ```powershell
-hatch run offline-server serve
+hatch run server:offline-server serve
 ```
 
 Stop it with `Ctrl+C`. It reads `server.toml`. That file is set up for the test VM: it listens on `192.168.250.1:443` with HTTPS, using the certificate in `work/server/certs/`, and with the fixed user on. Logs go to the console, `data/server.log`, and on route B `data/game.log`.
 
 | Variant | Command |
 |---|---|
-| Only on this PC, plain HTTP (quick check in a browser) | `hatch run offline-server serve --host 127.0.0.1 --port 8080 --http` |
-| Other settings file | `hatch run offline-server serve --config other.toml` |
-| Make the fixed account again from scratch | `cgls-manager user delete` (server stopped; `cgls-manager` is the Rust CLI of `server-cli/`) |
-| All options | `hatch run offline-server serve --help` |
+| Only on this PC, plain HTTP (quick check in a browser) | `hatch run server:offline-server serve --host 127.0.0.1 --port 8080 --http` |
+| Other settings file | `hatch run server:offline-server serve --config other.toml` |
+| Make the fixed account again from scratch | `cgls-manager user delete` (server stopped; `cgls-manager` is the Rust CLI of `server/manager/`) |
+| All options | `hatch run server:offline-server serve --help` |
 
-`192.168.250.1` exists only while the VM's internal switch is up. If the server cannot bind to it, use `127.0.0.1`. Details: [Design and status](../../offline-server/docs/40-our-server.md), the docstrings of `offline-server/src/offline_server/cli.py` and `server.py`, and the comments in `server.toml`.
+`192.168.250.1` exists only while the VM's internal switch is up. If the server cannot bind to it, use `127.0.0.1`. Details: [Design and status](../../server/docs/40-our-server.md), the docstrings of `server/prototype/src/offline_server/cli.py` and `server.py`, and the comments in `server.toml`.
 
 ### Build its data and certificate
 
-Also from `offline-server/`. `prepare` reads only local copies (the cache copies, captures and contributions named in `[prepare]` of `server.toml`) and writes what the server reads (`[content]`).
+Also from `<repo>`. `prepare` reads only local copies (the cache copies, captures and contributions named in `[prepare]` of `server.toml`) and writes what the server reads (`[content]`).
 
 | What | Command |
 |---|---|
-| Everything the server reads | `hatch run offline-server prepare` |
-| Only some steps, for example after a new capture | `hatch run offline-server prepare training gacha` (steps: `webapp`, `web-files`, `quests`, `battles`, `training`, `gacha`, `filelist`) |
+| Everything the server reads | `hatch run server:offline-server prepare` |
+| Only some steps, for example after a new capture | `hatch run server:offline-server prepare training gacha` (steps: `webapp`, `web-files`, `quests`, `battles`, `training`, `gacha`, `filelist`) |
 | New data from the game's web cache | With the game closed, copy `AppData\LocalLow\dmm\ロススト\Vuplex.WebView\chromium-cache\Cache` to `work\web\webcache-raw\live-<date>\Cache`, then `prepare` |
-| Server certificate (once; reuses the CA) | `hatch run offline-server certs` (for `app.lost-stories.net` and the `[server]` host) |
+| Server certificate (once; reuses the CA) | `hatch run server:offline-server certs` (for `app.lost-stories.net` and the `[server]` host) |
 
 ### Tests and code style
 
-From `offline-server/`:
+From `<repo>`:
 
 | What | Command |
 |---|---|
-| Unit tests | `hatch run python -m unittest discover tests` |
+| Unit tests | `hatch run server:test` |
 | Lint with fixes | `hatch check code --fix` |
 | Format | `hatch check fmt --fix` |
 | Only check, change nothing | `hatch check code`, `hatch check fmt` |
-| Type check (strict) | `hatch run basedpyright` |
+| Type check (strict) | `hatch run server:types` |
 
 ## A test session in the VM
 
@@ -55,10 +55,10 @@ In this order. Background: [Testing in a Hyper-V VM](../server/42-testing-in-a-v
 | 1 | Host, admin | `Set-NetConnectionProfile -InterfaceAlias 'vEthernet (cgls-internal)' -NetworkCategory Private` (Windows resets it to Public, [Host firewall](../server/42-testing-in-a-vm.md#host-firewall)) |
 | 2 | Host | Check: `Get-NetConnectionProfile -InterfaceAlias 'vEthernet (cgls-internal)'` must say `Private` |
 | 3 | Host | Start the VM: `Start-VM 'CGLS Test VM'`, window: `vmconnect localhost 'CGLS Test VM'` (or Hyper-V Manager) |
-| 4 | Host, `offline-server/` | `hatch run offline-server serve` |
+| 4 | Host, project root | `hatch run server:offline-server serve` |
 | 5 | Host, project root | Only after changes: `cgls server vm scripts` (guest scripts), `cgls server vm bepinex` (plugin, game closed in the VM) |
 | 6 | Guest | Desktop: `Start CGLS test.cmd` (runs `start-cgls.ps1`) |
-| 7 | Host | Watch the server console and `offline-server\data\game.log` |
+| 7 | Host | Watch the server console and `server\data\game.log` |
 | 8 | Guest | If something is wrong: `check-bepinex.ps1`, `show-log.ps1`, `check-net.ps1 -NoHosts` (admin) |
 
 Guest scripts run as `powershell -ExecutionPolicy Bypass -File C:\cgls-transfer\<script>`.
@@ -69,9 +69,9 @@ From `<repo>`. Full list: [Our CLI and scripts](../tooling/51-cli.md).
 
 | What | Command |
 |---|---|
-| Run a command | `cgls-tools\.venv\Scripts\cgls.exe <group> <command>` |
-| Help | `cgls-tools\.venv\Scripts\cgls.exe --help`, `... <group> --help` |
-| Set up or update its environment | `cd cgls-tools`, then `uv sync` (only with new dependencies: ask first) |
+| Run a command | `hatch run tools:cgls <group> <command>` (written `cgls <group> <command>` in this book) |
+| Help | `hatch run tools:cgls --help`, `... <group> --help` |
+| Set up or update its environment | `hatch env create tools` (downloads packages: ask first) |
 | Push into the VM | `cgls server vm scripts`, `cgls server vm cert`, `cgls server vm bepinex`, `cgls server vm game [--repack]`, `cgls server vm gpu-driver` |
 
 ## Our BepInEx plugin
@@ -97,7 +97,7 @@ From `<repo>`:
 A traffic capture contacts the real game server and records account data ([The web app](../server/36-web-app.md#captures-of-the-games-traffic)). Run it as admin from the project root:
 
 ```powershell
-tools\mitmproxy\.venv\Scripts\mitmweb.exe --mode "local:Vuplex WebView" --allow-hosts "app\.lost-stories\.net" --save-stream-file "work\captures\<name>.flows"
+local\downloads\mitmproxy\.venv\Scripts\mitmweb.exe --mode "local:Vuplex WebView" --allow-hosts "app\.lost-stories\.net" --save-stream-file "work\captures\<name>.flows"
 ```
 
 mitmproxy's CA is already trusted: it stays in your user store since 2026-11-15 (your decision).

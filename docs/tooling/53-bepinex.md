@@ -4,7 +4,7 @@
 
 Our plugins:
 
-- **The server redirect and log forwarding, `plugins/CglsRedirect/`** ("CGLS server redirect", 0.2.0), is built and **works in the test VM** (verified 2026-11-14). Without a hosts entry, the game reaches our server through the plugin alone (web view, API, catalogs), and its log arrives live in `offline-server/data/game.log`.
+- **The server redirect and log forwarding, `plugins/CglsRedirect/`** ("CGLS server redirect", 0.2.0), is built and **works in the test VM** (verified 2026-11-14). Without a hosts entry, the game reaches our server through the plugin alone (web view, API, catalogs), and its log arrives live in `server/data/game.log`.
 - **The story translation plugin** is planned and on hold, like the translation ([Translation](../game/20-translation.md#how-a-translation-should-get-in)).
 
 There is one catch: **BepInEx only starts with complete core libraries.** The game ships stripped versions of `mscorlib`, `System.Core` and `System` that lack functions BepInEx and Harmony call, so we give BepInEx complete Unity 2021.3 copies found on this PC ([below](#the-games-stripped-core-libraries)).
@@ -14,7 +14,7 @@ BepInEx is installed only in the test VM's game copy. `D:\Games\codegeass` is un
 ## Our BepInEx
 
 - **Version:** 5.4.23.6, x64, the newest 5.x. BepInEx 6 is a pre-release and does not load 5.x plugins.
-- **Source:** <https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6>, the file `BepInEx_win_x64_5.4.23.6.zip` with SHA-256 `6c57a714a892efb4e9e1fef63d608a3391f30ec984031c465404e4ee381a0755` (matches the digest GitHub lists). Downloaded on 2026-11-13 with your OK to `tools/bepinex-download/`, unpacked to `tools/BepInEx/`.
+- **Source:** <https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6>, the file `BepInEx_win_x64_5.4.23.6.zip` with SHA-256 `6c57a714a892efb4e9e1fef63d608a3391f30ec984031c465404e4ee381a0755` (matches the digest GitHub lists). Downloaded on 2026-11-13 with your OK to `local/downloads/bepinex-download/`, unpacked to `local/downloads/BepInEx/`.
 - **Why it fits this game:** a Mono build (`mono-2.0-bdwgc.dll`, no `GameAssembly.dll`); no `winhttp.dll` or `version.dll` of its own in the game folder, so the loader file does not clash; no integrity checks in the managed code ([Game code](../game/12-game-code.md)).
 - **Install:** unpack next to `ロススト.exe` (in the VM, `cgls server vm bepinex` does it, [below](#installing-and-checking-in-the-vm)). Remove the files to undo.
 - **Untested:** starting through the DMM launcher; whether game updates overwrite the loader; whether DMM or the server notice a modded client.
@@ -91,7 +91,7 @@ Our BepInEx plugins live in `plugins/<Name>/` at the project root, separate from
 
 ### Redirect
 
-A Harmony postfix on `Zero.Config.Environment.GetServerConnectionData` replaces the host in its result with ours (the `Host` setting, default `192.168.250.1`). Every host the game uses comes from there: the web app, the API, the catalogs and the bundles ([Replacing the server](../../offline-server/docs/30-replacing-the-server.md#redirect-without-the-hosts-file-bepinex)). This larger method was chosen over the one-line getters (`Domain`, `Scheme`), which Mono's JIT may inline. After patching, the plugin calls `Environment.SetServerConnectionType` once more, in case the game read its connection data before the plugin loaded.
+A Harmony postfix on `Zero.Config.Environment.GetServerConnectionData` replaces the host in its result with ours (the `Host` setting, default `192.168.250.1`). Every host the game uses comes from there: the web app, the API, the catalogs and the bundles ([Replacing the server](../../server/docs/30-replacing-the-server.md#redirect-without-the-hosts-file-bepinex)). This larger method was chosen over the one-line getters (`Domain`, `Scheme`), which Mono's JIT may inline. After patching, the plugin calls `Environment.SetServerConnectionType` once more, in case the game read its connection data before the plugin loaded.
 
 **HTTPS stays** (your decision, 2026-11-13). The server certificate also names `IP:192.168.250.1` (`offline-server certs`), and the certificate authority is the same as for the hosts route, so the VM needs no new import. Verified 2026-11-14: the web view (Chromium) and Unity's requests accept it.
 
@@ -100,7 +100,7 @@ A Harmony postfix on `Zero.Config.Environment.GetServerConnectionData` replaces 
 The plugin adds a listener to BepInEx's log. That log also receives the game's own Unity log (the BepInEx setting `UnityLogListening`, on by default; those lines carry the source `Unity Log`). BepInEx does not write Unity's lines into `LogOutput.log` by default (`WriteUnityLog`), but the listener gets them.
 
 - **Sending:** once a second, the new entries go to `https://<Host>/cgls/log` through `UnityWebRequest`, which trusts the Windows certificate store like the game's own requests.
-- **Format:** plain text, one entry per line: the game's time, level, source and message, separated by tabs. Backslash, tab and line breaks inside a field are written as `\\`, `\t` and `\n`. The server reads it back ([Our server](../../offline-server/docs/40-our-server.md)).
+- **Format:** plain text, one entry per line: the game's time, level, source and message, separated by tabs. Backslash, tab and line breaks inside a field are written as `\\`, `\t` and `\n`. The server reads it back ([Our server](../../server/docs/40-our-server.md)).
 - **When the server is down,** entries wait (up to 20,000; when full, the oldest go first and a note says how many) and are sent later, retrying less often (up to every 30 s). Entries from before the server was up still arrive.
 - **It runs on a GameObject of its own**, hidden and kept across scene loads. On BepInEx's manager object it never sent anything in this game; on its own object it works (seen 2026-11-14; that the manager object is the cause is inferred, not checked).
 - **Status lines in `LogOutput.log`:** started, first batch sent, failing (with Unity's error and HTTP code), working again, stopped. One line per change of state.
@@ -152,7 +152,7 @@ Unity removes unused code from the .NET libraries it ships ("managed code stripp
 - `Enumerable.ToLookup` in `System.Core`, called by HarmonyX when BepInEx applies its own patches;
 - `Trace.Listeners` in `System`, called by the BepInEx preloader, always (there is no setting to avoid it).
 
-**The fix (your decision, 2026-11-14):** complete libraries of **Unity 2021.3.5**, copied unchanged from another Unity program on this PC (`D:\Games\Panorama.Build.11579382\TilePlacer\PanOrama_Data\Managed\`) to `tools/corlib-2021.3/`, with `SOURCE.txt` recording the source and SHA-256. `cgls server vm bepinex` puts them into the VM's `BepInEx\corlib\` and sets Doorstop's `dll_search_path_override = BepInEx\corlib`, so they are found before the game's `Managed` folder. **The whole game then runs on them**, not only BepInEx. They are Unity build output and must not be passed on.
+**The fix (your decision, 2026-11-14):** complete libraries of **Unity 2021.3.5**, copied unchanged from another Unity program on this PC (`D:\Games\Panorama.Build.11579382\TilePlacer\PanOrama_Data\Managed\`) to `local/downloads/corlib-2021.3/`, with `SOURCE.txt` recording the source and SHA-256. `cgls server vm bepinex` puts them into the VM's `BepInEx\corlib\` and sets Doorstop's `dll_search_path_override = BepInEx\corlib`, so they are found before the game's `Managed` folder. **The whole game then runs on them**, not only BepInEx. They are Unity build output and must not be passed on.
 
 **Why a 2021.3.5 library fits the game's 2021.3.45 runtime** was checked on 2026-11-14 with one-off scripts that read the files' metadata:
 

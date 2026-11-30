@@ -10,25 +10,25 @@ Installing anything new needs your OK (`CLAUDE.local.md`). Tools go under `<repo
 |---|---|---|
 | ILSpy (GUI) and `ilspycmd` | 11.2.0.10050 | Decompiling the game code (needs .NET SDK 10) |
 | .NET SDK | 10.0.404 (default), 8.0.428 and older | `ilspycmd`, our BepInEx plugins |
-| mitmproxy | 12.3.1 in `tools\mitmproxy\.venv`, with `mitmproxy-windows` 0.12.15 | Capturing the game's traffic ([below](#mitmproxy)) |
-| BepInEx 5.4.23.6 (x64) | In `tools/BepInEx/` (2026-11-13) | Loader for our plugins, only in the test VM's game copy ([BepInEx and our plugins](53-bepinex.md)) |
-| Complete Unity 2021.3.5 core libraries | `tools/corlib-2021.3/` (copied from another program on this PC, 2026-11-14) | BepInEx in the game, whose own are stripped ([BepInEx and our plugins](53-bepinex.md#the-games-stripped-core-libraries)). Not to be passed on |
+| mitmproxy | 12.3.1 in `local\downloads\mitmproxy\.venv`, with `mitmproxy-windows` 0.12.15 | Capturing the game's traffic ([below](#mitmproxy)) |
+| BepInEx 5.4.23.6 (x64) | In `local/downloads/BepInEx/` (2026-11-13) | Loader for our plugins, only in the test VM's game copy ([BepInEx and our plugins](53-bepinex.md)) |
+| Complete Unity 2021.3.5 core libraries | `local/downloads/corlib-2021.3/` (copied from another program on this PC, 2026-11-14) | BepInEx in the game, whose own are stripped ([BepInEx and our plugins](53-bepinex.md#the-games-stripped-core-libraries)). Not to be passed on |
 | `BepInEx.Templates` 1.4.0 | dotnet template cache (`nuget.bepinex.dev`) | The plugin template; `dotnet new bepinex5plugin` crashes, copy `plugins/CglsRedirect` instead |
 | BepInEx, Unity and .NET reference packages | NuGet cache, for `plugins/` ([BepInEx and our plugins](53-bepinex.md#build)) | Building our plugins |
 | Python, uv | 3.12.10 | Scripts |
-| UnityPy | 1.25.4 in `tools\unitypy\.venv` (<https://github.com/K0lb3/UnityPy>) | Reading bundles and assets |
-| vgmstream | `tools\vgmstream-win64` (downloaded by you) | Decoding CRI audio |
-| WannaCRI | 0.3.3 in `tools\wannacri\.venv` (<https://github.com/donmai-me/WannaCRI>) | Unmasking `.usm` video |
+| UnityPy | 1.25.4 in `local\downloads\unitypy\.venv` (<https://github.com/K0lb3/UnityPy>) | Reading bundles and assets |
+| vgmstream | `local\downloads\vgmstream-win64` (downloaded by you) | Decoding CRI audio |
+| WannaCRI | 0.3.3 in `local\downloads\wannacri\.venv` (<https://github.com/donmai-me/WannaCRI>) | Unmasking `.usm` video |
 | ffmpeg, ffprobe | scoop | Converting audio and video |
 | ripgrep, 7-Zip, Git, mdBook | | Search, archives, version control, these docs |
-| hatch, cyclopts, loguru, pydantic, ruff 0.17.5 | in `offline-server/.venv/<env>` ([Our server](51-cli.md#our-server-offline-server)) | Our server ([Design and status](../../offline-server/docs/40-our-server.md)) |
-| cyclopts, UnityPy, Pillow, brotli | in `cgls-tools/.venv` (uv) | Our CLI `cgls` ([Our CLI and scripts](51-cli.md)) |
+| hatch, cyclopts, loguru, pydantic, ruff 0.17.5 | in `.venv/<env>` ([Our server](51-cli.md#our-server-server)) | Our server ([Design and status](../../server/docs/40-our-server.md)) |
+| cyclopts, UnityPy, Pillow, brotli | in `.venv/tools` (hatch) | Our CLI `cgls` ([Our CLI and scripts](51-cli.md)) |
 | basedpyright | 1.40.2, development dependency of both projects (uv, from PyPI, Node.js 24.19.0 bundled; 2026-11-16, your OK). <https://github.com/DetachHead/basedpyright> | Strict type checking of our server and CLI |
 | Java | 1.8 (too old for Ghidra) | |
 
 ### mitmproxy
 
-We chose mitmproxy on 2026-11-12 to capture the game's traffic, and installed it on 2026-11-14 with your OK (uv, from PyPI). It is open source (MIT) and written in Python: <https://mitmproxy.org>, source <https://github.com/mitmproxy/mitmproxy>. Run `tools\mitmproxy\.venv\Scripts\mitmweb.exe` (or `mitmproxy`, `mitmdump`).
+We chose mitmproxy on 2026-11-12 to capture the game's traffic, and installed it on 2026-11-14 with your OK (uv, from PyPI). It is open source (MIT) and written in Python: <https://mitmproxy.org>, source <https://github.com/mitmproxy/mitmproxy>. Run `local\downloads\mitmproxy\.venv\Scripts\mitmweb.exe` (or `mitmproxy`, `mitmdump`).
 
 - **Local capture mode** (`--mode local:<process>`) catches one program without changing the system proxy. The API calls come from the web view processes (`Vuplex WebView.vuplex`), not from `ロススト.exe`, so capture those. `--allow-hosts app.lost-stories.net` leaves DMM traffic untouched.
 - **Its CA must be in the Windows user store** (Chromium and `UnityWebRequest` trust it). mitmproxy creates the CA on its first run in `%USERPROFILE%\.mitmproxy`; it is imported into your user store since 2026-11-15 (your decision).

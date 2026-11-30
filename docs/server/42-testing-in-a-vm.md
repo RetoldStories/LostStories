@@ -1,6 +1,6 @@
 # Testing the game in a Hyper-V VM
 
-**The game runs in the VM against our server, on both routes.** With the fixed test account it reaches the main menu, and the profile, training, gacha, exchange, present box and decks work (2026-11-15). A new account still gets stuck after the prologue, because the tutorial calls are not built ([Tutorial flow](../../offline-server/docs/41-tutorial-flow.md#seen-with-the-real-client-2026-11-13)). With BepInEx, the game's log arrives live on this PC.
+**The game runs in the VM against our server, on both routes.** With the fixed test account it reaches the main menu, and the profile, training, gacha, exchange, present box and decks work (2026-11-15). A new account still gets stuck after the prologue, because the tutorial calls are not built ([Tutorial flow](../../server/docs/41-tutorial-flow.md#seen-with-the-real-client-2026-11-13)). With BepInEx, the game's log arrives live on this PC.
 
 | Part | State |
 |---|---|
@@ -46,7 +46,7 @@ New-NetIPAddress -InterfaceAlias "vEthernet (cgls-internal)" -IPAddress 192.168.
 
 Give the VM only this one network adapter. In the guest, set a static address `192.168.250.2/24` with no gateway and no DNS server. Then open the host firewall ([below](#host-firewall)).
 
-**Why internal:** the real server, the DMM SDK host, crash reports and push notifications are all unreachable from the VM. The game does not need them: the DMM login check fails without effect, and nothing at boot waits for the others (verified in the VM; [Replacing the server](../../offline-server/docs/30-replacing-the-server.md#hosts)).
+**Why internal:** the real server, the DMM SDK host, crash reports and push notifications are all unreachable from the VM. The game does not need them: the DMM login check fails without effect, and nothing at boot waits for the others (verified in the VM; [Replacing the server](../../server/docs/30-replacing-the-server.md#hosts)).
 
 ### 2. The VM and its graphics
 
@@ -75,7 +75,7 @@ Windows 10 or 11 guest (needs its own licence), generation 2, about 100 GB disk 
 
 **Not copied:** `Vuplex.WebView` (the web view's browser profile with your account's cookies and storage, private), `backtrace` (crash reports), `Unity` (analytics), the `Player*.log` files, and the registry. The VM starts as a new install.
 
-Without the caches the game would download everything again from our server, and bundle downloads use a client with its own certificate list ([Boot sequence](../../offline-server/docs/31-boot-sequence.md#certificates)). With them only one bundle is missing.
+Without the caches the game would download everything again from our server, and bundle downloads use a client with its own certificate list ([Boot sequence](../../server/docs/31-boot-sequence.md#certificates)). With them only one bundle is missing.
 
 **How:** `cgls server vm game` packs the three parts as uncompressed zips in `work/vm/transfer/` and copies them into the guest's `C:\cgls-transfer\`; `unpack.ps1` unpacks them there. `tar.exe` cannot open a Japanese folder given with `-C` ("could not chdir"), so the script unpacks into ASCII staging folders and then moves them. The zips are copies and may be deleted.
 
@@ -85,7 +85,7 @@ Without the caches the game would download everything again from our server, and
 C:\Games\codegeass\ロススト.exe /access_token=x /viewer_id=1 /onetime_token=y
 ```
 
-Always use the **same `viewer_id`**, or the client forgets its account ([Our server](../../offline-server/docs/40-our-server.md#how-the-client-tells-a-new-account-from-an-existing-one)). `C:\cgls-transfer\start-cgls.ps1` starts the game this way, and `Start CGLS test.cmd` on the desktop runs it (a shortcut made by script failed on the Japanese exe name).
+Always use the **same `viewer_id`**, or the client forgets its account ([Our server](../../server/docs/40-our-server.md#how-the-client-tells-a-new-account-from-an-existing-one)). `C:\cgls-transfer\start-cgls.ps1` starts the game this way, and `Start CGLS test.cmd` on the desktop runs it (a shortcut made by script failed on the Japanese exe name).
 
 ### 5. Checkpoint
 
@@ -95,7 +95,7 @@ Take a Hyper-V checkpoint before the first start (without a GPU share attached, 
 
 Our server always speaks HTTPS.
 
-1. `hatch run offline-server certs` (from `offline-server/`) makes the local CA and the server certificate in `work/server/certs/`, valid for the host name (route A) and the IP address (route B). OpenSSL from Git for Windows, nothing new installed.
+1. `hatch run server:offline-server certs` makes the local CA and the server certificate in `work/server/certs/`, valid for the host name (route A) and the IP address (route B). OpenSSL from Git for Windows, nothing new installed.
 2. `cgls server vm cert` copies the CA into the guest. Import it into the **VM's** "Trusted Root Certification Authorities" store, in an admin PowerShell in the guest: `Import-Certificate -FilePath C:\cgls-transfer\cgls-ca.crt -CertStoreLocation Cert:\LocalMachine\Root`. This PC's store stays untouched.
 
 Verified: the web view (Chromium) and Unity's requests trust the CA, by name and by IP.
@@ -134,8 +134,8 @@ Symptom of a blocked port: TCP 443 times out (not "refused") while the server is
 
 ## Watching a run
 
-- **Server console and `offline-server/data/server.log`:** every path the client asks for. Unknown calls answer `200 {}` and are logged.
-- **`offline-server/data/game.log` (route B):** the game's log, live: BepInEx, our plugin and Unity's own messages ([BepInEx and our plugins](../tooling/53-bepinex.md#log-forwarding)). The game's errors also show on the server console, marked `game:`.
+- **Server console and `server/data/server.log`:** every path the client asks for. Unknown calls answer `200 {}` and are logged.
+- **`server/data/game.log` (route B):** the game's log, live: BepInEx, our plugin and Unity's own messages ([BepInEx and our plugins](../tooling/53-bepinex.md#log-forwarding)). The game's errors also show on the server console, marked `game:`.
 - **In the guest:** Unity's log `%USERPROFILE%\AppData\LocalLow\dmm\ロススト\Player.log` (`show-log.ps1` shows its end) and BepInEx's `C:\Games\codegeass\BepInEx\LogOutput.log` (`check-bepinex.ps1`). `Copy-VMFile` only copies into the guest, so on route A these stay there; ways out would be an upload script over the HTTPS route (not built), an SMB share, or mounting the VM disk while it is off.
 - **Backtrace is no log source** (read from `Zero.BackTrace/BackTraceService.cs`, 2026-11-14): it sends only error reports (exceptions with stack traces, device data) to `https://submit.backtrace.io/f4samurai/<token>/json`, and in release builds only a sample (code default `samplingRateOnRelease = 0.001`; the actual value comes from the bundle `backtraceondemandconfigurerelease`, not read). Unsent reports stay in a local `backtrace` folder. `Player.log` already holds every error.
 
@@ -148,10 +148,10 @@ The host side is part of our CLI ([Our CLI and scripts](../tooling/51-cli.md)): 
 | `cgls server vm scripts [--guest-user Test]` | Every guest script below (all `.ps1` files in `cgls/server/vm/guest/`) to `C:\cgls-transfer\`, and `Start CGLS test.cmd` to the guest user's desktop. Run it again after any script change |
 | `cgls server vm game [--repack]` | Packs the three parts of the game copy as uncompressed zips in `work/vm/transfer/` (reused unless `--repack`, e.g. after a game update), then copies them to `C:\cgls-transfer\` |
 | `cgls server vm cert` | `work/server/certs/cgls-ca.crt` to `C:\cgls-transfer\` |
-| `cgls server vm bepinex [--corlib DIR] [--no-corlib]` | `tools/BepInEx/`, `plugins/CglsRedirect/bin/CglsRedirect.dll`, the complete core libraries from `tools/corlib-2021.3/` (to `BepInEx\corlib\`), and `doorstop_config.ini` with `dll_search_path_override = BepInEx\corlib`, all into `C:\Games\codegeass`. The original in `tools/BepInEx` stays unchanged |
+| `cgls server vm bepinex [--corlib DIR] [--no-corlib]` | `local/downloads/BepInEx/`, `plugins/CglsRedirect/bin/CglsRedirect.dll`, the complete core libraries from `local/downloads/corlib-2021.3/` (to `BepInEx\corlib\`), and `doorstop_config.ini` with `dll_search_path_override = BepInEx\corlib`, all into `C:\Games\codegeass`. The original in `local/downloads/BepInEx` stays unchanged |
 | `cgls server vm gpu-driver` | The host's NVIDIA driver, staged in `C:\cgls-transfer\gpu-driver\` |
 
-The guest scripts live in `cgls-tools/src/cgls/server/vm/guest/`. They are plain ASCII (the Japanese name is built from character codes), because the guest has no Python and pasting into it does not work reliably. Run them in the guest with `powershell -ExecutionPolicy Bypass -File C:\cgls-transfer\<script>`.
+The guest scripts live in `tools/src/cgls/server/vm/guest/`. They are plain ASCII (the Japanese name is built from character codes), because the guest has no Python and pasting into it does not work reliably. Run them in the guest with `powershell -ExecutionPolicy Bypass -File C:\cgls-transfer\<script>`.
 
 | Script | Where it runs | What it does |
 |---|---|---|
@@ -175,7 +175,7 @@ Checked on this PC, read-only (all verified):
 
 Safe without a VM and without the game:
 
-1. **API only:** the REST Client files in `offline-server/requests/`.
+1. **API only:** the REST Client files in `server/requests/`.
 2. **The web app in a browser** (unverified whether it runs without Unity): start Edge with its own profile and every host name except `localhost` blocked:
    `msedge --user-data-dir="%TEMP%\cgls-edge" --host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE localhost" http://localhost:18080/web/index.html`.
    This also stops the hardcoded `wss://chat.lost-stories.net`.
@@ -189,4 +189,4 @@ If the real game is ever run on this PC: take the PC offline (loopback still wor
 - **Does the game run without the DMM SDK host?** Yes, the failed login check changes nothing (2026-11-13).
 - **Does BepInEx run in this game?** Yes, but only with complete core libraries ([BepInEx and our plugins](../tooling/53-bepinex.md#the-games-stripped-core-libraries), 2026-11-14).
 
-Still open: the tutorial calls on our server ([Tutorial flow](../../offline-server/docs/41-tutorial-flow.md)).
+Still open: the tutorial calls on our server ([Tutorial flow](../../server/docs/41-tutorial-flow.md)).

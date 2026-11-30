@@ -16,4 +16,4 @@ definitions and the captured battles.
 Done for main story quests with a captured battle (`offline-server prepare
 battles`); the deck's battle data is built from the account and the master
 lists and checked against the captures. Quests without a captured battle
-are refused (issue 034). Spec: `offline-server/docs/47-battles.md`.
+are refused (issue 034). Spec: `server/docs/47-battles.md`.

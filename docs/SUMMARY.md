@@ -7,6 +7,7 @@
   - [Sharing game data](introduction/61-sharing-game-data.md)
   - [Status and next steps](introduction/00-progress.md)
   - [Commands](introduction/01-commands.md)
+  - [Project layout](introduction/02-project-layout.md)
 
 # Game and translation
 

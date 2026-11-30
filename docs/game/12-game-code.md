@@ -10,7 +10,7 @@
 
 | Layer | Namespaces | What it does |
 |---|---|---|
-| Boot | `Zero.Common.ApplicationEntryPoint`, `Zero.Boot`, `Zero.Config` | Start order, server address, DMM check ([Boot sequence](../../offline-server/docs/31-boot-sequence.md)) |
+| Boot | `Zero.Common.ApplicationEntryPoint`, `Zero.Boot`, `Zero.Config` | Start order, server address, DMM check ([Boot sequence](../../server/docs/31-boot-sequence.md)) |
 | Framework | `GameEngine.*` (623 files) | Services, scenes, input, sound, Live2D, the story and command systems |
 | Game | `Zero.*` | Battle, units, KMF, quests, gacha, title, download, web bridge |
 | Resources | `Zero.Addresses`, `Zero.Common.ResourceManagement`, modified `Unity.ResourceManager` | Asset addresses, file lists, the bundle cache |
@@ -48,7 +48,7 @@ Searched by name and keyword (2026-10-18, 2026-11-06). Evidence, not proof:
 
 ## Native plugins
 
-`cri_ware_unity.dll`, `cri_mana_vpx.dll` (audio and video), `Live2DCubismCore.dll`, `SPFXUnityPlugin.dll` (effects), `VuplexWebViewWindows.dll` plus Chromium, `Cysharp.Net.Http.YetAnotherHttpHandler.Native.dll` (HTTP/2, [transport](../../offline-server/docs/31-boot-sequence.md)), `BacktraceCrashpadWindows.dll`, `sqlite3.dll`, `lib_burst_generated.dll`. None were decompiled. Ghidra would be needed.
+`cri_ware_unity.dll`, `cri_mana_vpx.dll` (audio and video), `Live2DCubismCore.dll`, `SPFXUnityPlugin.dll` (effects), `VuplexWebViewWindows.dll` plus Chromium, `Cysharp.Net.Http.YetAnotherHttpHandler.Native.dll` (HTTP/2, [transport](../../server/docs/31-boot-sequence.md)), `BacktraceCrashpadWindows.dll`, `sqlite3.dll`, `lib_burst_generated.dll`. None were decompiled. Ghidra would be needed.
 
 ## Not read
 

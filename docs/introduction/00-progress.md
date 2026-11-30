@@ -4,6 +4,7 @@
 - **Working in the game:** the main menu, the profile, training, the gacha (with the real rates), the gacha exchange, the present box and deck formation.
 - **Battles are built** (2026-11-18, not tried in the game yet), but only for the quests whose battle we captured: two of the main story so far.
 - **Built 2026-11-19 (not tried in the game yet):** the gacha history screen and the weakened retry after a lost battle.
+- **Project folders reorganised (2026-11-30, on a branch, not merged):** the server, the tools and the plugins each have their own folder and everything runs from the repository root ([Project layout](02-project-layout.md)).
 - **Planned:** the server's command line moves to Rust, with an interactive setup for rebuilding your account (I-058, I-057).
 - **Next:** testing quests and battles in the VM, then the remaining screens. New accounts and the tutorial come last.
 - **Translation is on hold** (your decision).
