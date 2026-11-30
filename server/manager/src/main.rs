@@ -6,26 +6,15 @@
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use clap::{Parser, Subcommand, ValueEnum};
+use clap::{Parser, Subcommand};
 
+mod bootstrap;
 mod certs;
 mod serve;
 mod settings;
 mod user;
 
 use settings::Settings;
-
-/// The steps of `bootstrap`, in the order they run.
-#[derive(Clone, Copy, Debug, ValueEnum)]
-enum Step {
-  Webapp,
-  WebFiles,
-  Quests,
-  Battles,
-  Training,
-  Gacha,
-  Filelist,
-}
 
 #[derive(Debug, Parser)]
 #[command(
@@ -83,7 +72,7 @@ enum Command {
   /// Build the data the server reads, from local copies only
   Bootstrap {
     /// Only these steps (still in their order); without any, all of them
-    steps: Vec<Step>,
+    steps: Vec<bootstrap::Step>,
   },
 
   /// Make a local CA (reused if present) and the server's TLS certificate
@@ -92,36 +81,6 @@ enum Command {
     /// is also its common name
     hosts: Vec<certs::Host>,
   },
-}
-
-impl Command {
-  /// The subcommand's name, for the "not ported" message.
-  fn name(&self) -> &'static str {
-    match self {
-      Command::Serve {
-        ..
-      } => "serve",
-      Command::User {
-        ..
-      } => "user",
-      Command::Bootstrap {
-        ..
-      } => "bootstrap",
-      Command::Certs {
-        ..
-      } => "certs",
-    }
-  }
-
-  /// The Python command this one replaces, for the "not ported" message.
-  fn python_original(&self) -> &'static str {
-    match self {
-      Command::Bootstrap {
-        ..
-      } => "prepare",
-      other => other.name(),
-    }
-  }
 }
 
 /// Load the settings, run the chosen command and return its exit code.
@@ -158,14 +117,9 @@ fn main() -> ExitCode {
     Command::Certs {
       hosts,
     } => certs::run(&server_config, hosts),
-    other => {
-      let name = other.name();
-      let original = other.python_original();
-      eprintln!(
-        "error: {name}: not ported to Rust yet: use `offline-server {original}`"
-      );
-      ExitCode::from(2)
-    }
+    Command::Bootstrap {
+      steps,
+    } => bootstrap::run(&server_config, &steps),
   }
 }
 
