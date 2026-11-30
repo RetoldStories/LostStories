@@ -9,7 +9,7 @@ the copy is removed. Output: <out dir>/<rel path>/<bank>/<cue>.flac plus
 <out dir>/_manifest.tsv (one row per bank). Banks with a finished folder
 are skipped, so the run can be resumed (banks marked "check" are redone).
 
-Needs tools/vgmstream-win64/vgmstream-cli.exe and ffmpeg on PATH.
+Needs local/downloads/vgmstream-win64/vgmstream-cli.exe and ffmpeg on PATH.
 """
 import array
 import concurrent.futures as cf

@@ -179,4 +179,4 @@ def merge_zip(path: Path) -> None:
 def merge(zips: list[Path]) -> None:
     for path in zips:
         merge_zip(path)
-    print("stored in", STORE, "- run `offline-server prepare` (from offline-server/) to use them")
+    print("stored in", STORE, "- run `hatch run server:offline-server prepare` to use them")

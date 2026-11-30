@@ -22,7 +22,7 @@ from offline_server.wire import Json
 
 # The real data on this PC (private, not in git): the captures of
 # 2026-11-14 to 16 and the saved master lists.
-WORK = Path(__file__).resolve().parents[2] / "work"
+WORK = Path(__file__).resolve().parents[3] / "work"
 CAPTURE = WORK / "captures" / "event1740-battles"
 
 AFFECTOR = {

@@ -9,16 +9,16 @@ or backup/.
 """
 import io
 import sys
-from importlib.metadata import version
 from pathlib import Path
 from typing import Annotated
 
 from cyclopts import App, Parameter
 
+from cgls import __version__
 from cgls.paths import (BUNDLE_TEXTURES, BUNDLES_TSV, CERTS, CONTRIB_PACKAGE, IMAGE_REVIEW, MANIFESTS, OFFLINE, ROOT, SRC,
                         STORY, TOOLS, VM_TRANSFER, VOICE, WEBAPP)
 
-app = App(name="cgls", help="Analysis tools for Code Geass: Lost Stories.", version=version("cgls-tools"))
+app = App(name="cgls", help="Analysis tools for Code Geass: Lost Stories.", version=__version__)
 game = app.command(App(name="game", help="The installed game: catalogs, bundles, files and tables from its code."))
 translation = app.command(App(name="translation", help="Story text, story commands, captions, text in images, voices."))
 server = app.command(App(name="server", help="Our offline server project: the game's web API, its events, the test VM."))

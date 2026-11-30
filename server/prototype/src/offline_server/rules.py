@@ -35,7 +35,7 @@ from offline_server.database import ENTRY_KINDS, Database, Overrides, Table
 from offline_server.wire import Json
 
 # The default rules shipped with the server.
-FOLDER = Path(__file__).resolve().parents[2] / "rules"
+FOLDER = Path(__file__).resolve().parents[3] / "rules"
 FILES = {
   "gacha": "gacha.toml",
   "training": "training.toml",

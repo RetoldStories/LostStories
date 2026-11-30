@@ -1,6 +1,6 @@
 """Survey the Timeline assets inside the prefab bundles (read-only, local files only).
 
-Run with the UnityPy environment: tools/unitypy/.venv/Scripts/python.exe scripts/timeline_survey.py
+Run with the UnityPy environment: local/downloads/unitypy/.venv/Scripts/python.exe scripts/timeline_survey.py
 Reads every bundle whose catalog id starts with prefab_assets_prefabs or prefab_assets_ui (from
 work/game/index/bundles.tsv), takes the copy in the game cache (LocalLow/Unity/dmm_ロススト/<name>_<hash>/ ),
 and counts MonoBehaviour script names that look like Timeline parts (Track, Clip, Marker, TimelineAsset,

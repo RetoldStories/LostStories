@@ -1,6 +1,6 @@
 # Settings for offline-server. Relative paths are resolved against this file's
-# folder. Start with `hatch run offline-server serve` from offline-server/ (or
-# pass --config); `offline-server prepare` builds the data it reads ([content],
+# folder. Start with `hatch run server:offline-server serve` from the repository
+# root (or pass --config); `offline-server prepare` builds the data it reads ([content],
 # from [prepare]), `offline-server certs` its certificate ([server] cert, key).
 # --host, --port and --log on the command line override [server].
 
