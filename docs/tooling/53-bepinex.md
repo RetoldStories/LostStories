@@ -140,7 +140,7 @@ The packages (your OK, 2026-11-14), from `nuget.bepinex.dev` and nuget.org:
 - `BepInEx.Analyzers` 1.0.8: warnings for common plugin mistakes, at build time only.
 - `Microsoft.NETFramework.ReferenceAssemblies` 1.0.2: .NET Framework 4.7.2 to compile against.
 
-They pull in `BepInEx.BaseLib`, `HarmonyX`, `Mono.Cecil`, `MonoMod.Utils` and `MonoMod.RuntimeDetour`. The game's own code (`Assembly-CSharp.dll`) is no package: it comes from `work/game/managed` (`-p:GameManaged=...\` for another folder). That BepInEx and HarmonyX are older at build time is fine: neither is strong-named, so the game loads the newer ones (works in the VM).
+They pull in `BepInEx.BaseLib`, `HarmonyX`, `Mono.Cecil`, `MonoMod.Utils` and `MonoMod.RuntimeDetour`. The game's own code (`Assembly-CSharp.dll`) is no package: it comes from `local/work/game/managed` (`-p:GameManaged=...\` for another folder). That BepInEx and HarmonyX are older at build time is fine: neither is strong-named, so the game loads the newer ones (works in the VM).
 
 Because the plugin compiles against complete Unity and .NET libraries, the compiler does not catch calls to functions the game's stripped libraries lack. Everything the plugin uses was checked against the game's own libraries (2026-11-14).
 

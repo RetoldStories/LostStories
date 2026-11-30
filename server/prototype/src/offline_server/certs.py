@@ -8,7 +8,7 @@ them the CA:
   cgls-ca.key, cgls-ca.crt   the CA; only cgls-ca.crt goes into the VM's root
                              store
 An existing CA is reused, so a new server certificate needs no new import.
-Keys stay under work/ (private, not in git). Never import the CA on this PC;
+Keys stay under local/work/ (private, not in git). Never import the CA on this PC;
 on players' PCs it is a risk until I-032 is solved (docs/30-replacing-the-
 server.md).
 """

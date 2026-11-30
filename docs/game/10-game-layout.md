@@ -24,13 +24,13 @@ Three catalogs map asset names to bundles:
 - `Json_catalog.json` lists 11,404 bundles with the story and voice JSON.
 - `Binary_catalog.json` lists 15,575 bundles with images stored as raw bytes.
 
-Bundle names in the catalogs start with `{Zero.Config.Environment.URL}`, which the game expands to `https://app.lost-stories.net/ab/release/latest/StandaloneWindows64`. `cgls game catalog-index` maps every catalog bundle to its file in the cache and writes the result to `work/game/index/bundles.tsv`.
+Bundle names in the catalogs start with `{Zero.Config.Environment.URL}`, which the game expands to `https://app.lost-stories.net/ab/release/latest/StandaloneWindows64`. `cgls game catalog-index` maps every catalog bundle to its file in the cache and writes the result to `local/work/game/index/bundles.tsv`.
 
 ## Audio and video (CRIWARE)
 
 **Decoding is not needed** for our server or for the translation (decided 2026-11-12; there will be no redubbing). The game decrypts the original files itself. Decoding is only a low-priority aid for the translator, for example to check videos for text burned into the picture, or to hear a voice line for context.
 
-The key `9182735170` decodes everything: voices, BGM, sound effects and the masked videos. All voices are already decoded to FLAC in `work/game/voice/` (81,898 files, 18 GB, done 2026-11-10); BGM and sound effects are not. All 307 videos decode with WannaCRI and ffmpeg (tested 2026-11-06; no MP4 copies were kept).
+The key `9182735170` decodes everything: voices, BGM, sound effects and the masked videos. All voices are already decoded to FLAC in `local/work/game/voice/` (81,898 files, 18 GB, done 2026-11-10); BGM and sound effects are not. All 307 videos decode with WannaCRI and ffmpeg (tested 2026-11-06; no MP4 copies were kept).
 
 The file types:
 
@@ -42,7 +42,7 @@ The file types:
 
 **How it was verified:** voices decoded with the key sound like speech (a lag-1 autocorrelation of 0.95), while a wrong key gives noise (0.05). Twenty-four random files across all 13 sound categories behave the same way, so one key serves everything; vgmstream has the key built in and handles the per-file subkey itself. For videos, `wannacri extractusm <file> -k 9182735170` removes the mask, and the VP9 output decodes in ffmpeg without errors. Some videos share their content under different names (`Digest_190102` is the same as `Movie_101011`).
 
-**The voice batch (2026-11-10):** `cgls translation voice` decoded all 1,561 voice banks from copies in about 85 minutes, into `work/game/voice/<folder>/<bank>/<cue name>.flac` with a manifest in `work/game/voice/_manifest.tsv`. FLAC needs about three times the space of the original banks (5.6 GB in, 18 GB out). Two things are worth knowing:
+**The voice batch (2026-11-10):** `cgls translation voice` decoded all 1,561 voice banks from copies in about 85 minutes, into `local/work/game/voice/<folder>/<bank>/<cue name>.flac` with a manifest in `local/work/game/voice/_manifest.tsv`. FLAC needs about three times the space of the original banks (5.6 GB in, 18 GB out). Two things are worth knowing:
 
 - Ten banks are marked `check`: they hold a single line, for which vgmstream prints no subsong count. Each produced its one file, so they are probably fine (inferred, not listened to).
 - 442 lines in 313 banks score low on the speech-or-noise check. They are probably breaths and short shouts, but this is unverified until someone listens.
@@ -53,9 +53,9 @@ The file types:
 
 ### 2026-11-12: a content update only
 
-This was verified against the backup: `cgls backup compare` compared every file in the three locations with the backup of 2026-11-06, first by size, then by CRC32. The full list is in `work/updates/update-2026-11-12/diff-vs-backup.tsv`.
+This was verified against the backup: `cgls backup compare` compared every file in the three locations with the backup of 2026-11-06, first by size, then by CRC32. The full list is in `local/work/updates/update-2026-11-12/diff-vs-backup.tsv`.
 
-**The program did not change.** `D:\Games\codegeass` is byte-identical apart from `debug.log`, so `Assembly-CSharp.dll` and the decompiled code in `work/game/src` are still current.
+**The program did not change.** `D:\Games\codegeass` is byte-identical apart from `debug.log`, so `Assembly-CSharp.dll` and the decompiled code in `local/work/game/src` are still current.
 
 **Eleven bundles were replaced** by new versions under the same names, about 0.5 MB in total; the old versions are still in the cache. Seven are images of pilot 405001 (`pilot_405001_*`: situation images, battle portraits, a cut-in), three are battle map data (`battlemapdata_1102001` to `_1102003`), and one is the battle UI widget for arena enemy icons (`arenaenemyuniticon`).
 
@@ -63,10 +63,10 @@ Also part of the update:
 
 - One new movie, `raw_data\Movie\Adv\MemorialMovie_391051.usm` (11 MB), the first file named `MemorialMovie`. It is not decoded yet.
 - The three catalogs changed content but kept the same bundle counts, and `asset-bundle-hash.csv` gained the 11 new hashes.
-- In the web app (checked with the game closed), no JS, template or CSS file changed. Forty-three images were in no earlier copy: 28 affiliation icons, main story chapter panels and buttons `0652` to `0655`, entangle chapter `205`, the gacha `1804` banner and title, event mission tab `1528`, and a ticket item. `announcement_digest.json` has one new announcement (id 2769). Whether these images are new on the server or only newly cached is not known. They were merged into `work/web/cache-web` (source label `live-2026-11-12`), with a raw copy in `work/web/webcache-raw/live-2026-11-12` (**private**).
+- In the web app (checked with the game closed), no JS, template or CSS file changed. Forty-three images were in no earlier copy: 28 affiliation icons, main story chapter panels and buttons `0652` to `0655`, entangle chapter `205`, the gacha `1804` banner and title, event mission tab `1528`, and a ticket item. `announcement_digest.json` has one new announcement (id 2769). Whether these images are new on the server or only newly cached is not known. They were merged into `local/work/web/cache-web` (source label `live-2026-11-12`), with a raw copy in `local/work/web/webcache-raw/live-2026-11-12` (**private**).
 - The story JSON did not change (`Json_catalog.json` lists the same bundles), so the new chapter panels did not bring new story text into the cache.
 
-The other differences were not part of the update: the web view's cache (private), logs, Unity analytics files, and the three BGM banks downloaded on 2026-11-08. A recheck with the game closed gave the same result. The update is backed up in the supplement archive `backup/codegeass-update-2026-11-12.7z` ([Backup](../project/91-backup-and-privacy.md)). `work/game/index/bundles.tsv` was rebuilt from the new catalogs; `advfontmaterialdata.bundle` is still the only catalog bundle missing from the cache.
+The other differences were not part of the update: the web view's cache (private), logs, Unity analytics files, and the three BGM banks downloaded on 2026-11-08. A recheck with the game closed gave the same result. The update is backed up in the supplement archive `local/backup/codegeass-update-2026-11-12.7z` ([Backup](../project/91-backup-and-privacy.md)). `local/work/game/index/bundles.tsv` was rebuilt from the new catalogs; `advfontmaterialdata.bundle` is still the only catalog bundle missing from the cache.
 
 ## Stale cache files
 
@@ -76,7 +76,7 @@ Checked on 2026-11-06 against all three catalogs, and **reported only; nothing w
 
 From the audit of 2026-11-09, updated 2026-11-10. Before the update of 2026-11-12, the game folder, the bundle cache and `raw_data` matched the backup, and all 4,387 files in the rebuilt file list existed with the right size. What is missing:
 
-- **`advfontmaterialdata.bundle`**, the font material for the story's speaker text: the only catalog bundle not in the cache. It was fetched on 2026-11-09 to `work/web/fetched/bundle-test/`. It was built with an older Unity and its MD5 does not match the catalog hash, so whether the game accepts it is untested.
+- **`advfontmaterialdata.bundle`**, the font material for the story's speaker text: the only catalog bundle not in the cache. It was fetched on 2026-11-09 to `local/work/web/fetched/bundle-test/`. It was built with an older Unity and its MD5 does not match the catalog hash, so whether the game accepts it is untested.
 - **Seven master lists** for event and guild screens that were never opened (`guildRequestItemList`, five raid and multi-front lists, and `cardExpList`). Only the server sends them; they need a capture or a live test.
 - **About 20 page answers** of screens never opened (events, guild search, the tutorial). They show the real answer shapes our server needs and can only be had by playing those screens during a capture.
 

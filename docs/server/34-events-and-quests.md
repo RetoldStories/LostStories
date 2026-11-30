@@ -1,7 +1,7 @@
 # Events, quests and battle data
 
 - **The real server cannot be asked for an ended event.** It picks events by its own clock. The game's archive only replays the story episodes this account cleared.
-- **Quest definitions are local** for 4,902 quests, old event expeditions included. They come from cached server answers and are saved without account data in `work/server/offline/quests/`.
+- **Quest definitions are local** for 4,902 quests, old event expeditions included. They come from cached server answers and are saved without account data in `local/work/server/offline/quests/`.
 - **Every map is local,** including the story battle maps of old events. For events since 2025, each event's story battles very probably use maps `<group>001` to `<group>003` of the event's own map group.
 - **Every story scene that a quest names is local** (935 of 935).
 - **The game ships two complete battle start files** (the prologue battles). They show the real `battle/start` format offline, waves included.
@@ -15,7 +15,7 @@
 
 ## Quest definitions (verified 2026-11-12)
 
-The server embeds the full quest object in every `userQuestList` row: map number, wave ids and start times, enemy NPC ids, drops, missions, open conditions, cost limits, and the story scene (`startStoryNo`, `startAdvNo`, `winAdvNo`, ...). `offline-server prepare quests` collects them from the raw cache copies and keeps only the quest object, no account fields: `work/server/offline/quests/quests.json` and `quests.tsv`. Since 2026-11-17 it also reads the split captures and writes the chapter objects (`chapters.json`, 66 chapters); with the fourth cache copy (`live-2026-11-17`) and the captures it finds 4,980 quests, 78 more than the table below, all main story ([Quests](../../server/docs/46-quests.md)).
+The server embeds the full quest object in every `userQuestList` row: map number, wave ids and start times, enemy NPC ids, drops, missions, open conditions, cost limits, and the story scene (`startStoryNo`, `startAdvNo`, `winAdvNo`, ...). `offline-server prepare quests` collects them from the raw cache copies and keeps only the quest object, no account fields: `local/work/server/offline/quests/quests.json` and `quests.tsv`. Since 2026-11-17 it also reads the split captures and writes the chapter objects (`chapters.json`, 66 chapters); with the fourth cache copy (`live-2026-11-17`) and the captures it finds 4,980 quests, 78 more than the table below, all main story ([Quests](../../server/docs/46-quests.md)).
 
 | Group | Battles | Story only |
 |---|---|---|
@@ -30,7 +30,7 @@ The server embeds the full quest object in every `userQuestList` row: map number
 
 ## Which event an expedition belongs to (verified 2026-11-12)
 
-Story events have an id; reruns reuse the old story (event 1720 replays story 1158, event 1740 replays story 1370). **An event's expedition quests use `eventId` = story id + 1** (story 1158 → quests 1159). `cgls server events` applies this rule: `work/server/offline/expedition_events.tsv`.
+Story events have an id; reruns reuse the old story (event 1720 replays story 1158, event 1740 replays story 1370). **An event's expedition quests use `eventId` = story id + 1** (story 1158 → quests 1159). `cgls server events` applies this rule: `local/work/server/offline/expedition_events.tsv`.
 
 - **42 of the 47 expedition ids** match a named story event, from "リゾートビーチからの脱出！" (story 1003, 2022-07-07) to "これまでにありがとう。そして……" (story 1690, 2026-09-10).
 - **5 ids have no story event** at id − 1: 1014, 1037, 1083, 1103, 1105 (10 to 22 quests each, permanent map groups `1010` to `1013`, `1027`, `1043`). Probably expeditions without their own story (campaigns or collaborations). Unverified.
@@ -40,13 +40,13 @@ Story events have an id; reruns reuse the old story (event 1720 replays story 11
 
 - **The catalog keeps old maps.** All 3,607 `battlemapdata_*` bundles are in the catalog and in the cache. The update of 2026-11-12 replaced 3 maps and removed none.
 - **Each event has a map group** (the first 4 digits of `mapDataNo`). Its expedition and its story battles share it: event 1720 uses `1106xxx` (story battles `1106001` to `003`), event 1740 uses `1119xxx` (story battles `1119001` to `003`).
-- **For the events since 2025 (map groups `1102` to `1139`), exactly the three maps `xxxx001` to `xxxx003` are used by no cached quest.** These are very probably the story battle maps of those events (*inferred* from 1720 and 1740). For 2023 events (`1014`, `1041` to `1047`), six maps `xxxx021` to `xxxx026` are unused, probably the same thing in an older layout. Table: `work/server/offline/event_map_groups.tsv`.
+- **For the events since 2025 (map groups `1102` to `1139`), exactly the three maps `xxxx001` to `xxxx003` are used by no cached quest.** These are very probably the story battle maps of those events (*inferred* from 1720 and 1740). For 2023 events (`1014`, `1041` to `1047`), six maps `xxxx021` to `xxxx026` are unused, probably the same thing in an older layout. Table: `local/work/server/offline/event_map_groups.tsv`.
 - 2,485 maps are used by a cached quest, 1,122 are not (219 of them in `2000xxx`, plus `_m` and `_s` variants), so raids and multi-front maps are among them too.
 - A map bundle is terrain only: a grid of panels (`HighLand`, `NoEntry`, `NoPlacement`, `NoGround`, rotation), meshes and textures.
 
 ## Battle start data shipped with the game (verified 2026-11-12)
 
-The prologue plays two battles without the server (`Prologue/PlayBattle.cs`). It loads `Data/BattleStartData/Prologue/prologue_01` and `_02` from the bundles `data_assets_data/battlestartdata/prologue/prologue_0N.bundle` and passes the text to the same battle scene as `battle/start`. Extracted with `cgls game textassets` to `work/scratch/battlestart/` (34 and 36 KB).
+The prologue plays two battles without the server (`Prologue/PlayBattle.cs`). It loads `Data/BattleStartData/Prologue/prologue_01` and `_02` from the bundles `data_assets_data/battlestartdata/prologue/prologue_0N.bundle` and passes the text to the same battle scene as `battle/start`. Extracted with `cgls game textassets` to `local/work/scratch/battlestart/` (34 and 36 KB).
 
 - **Same format as `battle/start`:** top level `questData`, `playerData`, `affiliationData`. `questData` holds everything the server would send: map, bases, win condition, missions, `waveData`, `npcStatusData`, `npcAttackRangeData`, `npcPriorityData`, `npcSkillData`, `npcAffectorData`, traps, `npcKnightmareSkillData`, `advData`. Field by field: [Battle start format](../../server/docs/35-battle-start-format.md).
 - **Waves:** one wave each, 21 and 27 events. Types used: `ENEMY_AT_BASE_LOCATION`, `PLAY_ADV`, and six navigation types (serif window, focus arrow, mask, unit placement, one-on-one skill).
@@ -123,4 +123,4 @@ The client plays whatever `battle/start` returns, so our server could serve old 
 | Enemy skills, attack interval, speed, AI | Derivable in part from the enemy's KMF; pilot skills and timings must be guessed or captured. The captured battle has one enemy pilot skill: `720000` 近接ダメージ軽減(大), affector `7210` with `500` (melee damage halved) |
 | Rewards, event shop, missions | Written by hand (item list local) |
 
-**Story event 1740** (runs until 2026-11-18): all three battles, quests `917001` to `917003`, are captured (2026-11-14 and 16, [The web app](36-web-app.md#captures-of-the-games-traffic)). Answers in `work/captures/event1740/` and `event1740-battles/` (private).
+**Story event 1740** (runs until 2026-11-18): all three battles, quests `917001` to `917003`, are captured (2026-11-14 and 16, [The web app](36-web-app.md#captures-of-the-games-traffic)). Answers in `local/work/captures/event1740/` and `event1740-battles/` (private).

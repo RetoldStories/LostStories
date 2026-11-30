@@ -4,11 +4,11 @@ Paths, commands and facts. Current state, workflow and pitfalls: [Agent handoff]
 
 ## Rules (see `CLAUDE.local.md`)
 
-- **MUST: never delete original game data** (`D:\Games\codegeass`, `LocalLow\dmm\ロススト`, `LocalLow\Unity\dmm_ロススト`). Read-only. Copy into new empty dirs under `work\`.
+- **MUST: never delete original game data** (`D:\Games\codegeass`, `LocalLow\dmm\ロススト`, `LocalLow\Unity\dmm_ロススト`). Read-only. Copy into new empty dirs under `local\work\`.
 - **MUST: no third-party tool install or run without the user's OK** (what, why, source, version).
 - **MUST: no request to a game host and no game start without explicit OK.** Then throttle: one at a time, 2 s or more apart, stop on 429/5xx.
 - Commits: cbea.ms + Conventional Commits, no attribution footer, logical batches, only when asked.
-- Privacy: web cache holds account data. Never copy `Cookies` or storage folders, print key names only. `work\web\webapp\`, `work\web\webcache-raw\`, `backup\` are private.
+- Privacy: web cache holds account data. Never copy `Cookies` or storage folders, print key names only. `local\work\web\webapp\`, `local\work\web\webcache-raw\`, `local\backup\` are private.
 
 ## Environment
 
@@ -17,27 +17,27 @@ Paths, commands and facts. Current state, workflow and pitfalls: [Agent handoff]
 - Python with UnityPy: the `tools` hatch environment (`hatch run tools:python`), or the older `local\downloads\unitypy\.venv` (UnityPy 1.25.4, Pillow). `-I` ignores `PYTHONIOENCODING`: call `sys.stdout.reconfigure(encoding="utf-8")`. UnityPy locks files: pass bytes to `UnityPy.load` (except install `.assets`, whose pixels sit in `.resS`: load by path).
 - 7-Zip: `-sccUTF-8 -scsUTF-8` for Japanese names.
 - `ilspycmd` runs from PowerShell (`C:\Users\<user>\.dotnet\tools\ilspycmd.cmd`), not Git Bash.
-- BepInEx plugins: `dotnet build plugins\<Name> -c Release` → `plugins\<Name>\bin\<Name>.dll`. csproj from the BepInEx 5 template (`BepInEx.Templates` 1.4.0 installed in the user's template cache, but `dotnet new bepinex5plugin` crashes on SDK 8 and 10: copy `plugins\CglsRedirect` instead). In the VM BepInEx needs `local\downloads\corlib-2021.3` (complete mscorlib, System.Core, System; game's are stripped), pushed by `cgls server vm bepinex`. Check members a plugin uses against `work\game\managed` (stripped), the build does not ([BepInEx and our plugins](../tooling/53-bepinex.md)). New NuGet packages and restores of new packages: ask first (CLAUDE.local.md section 3). Bash heredocs also mangle `\n`, `\t` in sources: same fix.
+- BepInEx plugins: `dotnet build plugins\<Name> -c Release` → `plugins\<Name>\bin\<Name>.dll`. csproj from the BepInEx 5 template (`BepInEx.Templates` 1.4.0 installed in the user's template cache, but `dotnet new bepinex5plugin` crashes on SDK 8 and 10: copy `plugins\CglsRedirect` instead). In the VM BepInEx needs `local\downloads\corlib-2021.3` (complete mscorlib, System.Core, System; game's are stripped), pushed by `cgls server vm bepinex`. Check members a plugin uses against `local\work\game\managed` (stripped), the build does not ([BepInEx and our plugins](../tooling/53-bepinex.md)). New NuGet packages and restores of new packages: ask first (CLAUDE.local.md section 3). Bash heredocs also mangle `\n`, `\t` in sources: same fix.
 
 ## Paths
 
-Layout of `work/` (since 2026-11-21): [The work folder](../tooling/54-work-folder.md); constants in `cgls/paths.py`.
+Layout of `local/work/` (since 2026-11-21): [The work folder](../tooling/54-work-folder.md); constants in `cgls/paths.py`.
 
 | Purpose | Path |
 |---|---|
 | Install, exe | `D:\Games\codegeass\ロススト.exe` |
-| Game code | `...\ロススト_Data\Managed\Assembly-CSharp.dll`, decompiled to `work\game\src` (4,038 files), others in `work\game\src-other` |
+| Game code | `...\ロススト_Data\Managed\Assembly-CSharp.dll`, decompiled to `local\work\game\src` (4,038 files), others in `local\work\game\src-other` |
 | Downloaded media, catalogs, web cache | `C:\Users\<user>\AppData\LocalLow\dmm\ロススト` (`raw_data`, `com.unity.addressables`, `asset-bundle`, `Vuplex.WebView`) |
 | Bundle cache | `C:\Users\<user>\AppData\LocalLow\Unity\dmm_ロススト` (`<name hash>_<content hash>`) |
-| Backup | `backup\codegeass-game-files-2026-11-06.7z` |
-| Story | `work\game\story\json`, `work\game\story\lines.tsv` |
-| Web app, master lists | `work\web\webapp\app\web`, `work\web\webapp\master` (private); `work\web\fetched\web`; `work\web\cache-web\web` |
-| Analysis tables | `work\server\offline\*.tsv` |
-| Voices (FLAC) | `work\game\voice\` |
+| Backup | `local\backup\codegeass-game-files-2026-11-06.7z` |
+| Story | `local\work\game\story\json`, `local\work\game\story\lines.tsv` |
+| Web app, master lists | `local\work\web\webapp\app\web`, `local\work\web\webapp\master` (private); `local\work\web\fetched\web`; `local\work\web\cache-web\web` |
+| Analysis tables | `local\work\server\offline\*.tsv` |
+| Voices (FLAC) | `local\work\game\voice\` |
 
 ## Tools
 
-- `ilspycmd -p -o work\game\src -r work\game\managed work\game\managed\Assembly-CSharp.dll` (ilspycmd 11.2, .NET SDK 10).
+- `ilspycmd -p -o local\work\game\src -r local\work\game\managed local\work\game\managed\Assembly-CSharp.dll` (ilspycmd 11.2, .NET SDK 10).
 - `local\downloads\vgmstream-win64\vgmstream-cli.exe -S 0 -o "?n.wav" <bank>.awb`. Key `9182735170` built in; a wrong `.hcakey` overrides it. Input must be the `.awb` (`.acb` beside it gives cue names); `.acb` as input fails.
 - `local\downloads\wannacri\.venv\Scripts\python.exe -I -m wannacri extractusm <usm> -k 9182735170 -o <dir>`, output `<dir>\<name>.usm\videos\*.ivf`, then `ffmpeg -i x.ivf -c copy x.mp4`.
 - UnityPy cannot read `MonoBehaviour`s of `resources.assets` and `globalgamemanagers.assets` (type trees stripped). Read `get_raw_data()`: GameObject PPtr 12 bytes, enabled byte padded to 4, script PPtr 12, name string, then fields in decompiled order, primitives padded to 4.
@@ -45,9 +45,9 @@ Layout of `work/` (since 2026-11-21): [The work folder](../tooling/54-work-folde
 ## CLI (`tools/`, details in [Our CLI and scripts](../tooling/51-cli.md))
 
 - Run from `<repo>`: `hatch run tools:cgls <group> <command>`. Setup: `hatch env create tools` (downloads: ask first). Version only as `__version__` in `tools/src/cgls/__init__.py`.
-- Groups (since 2026-11-17, like the book's sections): `game` (catalog-index, textassets, filelist, affectors, battle-ui, strings), `translation` (story-json, export, fields, timeline, caption-match, image-sheets, textures, voice), `server` (endpoints, events; `server vm`: scripts, game, cert, bepinex, gpu-driver), `contrib` (pack, manifest, merge: stores only), `backup` (compare, supplement). Source folders `cgls/<group>/`; contributor script `contrib/collect_game_data.py` (Python 3.12, lock file next to it; `export_capture.py` removed 2026-11-18). Game folder: `CGLS_GAME`, else the DMM Game Player's `dmmgame.cnf`. Since 2026-11-18 (cgls-tools 0.4.0) the server's data and certificate are built by `offline-server prepare [webapp|web-files|quests|battles|training|gacha|filelist]` and `offline-server certs` (from `offline-server/`, `hatch run …`; paths from `server.toml` `[prepare]` and `[content]`; inputs only the cache copies in `work/web/webcache-raw/`, copy the live cache there by hand); start is `offline-server serve`.
-- Defaults write to `work/...` relative to the cwd or `CGLS_ROOT`. Game paths in `cgls/paths.py`.
-- Facts kept from the scripts: cache file = `<m_BundleName>_<m_Hash>` from `m_ExtraDataString`. `web endpoints` takes **one** JS folder: merge `work\web\webapp\app\web\js` and `work\web\fetched\web\js` (fetched last). `backup compare` takes a `7z l -slt -sccUTF-8` listing; locked files show as `unreadable`. `backup supplement` refuses locked rows and existing archives. `media voice`: 5 MB AWB = 14 MB FLAC, `_done` per bank.
+- Groups (since 2026-11-17, like the book's sections): `game` (catalog-index, textassets, filelist, affectors, battle-ui, strings), `translation` (story-json, export, fields, timeline, caption-match, image-sheets, textures, voice), `server` (endpoints, events; `server vm`: scripts, game, cert, bepinex, gpu-driver), `contrib` (pack, manifest, merge: stores only), `backup` (compare, supplement). Source folders `cgls/<group>/`; contributor script `contrib/collect_game_data.py` (Python 3.12, lock file next to it; `export_capture.py` removed 2026-11-18). Game folder: `CGLS_GAME`, else the DMM Game Player's `dmmgame.cnf`. Since 2026-11-18 (cgls-tools 0.4.0) the server's data and certificate are built by `offline-server prepare [webapp|web-files|quests|battles|training|gacha|filelist]` and `offline-server certs` (from `offline-server/`, `hatch run …`; paths from `server.toml` `[prepare]` and `[content]`; inputs only the cache copies in `local/work/web/webcache-raw/`, copy the live cache there by hand); start is `offline-server serve`.
+- Defaults write to `local/work/...` relative to the cwd or `CGLS_ROOT`. Game paths in `cgls/paths.py`.
+- Facts kept from the scripts: cache file = `<m_BundleName>_<m_Hash>` from `m_ExtraDataString`. `web endpoints` takes **one** JS folder: merge `local\work\web\webapp\app\web\js` and `local\work\web\fetched\web\js` (fetched last). `backup compare` takes a `7z l -slt -sccUTF-8` listing; locked files show as `unreadable`. `backup supplement` refuses locked rows and existing archives. `media voice`: 5 MB AWB = 14 MB FLAC, `_done` per bank.
 - New code goes into the package (`tools/src/cgls/<group>/`) with a command in `cli.py`, not into loose scripts. Throw-away checks stay in the scratchpad.
 
 ## Facts

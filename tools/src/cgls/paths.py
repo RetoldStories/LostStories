@@ -9,9 +9,9 @@ from pathlib import Path
 import collect_game_data as contrib_script
 
 ROOT = Path(os.environ.get("CGLS_ROOT", ".")).resolve()
-WORK = ROOT / "work"
+WORK = ROOT / "local" / "work"
 TOOLS = ROOT / "local" / "downloads"
-# The layout of work/ (docs/tooling/54-work-folder.md): what comes from the game's files, from its
+# The layout of local/work/ (docs/tooling/54-work-folder.md): what comes from the game's files, from its
 # web side, what the server reads, plus captures, contributions, updates, the VM and scratch.
 GAME = WORK / "game"
 WEB = WORK / "web"

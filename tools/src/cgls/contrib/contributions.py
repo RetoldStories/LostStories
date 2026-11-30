@@ -1,12 +1,12 @@
 """Contributions: the folder for contributors and merging what they send back.
 
 Commands:
-  cgls contrib pack            the contributor folder (work/contributions/package), ready to zip: the script, its
+  cgls contrib pack            the contributor folder (local/work/contributions/package), ready to zip: the script, its
                                README, the guided setup.ps1, the lock file if any, the list of the web data we have
                                (checksums only) and the newest game manifest (cgls contrib manifest)
   cgls contrib merge ZIP...    store each send-me.zip (deduplicated)
 
-The store, work/contributions/store/, holds every contribution once:
+The store, local/work/contributions/store/, holds every contribution once:
   quests/quests.json, chapters.json   by id; of two objects the one with more fields wins, then the newer
   lists/<name>.json                   every distinct entry of a game list (by content)
   web/<path>                          web app files, a web root for the server ([content] web)

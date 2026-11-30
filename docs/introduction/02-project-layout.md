@@ -14,8 +14,7 @@ The layout was restructured on 2026-11-30 (branch `restructure-layout`). Before 
 | `plugins/` | BepInEx plugins in C#, one folder per plugin |
 | `docs/` | This book (mdBook) |
 | `issues/` | Every issue as a file, ready for GitHub |
-| `local/` | Ignored by Git. `local/downloads/` holds the third-party tools you downloaded (BepInEx, mitmproxy, vgmstream, ...) |
-| `work/`, `backup/`, `contributions/`, `book/` | Ignored by Git: extracted game data and what the commands make, private backups, what contributors sent, the built book |
+| `local/` | Ignored by Git, and everything large, generated or private is in it: `work/` (extracted game data and what the commands make), `backup/` (private backups), `contributions/` (what contributors sent before it is merged), `book/` (the built book) and `downloads/` (the third-party tools you downloaded: BepInEx, mitmproxy, vgmstream, ...) |
 
 The root also holds the config of each tool, in the tool's own file: `Cargo.toml` (the Rust workspace), `hatch.toml` (the Python environments), `pyproject.toml` (project metadata, which hatch needs to find the project), `ruff.toml`, `rustfmt.toml`, `clippy.toml`, `bacon.toml` and `book.toml`. Hatch writes a lockfile for every environment, `pylock.<environment>.toml`, and they are tracked.
 
@@ -33,7 +32,3 @@ The root also holds the config of each tool, in the tool's own file: `Cargo.toml
 | This book | `mdbook build` |
 
 The Python programs are not installed as packages. Each hatch environment has its own dependencies (`server`, `tools`) and finds its source folder through `PYTHONPATH`. The first run of an environment creates it and downloads its packages, so ask before you do that on a new machine. The two Python programs are to be replaced by the Rust workspace, after which `hatch.toml`, `pyproject.toml` and the lockfiles go away.
-
-## Still to do
-
-The other local folders (`work/`, `backup/`, `contributions/`, `book/`) may move into `local/` too; that touches many paths and is a separate step.

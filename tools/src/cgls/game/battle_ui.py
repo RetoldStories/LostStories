@@ -2,7 +2,7 @@
 
 Static, regex based, nothing is run. For every .cs file it records the namespace folder, class name,
 base class, line count and whether the file holds a Japanese string literal. Classes are grouped
-by a name suffix or keyword. Writes work/server/offline/battle_ui_classes.tsv and prints the group table.
+by a name suffix or keyword. Writes local/work/server/offline/battle_ui_classes.tsv and prints the group table.
 """
 import collections
 import csv
