@@ -2,6 +2,7 @@
 /work/
 /tools/
 /backup/
+/contributions/
 /book/
 __pycache__/
 *.pyc
