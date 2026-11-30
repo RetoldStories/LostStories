@@ -1,6 +1,6 @@
 """The core server alone: python -m offline_server --config server.toml.
 
-The management program (server-cli/, issue 058) starts the server with this
+The management program (server/manager/, issue 058) starts the server with this
 entry point; it takes the options of the old `offline-server serve` and
 nothing else (no prepare, no certs). Settings: server.toml.
 """

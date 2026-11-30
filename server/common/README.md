@@ -1,6 +1,6 @@
 # cgls-server-common
 
-Code shared by the server manager ([`server-cli/`](../server-cli/README.md)) and a later Rust server. It is a library crate in the workspace at the repository root, and `src/lib.rs` has two parts, and `src/account/` and `src/config.rs` are the others:
+Code shared by the server manager ([`server/manager/`](../manager/README.md)) and a later Rust server. It is a library crate in the workspace at the repository root, and `src/lib.rs` has two parts, and `src/account/` and `src/config.rs` are the others:
 
 - **ids:** row ids (26-character, 48 bits of milliseconds and 80 random bits in Crockford base 32, so they sort by time) and new account ids (UUIDs);
 - **times:** times as the server writes them, Japan time with microseconds;

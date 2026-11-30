@@ -1,0 +1,3 @@
+[alias]
+# cargo manager <args> runs the management command line from anywhere in the repo.
+manager = "run -p cgls-server-manager --bin cgls-manager --"
