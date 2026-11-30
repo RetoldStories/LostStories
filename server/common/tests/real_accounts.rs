@@ -12,7 +12,7 @@ use serde_json::Value;
 #[test]
 fn every_account_of_the_database_folder_reads_and_writes_back_unchanged() {
   let data_dir =
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../offline-server/data");
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../data");
   let Ok(entries) = std::fs::read_dir(data_dir.join("accounts")) else {
     eprintln!(
       "skipped: no accounts in {}",

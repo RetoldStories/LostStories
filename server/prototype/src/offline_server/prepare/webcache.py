@@ -1,6 +1,6 @@
 """Read copies of the web view's cache, and what in its answers is game data.
 
-A copy of the contributor script's rules (cgls-tools: cgls/contrib/
+A copy of the contributor script's rules (tools: cgls/contrib/
 collect_game_data.py), which has to stay one standalone file: the cache
 reader (Chromium's block-file cache), the account-data rules and the quest
 and chapter collector. tests/test_prepare.py checks that both agree.

@@ -6,7 +6,7 @@
 # The server's folder.
 # server_dir = ".."
 
-# Python of the server's environment (default: .venv/default in server_dir).
+# Python of the server's environment (default: .venv/server in the repository root).
 # python = "../../.venv/server/Scripts/python.exe"
 
 # The server's settings file (default: server.toml in server_dir).
