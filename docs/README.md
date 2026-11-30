@@ -20,6 +20,7 @@ Notes on the PC version of Code Geass: Lost Stories (ロススト): how the game
 - [Sharing game data](introduction/61-sharing-game-data.md): for contributors. How to find the game files and game data we lack in your own game and pack them, without personal data.
 - [Status and next steps](introduction/00-progress.md): where the project stands, what comes next, what waits on you, and the decisions so far.
 - [Commands](introduction/01-commands.md): the commands used most: running the server, a test session in the VM, our command-line tool, building the plugin, building this book.
+- [Project layout](introduction/02-project-layout.md): the folders of the repository, what belongs where, and how to run each part from the root.
 
 **Game and translation.** How the game is built and where its text is:
 
@@ -31,7 +32,7 @@ Notes on the PC version of Code Geass: Lost Stories (ロススト): how the game
 
 **Server.** What the game expects from its server, and our replacement:
 
-- [Server documentation](server/40-server-docs.md): a pointer. The server's specification and design live with its source, in `offline-server/docs/`.
+- [Server documentation](server/40-server-docs.md): a pointer. The server's specification and design live with its source, in `server/docs/`.
 - [The web app](server/36-web-app.md): how the menus get their data, our copies of the web app, every request we sent to the real server, and the captures of real play.
 - [Events, quests and battle data](server/34-events-and-quests.md): old and running events, the local quest definitions, event maps, and what a battle needs from the server.
 - [Testing in a Hyper-V VM](server/42-testing-in-a-vm.md): running a copy of the game in an isolated VM against our server.

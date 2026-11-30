@@ -1,28 +1,28 @@
 # Our CLI and scripts
 
-- **All our analysis tools are one command, `cgls`**, from the project `cgls-tools/` (since 2026-11-13). It replaces the loose scripts in `scripts/`, which are removed (they stay in git history).
-- A hatch and uv project with a `src` layout and a fixed version in `pyproject.toml` (0.5.0 since 2026-11-21; 0.4.0 on 2026-11-18: the commands that build the server's data and its certificate moved to `offline-server`). Command line with **Cyclopts**.
+- **All our analysis tools are one command, `cgls`**, from the project `tools/` (since 2026-11-13). It replaces the loose scripts in `scripts/`, which are removed (they stay in git history).
+- A hatch environment (`tools` in the root `hatch.toml`) with a `src` layout and the version as `__version__` in `tools/src/cgls/__init__.py` (0.5.0 since 2026-11-21; 0.4.0 on 2026-11-18: the commands that build the server's data and its certificate moved to `offline-server`). Command line with **Cyclopts**.
 - Every command only reads the game folders. Outputs go to `work/` (defaults) or `backup/`.
-- Our server is a separate project, `offline-server/`, with its own command line for everything that runs or builds the server: `offline-server serve`, `prepare` and `certs` ([below](#our-server-offline-server)).
+- Our server is a separate project, `server/`, with its own command line for everything that runs or builds the server: `offline-server serve`, `prepare` and `certs` ([below](#our-server-server)).
 
 ## Setup and use
 
 | Step | Command (from `<repo>`) |
 |---|---|
-| Create or update the environment | `cd cgls-tools` then `uv sync` (creates `cgls-tools\.venv`, ignored by git; `uv.lock` is tracked) |
-| Run | `cgls-tools\.venv\Scripts\cgls.exe <group> <command>`, or `uv run --project cgls-tools cgls ...` |
-| Help | `cgls --help`, `cgls <group> --help` |
-| Version | `cgls --version`; raise `version` in `cgls-tools/pyproject.toml` for a release |
+| Create or update the environment | `hatch env create tools` (creates `.venv\tools`, ignored by git; hatch writes `pylock.tools.toml`, which is tracked) |
+| Run | `hatch run tools:cgls <group> <command>` (written `cgls <group> <command>` below) |
+| Help | `hatch run tools:cgls --help`, `... <group> --help` |
+| Version | `hatch run tools:cgls --version`; raise `__version__` in `tools/src/cgls/__init__.py` for a release |
 
 Run it from the project root: relative defaults such as `work/server/offline` are resolved there, or against `CGLS_ROOT` if that is set. The game locations are fixed in `cgls/paths.py`.
 
 Dependencies: `cyclopts` 5.4, `UnityPy` 1.25.4, `Pillow` 13, `brotli` 1.2 (the versions already in use before, nothing new). Development: `basedpyright` 1.40.2 (since 2026-11-16, your OK).
 
-**Type checking** (since 2026-11-16): `cgls-tools\.venv\Scripts\basedpyright` from `cgls-tools/`, strict, settings in `pyproject.toml`. Every function has types. UnityPy and brotli have no type information, so their objects are typed `Any` where our code receives them. The contributor script is checked like the rest, as Python 3.12 (its own settings for Python 3.8 and for the mitmproxy script were dropped on 2026-11-18).
+**Type checking** (since 2026-11-16): `hatch run tools:types`, strict, settings in `tools/pyrightconfig.json`. Every function has types. UnityPy and brotli have no type information, so their objects are typed `Any` where our code receives them. The contributor script is checked like the rest, as Python 3.12 (its own settings for Python 3.8 and for the mitmproxy script were dropped on 2026-11-18).
 
 ## Commands
 
-The groups follow the sections of this book (since 2026-11-17): the game, translation, the server project (analysis and the test VM), contributors, the backup. Since 2026-11-18 the commands that build the server's data (`server webapp`, `web-files`, `quests`, `training`, `gacha`, `game filelist`) and its certificate (`server certs`) are `offline-server prepare` and `offline-server certs`. The source of each group is in `cgls-tools/src/cgls/<group>/`.
+The groups follow the sections of this book (since 2026-11-17): the game, translation, the server project (analysis and the test VM), contributors, the backup. Since 2026-11-18 the commands that build the server's data (`server webapp`, `web-files`, `quests`, `training`, `gacha`, `game filelist`) and its certificate (`server certs`) are `offline-server prepare` and `offline-server certs`. The source of each group is in `tools/src/cgls/<group>/`.
 
 | Command | What it does | Default output |
 |---|---|---|
@@ -40,7 +40,7 @@ The groups follow the sections of this book (since 2026-11-17): the game, transl
 | `cgls translation caption-match` | Which caption lines also appear in the story JSON | `work/server/offline/caption_story_match.tsv` |
 | `cgls translation image-sheets [GROUP...]` | Contact sheets of the web images (groups `jp`, `text`, `ttl`, `banner`, `number`, `btn`, `icon`, `bg`, `none`) | `work/scratch/image-review` |
 | `cgls translation textures SPEC... [--out DIR]` | Texture list and contact sheets per bundle group | `work/game/bundle-textures` |
-| `cgls translation voice SOUND` | Voice banks to FLAC, resumable (needs vgmstream in `tools/` and ffmpeg) | `work/game/voice` |
+| `cgls translation voice SOUND` | Voice banks to FLAC, resumable (needs vgmstream in `local/downloads/` and ffmpeg) | `work/game/voice` |
 | **server** | | |
 | `cgls server endpoints JS` | Endpoints, page models and native commands from a merged JS folder (analysis; the server no longer reads its `models.tsv`, it takes the model kinds from the web app's `storageKey.js`, 2026-11-18) | `work/server/offline/*.tsv` |
 | `cgls server events` | Expedition quest ids to story events, event map groups | `work/server/offline/expedition_events.tsv`, `event_map_groups.tsv` |
@@ -94,17 +94,17 @@ Tested 2026-11-17: on the four own cache copies the script finds 0 new quests an
 - **Textual TUI** on top of the CLI (your decision 2026-11-06, not installed, needs your OK).
 - **Translation commands** (export for the translator, import, glossary from the master data) belong here when translation work starts.
 
-## Our server (`offline-server/`)
+## Our server (`server/`)
 
-A separate hatch and uv project (Python prototype). Its commands, environments and code style are explained where they are set: `offline-server/pyproject.toml` (commands, at the top), `hatch.toml` and `ruff.toml`. The most used, from `offline-server/`:
+The Python prototype, in `server/prototype/` (its settings, rules and data are in `server/`). Its commands and environments are set in the root `hatch.toml` (commands at the top), its code style in `server/prototype/ruff.toml`. The most used, from the project root:
 
 | Command | What it does |
 |---|---|
-| `hatch run offline-server serve` | Start the server with `server.toml` |
-| `hatch run offline-server prepare [STEP...]` | Build what the server reads (`[content]`) from local copies (`[prepare]`: the cache copies in `work/web/webcache-raw/`, the captures, the contribution store). Steps, in this order: `webapp` (web app and master lists, newest of all copies; then the contributed list entries), `web-files` (every cached `/web/` file into `work/web/cache-web/`), `quests`, `battles` (the captured battles' `questData`, since 2026-11-18), `training`, `gacha`, `filelist` (from `raw_data`). Since 2026-11-18; before, `cgls server …` and `cgls game filelist`. Tested 2026-11-18 on the real data (scratch outputs): `quests` (4,998), `chapters`, `quests.tsv`, `training.json` and `gacha.json` byte-identical to the old commands' files; `filelist.json` identical to the old code on today's `raw_data` (the stored one is from 2026-11-08); the 33 master lists byte-identical, `_pages.json` larger (pages of all five copies). 14 lists in `work/web/webapp/master` (2026-11-08, clean game data) come from no current cache copy; `prepare` never deletes a list, so they stay. About 80 s for all steps |
-| `hatch run offline-server certs [HOST...]` | Local CA (made once, then reused) and the server's TLS certificate at `[server] cert` and `key`, default for `app.lost-stories.net` and the `[server]` host. Uses the OpenSSL from Git for Windows with its own minimal config (the bundled default config has a broken `v3_ca` section). Valid 397 days (Chromium limit 398). The CA must not go onto players' PCs as it is (I-032) |
-| `hatch run python -m unittest discover tests` | The tests |
-| `hatch check code --fix`, `hatch check fmt --fix` | Lint with fixes, then format (ruff 0.17.5 with our `ruff.toml`; they replace the deprecated `hatch fmt`, since 2026-11-18) |
-| `hatch run basedpyright` | Type check (strict) |
+| `hatch run server:offline-server serve` | Start the server with `server.toml` |
+| `hatch run server:offline-server prepare [STEP...]` | Build what the server reads (`[content]`) from local copies (`[prepare]`: the cache copies in `work/web/webcache-raw/`, the captures, the contribution store). Steps, in this order: `webapp` (web app and master lists, newest of all copies; then the contributed list entries), `web-files` (every cached `/web/` file into `work/web/cache-web/`), `quests`, `battles` (the captured battles' `questData`, since 2026-11-18), `training`, `gacha`, `filelist` (from `raw_data`). Since 2026-11-18; before, `cgls server …` and `cgls game filelist`. Tested 2026-11-18 on the real data (scratch outputs): `quests` (4,998), `chapters`, `quests.tsv`, `training.json` and `gacha.json` byte-identical to the old commands' files; `filelist.json` identical to the old code on today's `raw_data` (the stored one is from 2026-11-08); the 33 master lists byte-identical, `_pages.json` larger (pages of all five copies). 14 lists in `work/web/webapp/master` (2026-11-08, clean game data) come from no current cache copy; `prepare` never deletes a list, so they stay. About 80 s for all steps |
+| `hatch run server:offline-server certs [HOST...]` | Local CA (made once, then reused) and the server's TLS certificate at `[server] cert` and `key`, default for `app.lost-stories.net` and the `[server]` host. Uses the OpenSSL from Git for Windows with its own minimal config (the bundled default config has a broken `v3_ca` section). Valid 397 days (Chromium limit 398). The CA must not go onto players' PCs as it is (I-032) |
+| `hatch run server:test` | The tests |
+| `hatch check code --fix`, `hatch check fmt --fix` | Lint with fixes, then format (ruff 0.17.5 with `server/prototype/ruff.toml`; they replace the deprecated `hatch fmt`, since 2026-11-18) |
+| `hatch run server:types` | Type check (strict) |
 
-Its documentation (the server specification and design) is in [`offline-server/docs/`](../../offline-server/docs/README.md); its command line is `offline_server/cli.py`.
+Its documentation (the server specification and design) is in [`server/docs/`](../../server/docs/README.md); its command line is `offline_server/cli.py`.

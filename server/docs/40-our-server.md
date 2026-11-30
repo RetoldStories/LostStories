@@ -1,6 +1,6 @@
 # Our server: design and status
 
-The pages 30 to 35 in this folder describe what the real server does. This page describes our server: what it does, the decisions behind it, and its state. The current implementation is a Python prototype in `offline-server/src/offline_server/`, meant to be rewritten in another language later; **this page stays language-neutral, the prototype's details are in its module docstrings** (where to look: [below](#the-prototype)).
+The pages 30 to 35 in this folder describe what the real server does. This page describes our server: what it does, the decisions behind it, and its state. The current implementation is a Python prototype in `server/prototype/src/offline_server/`, meant to be rewritten in another language later; **this page stays language-neutral, the prototype's details are in its module docstrings** (where to look: [below](#the-prototype)).
 
 ## Status
 
@@ -54,7 +54,7 @@ Since 2026-11-17 the server keeps its data in **one database, set in `[database]
 - `rules/<topic>.toml`: changed rule values only. A change names just the values it changes; tables are merged key by key, any other value (a list, say) replaces the default whole. Example: `rules/stamina.toml` with `money_daily_limit = 50`.
 - `pilots/<cardId>.toml` and `kmfs/<knightmareFrameCustomizeId>.toml`: changed fields of one pilot (`cardList`) or KMF variant (`knightmareFrameCustomizeList`, the list with the battle values), e.g. `hp = 1200`. The server applies them wherever it uses or sends those lists (pages, gacha, training, the fixed user). Only fields holding a single value can be changed, with a value of the game's type; unknown ids and fields are refused, and a change equal to the game's value is logged as a warning (after a game patch, say). New pilots or KMFs cannot be added: their art and models are in the client's asset bundles.
 
-**The defaults** are read-only: the game's data saved locally (the master lists, `gacha.json`, `training.json`) and the **default rules in `[content] rules`** (`offline-server/rules/`, tracked), one TOML file per topic, each value with a comment on where it comes from:
+**The defaults** are read-only: the game's data saved locally (the master lists, `gacha.json`, `training.json`) and the **default rules in `[content] rules`** (`server/rules/`, tracked), one TOML file per topic, each value with a comment on where it comes from:
 
 - `gacha.toml`: the rarity rates of banners without captured rates (normal, the guaranteed tenth card, ★4 tickets; per mille, adding up to 1000), the pick-up rate, the limit break per duplicate, the promotion chance of the pull animation, bonus KMFs of pilots without a captured one (`bonus_kmfs`: Kallen's Bors), and our own banners (test banner 9001 with its exchange offers).
 - `training.toml`: the odds and the experience factor of each training result.
@@ -137,7 +137,7 @@ Built 2026-11-14. The answer shape follows the client code ([Actions and state u
 
 ## The prototype
 
-Python 3.12, hatch with uv, ruff, and strict type checking with basedpyright: every function has types, and request bodies, rows and answers are the type `Json` ([how to run, lint, type check and test](../../docs/tooling/51-cli.md#our-server-offline-server)). Where its details are documented:
+Python 3.12, hatch with uv, ruff, and strict type checking with basedpyright: every function has types, and request bodies, rows and answers are the type `Json` ([how to run, lint, type check and test](../../docs/tooling/51-cli.md#our-server-server)). Where its details are documented:
 
 | Topic | Where |
 |---|---|
@@ -157,6 +157,6 @@ Python 3.12, hatch with uv, ruff, and strict type checking with basedpyright: ev
 | Battles: the actions, drops, rewards; the deck's battle data | `src/offline_server/battles.py`, `src/offline_server/battle_data.py`, `rules/battle.toml` |
 | Wire types: `Json`, `Body` and the helpers for reading JSON fields | `src/offline_server/wire.py` |
 | Wire models | `src/offline_server/models.py` |
-| Tests | `tests/` (each file's docstring); run with `hatch run python -m unittest discover tests` |
-| Type check | `hatch run basedpyright` (strict, settings in `pyproject.toml`) |
+| Tests | `server/prototype/tests/` (each file's docstring); run with `hatch run server:test` |
+| Type check | `hatch run server:types` (strict, settings in `server/prototype/pyrightconfig.json`) |
 | Requests by hand (VS Code REST Client) | `requests/*.http` (each file's header) |

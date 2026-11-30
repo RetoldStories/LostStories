@@ -84,7 +84,7 @@ The Chromium web cache was cleared by accident. Everything else was unharmed. Th
 | `LocalLow\dmm\ロススト\Vuplex.WebView` | The original source |
 | `work/captures/` | Traffic captures of the real game (2026-11-14): tokens, account ids, the account's deck and items |
 
-Git ignores `work/`, `tools/`, `backup/` and `book/`.
+Git ignores `work/`, `local/`, `backup/`, `contributions/` and `book/`.
 
 ## Mistakes to remember
 

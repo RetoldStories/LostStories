@@ -17,4 +17,4 @@ whoever has its key could fake any site for that PC. Limit or replace it:
 a CA restricted to our names, a CA per installation whose key is deleted
 after signing, or pinning our server certificate in the BepInEx plugin
 instead of trusting a CA system-wide. Also provide a way to remove the CA
-again. Details: offline-server/docs/30-replacing-the-server.md.
+again. Details: server/docs/30-replacing-the-server.md.

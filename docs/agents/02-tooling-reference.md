@@ -12,12 +12,12 @@ Paths, commands and facts. Current state, workflow and pitfalls: [Agent handoff]
 
 ## Environment
 
-- Server docs (spec + prototype design, pages 30-35 and 40-45): `offline-server/docs/`, index `README.md`, not in the mdBook. Link checks must cover both folders.
+- Server docs (spec + prototype design, pages 30-35 and 40-45): `server/docs/`, index `README.md`, not in the mdBook. Link checks must cover both folders.
 - Windows 10 Pro, PowerShell 7 and Git Bash, German locale: format sizes with `[Globalization.CultureInfo]::InvariantCulture`. Paths contain Japanese: quote them.
-- Python with UnityPy: the `cgls-tools` venv (`cgls-tools\.venv\Scripts\python.exe`), or the older `tools\unitypy\.venv` (UnityPy 1.25.4, Pillow). `-I` ignores `PYTHONIOENCODING`: call `sys.stdout.reconfigure(encoding="utf-8")`. UnityPy locks files: pass bytes to `UnityPy.load` (except install `.assets`, whose pixels sit in `.resS`: load by path).
+- Python with UnityPy: the `tools` hatch environment (`hatch run tools:python`), or the older `local\downloads\unitypy\.venv` (UnityPy 1.25.4, Pillow). `-I` ignores `PYTHONIOENCODING`: call `sys.stdout.reconfigure(encoding="utf-8")`. UnityPy locks files: pass bytes to `UnityPy.load` (except install `.assets`, whose pixels sit in `.resS`: load by path).
 - 7-Zip: `-sccUTF-8 -scsUTF-8` for Japanese names.
 - `ilspycmd` runs from PowerShell (`C:\Users\<user>\.dotnet\tools\ilspycmd.cmd`), not Git Bash.
-- BepInEx plugins: `dotnet build plugins\<Name> -c Release` → `plugins\<Name>\bin\<Name>.dll`. csproj from the BepInEx 5 template (`BepInEx.Templates` 1.4.0 installed in the user's template cache, but `dotnet new bepinex5plugin` crashes on SDK 8 and 10: copy `plugins\CglsRedirect` instead). In the VM BepInEx needs `tools\corlib-2021.3` (complete mscorlib, System.Core, System; game's are stripped), pushed by `cgls server vm bepinex`. Check members a plugin uses against `work\game\managed` (stripped), the build does not ([BepInEx and our plugins](../tooling/53-bepinex.md)). New NuGet packages and restores of new packages: ask first (CLAUDE.local.md section 3). Bash heredocs also mangle `\n`, `\t` in sources: same fix.
+- BepInEx plugins: `dotnet build plugins\<Name> -c Release` → `plugins\<Name>\bin\<Name>.dll`. csproj from the BepInEx 5 template (`BepInEx.Templates` 1.4.0 installed in the user's template cache, but `dotnet new bepinex5plugin` crashes on SDK 8 and 10: copy `plugins\CglsRedirect` instead). In the VM BepInEx needs `local\downloads\corlib-2021.3` (complete mscorlib, System.Core, System; game's are stripped), pushed by `cgls server vm bepinex`. Check members a plugin uses against `work\game\managed` (stripped), the build does not ([BepInEx and our plugins](../tooling/53-bepinex.md)). New NuGet packages and restores of new packages: ask first (CLAUDE.local.md section 3). Bash heredocs also mangle `\n`, `\t` in sources: same fix.
 
 ## Paths
 
@@ -38,17 +38,17 @@ Layout of `work/` (since 2026-11-21): [The work folder](../tooling/54-work-folde
 ## Tools
 
 - `ilspycmd -p -o work\game\src -r work\game\managed work\game\managed\Assembly-CSharp.dll` (ilspycmd 11.2, .NET SDK 10).
-- `tools\vgmstream-win64\vgmstream-cli.exe -S 0 -o "?n.wav" <bank>.awb`. Key `9182735170` built in; a wrong `.hcakey` overrides it. Input must be the `.awb` (`.acb` beside it gives cue names); `.acb` as input fails.
-- `tools\wannacri\.venv\Scripts\python.exe -I -m wannacri extractusm <usm> -k 9182735170 -o <dir>`, output `<dir>\<name>.usm\videos\*.ivf`, then `ffmpeg -i x.ivf -c copy x.mp4`.
+- `local\downloads\vgmstream-win64\vgmstream-cli.exe -S 0 -o "?n.wav" <bank>.awb`. Key `9182735170` built in; a wrong `.hcakey` overrides it. Input must be the `.awb` (`.acb` beside it gives cue names); `.acb` as input fails.
+- `local\downloads\wannacri\.venv\Scripts\python.exe -I -m wannacri extractusm <usm> -k 9182735170 -o <dir>`, output `<dir>\<name>.usm\videos\*.ivf`, then `ffmpeg -i x.ivf -c copy x.mp4`.
 - UnityPy cannot read `MonoBehaviour`s of `resources.assets` and `globalgamemanagers.assets` (type trees stripped). Read `get_raw_data()`: GameObject PPtr 12 bytes, enabled byte padded to 4, script PPtr 12, name string, then fields in decompiled order, primitives padded to 4.
 
-## CLI (`cgls-tools/`, details in [Our CLI and scripts](../tooling/51-cli.md))
+## CLI (`tools/`, details in [Our CLI and scripts](../tooling/51-cli.md))
 
-- Run from `<repo>`: `cgls-tools\.venv\Scripts\cgls.exe <group> <command>` (or `uv run --project cgls-tools cgls ...`). Setup: `uv sync` in `cgls-tools`. Version only in `cgls-tools/pyproject.toml`.
+- Run from `<repo>`: `hatch run tools:cgls <group> <command>`. Setup: `hatch env create tools` (downloads: ask first). Version only as `__version__` in `tools/src/cgls/__init__.py`.
 - Groups (since 2026-11-17, like the book's sections): `game` (catalog-index, textassets, filelist, affectors, battle-ui, strings), `translation` (story-json, export, fields, timeline, caption-match, image-sheets, textures, voice), `server` (endpoints, events; `server vm`: scripts, game, cert, bepinex, gpu-driver), `contrib` (pack, manifest, merge: stores only), `backup` (compare, supplement). Source folders `cgls/<group>/`; contributor script `cgls/contrib/collect_game_data.py` (Python 3.12, lock file next to it; `export_capture.py` removed 2026-11-18). Game folder: `CGLS_GAME`, else the game's settings file `dmmgame.cnf`. Since 2026-11-18 (cgls-tools 0.4.0) the server's data and certificate are built by `offline-server prepare [webapp|web-files|quests|battles|training|gacha|filelist]` and `offline-server certs` (from `offline-server/`, `hatch run …`; paths from `server.toml` `[prepare]` and `[content]`; inputs only the cache copies in `work/web/webcache-raw/`, copy the live cache there by hand); start is `offline-server serve`.
 - Defaults write to `work/...` relative to the cwd or `CGLS_ROOT`. Game paths in `cgls/paths.py`.
 - Facts kept from the scripts: cache file = `<m_BundleName>_<m_Hash>` from `m_ExtraDataString`. `web endpoints` takes **one** JS folder: merge `work\web\webapp\app\web\js` and `work\web\fetched\web\js` (fetched last). `backup compare` takes a `7z l -slt -sccUTF-8` listing; locked files show as `unreadable`. `backup supplement` refuses locked rows and existing archives. `media voice`: 5 MB AWB = 14 MB FLAC, `_done` per bank.
-- New code goes into the package (`cgls-tools/src/cgls/<group>/`) with a command in `cli.py`, not into loose scripts. Throw-away checks stay in the scratchpad.
+- New code goes into the package (`tools/src/cgls/<group>/`) with a command in `cli.py`, not into loose scripts. Throw-away checks stay in the scratchpad.
 
 ## Facts
 

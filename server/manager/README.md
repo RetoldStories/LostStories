@@ -31,8 +31,8 @@ The Rust toolchain is installed on this PC (cargo and rustc 1.100.0, edition 202
 
 ```text
 cargo build
-cargo run -- --help
-cargo run -- prepare web-files quests
+cargo manager --help
+cargo manager prepare web-files quests
 ```
 
 The binary ends up in `../../target/debug/cgls-manager` (`target/` is not tracked).
@@ -55,11 +55,11 @@ Three options apply to every command and are accepted before or after it: `--con
 
 ### Settings file
 
-`--config FILE` names the manager's own settings; without it, `cgls-manager.toml` in the current folder is read if it exists. Keys, all optional: `server_dir`, `python`, `server_config`. Flags override the file, and relative paths in the file are taken from the file's folder. The manager reads `server.toml` itself where it needs to (so far `user`, for `[database] path`), with the same model as the server (`server-common`, checked against Python's `config.py`). See `cgls-manager.example.toml`.
+`--config FILE` names the manager's own settings; without it, `cgls-manager.toml` in the current folder is read if it exists. Keys, all optional: `server_dir`, `python`, `server_config`. Flags override the file, and relative paths in the file are taken from the file's folder. The manager reads `server.toml` itself where it needs to (so far `user`, for `[database] path`), with the same model as the server (`cgls-server-common`, checked against Python's `config.py`). See `cgls-manager.example.toml`.
 
 ### How `serve` works
 
-It does not contain the server: it starts the Python core server as a child process (`python -m offline_server --config ...`, in the server's folder) and returns its exit code. The server's folder is `--server-dir`, by default `offline-server/` in the current folder or next to it. The Python is `--python`, by default `.venv/default` (the hatch environment) in the server's folder. `--server-config` defaults to `server.toml` there. Relative paths you give (`--server-config`, `--log`) are taken from your current folder.
+It does not contain the server: it starts the Python core server as a child process (`python -m offline_server --config ...`, in the server's folder) and returns its exit code. The server's folder is `--server-dir`, by default `server/` in the current folder, or the parent folder. The Python is `--python`, by default `.venv/server` (the hatch environment) in the repository root; the manager sets `PYTHONPATH` to `prototype/src` there. `--server-config` defaults to `server.toml` there. Relative paths you give (`--server-config`, `--log`) are taken from your current folder.
 
 Ctrl-C reaches both programs through the console. The manager ignores it (`ctrlc` crate) and waits, so the server shuts down on its own and its exit code is returned.
 

@@ -59,4 +59,4 @@ The 51 commands are 24 push and pop pairs, `PUSH_ADVENTURE_IN_BULK`, and two swi
 | `PUSH_HOME`, `PUSH_GACHA_TOP`, `PUSH_DEVELOPMENT`, `PUSH_KMF_COLORING`, `PUSH_PROLOGUE` | Live2D home, gacha top, KMF screens, prologue | No |
 | `PUSH_TITLE` and 7 variants, `PUSH_INFORMATION_TITLE` | Title screens, maintenance and ban screens | No. `user.partId` picks the title (1 to 5, 6 or more for the sixth). A server time between 2024-05-17 and 2024-05-30 picks the anniversary title |
 
-**For our server:** it must return valid battle start data and valid `gachaAnimation` data. It needs no knowledge of the scenes. The tutorial uses the prologue, title, story, gacha and battle commands ([Tutorial flow](../../offline-server/docs/41-tutorial-flow.md)).
+**For our server:** it must return valid battle start data and valid `gachaAnimation` data. It needs no knowledge of the scenes. The tutorial uses the prologue, title, story, gacha and battle commands ([Tutorial flow](../../server/docs/41-tutorial-flow.md)).

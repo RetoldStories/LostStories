@@ -4,7 +4,7 @@
 - **Some rows embed whole master rows** (a quest row carries its `quest` object). Our server joins them from the master lists instead of storing copies.
 - **Formats:** row ids such as `userCardId` are 26-character strings (ULID-like). `user.snsUserId` is a UUID. Master ids are integers. Timestamps are ISO 8601 with microseconds and offset, like `2026-11-08T12:00:00.000000+00:00`.
 - **The tutorial is controlled by `user.tutorialId`.** Null or missing means finished ([Tutorial flow](41-tutorial-flow.md)).
-- Pydantic models exist for 7 of them in `offline-server/src/offline_server/models.py` (`user`, `gameUser`, `userStatusList`, `userItemList`, `userDeckList`, `userCardList`, `userQuestList`).
+- Pydantic models exist for 7 of them in `server/prototype/src/offline_server/models.py` (`user`, `gameUser`, `userStatusList`, `userItemList`, `userDeckList`, `userCardList`, `userQuestList`).
 
 Types: `int`, `str`, `bool`, `list`, `object`. Nested objects are master rows.
 

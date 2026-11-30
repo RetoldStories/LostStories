@@ -33,4 +33,4 @@ Project research that the server uses but that is not a server specification:
 - [The web app](../../docs/server/36-web-app.md): where the web app files came from, every request sent to the real server, the traffic capture of 2026-11-14.
 - [Testing in a Hyper-V VM](../../docs/server/42-testing-in-a-vm.md): running the real game against the server.
 - [BepInEx and our plugins](../../docs/tooling/53-bepinex.md): the redirect and the log forwarding (`POST /cgls/log`).
-- [Our CLI and scripts](../../docs/tooling/51-cli.md#our-server-offline-server): how to run, lint and test the prototype.
+- [Our CLI and scripts](../../docs/tooling/51-cli.md#our-server-server): how to run, lint and test the prototype.

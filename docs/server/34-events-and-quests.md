@@ -15,7 +15,7 @@
 
 ## Quest definitions (verified 2026-11-12)
 
-The server embeds the full quest object in every `userQuestList` row: map number, wave ids and start times, enemy NPC ids, drops, missions, open conditions, cost limits, and the story scene (`startStoryNo`, `startAdvNo`, `winAdvNo`, ...). `offline-server prepare quests` collects them from the raw cache copies and keeps only the quest object, no account fields: `work/server/offline/quests/quests.json` and `quests.tsv`. Since 2026-11-17 it also reads the split captures and writes the chapter objects (`chapters.json`, 66 chapters); with the fourth cache copy (`live-2026-11-17`) and the captures it finds 4,980 quests, 78 more than the table below, all main story ([Quests](../../offline-server/docs/46-quests.md)).
+The server embeds the full quest object in every `userQuestList` row: map number, wave ids and start times, enemy NPC ids, drops, missions, open conditions, cost limits, and the story scene (`startStoryNo`, `startAdvNo`, `winAdvNo`, ...). `offline-server prepare quests` collects them from the raw cache copies and keeps only the quest object, no account fields: `work/server/offline/quests/quests.json` and `quests.tsv`. Since 2026-11-17 it also reads the split captures and writes the chapter objects (`chapters.json`, 66 chapters); with the fourth cache copy (`live-2026-11-17`) and the captures it finds 4,980 quests, 78 more than the table below, all main story ([Quests](../../server/docs/46-quests.md)).
 
 | Group | Battles | Story only |
 |---|---|---|
@@ -48,7 +48,7 @@ Story events have an id; reruns reuse the old story (event 1720 replays story 11
 
 The prologue plays two battles without the server (`Prologue/PlayBattle.cs`). It loads `Data/BattleStartData/Prologue/prologue_01` and `_02` from the bundles `data_assets_data/battlestartdata/prologue/prologue_0N.bundle` and passes the text to the same battle scene as `battle/start`. Extracted with `cgls game textassets` to `work/scratch/battlestart/` (34 and 36 KB).
 
-- **Same format as `battle/start`:** top level `questData`, `playerData`, `affiliationData`. `questData` holds everything the server would send: map, bases, win condition, missions, `waveData`, `npcStatusData`, `npcAttackRangeData`, `npcPriorityData`, `npcSkillData`, `npcAffectorData`, traps, `npcKnightmareSkillData`, `advData`. Field by field: [Battle start format](../../offline-server/docs/35-battle-start-format.md).
+- **Same format as `battle/start`:** top level `questData`, `playerData`, `affiliationData`. `questData` holds everything the server would send: map, bases, win condition, missions, `waveData`, `npcStatusData`, `npcAttackRangeData`, `npcPriorityData`, `npcSkillData`, `npcAffectorData`, traps, `npcKnightmareSkillData`, `advData`. Field by field: [Battle start format](../../server/docs/35-battle-start-format.md).
 - **Waves:** one wave each, 21 and 27 events. Types used: `ENEMY_AT_BASE_LOCATION`, `PLAY_ADV`, and six navigation types (serif window, focus arrow, mask, unit placement, one-on-one skill).
 - **The navigator's lines are text inside the wave events** (`SHOW_NAVIGATION_SERIF_WINDOW`, `parameters3`), with a voice cue (`parameters4`). For translation: battle navigation text is not in the story JSON.
 - **Enemy stats differ from `npcList`:** enemy 130602 has HP 1,800, attack 80, defense 20 in the prologue, but 6,988, 692 and 236 in `npcList`. Enemy 130101 is not in `npcList` at all. So the prologue does not use `npcList` values. **A real event battle does** ([The web app](36-web-app.md#captures-of-the-games-traffic), quest `917001`): enemy 110398 has HP 300, attack 50, defense 25 in both `battle/start` and `npcList`. Confirmed 2026-11-16 in all six captured battles (13 enemy types, event and main story): the server copies `npcList` for normal quests.
@@ -78,7 +78,7 @@ The prologue plays two battles without the server (`Prologue/PlayBattle.cs`). It
 
 ## What only the server has (summary, 2026-11-13)
 
-Only the contents of each battle must come from the server. The format is known ([Battle start format](../../offline-server/docs/35-battle-start-format.md)); the values per quest are not.
+Only the contents of each battle must come from the server. The format is known ([Battle start format](../../server/docs/35-battle-start-format.md)); the values per quest are not.
 
 **Battles: per quest, only in the `battle/start` answer**
 

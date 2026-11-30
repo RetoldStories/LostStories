@@ -10,7 +10,7 @@ The asset bundles are not encrypted. Audio and video are, but the key is known: 
 - **`C:\Users\<user>\AppData\LocalLow\dmm\ロススト`** (7.1 GB): the CRIWARE media in `raw_data` (sound 6 GB, video 1.1 GB), the Addressables catalogs, logs, and the web view's cache `Vuplex.WebView`, which is **private** (it holds your account data).
 - **`C:\Users\<user>\AppData\LocalLow\Unity\dmm_ロススト`** (19.8 GB): Unity's bundle cache, about 68,600 files named `<name hash>_<content hash>`.
 
-Every media file in `raw_data` has a `<name>.info` file beside it (`type;hash;size;labels`), from which the game rebuilds its local file list ([Boot sequence](../../offline-server/docs/31-boot-sequence.md)). Most of the sound is voices: story voices in `Voice\Adv\Main` (3 GB) and character voices in `Voice\Chara\<id>` (1.5 GB); BGM takes 0.2 GB and sound effects 0.1 GB.
+Every media file in `raw_data` has a `<name>.info` file beside it (`type;hash;size;labels`), from which the game rebuilds its local file list ([Boot sequence](../../server/docs/31-boot-sequence.md)). Most of the sound is voices: story voices in `Voice\Adv\Main` (3 GB) and character voices in `Voice\Chara\<id>` (1.5 GB); BGM takes 0.2 GB and sound effects 0.1 GB.
 
 To move the data to another drive, close the game, move the folder, and create a junction at the old path: `mklink /J "<old path>" "<new path>"`.
 
@@ -47,7 +47,7 @@ The file types:
 - Ten banks are marked `check`: they hold a single line, for which vgmstream prints no subsong count. Each produced its one file, so they are probably fine (inferred, not listened to).
 - 442 lines in 313 banks score low on the speech-or-noise check. They are probably breaths and short shouts, but this is unverified until someone listens.
 
-**Commands:** for a voice bank, `tools\vgmstream-win64\vgmstream-cli.exe -S 0 -o "?n.wav" <bank>.awb` (the `.acb` beside it supplies the line names). For a video, `tools\wannacri\.venv\Scripts\python.exe -I -m wannacri extractusm <usm> -k 9182735170 -o <dir>`, then `ffmpeg -i <x>.ivf -c copy <x>.mp4`.
+**Commands:** for a voice bank, `local\downloads\vgmstream-win64\vgmstream-cli.exe -S 0 -o "?n.wav" <bank>.awb` (the `.acb` beside it supplies the line names). For a video, `local\downloads\wannacri\.venv\Scripts\python.exe -I -m wannacri extractusm <usm> -k 9182735170 -o <dir>`, then `ffmpeg -i <x>.ivf -c copy <x>.mp4`.
 
 ## Game updates
 

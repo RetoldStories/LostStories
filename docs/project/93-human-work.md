@@ -14,5 +14,5 @@ This page lists the work that people do and the agent does not: translation, col
 ## What this means for the agent
 
 - I-050 and I-051 are closed in the [register](92-issues.md) as handed to humans (2026-11-19). The agent does not work on them and does not ask for captures for them.
-- Until people supply the data, the server keeps its guesses: one enemy in three carries a drop, picked with equal weight ([Battles](../../offline-server/docs/47-battles.md)); enemy skills come only from captured `battle/start` answers.
+- Until people supply the data, the server keeps its guesses: one enemy in three carries a drop, picked with equal weight ([Battles](../../server/docs/47-battles.md)); enemy skills come only from captured `battle/start` answers.
 - When a capture or a contribution arrives, the agent merges it and updates the docs and the rules. I-034 (quests without a captured battle) stays open for that reason.

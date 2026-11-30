@@ -182,4 +182,4 @@ These are the recordings that help most right now (updated 2026-11-21, after the
 ## Background for the curious
 
 - How we captured our own sessions and what came out: [The web app](../server/36-web-app.md#captures-of-the-games-traffic).
-- What the captures taught us so far, for example how training experience works: [Training](../../offline-server/docs/42-training.md) (in the server's documentation).
+- What the captures taught us so far, for example how training experience works: [Training](../../server/docs/42-training.md) (in the server's documentation).
