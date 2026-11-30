@@ -1,4 +1,4 @@
-//! Code shared by the manager (`server-cli/`) and a later Rust server: the ids
+//! Code shared by the manager (`server/manager/`) and a later Rust server: the ids
 //! and times the game uses, the account file (`account`) and the server's
 //! settings file (`config`).
 

@@ -9,7 +9,7 @@
 
 default_job = "clippy"
 env.CARGO_TERM_COLOR = "always"
-watch = ["server-cli/src", "server-common/src"]
+watch = ["server/manager/src", "server/common/src"]
 
 [jobs.clippy]
 command = ["cargo", "clippy"]

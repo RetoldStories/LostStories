@@ -77,7 +77,7 @@ impl Settings {
 
   /// The server's folder: the flag, else the settings file, else
   /// `offline-server/` in the current folder or next to it (when run from
-  /// `server-cli/`).
+  /// `server/manager/`).
   pub fn server_dir(&self, flag: Option<PathBuf>) -> PathBuf {
     flag.or_else(|| self.server_dir.clone()).unwrap_or_else(|| {
       let here = PathBuf::from("offline-server");

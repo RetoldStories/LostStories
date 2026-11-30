@@ -2,7 +2,7 @@
 
 The management command line of the offline server for Code Geass: Lost Stories. It starts the server, builds the data the server reads from local copies, and makes the TLS certificate. The core server itself stays in `../offline-server/` (Python); this program only manages it.
 
-It replaces the Python command line `offline-server serve | prepare | certs` one piece at a time ([issue 058](../issues/058-rust-server-cli.md)). Until a command is ported, the Rust program says so and exits with code 2; use the Python original in the meantime.
+It replaces the Python command line `offline-server serve | prepare | certs` one piece at a time ([issue 058](../../issues/058-rust-server-cli.md)). Until a command is ported, the Rust program says so and exits with code 2; use the Python original in the meantime.
 
 ## Status
 
@@ -13,7 +13,7 @@ It replaces the Python command line `offline-server serve | prepare | certs` one
 | `certs [HOST...]` | ported 2026-11-20 (calls `openssl` on PATH as Python does; checked against Python's certificates) | `offline-server certs` |
 | `user create\|delete\|list\|show\|manage` | new in Rust (2026-11-20); `create` is step 1 of porting the seeding (the `user` only), `delete` replaces `serve --reset-fixed-user`, `manage` is a stub | `seed.py` (still in the server); the reset option is gone |
 
-Planned next, in order: the shared readers in `server-common` (web cache, master lists, rules), the `prepare` steps one by one, then interactive prompts (`inquire`) and the account setup of [issue 057](../issues/057-account-setup-wizard.md). The Python command line is removed only after you have accepted each Rust replacement.
+Planned next, in order: the shared readers in `cgls-server-common` (web cache, master lists, rules), the `prepare` steps one by one, then interactive prompts (`inquire`) and the account setup of [issue 057](../../issues/057-account-setup-wizard.md). The Python command line is removed only after you have accepted each Rust replacement.
 
 ## Names
 
@@ -27,7 +27,7 @@ A Cargo package name cannot contain spaces or a colon, hence the plain package n
 
 ## Build and run
 
-The Rust toolchain is installed on this PC (cargo and rustc 1.100.0, edition 2024). This crate is part of the workspace at the repository root (`../Cargo.toml`, with the shared crate [`server-common/`](../server-common/README.md)); run cargo anywhere inside the repository:
+The Rust toolchain is installed on this PC (cargo and rustc 1.100.0, edition 2024). This crate is part of the workspace at the repository root (`../../Cargo.toml`, with the shared crate [`server/common/`](../common/README.md)); run cargo anywhere inside the repository:
 
 ```text
 cargo build
@@ -35,7 +35,7 @@ cargo run -- --help
 cargo run -- prepare web-files quests
 ```
 
-The binary ends up in `../target/debug/cgls-manager` (`target/` is not tracked).
+The binary ends up in `../../target/debug/cgls-manager` (`target/` is not tracked).
 
 ## Commands and options
 
@@ -86,15 +86,15 @@ Each crate is added only with the project owner's OK (name, version, source).
 | `clap` (features `derive`, `cargo`) | 4.6.9 | argument parsing | [crates.io](https://crates.io/crates/clap), [source](https://github.com/clap-rs/clap) |
 | `serde` (feature `derive`) | 1.0.229 | read the settings file | [crates.io](https://crates.io/crates/serde), [source](https://github.com/serde-rs/serde) |
 | `toml` | 1.2.1 | TOML parser for the settings file | [crates.io](https://crates.io/crates/toml), [source](https://github.com/toml-rs/toml) |
-| `jiff` | 1.0.1 | times (Japan time, microseconds), in `server-common` | [crates.io](https://crates.io/crates/jiff), [source](https://github.com/BurntSushi/jiff) |
-| `serde_json` (feature `preserve_order`) | 1.0.154 | the account file, keys kept in order, in `server-common` | [crates.io](https://crates.io/crates/serde_json), [source](https://github.com/serde-rs/json) |
-| `uuid` (feature `v4`) | 1.29.3 | new account ids, and the random bits of row ids, in `server-common` | [crates.io](https://crates.io/crates/uuid), [source](https://github.com/uuid-rs/uuid) |
+| `jiff` | 1.0.1 | times (Japan time, microseconds), in `cgls-server-common` | [crates.io](https://crates.io/crates/jiff), [source](https://github.com/BurntSushi/jiff) |
+| `serde_json` (feature `preserve_order`) | 1.0.154 | the account file, keys kept in order, in `cgls-server-common` | [crates.io](https://crates.io/crates/serde_json), [source](https://github.com/serde-rs/json) |
+| `uuid` (feature `v4`) | 1.29.3 | new account ids, and the random bits of row ids, in `cgls-server-common` | [crates.io](https://crates.io/crates/uuid), [source](https://github.com/uuid-rs/uuid) |
 | `ctrlc` | 3.5.3 | keep running until the server has stopped on Ctrl-C | [crates.io](https://crates.io/crates/ctrlc), [source](https://github.com/Detegr/rust-ctrlc) |
 | `thiserror` | 2.0.21 | error types with readable messages (derive `Error`) | [crates.io](https://crates.io/crates/thiserror), [source](https://github.com/dtolnay/thiserror) |
-| `indexmap` (feature `serde`) | 2.14.2 | ordered tables of an account, in `server-common` | [crates.io](https://crates.io/crates/indexmap), [source](https://github.com/indexmap-rs/indexmap) |
-| `nutype` (feature `serde`) | 0.8.0 | validated id types `AccountId` and `RowId` with serde, `FromStr` and `Display`, in `server-common` | [crates.io](https://crates.io/crates/nutype), [source](https://github.com/greyblake/nutype) |
-| `serde_with` | 3.25.0 | missing/null/value fields (`double_option`), `""` as none (`NoneAsEmptyString`), numbers as text keys, in `server-common` | [crates.io](https://crates.io/crates/serde_with), [source](https://github.com/jonasbb/serde_with) |
-| `derive_more` (features `display`, `from_str`) | 2.1.1 | `Display` and `FromStr` of `IntKey`, in `server-common` | [crates.io](https://crates.io/crates/derive_more), [source](https://github.com/JelteF/derive_more) |
+| `indexmap` (feature `serde`) | 2.14.2 | ordered tables of an account, in `cgls-server-common` | [crates.io](https://crates.io/crates/indexmap), [source](https://github.com/indexmap-rs/indexmap) |
+| `nutype` (feature `serde`) | 0.8.0 | validated id types `AccountId` and `RowId` with serde, `FromStr` and `Display`, in `cgls-server-common` | [crates.io](https://crates.io/crates/nutype), [source](https://github.com/greyblake/nutype) |
+| `serde_with` | 3.25.0 | missing/null/value fields (`double_option`), `""` as none (`NoneAsEmptyString`), numbers as text keys, in `cgls-server-common` | [crates.io](https://crates.io/crates/serde_with), [source](https://github.com/jonasbb/serde_with) |
+| `derive_more` (features `display`, `from_str`) | 2.1.1 | `Display` and `FromStr` of `IntKey`, in `cgls-server-common` | [crates.io](https://crates.io/crates/derive_more), [source](https://github.com/JelteF/derive_more) |
 | `comfy-table` (no default features) | 8.0.1 | tables such as `user list`, aligned also for wide Japanese characters | [crates.io](https://crates.io/crates/comfy-table), [source](https://github.com/nukesor/comfy-table) |
 
 Versions are set once in the workspace's `Cargo.toml` (`[workspace.dependencies]`). `Cargo.lock` at the repository root is tracked.
