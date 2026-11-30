@@ -4,10 +4,10 @@
 # folder.
 
 # The server's folder.
-# server_dir = "../offline-server"
+# server_dir = ".."
 
 # Python of the server's environment (default: .venv/default in server_dir).
-# python = "../offline-server/.venv/default/Scripts/python.exe"
+# python = "../../.venv/server/Scripts/python.exe"
 
 # The server's settings file (default: server.toml in server_dir).
-# server_config = "../offline-server/server.toml"
+# server_config = "../server.toml"

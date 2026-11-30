@@ -8,7 +8,7 @@ enum Error {
     path: PathBuf,
     source: std::io::Error,
   },
-  #[error("{} is not the server's folder (no pyproject.toml); use --server-dir", .0.display())]
+  #[error("{} is not the server's folder (no prototype/src/offline_server); use --server-dir", .0.display())]
   NotServerDir(PathBuf),
   #[error("Python not found at {}; create the environment with hatch or use --python", .0.display())]
   NoPython(PathBuf),
@@ -81,14 +81,15 @@ pub fn run(opts: Options) -> ExitCode {
 /// Find Python and the config, then run the server in its folder until it ends.
 fn start(opts: &Options) -> Result<ExitCode, Error> {
   let server_dir = absolute(&opts.server_dir)?;
-  if !server_dir.join("pyproject.toml").is_file() {
+  let source = server_dir.join("prototype").join("src");
+  if !source.join("offline_server").is_dir() {
     return Err(Error::NotServerDir(server_dir));
   }
   let python = match &opts.python {
     Some(path) => absolute(path)?,
     None => {
-      // The server's hatch environment.
-      let env = server_dir.join(".venv").join("default");
+      // The server's hatch environment, in .venv/ of the repository root.
+      let env = server_dir.join("..").join(".venv").join("server");
       if cfg!(windows) {
         env.join("Scripts").join("python.exe")
       } else {
@@ -108,6 +109,7 @@ fn start(opts: &Options) -> Result<ExitCode, Error> {
   let status = Command::new(&python)
     .args(&args)
     .current_dir(&server_dir)
+    .env("PYTHONPATH", &source)
     .status()
     .map_err(|source| Error::Start {
       python: python.clone(),
@@ -125,9 +127,9 @@ mod tests {
 
   fn options() -> Options {
     Options {
-      server_dir: "offline-server".into(),
+      server_dir: "server".into(),
       python: None,
-      server_config: "offline-server/server.toml".into(),
+      server_config: "server/server.toml".into(),
       host: None,
       port: None,
       http: false,
