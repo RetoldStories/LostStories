@@ -28,7 +28,7 @@ app = App(name="offline-server", help=(__doc__ or "").splitlines()[0])
 @app.command
 def serve(
   *,
-  config: Path = Path("server.toml"),
+  config: Path = Path("server/server.toml"),
   host: str | None = None,
   port: int | None = None,
   http: bool = False,
@@ -61,7 +61,7 @@ def serve(
 
 
 @app.command
-def prepare(*steps: Step, config: Path = Path("server.toml")) -> None:
+def prepare(*steps: Step, config: Path = Path("server/server.toml")) -> None:
   """Build the data the server reads, from local copies only.
 
   Reads the cache copies, captures and contributions named in [prepare] and
@@ -93,7 +93,7 @@ def local(host: str) -> bool:
 
 
 @app.command
-def certs(*hosts: str, config: Path = Path("server.toml")) -> None:
+def certs(*hosts: str, config: Path = Path("server/server.toml")) -> None:
   """Make a local CA (reused if present) and the server's TLS certificate.
 
   Writes [server] cert and key, and the CA next to them.

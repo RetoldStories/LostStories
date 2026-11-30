@@ -1,0 +1,70 @@
+# The Python part of the project, run only through hatch from this folder:
+#   hatch run server:offline-server serve      the Python prototype server
+#   hatch run server:test                      its tests (standard library)
+#   hatch run server:types                     type check (strict)
+#   hatch run tools:cgls --help                the maintainer CLI
+#   hatch run tools:types                      type check (strict)
+#   hatch check code --fix                     lint with fixes (ruff check)
+#   hatch check fmt --fix                      format (ruff format)
+# Nothing here is installed as a package: each environment gets its own
+# dependencies and finds its source folder through PYTHONPATH. Versions of
+# the two programs are `__version__` in their packages (server/prototype/
+# src/offline_server, tools/src/cgls). Both programs are to be replaced by
+# the Rust workspace, after which this file goes away.
+
+# Lockfiles per environment: pylock.<env>.toml (PEP 751).
+lock-envs = true
+
+# The prototype server. Code style: server/prototype/ruff.toml (ruff defaults,
+# line length 80, two-space indents).
+[envs.server]
+path = ".venv/server"
+installer = "uv"
+skip-install = true
+env-vars = { PYTHONPATH = "{root}/server/prototype/src" }
+dependencies = [
+  "brotli>=1.2",
+  "cyclopts>=5.4,<6",
+  "loguru>=0.7",
+  "pydantic>=2",
+  "basedpyright==1.40.2",
+]
+[envs.server.scripts]
+offline-server = "python -m offline_server {args}"
+test = 'python -m unittest discover -s "{root}/server/prototype/tests" {args}'
+types = 'basedpyright --project "{root}/server/prototype"'
+
+# The maintainer CLI: analysis of the game's files, the test VM, contributors.
+[envs.tools]
+path = ".venv/tools"
+installer = "uv"
+skip-install = true
+env-vars = { PYTHONPATH = "{root}/tools/src" }
+dependencies = [
+  "cyclopts>=5.4,<6",
+  "UnityPy==1.25.4",
+  "Pillow>=13",
+  "brotli>=1.2",
+  "basedpyright==1.40.2",
+]
+[envs.tools.scripts]
+cgls = "python -m cgls {args}"
+types = 'basedpyright --project "{root}/tools"'
+
+# `hatch check code` (lint) and `hatch check fmt` (format) replace the
+# deprecated `hatch fmt`. config-path = "none" makes ruff read the ruff.toml
+# next to the code (server/prototype/) instead of the rule set hatch ships;
+# without it hatch uses its own ruff version and rules.
+[envs.hatch-check-code]
+path = ".venv/hatch-check-code"
+installer = "uv"
+skip-install = true
+config-path = "none"
+dependencies = ["ruff==0.17.5"]
+
+[envs.hatch-check-fmt]
+path = ".venv/hatch-check-fmt"
+installer = "uv"
+skip-install = true
+config-path = "none"
+dependencies = ["ruff==0.17.5"]

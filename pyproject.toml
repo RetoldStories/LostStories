@@ -1,0 +1,10 @@
+# Project metadata only, which hatch needs to find the project root. The
+# environments are in hatch.toml, ruff in ruff.toml, basedpyright in the
+# pyrightconfig.json of each package. Nothing is installed as a package.
+
+[project]
+name = "cgls"
+version = "0"
+description = "Python tooling of the Code Geass: Lost Stories offline-server project"
+requires-python = ">=3.12"
+dependencies = []

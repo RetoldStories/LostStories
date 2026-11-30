@@ -1,0 +1,9 @@
+lock-version = "1.0"
+created-by = "uv"
+requires-python = ">=3.12.10"
+
+[[packages]]
+name = "ruff"
+version = "0.17.5"
+sdist = { url = "https://files.pythonhosted.org/packages/86/cc/7b71512eb8b49926efb887cc66c74dd993642943c29eba51a877f6b85692/ruff-0.17.5.tar.gz", upload-time = 2026-11-12T17:54:55Z, size = 5368382, hashes = { sha256 = "625e57d80cd43352d12ea81690f3eac46cddc8c0f35026d137fb0f157f94592e" } }
+wheels = [{ url = "https://files.pythonhosted.org/packages/ec/8c/e4db9ae1e0ee233c04df007ab6d0d42f799ae9abd95d352b6092ee7bc4bf/ruff-0.17.5-py3-none-win_amd64.whl", upload-time = 2026-11-12T17:54:49Z, size = 10275454, hashes = { sha256 = "aa415d57c244299279901d776607fee3df7831c2a7435433fbfacde8632c6550" } }]
