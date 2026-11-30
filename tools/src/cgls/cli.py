@@ -4,8 +4,8 @@ The groups follow the sections of the project's book (docs/): the game, translat
 (analysis and its test VM; the server's own commands are in offline-server), contributors, the
 backup. Run it from the project root (<repo>) or set
 CGLS_ROOT; CGLS_GAME overrides the game folder found. Defaults point
-at the usual places under work/ (layout: docs/tooling/54-work-folder.md). Every command only reads the game folders; outputs go to work/
-or backup/.
+at the usual places under local/work/ (layout: docs/tooling/54-work-folder.md). Every command only reads the game folders; outputs go to local/work/
+or local/backup/.
 """
 import io
 import sys

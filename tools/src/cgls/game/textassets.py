@@ -2,7 +2,7 @@
 
 Command: cgls game textassets <out dir> <bundle file> [...]
 Example: the prologue battle start files (Data/BattleStartData/Prologue/prologue_01 and _02),
-whose cache file names are in work/game/index/bundles.tsv. Writes <out dir>/<asset name>.json.
+whose cache file names are in local/work/game/index/bundles.tsv. Writes <out dir>/<asset name>.json.
 """
 import os
 from pathlib import Path

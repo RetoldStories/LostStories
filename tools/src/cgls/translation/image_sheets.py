@@ -1,7 +1,7 @@
 """Build labelled contact sheets of the web images, grouped by what their file names suggest.
 
 Command: cgls translation image-sheets <out dir> [group ...]
-Reads: work/web/cache-web/web/image and work/web/fetched/web/image (a file in both counts once).
+Reads: local/work/web/cache-web/web/image and local/work/web/fetched/web/image (a file in both counts once).
 Writes: <out dir>/<group>_NN.png (30 images per sheet, 5 columns, index number in the corner)
 and <out dir>/<group>_NN.txt (index, file name, size). Groups: jp, text, ttl, banner, number,
 btn, icon, bg, none (no keyword in the name). The sample is drawn with a fixed seed, so the same

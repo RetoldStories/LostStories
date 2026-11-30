@@ -1,11 +1,7 @@
 # Large, generated or private. See CLAUDE.local.md section 4.
 # The global gitignore ignores /server/; this repository tracks it.
 !/server/
-/work/
 /local/
-/backup/
-/contributions/
-/book/
 __pycache__/
 *.pyc
 .venv/

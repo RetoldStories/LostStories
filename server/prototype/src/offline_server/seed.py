@@ -8,7 +8,7 @@ a gameUser at rank 20, main story cleared up to 2-22 (with every quest it
 needs, quests.py) and a few items. The numbers
 are rules (rules/fixed-user.toml). Values the master lists do not give
 (points, names, dates) are guesses. Fields come from the wire models in
-models.py and the field lists in work/server/offline/model_schemas.json.
+models.py and the field lists in local/work/server/offline/model_schemas.json.
 
 Picks: the cards are the first playable card (one with a rarity) of each of
 the first three characters (in today's master lists 101001, 102001, 103001),

@@ -1,8 +1,8 @@
 # The work folder
 
-`work/` holds everything this project makes or copies for analysis: decompiled code, extracted game data, copies of the game's web cache, the data our server reads, recordings, and what contributors send. It is not tracked by git (it is huge, regenerable, or private). Since 2026-11-21 it is grouped by what the content is for, instead of one flat list. The locations are defined in one place, [`tools/src/cgls/paths.py`](../../tools/src/cgls/paths.py), and the server reads its own copy of them from `server/server.toml`.
+`local/work/` holds everything this project makes or copies for analysis: decompiled code, extracted game data, copies of the game's web cache, the data our server reads, recordings, and what contributors send. It is not tracked by git (it is huge, regenerable, or private). Since 2026-11-21 it is grouped by what the content is for, instead of one flat list. The locations are defined in one place, [`tools/src/cgls/paths.py`](../../tools/src/cgls/paths.py), and the server reads its own copy of them from `server/server.toml`.
 
-The rule that applies to all of it: **the game folders are never changed, and nothing under `work/` is the original.** Everything here is a copy or something we derived, so it can be rebuilt (the exceptions are the recordings and contributions, which cannot).
+The rule that applies to all of it: **the game folders are never changed, and nothing under `local/work/` is the original.** Everything here is a copy or something we derived, so it can be rebuilt (the exceptions are the recordings and contributions, which cannot).
 
 ## Layout
 
@@ -36,6 +36,6 @@ The folders marked **private** hold account data, tokens or keys. They stay out 
 
 ## Changing the layout
 
-Add a constant to `paths.py` for a new folder and use it in the command, rather than writing `work/...` into a command. The server's own locations are in `server/server.toml` (`[content]`, `[prepare]`). Update this page in the same commit.
+Add a constant to `paths.py` for a new folder and use it in the command, rather than writing `local/work/...` into a command. The server's own locations are in `server/server.toml` (`[content]`, `[prepare]`). Update this page in the same commit.
 
-The old flat layout (before 2026-11-21) is still in older log entries and commits, for example `work/offline/` is now `work/server/offline/`.
+The old flat layout (before 2026-11-21) is still in older log entries and commits, for example `local/work/offline/` is now `local/work/server/offline/`.

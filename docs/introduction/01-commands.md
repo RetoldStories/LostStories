@@ -12,7 +12,7 @@ From `<repo>`:
 hatch run server:offline-server serve
 ```
 
-Stop it with `Ctrl+C`. It reads `server.toml`. That file is set up for the test VM: it listens on `192.168.250.1:443` with HTTPS, using the certificate in `work/server/certs/`, and with the fixed user on. Logs go to the console, `data/server.log`, and on route B `data/game.log`.
+Stop it with `Ctrl+C`. It reads `server.toml`. That file is set up for the test VM: it listens on `192.168.250.1:443` with HTTPS, using the certificate in `local/work/server/certs/`, and with the fixed user on. Logs go to the console, `data/server.log`, and on route B `data/game.log`.
 
 | Variant | Command |
 |---|---|
@@ -31,7 +31,7 @@ Also from `<repo>`. `prepare` reads only local copies (the cache copies, capture
 |---|---|
 | Everything the server reads | `hatch run server:offline-server prepare` |
 | Only some steps, for example after a new capture | `hatch run server:offline-server prepare training gacha` (steps: `webapp`, `web-files`, `quests`, `battles`, `training`, `gacha`, `filelist`) |
-| New data from the game's web cache | With the game closed, copy `AppData\LocalLow\dmm\ロススト\Vuplex.WebView\chromium-cache\Cache` to `work\web\webcache-raw\live-<date>\Cache`, then `prepare` |
+| New data from the game's web cache | With the game closed, copy `AppData\LocalLow\dmm\ロススト\Vuplex.WebView\chromium-cache\Cache` to `local\work\web\webcache-raw\live-<date>\Cache`, then `prepare` |
 | Server certificate (once; reuses the CA) | `hatch run server:offline-server certs` (for `app.lost-stories.net` and the `[server]` host) |
 
 ### Tests and code style
@@ -89,7 +89,7 @@ From `<repo>`:
 
 | What | Command |
 |---|---|
-| Build the book | `mdbook build` (output in `book/`) |
+| Build the book | `mdbook build` (output in `local/book/`) |
 | Live preview | `mdbook serve --open` |
 
 ## Needs your OK every time
@@ -97,7 +97,7 @@ From `<repo>`:
 A traffic capture contacts the real game server and records account data ([The web app](../server/36-web-app.md#captures-of-the-games-traffic)). Run it as admin from the project root:
 
 ```powershell
-local\downloads\mitmproxy\.venv\Scripts\mitmweb.exe --mode "local:Vuplex WebView" --allow-hosts "app\.lost-stories\.net" --save-stream-file "work\captures\<name>.flows"
+local\downloads\mitmproxy\.venv\Scripts\mitmweb.exe --mode "local:Vuplex WebView" --allow-hosts "app\.lost-stories\.net" --save-stream-file "local\work\captures\<name>.flows"
 ```
 
 mitmproxy's CA is already trusted: it stays in your user store since 2026-11-15 (your decision).

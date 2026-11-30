@@ -2,7 +2,7 @@
 
 A battle is played entirely by the client. The server hands out the battle data with `battle/start`, the client plays it and posts the result to `battle/end`, and the server pays the result. A cleared quest can also be skipped with `battle/skip`. This page covers the three actions, where the battle data comes from and how our server answers. The battle object itself is documented field by field in [Battle start format](35-battle-start-format.md); quest rows and opening are in [Quests](46-quests.md).
 
-Sources: the captures of 2026-11-14 to 16 (`work/captures/event1740-battles/`, private): five `battle/start` and `battle/end` pairs (main story `424103`, `424104`; event `917001`, `917002`, `917003`), one more start in `event1740/`, one `battle/skip` of daily quest `517002`. **Verified** = seen in those answers or read in the client, **inferred** = our server's choice.
+Sources: the captures of 2026-11-14 to 16 (`local/work/captures/event1740-battles/`, private): five `battle/start` and `battle/end` pairs (main story `424103`, `424104`; event `917001`, `917002`, `917003`), one more start in `event1740/`, one `battle/skip` of daily quest `517002`. **Verified** = seen in those answers or read in the client, **inferred** = our server's choice.
 
 ## Where the battle data comes from
 

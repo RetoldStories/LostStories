@@ -6,7 +6,7 @@
     10). Build: dotnet build plugins\CglsRedirect -c Release
     Output: bin\CglsRedirect.dll. Packages come from NuGet.Config next to this
     file. The game's own code (Assembly-CSharp) is not a package: it comes from
-    work/managed, override with -p:GameManaged=...\
+    local/work/game/managed, override with -p:GameManaged=...\
   -->
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
@@ -23,7 +23,7 @@
     <!-- bin\CglsRedirect.dll, without configuration and framework folders. -->
     <OutputPath>bin\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <GameManaged>$(MSBuildThisFileDirectory)..\..\work\managed\</GameManaged>
+    <GameManaged>$(MSBuildThisFileDirectory)..\..\local\work\game\managed\</GameManaged>
   </PropertyGroup>
 
   <ItemGroup>

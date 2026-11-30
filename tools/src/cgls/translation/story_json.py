@@ -1,4 +1,4 @@
-"""Copy JSON bundles from the Unity cache to work/ and extract their TextAssets.
+"""Copy JSON bundles from the Unity cache to local/work/ and extract their TextAssets.
 
 Needs UnityPy. Run with tools\\unitypy\\.venv\\Scripts\\python.exe -I.
 Command: cgls translation story-json [--filter text]

@@ -4,7 +4,7 @@ This page describes the backups of the game files and how to restore them, and w
 
 ## Backup of the game files
 
-The backup covers **all three game locations**: the installed game and all downloaded content (media, catalogs, bundle cache, web view cache). Do not delete it, and do not share it. `backup/README.txt` tells a user what each archive holds and how to check and restore it.
+The backup covers **all three game locations**: the installed game and all downloaded content (media, catalogs, bundle cache, web view cache). Do not delete it, and do not share it. `local/backup/README.txt` tells a user what each archive holds and how to check and restore it.
 
 | File | Content |
 |---|---|
@@ -15,13 +15,13 @@ The backup covers **all three game locations**: the installed game and all downl
 | `codegeass-update-2026-11-16.tsv` | Its list of differences |
 | `README.txt` | Instructions for a user: contents, test, restore |
 
-**Restore** = unpack the full backup, then the newest supplement into the same folder with overwrite (`-aoa`), then move the three folders to their places. Step by step in `backup/README.txt`, locations in [Game data](../game/10-game-layout.md#the-three-locations).
+**Restore** = unpack the full backup, then the newest supplement into the same folder with overwrite (`-aoa`), then move the three folders to their places. Step by step in `local/backup/README.txt`, locations in [Game data](../game/10-game-layout.md#the-three-locations).
 
 **After a game update** (close the game first, no locked files allowed):
 
 1. `7z l -slt -sccUTF-8 <full backup> > listing.txt`, then `cgls backup compare listing.txt <diff.tsv>`. Compares by size and CRC32 against the full backup, about 5 minutes.
-2. Copy the list to `backup/codegeass-update-<date>.tsv`, then `cgls backup supplement <that tsv> backup/codegeass-update-<date>.7z`. Packs the added and changed files plus the list, without copying them first, and tests the archive.
-3. Add the new archive to `backup/README.txt` and this page.
+2. Copy the list to `local/backup/codegeass-update-<date>.tsv`, then `cgls backup supplement <that tsv> local/backup/codegeass-update-<date>.7z`. Packs the added and changed files plus the list, without copying them first, and tests the archive.
+3. Add the new archive to `local/backup/README.txt` and this page.
 
 Each supplement is relative to the full backup, so it also holds the files of earlier supplements. Only the newest one is needed for a restore. If supplements grow large, make a new full backup.
 
@@ -60,8 +60,8 @@ A game patch came out on 2026-11-16. Before it was applied, the backup was check
 
 You started the game on 2026-11-18 to apply the patch. **It changed no game content** (verified 2026-11-18, read-only):
 
-- The game deleted and downloaded again all 8,766 files in `ロススト\raw_data` (7.46 GB on disk, written 09:28:28 to 09:32:35), which matches the roughly 6 GB download you saw. Their content is byte-identical to before: the SHA-256 manifest made afterwards (`work/game/manifests/game-manifest-2026-11-18.tsv.gz`, started 09:36:32, after the game had closed) equals the one of 2026-11-17 for every one of the 77,660 game files.
-- The only changed game file is the download index `asset-bundle-hash.csv`: the same 68,869 lines in a different order (compared with its copy from the 2026-11-16 supplement, in `work/updates/patch-2026-11-18/`).
+- The game deleted and downloaded again all 8,766 files in `ロススト\raw_data` (7.46 GB on disk, written 09:28:28 to 09:32:35), which matches the roughly 6 GB download you saw. Their content is byte-identical to before: the SHA-256 manifest made afterwards (`local/work/game/manifests/game-manifest-2026-11-18.tsv.gz`, started 09:36:32, after the game had closed) equals the one of 2026-11-17 for every one of the 77,660 game files.
+- The only changed game file is the download index `asset-bundle-hash.csv`: the same 68,869 lines in a different order (compared with its copy from the 2026-11-16 supplement, in `local/work/updates/patch-2026-11-18/`).
 - No bundle in `dmm_ロススト` and no file of the installed program changed (`ロススト.exe` still from 2026-10-04).
 - New besides that: only logs and analytics files.
 
@@ -71,23 +71,23 @@ So the backup (full backup plus the 2026-11-16 supplement) still holds the curre
 
 The Chromium web cache was cleared by accident. Everything else was unharmed. The cache was **not restored** (the game rebuilds it). Everything useful from it is in the project:
 
-- `work/web/webcache-raw/` holds raw copies of the cache from the backup and from after the clear (**private**, account data).
-- `work/web/cache-web/web/` holds every web file from both copies.
+- `local/work/web/webcache-raw/` holds raw copies of the cache from the backup and from after the clear (**private**, account data).
+- `local/work/web/cache-web/web/` holds every web file from both copies.
 - The 661 images that existed nowhere else were fetched again from the server with your OK ([The web app](../server/36-web-app.md)).
 
 ## Private data (do not share)
 
 | Where | Why |
 |---|---|
-| `backup/` | Contains the web view's cookies, local storage and cached responses with account data |
-| `work/web/webapp/`, `work/web/webcache-raw/` | Taken from the web cache. Account lists are filtered out of `work/web/webapp/`, but it is not fully reviewed |
+| `local/backup/` | Contains the web view's cookies, local storage and cached responses with account data |
+| `local/work/web/webapp/`, `local/work/web/webcache-raw/` | Taken from the web cache. Account lists are filtered out of `local/work/web/webapp/`, but it is not fully reviewed |
 | `LocalLow\dmm\ロススト\Vuplex.WebView` | The original source |
-| `work/captures/` | Traffic captures of the real game (2026-11-14): tokens, account ids, the account's deck and items |
+| `local/work/captures/` | Traffic captures of the real game (2026-11-14): tokens, account ids, the account's deck and items |
 
-Git ignores `work/`, `local/`, `backup/`, `contributions/` and `book/`.
+Git ignores `local/`, which holds `work/`, `backup/`, `contributions/`, `book/` and `downloads/`.
 
 ## Mistakes to remember
 
-- 2026-11-06: a script copied the whole web view folder, including cookies, into `work/`. Nothing was printed, and the copy was removed.
+- 2026-11-06: a script copied the whole web view folder, including cookies, into `local/work/`. Nothing was printed, and the copy was removed.
 - 2026-11-06 and 2026-11-08: the extraction filter let through two kinds of lists with other players' or the account's own data (`itemRequestList`, `closedUser*`). They were deleted and the filter fixed.
 - 2026-11-09: the web cache was cleared (see above).

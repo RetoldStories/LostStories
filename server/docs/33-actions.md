@@ -5,7 +5,7 @@
    **Real answers** (captured 2026-11-14: `money/init`, `chat/list`, `gacha/draw`, `battle/start`, `battle/end`) start with `resultCode` and `currentTime`, then the changed rows and objects, then fields of the action's own (`gachaAnimation`, `battle`, `userQuestResultId`, `battleResult`). For example `battle/end` returned `gameUser`, `userCardList`, `userStatusList`, `userItemList`, `userQuestList` and six challenge lists. The client posts JSON as `application/JSON`. Our server builds answers this way ([Our server](40-our-server.md#actions)).
 3. **A generic rule covers most actions:** return the changed rows of the models the calling page uses. Costs and rewards are our server's choice.
 4. **Battles are decided by the client.** `battle/start` returns a `battle` object, Unity plays it, the app posts the result (`result`, `clearRank`, mission flags, `dropIdList`) to `battle/end`. The server only computes rewards.
-5. **The hard part is the `battle` object:** about 683 fields (pilot and KMF stats, skills, enemies, quest data). Field trees: `work/server/offline/schema_*.json` (private).
+5. **The hard part is the `battle` object:** about 683 fields (pilot and KMF stats, skills, enemies, quest data). Field trees: `local/work/server/offline/schema_*.json` (private).
 
 Read from the web app code and the C# data classes. The real server's rules (costs, rewards, drop rates, validation) cannot be seen.
 
@@ -107,7 +107,7 @@ Notes:
 | `subscription` | 1 | `restore` |
 | `system` | 1 | `logger` |
 
-Payload fields and the response fields the cached code reads, per endpoint, are in `work/server/offline/endpoints.tsv`.
+Payload fields and the response fields the cached code reads, per endpoint, are in `local/work/server/offline/endpoints.tsv`.
 
 ### First-run and core actions
 
@@ -133,7 +133,7 @@ The web app hands the server's `battle` object to Unity with `PUSH_BATTLE`; Unit
 
 ## Quests and battles, as captured (2026-11-14 to 16)
 
-From six battles in two captures (event quests `917001` twice, `917002`, `917003`; main story `424103`, `424104`), one skipped daily quest (`517002`), eleven story episodes (`421001` to `421011`) and one stamina item. Each point is verified in these answers unless marked otherwise; files in `work/captures/event1740/` and `event1740-battles/` (private).
+From six battles in two captures (event quests `917001` twice, `917002`, `917003`; main story `424103`, `424104`), one skipped daily quest (`517002`), eleven story episodes (`421001` to `421011`) and one stamina item. Each point is verified in these answers unless marked otherwise; files in `local/work/captures/event1740/` and `event1740-battles/` (private).
 
 - **`battle/start` charges nothing.** Its answer is the `battle` object, `userQuestResultId` (an id the client sends back with `battle/end`), the quest's `userQuestList` row (with the full quest object) and the deck's `userCardList` and `userKnightmareFrameList` rows.
 - **Drops are decided at the start.** The server rolls the drops of the run and puts a `dropId` (a random string) on the enemies that carry one, in the wave events. The client reports the ids of the drops it collected in `battleResult.dropIdList`, and the answer's `rewardList` has exactly one reward per id (6 of 6 battles). About one enemy in three carried a drop (14 of 38, 14 of 51, 7 of 21, 11 of 30; 1 and 0 of 10 in `917001`). In the repeated `917001` the quest data (`questData`) was identical except for the drop: it is fixed per quest; `playerData` follows the account.
