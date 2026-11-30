@@ -343,9 +343,8 @@ mod tests {
   /// Skipped without `openssl` on PATH or the server's Python environment.
   #[test]
   fn the_certificates_equal_the_python_ones() {
-    let server_dir =
-      PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../offline-server");
-    let env = server_dir.join(".venv").join("default");
+    let server_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+    let env = server_dir.join("..").join(".venv").join("server");
     let python = if cfg!(windows) {
       env.join("Scripts").join("python.exe")
     } else {
@@ -388,6 +387,10 @@ mod tests {
     ];
     let status = Command::new(&python)
       .current_dir(&server_dir)
+      .env(
+        "PYTHONPATH",
+        server_dir.join("prototype").join("src"),
+      )
       .args(["-X", "utf8", "-c"])
       .arg(script.join(
         "

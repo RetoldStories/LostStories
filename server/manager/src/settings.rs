@@ -23,7 +23,7 @@ pub const DEFAULT_FILE: &str = "cgls-manager.toml";
 #[derive(Debug, Default, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Settings {
-  /// The server's folder (offline-server/)
+  /// The server's folder (server/)
   pub server_dir: Option<PathBuf>,
   /// Python of the server's environment
   pub python: Option<PathBuf>,
@@ -76,15 +76,15 @@ impl Settings {
   }
 
   /// The server's folder: the flag, else the settings file, else
-  /// `offline-server/` in the current folder or next to it (when run from
+  /// `server/` in the current folder, or the parent folder (when run from
   /// `server/manager/`).
   pub fn server_dir(&self, flag: Option<PathBuf>) -> PathBuf {
     flag.or_else(|| self.server_dir.clone()).unwrap_or_else(|| {
-      let here = PathBuf::from("offline-server");
+      let here = PathBuf::from("server");
       if here.is_dir() {
         here
       } else {
-        PathBuf::from("../offline-server")
+        PathBuf::from("..")
       }
     })
   }

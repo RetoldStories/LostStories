@@ -37,7 +37,7 @@ struct Cli {
   #[arg(long, global = true)]
   config: Option<PathBuf>,
 
-  /// The server's folder (offline-server/); default: offline-server here or next to here
+  /// The server's folder (server/); default: server here or the parent folder
   #[arg(long, global = true)]
   server_dir: Option<PathBuf>,
 
@@ -53,7 +53,7 @@ struct Cli {
 enum Command {
   /// Start the server with the settings from the server config
   Serve {
-    /// Python of the server's environment; default: .venv/default in the server's folder
+    /// Python of the server's environment; default: .venv/server in the repository root
     #[arg(long)]
     python: Option<PathBuf>,
 
