@@ -238,9 +238,8 @@ pub fn build(root: &Path, out: &Path) -> Result<Summary, Error> {
 
 #[cfg(test)]
 mod tests {
-  use std::process::Command;
-
   use super::*;
+  use crate::bootstrap::tests::{python_available, run_python, server_dir};
 
   #[test]
   fn parts_are_optional_and_junk_counts_as_zero() {
@@ -279,50 +278,18 @@ mod tests {
     );
   }
 
-  /// The manager's folder of the repository: `server/`.
-  fn server_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
-  }
-
-  /// Run the Python original on `root`, writing `out`. `false` when the
-  /// server's Python environment is missing.
-  fn run_python(root: &Path, out: &Path) -> bool {
-    let env = server_dir().join("..").join(".venv").join("server");
-    let python = if cfg!(windows) {
-      env.join("Scripts").join("python.exe")
-    } else {
-      env.join("bin").join("python")
-    };
-    if !python.is_file() {
-      return false;
-    }
-    let script = "import sys\nfrom pathlib import Path\n\
-                  from offline_server.prepare import filelist\n\
-                  filelist.main(Path(sys.argv[1]), Path(sys.argv[2]))";
-    let status = Command::new(&python)
-      .current_dir(server_dir())
-      .env(
-        "PYTHONPATH",
-        server_dir().join("prototype").join("src"),
-      )
-      .args(["-X", "utf8", "-c", script])
-      .arg(root)
-      .arg(out)
-      .output()
-      .unwrap()
-      .status;
-    assert!(status.success());
-    true
-  }
-
   /// Both implementations on `root` must write the same bytes.
   fn assert_same_as_python(root: &Path, scratch: &Path) -> Option<Summary> {
     let rust_out = scratch.join("rust.json");
     let python_out = scratch.join("python.json");
-    if !run_python(root, &python_out) {
+    if !python_available() {
       eprintln!("skipped: no Python environment");
       return None;
     }
+    let script = "import sys\nfrom pathlib import Path\n\
+                  from offline_server.prepare import filelist\n\
+                  filelist.main(Path(sys.argv[1]), Path(sys.argv[2]))";
+    run_python(script, &[root, &python_out]);
     let summary = build(root, &rust_out).unwrap();
     assert_eq!(
       std::fs::read(&rust_out).unwrap(),
