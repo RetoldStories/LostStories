@@ -28,4 +28,6 @@ jiff = "1.0.1"
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 uuid = { version = "1.29.3", features = ["v4"] }
 walkdir = "2.5.1"
+brotli-decompressor = "6.4.1"
+flate2 = "1.1.11"
 tempfile = "3"
