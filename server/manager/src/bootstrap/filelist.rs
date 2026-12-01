@@ -16,7 +16,6 @@
 //! non-ASCII digits, or too big for 64 bits, makes the file count as
 //! unreadable here, where Python reads the first and keeps the second.
 
-use std::cmp::Ordering;
 use std::collections::BTreeMap;
 use std::ffi::OsStr;
 use std::fmt;
@@ -24,7 +23,8 @@ use std::path::{Path, PathBuf};
 use std::str::FromStr;
 
 use serde::Serialize;
-use walkdir::{DirEntry, WalkDir};
+
+use super::walk;
 
 const SUFFIX: &str = ".info";
 
@@ -174,17 +174,6 @@ fn is_info(name: &OsStr) -> bool {
   name.to_string_lossy().to_lowercase().ends_with(SUFFIX)
 }
 
-/// The order of the entries of one folder: by name without regard to case,
-/// which is how Python sorts paths on Windows. Walking folder by folder in
-/// this order gives the same sequence as sorting the whole paths part by part.
-fn by_name(a: &DirEntry, b: &DirEntry) -> Ordering {
-  let lower =
-    |entry: &DirEntry| entry.file_name().to_string_lossy().to_lowercase();
-  lower(a)
-    .cmp(&lower(b))
-    .then_with(|| a.file_name().cmp(b.file_name()))
-}
-
 /// The record of one `.info` file; `None` when it cannot be read or parsed.
 fn read_record(root: &Path, file: &Path) -> Option<Record> {
   let text = String::from_utf8(std::fs::read(file).ok()?).ok()?;
@@ -210,8 +199,7 @@ fn read_record(root: &Path, file: &Path) -> Option<Record> {
 /// # Errors
 /// A folder under `root` cannot be walked, or `out` cannot be written.
 pub fn build(root: &Path, out: &Path) -> Result<Summary, Error> {
-  let files = WalkDir::new(root)
-    .sort_by(by_name)
+  let files = walk::sorted(root)
     .into_iter()
     .filter(|entry| entry.as_ref().map_or(true, |e| is_info(e.file_name())))
     .collect::<Result<Vec<_>, _>>()?;
