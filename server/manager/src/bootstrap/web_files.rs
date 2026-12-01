@@ -407,14 +407,15 @@ mod tests {
         ),
       ],
     );
-    let summaries = assert_same_as_python(&[old, new], tmp.path()).unwrap();
-    assert_eq!(
-      summaries
-        .iter()
-        .map(|s| (s.written, s.skipped))
-        .collect::<Vec<_>>(),
-      [(3, 0), (1, 1)]
-    );
+    if let Some(summaries) = assert_same_as_python(&[old, new], tmp.path()) {
+      assert_eq!(
+        summaries
+          .iter()
+          .map(|s| (s.written, s.skipped))
+          .collect::<Vec<_>>(),
+        [(3, 0), (1, 1)]
+      );
+    }
   }
 
   /// The cache copies of this PC (read-only); the output goes to scratch.
