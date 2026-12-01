@@ -3,7 +3,9 @@
 //! It replaces `offline-server prepare` step by step. A step that is not
 //! ported yet is skipped and logged, so the ported ones can be used already.
 
+mod battles;
 mod filelist;
+mod json;
 mod walk;
 mod web_files;
 mod webcache;
@@ -21,6 +23,9 @@ enum Error {
 
   #[error("filelist: {0}")]
   Filelist(#[from] filelist::Error),
+
+  #[error("battles: {0}")]
+  Battles(#[from] battles::Error),
 
   #[error("web-files: {0}")]
   WebFiles(#[from] web_files::Error),
@@ -97,6 +102,7 @@ fn build(server_config: &Path, requested: &[Step]) -> Result<(), Error> {
 fn run_step(step: Step, config: &Config) -> Result<(), Error> {
   match step {
     Step::WebFiles => run_web_files(config),
+    Step::Battles => run_battles(config),
     Step::Filelist => run_filelist(config),
     other => {
       println!(
@@ -126,6 +132,19 @@ fn run_web_files(config: &Config) -> Result<(), Error> {
   web_files::build(&copies, out)?
     .iter()
     .for_each(|summary| println!("  {summary}"));
+  Ok(())
+}
+
+/// The `battles` step with `[prepare] captures` and `[content] battles`.
+fn run_battles(config: &Config) -> Result<(), Error> {
+  let Some(out) = &config.content.battles else {
+    println!("  skipped: no [content] battles in server.toml");
+    return Ok(());
+  };
+  println!(
+    "  {}",
+    battles::build(&config.prepare.captures, out)?
+  );
   Ok(())
 }
 
