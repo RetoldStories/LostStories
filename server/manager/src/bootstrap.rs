@@ -4,6 +4,7 @@
 //! ported yet is skipped and logged, so the ported ones can be used already.
 
 mod filelist;
+mod walk;
 mod web_files;
 mod webcache;
 
