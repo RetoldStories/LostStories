@@ -35,5 +35,5 @@ Suggestion: **`inquire`**. All of this is from memory and has to be checked on c
 
 - Which per-unit fields the client needs besides the level (limit break, skills, bond level), and the defaults.
 - Whether the setup lives in `serve` or in a separate `new-account` command that `serve` offers.
-- The exact profile format.
+- The exact profile format. `profile.toml` has two readers, the wizard (writer) and `user create` in `server/common/` (reader), so it should be one typed struct there; also whether it replaces `rules/fixed-user.toml` or becomes one case of it.
 - The final choice of the prompt library.
