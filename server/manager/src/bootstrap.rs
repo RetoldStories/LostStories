@@ -4,8 +4,10 @@
 //! ported yet is skipped and logged, so the ported ones can be used already.
 
 mod filelist;
+mod web_files;
+mod webcache;
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use cgls_server_common::config::{self, Config};
@@ -18,6 +20,15 @@ enum Error {
 
   #[error("filelist: {0}")]
   Filelist(#[from] filelist::Error),
+
+  #[error("web-files: {0}")]
+  WebFiles(#[from] web_files::Error),
+
+  #[error("web-files: {}: {source}", .path.display())]
+  CacheCopies {
+    path: PathBuf,
+    source: std::io::Error,
+  },
 }
 
 /// The steps of `bootstrap`, in the order they run.
@@ -84,6 +95,7 @@ fn build(server_config: &Path, requested: &[Step]) -> Result<(), Error> {
 /// Run one step, or say that it is not ported yet.
 fn run_step(step: Step, config: &Config) -> Result<(), Error> {
   match step {
+    Step::WebFiles => run_web_files(config),
     Step::Filelist => run_filelist(config),
     other => {
       println!(
@@ -93,6 +105,27 @@ fn run_step(step: Step, config: &Config) -> Result<(), Error> {
       Ok(())
     }
   }
+}
+
+/// The `web-files` step with the paths of `[prepare]`.
+fn run_web_files(config: &Config) -> Result<(), Error> {
+  let (Some(root), Some(out)) = (
+    &config.prepare.cache_copies,
+    &config.prepare.web_files,
+  ) else {
+    println!(
+      "  skipped: no [prepare] cache_copies or web_files in server.toml"
+    );
+    return Ok(());
+  };
+  let copies = webcache::copies(root).map_err(|source| Error::CacheCopies {
+    path: root.clone(),
+    source,
+  })?;
+  web_files::build(&copies, out)?
+    .iter()
+    .for_each(|summary| println!("  {summary}"));
+  Ok(())
 }
 
 /// The `filelist` step with the paths of `[content]`.
@@ -108,4 +141,56 @@ fn run_filelist(config: &Config) -> Result<(), Error> {
   };
   println!("  {}", filelist::build(root, out)?);
   Ok(())
+}
+
+/// What the tests of the steps share: running the Python original.
+#[cfg(test)]
+pub(crate) mod tests {
+  use std::path::{Path, PathBuf};
+  use std::process::Command;
+
+  /// The `server/` folder of the repository.
+  pub fn server_dir() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
+  }
+
+  /// The Python of the server's environment, if it exists.
+  fn python() -> Option<PathBuf> {
+    let env = server_dir().join("..").join(".venv").join("server");
+    let python = if cfg!(windows) {
+      env.join("Scripts").join("python.exe")
+    } else {
+      env.join("bin").join("python")
+    };
+    python.is_file().then_some(python)
+  }
+
+  /// Whether the Python originals can be run.
+  pub fn python_available() -> bool {
+    python().is_some()
+  }
+
+  /// Run `script` with `args` as `sys.argv[1..]` in the server's Python
+  /// environment and return what it printed.
+  pub fn run_python(script: &str, args: &[&Path]) -> String {
+    let output = Command::new(python().expect("a Python environment"))
+      .current_dir(server_dir())
+      .env(
+        "PYTHONPATH",
+        server_dir().join("prototype").join("src"),
+      )
+      .args(["-X", "utf8", "-c", script])
+      .args(args)
+      .output()
+      .unwrap();
+    assert!(
+      output.status.success(),
+      "{}",
+      String::from_utf8_lossy(&output.stderr)
+    );
+    // Python writes the console's line endings.
+    String::from_utf8(output.stdout)
+      .unwrap()
+      .replace("\r\n", "\n")
+  }
 }
