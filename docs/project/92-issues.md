@@ -38,6 +38,7 @@ Work that can start now.
 | I-040 | Bug | [Find the gacha piece animation crash](../../issues/040-gacha-animation-crash.md) | Playable offline | `area:gacha`, `component:game-client`, `component:offline-server` |
 | I-055 | Feature | [Add the newer banner list and the free daily pull](../../issues/055-gacha-banner-list-daily.md) |  | `area:gacha`, `component:offline-server` |
 | I-058 | Feature | [Move the server's command line to Rust with clap and inquire](../../issues/058-rust-server-cli.md) |  | `component:offline-server`, `component:build` |
+| I-059 | Feature | [Add pilot costumes](../../issues/059-pilot-costumes.md) |  | `component:offline-server` |
 
 ## Waiting for data
 
@@ -55,6 +56,7 @@ Needs captured game data or a capture from real play; nothing happens without it
 | I-050 | Capture | [Capture battle drop rates](../../issues/050-battle-drop-rates.md) (sub-issue of I-034) |  | `area:battles`, `state:human-work` |
 | I-051 | Capture | [Capture the enemy skills of quests](../../issues/051-battle-enemy-skills.md) (sub-issue of I-034) |  | `area:battles`, `state:human-work` |
 | I-056 | Capture | [Verify the weakened retry's charge](../../issues/056-verify-weakened-retry.md) |  | `area:battles`, `component:offline-server` |
+| I-060 | Feature | [Add the in-game shop](../../issues/060-shop.md) |  | `component:offline-server` |
 
 ## On hold
 

@@ -1,0 +1,20 @@
+---
+title: Add pilot costumes
+type: Feature
+state: open
+status: Ready
+labels: [component:offline-server]
+---
+
+Let the player change a pilot's costume and bookmark costumes. The server stores the owned costumes (`userCostumeList`) and the costume each card wears (`costumeId`), but answers none of the costume actions.
+
+The actions are `card/costume/dressUp`, `chara/addBookmarkCostume` and `chara/removeBookmarkCostume` ([Actions](../server/docs/33-actions.md)). Not yet checked: whether a captured answer of `dressUp` exists. Found 2026-12-02 when listing the missing features.
+
+## How costumes unlock
+
+The master list `costumeList` has 550 costumes in two types (verified in the master list and in `js/costume/CostumeTop.js`, 2026-12-02):
+
+- **`CARD` (464):** owned when the account owns the card whose `defaultCostumeId` is the costume. It follows from `userCardList`, so it needs no action and no capture.
+- **`CHARA` (86):** owned when `userCostumeList` has a row for it. Each is an item `COSTUME_<costumeId>` (86 items), sold in the costume shop (`shopList`, shop 8, 衣装ショップ) for `ARENA_MEDAL`; the first two cost 400 medals each, limit 1 per account. Buying them is [I-060](060-shop.md).
+
+The fixed user has no `ARENA_MEDAL`, and medals come from the arena, which is not built. Open decision: how an offline player gets medals (a rule that grants them, starting items, or the arena later). Not checked: whether any reward in the master data grants a costume directly.
