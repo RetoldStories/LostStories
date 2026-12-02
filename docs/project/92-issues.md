@@ -36,7 +36,6 @@ Work that can start now.
 | I-030 | Task | [Test the untested features in the game](../../issues/030-in-game-tests.md) | Playable offline | `component:offline-server`, `area:gacha`, `area:training`, `area:quests` |
 | I-032 | Feature | [Make the local CA safe for players' PCs](../../issues/032-local-ca-security.md) (priority High) | First public release | `area:security`, `component:offline-server`, `component:plugin` |
 | I-040 | Bug | [Find the gacha piece animation crash](../../issues/040-gacha-animation-crash.md) | Playable offline | `area:gacha`, `component:game-client`, `component:offline-server` |
-| I-055 | Feature | [Add the newer banner list and the free daily pull](../../issues/055-gacha-banner-list-daily.md) |  | `area:gacha`, `component:offline-server` |
 | I-058 | Feature | [Move the server's command line to Rust with clap and inquire](../../issues/058-rust-server-cli.md) |  | `component:offline-server`, `component:build` |
 | I-059 | Feature | [Add pilot costumes](../../issues/059-pilot-costumes.md) |  | `component:offline-server` |
 
@@ -116,6 +115,7 @@ Planned for later.
 | I-052 | Task | [Apply the game patch of 2026-11-16](../../issues/052-game-patch-2026-11-16.md) | 2026-11-18 |  |
 | I-053 | Task | [Refresh the web endpoint tables](../../issues/053-endpoint-tables.md) | 2026-11-19 |  |
 | I-054 | Task | [Keep the issues as files for GitHub](../../issues/054-issues-as-files.md) | 2026-11-17 |  |
+| I-055 | Feature | [Add the newer banner list and the free daily pull](../../issues/055-gacha-banner-list-daily.md) | 2026-12-02 | The daily pull (banner 1001, resets 00:00 JST) and the free event 10-pull of banner 1804 (one stock pull a day, 20 in all) work; not tried in the game yet [Gacha](../../server/docs/43-gacha.md) |
 
 ## Old numbers
 
