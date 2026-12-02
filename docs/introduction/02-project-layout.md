@@ -22,7 +22,7 @@ The root also holds the config of each tool, in the tool's own file: `Cargo.toml
 
 | What | Command |
 |---|---|
-| The Python server | `hatch run server:offline-server serve` |
+| The Python server | `cargo manager serve` (the manager starts the Python core server) |
 | The server's tests and type check | `hatch run server:test`, `hatch run server:types` |
 | Lint and format the server | `hatch check code --fix`, `hatch check fmt --fix` |
 | The maintainer's tools | `hatch run tools:cgls <group> <command>` |
