@@ -20,5 +20,6 @@ Open those files in an editor or a repository viewer. The links below work there
 | [Deck formation](../../server/docs/45-decks.md) | Decks: rows, slots, saving and names |
 | [Quests](../../server/docs/46-quests.md) | Quest and chapter rows, when a quest opens, story episodes |
 | [Battles](../../server/docs/47-battles.md) | Starting, ending and skipping a battle; where the battle data comes from |
+| [Shop](../../server/docs/48-shop.md) | The shop page, the shops and their reset times, `shop/buy` as captured |
 
 Server-related pages that stay in this book: [Events, quests and battle data](34-events-and-quests.md), [The web app](36-web-app.md), [Testing in a Hyper-V VM](42-testing-in-a-vm.md).
