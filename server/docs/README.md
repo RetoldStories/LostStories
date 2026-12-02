@@ -24,7 +24,7 @@ Same rules as the project's notes (`CLAUDE.local.md` in the repository root): nu
 - [Deck formation](45-decks.md): deck rows, slots, saving and names, our implementation.
 - [Quests](46-quests.md): quest and chapter rows, when a quest opens, story episodes, our implementation.
 - [Battles](47-battles.md): `battle/start`, `battle/end`, `battle/skip`, where the battle data comes from, our implementation.
-- [Shop](48-shop.md): the shop page, the shops and their reset times, `shop/buy` as captured, not built yet.
+- [Shop](48-shop.md): the shop page, the shops and their reset times, `shop/buy` as captured, our implementation.
 
 ## Related pages that stay in `docs/`
 

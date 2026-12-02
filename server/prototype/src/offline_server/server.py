@@ -62,6 +62,7 @@ from offline_server import (
   quests,
   rules,
   seed,
+  shop,
   stamina,
   training,
 )
@@ -73,7 +74,7 @@ if TYPE_CHECKING:
   from loguru import Logger
 
 # Modules imported only to register their actions (@action).
-ACTION_MODULES = (deck, money, stamina, quests, battles)
+ACTION_MODULES = (deck, money, stamina, quests, battles, shop)
 
 TYPES = {
   ".js": "application/javascript",
@@ -125,6 +126,7 @@ PAGE_EXTRAS: dict[str, Json] = {
   # The gacha history page (capture of 2026-11-16): the campaigns and events
   # are the quest pages' fields; its list comes from gacha.page_fields.
   "GachaHistory": QUEST_PAGE,
+  "ShopTop": QUEST_PAGE,
 }
 
 
@@ -366,6 +368,8 @@ class Handler(BaseHTTPRequestHandler):
       actions.apply(self.site.store, user, training.refresh)
     if user is not None and "userGachaKindList" in ids:
       actions.apply(self.site.store, user, gacha.refresh)
+    if user is not None and "userShopItemList" in ids:
+      actions.apply(self.site.store, user, shop.refresh)
     if user is not None and "userStatusList" in ids:
       actions.apply(self.site.store, user, stamina.refresh)
     if user is not None and {"userQuestList", "userChapterList"} & set(ids):
@@ -403,6 +407,7 @@ class Handler(BaseHTTPRequestHandler):
     )
     out.update(gacha.page_fields(name, rows, game_user))
     out.update(presents.page_fields(name, rows))
+    out.update(shop.page_fields(name))
     self.reply_json(out)
     self.note(
       200,
@@ -633,6 +638,7 @@ def serve(
     training.configure(c.training, c.master)
     gacha.configure(c.master, c.gacha)
     battles.configure(c.battles, c.master)
+    shop.configure(c.master)
 
   build()
   rules.on_change(build)
@@ -643,6 +649,8 @@ def serve(
     logger.warning("no quest data ({}): no quests opened", c.quests)
   if not battles.enabled():
     logger.warning("no battle data ({}): no battles", c.battles)
+  if not shop.enabled():
+    logger.warning("no shop list in {}: no shop", c.master)
   logger.info(
     "listening on {}://{}:{}{}",
     "https" if tls else "http",

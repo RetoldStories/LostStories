@@ -38,7 +38,6 @@ Work that can start now.
 | I-040 | Bug | [Find the gacha piece animation crash](../../issues/040-gacha-animation-crash.md) | Playable offline | `area:gacha`, `component:game-client`, `component:offline-server` |
 | I-058 | Feature | [Move the server's command line to Rust with clap and inquire](../../issues/058-rust-server-cli.md) |  | `component:offline-server`, `component:build` |
 | I-059 | Feature | [Add pilot costumes](../../issues/059-pilot-costumes.md) |  | `component:offline-server` |
-| I-060 | Feature | [Add the in-game shop](../../issues/060-shop.md) |  | `component:offline-server` |
 
 ## Waiting for data
 
@@ -115,6 +114,7 @@ Planned for later.
 | I-052 | Task | [Apply the game patch of 2026-11-16](../../issues/052-game-patch-2026-11-16.md) | 2026-11-18 |  |
 | I-053 | Task | [Refresh the web endpoint tables](../../issues/053-endpoint-tables.md) | 2026-11-19 |  |
 | I-054 | Task | [Keep the issues as files for GitHub](../../issues/054-issues-as-files.md) | 2026-11-17 |  |
+| I-060 | Feature | [Add the in-game shop](../../issues/060-shop.md) | 2026-12-03 | `ShopTop` and `shop/buy` work and match the 35 captured purchases; pilots, KMFs and costumes wait in the present box, BGM is an item; not tried in the game yet [Shop](../../server/docs/48-shop.md) |
 | I-055 | Feature | [Add the newer banner list and the free daily pull](../../issues/055-gacha-banner-list-daily.md) | 2026-12-02 | The daily pull (banner 1001, resets 00:00 JST) and the free event 10-pull of banner 1804 (one stock pull a day, 20 in all) work; not tried in the game yet [Gacha](../../server/docs/43-gacha.md) |
 
 ## Old numbers

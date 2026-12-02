@@ -569,7 +569,13 @@ def probability(act: Action, body: Body) -> None:
 # Pulls ---------------------------------------------------------------------
 
 
-def pay(act: Action, kind: Json) -> None:
+def pay(
+  act: Action,
+  kind: Json,
+  shortage: str = "スカウトに必要なアイテムが足りません。",
+) -> None:
+  """Take a pull kind's cost (the shop pays through here too); shortage is
+  the popup text when the account cannot afford it."""
   cost = kind["needQuantity"]
   point = kind["needPointKind"]
   if point == "ITEM":
@@ -578,7 +584,7 @@ def pay(act: Action, kind: Json) -> None:
     sources = PAID.get(point, FREE_FIRST)
   rows = [act.find("userItemList", i) for i in sources]
   if sum(r["quantity"] for r in rows if r) < cost:
-    raise ActionError("エラー", "スカウトに必要なアイテムが足りません。")
+    raise ActionError("エラー", shortage)
   for row in rows:
     if row is None or cost == 0:
       continue
