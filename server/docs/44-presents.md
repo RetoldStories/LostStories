@@ -19,7 +19,7 @@ The present box (プレゼントボックス) holds rewards until the player rec
 |---|---|
 | `id` | Its id, sent back to receive it |
 | `presentType` | `ITEM`, `CARD` or `KMF` |
-| `itemId`, `cardId`, `genericId` | What it is: an item id; a card id; for a KMF its `knightmareFrameId` in `genericId`. An item id `COSTUME_<id>` is a costume |
+| `itemId`, `cardId`, `genericId` | What it is: an item id; a card id; for a KMF its `knightmareFrameId` in `genericId`. An item id `COSTUME_<id>` is a costume (receiving it adds the `userCostumeList` row, no item row; the shop sends them here, [Shop](48-shop.md)) |
 | `quantity` | How many |
 | `displayName` | The name shown (`[HERO_NAME]` is replaced by the player's name) |
 | `presentComment` | Why it was sent |
