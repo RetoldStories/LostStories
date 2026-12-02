@@ -35,14 +35,18 @@ Bonus KMFs: the captured ones (gacha.json bonusKmf), and the rules'
 bonus_kmfs for pilots without one (their first part by sortKey: a guess).
 The history (2026-11-19): each pull is kept (rules' history_size), shown by
 the page GachaHistory and replayed by GET gacha/result/<id>.
-Not built: the newer banner list and the free daily pull.
+The free daily pull and the stock pulls (2026-12-02, I-055): a banner with a
+daily pull offers it instead of its single pull until it is drawn (resets
+00:00 JST); a STOCK kind (the free event 10-pull, banner 1804) gives one pull
+a day from its start, unused ones kept, up to its times (userGachaKindList
+stockCount, verified on the capture of 2026-11-17).
 """
 
 import json
 import math
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import TypedDict
 
@@ -50,8 +54,8 @@ from loguru import logger
 
 from offline_server import rules, seed
 from offline_server.actions import RANDOM, Action, ActionError, Random, action
-from offline_server.rules import HouseBanner
-from offline_server.store import new_row_id, now
+from offline_server.rules import DailyPull, HouseBanner
+from offline_server.store import JAPAN, new_row_id, now
 from offline_server.wire import Body, Json, as_json, json_list, json_obj
 
 # Banners with a fixed rate-up instead of a choice: their rate-up pilots are
@@ -275,7 +279,9 @@ def configure(
 # Pages ---------------------------------------------------------------------
 
 
-def page_fields(name: str, rows: Callable[[str], list[Json]]) -> Json:
+def page_fields(
+  name: str, rows: Callable[[str], list[Json]], game_user: Json
+) -> Json:
   """Fields the gacha pages carry besides their models; rows(model) loads
   the account's rows."""
   if DATA is not None and name == "GachaHistory":
@@ -284,12 +290,131 @@ def page_fields(name: str, rows: Callable[[str], list[Json]]) -> Json:
   if DATA is None or name not in ("GachaTop", "GachaResult"):
     return {}
   out: Json = {
-    "gachaScheduleList": list(DATA.schedules.values()),
+    "gachaScheduleList": [
+      offered(s, game_user) for s in DATA.schedules.values()
+    ],
     "userGachaGroupList": rows("userGachaGroupList"),
   }
   if name == "GachaTop":
     out["gachaExchangeList"] = DATA.exchange
   return out
+
+
+# Pull kinds per account ----------------------------------------------------
+
+
+def today() -> date:
+  """Today in Japan: every reset is at 00:00 JST (your statement,
+  2026-12-02)."""
+  return datetime.fromisoformat(now()).astimezone(JAPAN).date()
+
+
+def daily_entry(schedule_id: int) -> DailyPull | None:
+  return next(
+    (d for d in rules.current().gacha.daily_pulls if d.banner == schedule_id),
+    None,
+  )
+
+
+def daily_kind(entry: DailyPull) -> Json:
+  """The daily pull's kind, in the form captured on banner 1001."""
+  return {
+    "gachaKindId": entry.kind_id,
+    "gachaScheduleId": entry.banner,
+    "beanKind": "DAILY",
+    "name": entry.name,
+    "needPointKind": "FREE",
+    "needQuantity": 0,
+    "groupId": entry.group_id,
+    "orderNum": 1,
+    "type": "DAILY",
+    "times": 1,
+    "enable": True,
+  }
+
+
+def all_kinds(schedule: Json) -> list[Json]:
+  """Every pull kind a banner has, the daily pull included."""
+  entry = daily_entry(schedule["id"])
+  return schedule.get("gachaKindList", []) + (
+    [daily_kind(entry)] if entry else []
+  )
+
+
+def daily_used(game_user: Json) -> bool:
+  """Whether the daily pull was drawn today: the real server keeps its time
+  in gameUser.freeGachaAt (verified, equal to the pull's time in the captures
+  of 2026-11-17 and 2026-12-02)."""
+  last = game_user.get("freeGachaAt")
+  return bool(last) and (
+    datetime.fromisoformat(last).astimezone(JAPAN).date() >= today()
+  )
+
+
+def offered(schedule: Json, game_user: Json) -> Json:
+  """The banner as the account sees it: an unused daily pull replaces the
+  single pull, as on banner 1001 in the capture of 2026-11-17 (verified: the
+  kinds were DAILY and RARE10 before the daily pull, RARE and RARE10 after)."""
+  entry = daily_entry(schedule["id"])
+  if entry is None or daily_used(game_user):
+    return schedule
+  kinds = [k for k in schedule["gachaKindList"] if k["beanKind"] != "RARE"]
+  return {**schedule, "gachaKindList": [daily_kind(entry), *kinds]}
+
+
+def stock_given(kind: Json) -> int:
+  """Pulls a STOCK kind has given out by today: one a day from its start
+  day, at most `times` (verified: 6 on the sixth day of banner 1804, 2026-11-12
+  to 17; that it grows at 00:00 JST and stays after the end date is
+  inferred)."""
+  start = datetime.fromisoformat(kind["startAt"]).astimezone(JAPAN).date()
+  return max(0, min(kind["times"], (today() - start).days + 1))
+
+
+def stock_row(act: Action, kind: Json) -> Json:
+  """A STOCK kind's row of the account, brought up to today."""
+  row = act.find("userGachaKindList", kind["gachaKindId"]) or {
+    "gachaKindId": kind["gachaKindId"],
+    "totalCount": 0,
+    "stockCount": 0,
+    "createdAt": now(),
+  }
+  given = stock_given(kind)
+  if row["stockCount"] != given or row.get("gachaKind") != kind:
+    row.update(stockCount=given, gachaKind=kind)
+    act.put("userGachaKindList", row)
+  return row
+
+
+def refresh(act: Action) -> None:
+  """Bring the rows of the STOCK kinds up to today; the client greys the
+  button unless stockCount is above totalCount (GachaBtnView.js, verified)."""
+  if DATA is None:
+    return
+  for schedule in DATA.schedules.values():
+    for kind in schedule.get("gachaKindList", []):
+      if kind.get("type") == "STOCK" and stock_given(kind):
+        stock_row(act, kind)
+
+
+def check_available(act: Action, schedule: Json, kind: Json) -> None:
+  """Stop a STOCK pull with none left and a daily pull drawn today."""
+  if kind.get("type") == "STOCK":
+    row = stock_row(act, kind)
+    if row["stockCount"] <= row["totalCount"]:
+      left = kind["times"] - row["totalCount"]
+      raise ActionError(
+        "エラー", f"本日は利用済みです。期間中の残り回数は{left}回になります。"
+      )
+  if kind["beanKind"] == "DAILY" and daily_used(act.get("gameUser") or {}):
+    raise ActionError("エラー", "本日は利用済みです。")
+
+
+def use_daily(act: Action, kind: Json, created: str) -> None:
+  """Note the daily pull's time in gameUser.freeGachaAt; the answer carries
+  the changed gameUser, as the real one does (verified)."""
+  if kind["beanKind"] == "DAILY":
+    act.update("gameUser", freeGachaAt=created)
 
 
 # Lotteries -----------------------------------------------------------------
@@ -584,18 +709,17 @@ def effects(entries: list[Json], rng: Random) -> Json:
 def draw(act: Action, body: Body, rng: Random = RANDOM) -> None:
   schedule = schedule_of(body)
   body = as_json(body)
-  kinds: list[Json] = schedule.get("gachaKindList", [])
-  kind = next(
-    (k for k in kinds if k["beanKind"] == body.get("gachaBeanKind")),
-    None,
-  )
+  bean = body.get("gachaBeanKind")
+  kind = next((k for k in all_kinds(schedule) if k["beanKind"] == bean), None)
   if kind is None:
     raise ActionError("エラー", "このスカウトは利用できません。")
   chosen = chosen_cards(act, schedule)
   if schedule["gachaType"] == "SELECTABLE" and not chosen:
     raise ActionError("エラー", "ピックアップパイロットを選択してください。")
+  check_available(act, schedule, kind)
   pay(act, kind)
   created = now()
+  use_daily(act, kind, created)
   ids = draw_cards(schedule, kind, chosen, rng)
   entries = [give(act, card_id, created) for card_id in ids]
   points = act.find("userGachaPointList", schedule["id"]) or {
@@ -685,11 +809,10 @@ def history_entries(stored: list[Json]) -> list[Json]:
   for row in sorted(stored, key=lambda r: str(r["id"]), reverse=True):
     schedule = gd.schedules.get(row["gachaScheduleId"])
     if schedule is None or not any(
-      k["beanKind"] == row["gachaBeanKind"]
-      for k in schedule.get("gachaKindList", [])
+      k["beanKind"] == row["gachaBeanKind"] for k in all_kinds(schedule)
     ):
       continue
-    banner = {"id": schedule["id"], "gachaKindList": schedule["gachaKindList"]}
+    banner = {"id": schedule["id"], "gachaKindList": all_kinds(schedule)}
     if "overrideGachaBannerId" in schedule:
       banner["overrideGachaBannerId"] = schedule["overrideGachaBannerId"]
     out.append(

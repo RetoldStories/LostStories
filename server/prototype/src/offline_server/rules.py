@@ -86,6 +86,15 @@ class HouseBanner(Rule):
   exchange: list[tuple[str, int]] = []
 
 
+class DailyPull(Rule):
+  """The free daily pull of a banner, as captured on banner 1001."""
+
+  banner: int
+  kind_id: int
+  group_id: int
+  name: str
+
+
 class GachaRules(Rule):
   rates: Rates
   pickup_rate: float
@@ -96,6 +105,7 @@ class GachaRules(Rule):
   history_size: int = Field(ge=1, le=1000)
   # Bonus KMFs of pilots without a captured one: cardId: knightmareFrameId
   bonus_kmfs: dict[int, int]
+  daily_pulls: list[DailyPull]
   house_banners: list[HouseBanner]
 
 

@@ -78,6 +78,41 @@ PICKUP: Json = {
     },
   ],
 }
+STANDARD: Json = {
+  "id": 1001,
+  "gachaType": "RARE",
+  "gachaKindList": [
+    {
+      "gachaKindId": 1001,
+      "beanKind": "RARE",
+      "needPointKind": "MONEY",
+      "needQuantity": 300,
+    },
+    {
+      "gachaKindId": 1002,
+      "beanKind": "RARE10",
+      "needPointKind": "MONEY",
+      "needQuantity": 3000,
+    },
+  ],
+}
+# The free event 10-pull of the capture of 2026-11-17: one pull a day.
+EVENT: Json = {
+  "id": 1804,
+  "gachaType": "RARE",
+  "gachaKindList": [
+    {
+      "gachaKindId": 3365,
+      "beanKind": "RARE10",
+      "needPointKind": "FREE",
+      "needQuantity": 0,
+      "type": "STOCK",
+      "times": 20,
+      "startAt": "2026-11-12T15:05:00+09:00",
+      "endAt": "2026-12-07T15:05:00+09:00",
+    },
+  ],
+}
 MASTER: dict[str, list[Json]] = {
   "cardList": [card(101, 1, 1), card(201, 2, 2), card(301, 3, 3)]
   + [card(400 + i, 4 + i, 4) for i in (1, 2, 3)]
@@ -86,7 +121,7 @@ MASTER: dict[str, list[Json]] = {
     {"charaId": c, "fullName": f"chara {c}", "enFullName": f"Chara {c}"}
     for c in range(1, 8)
   ],
-  "gachaScheduleList": [SELECTABLE, TICKET, PICKUP],
+  "gachaScheduleList": [SELECTABLE, TICKET, PICKUP, STANDARD, EVENT],
   "gachaExchangeList": [],
   "itemList": [
     {"itemId": "GACHA_RANK_4_TICKET", "name": "★4確定スカウトチケット"}
@@ -111,6 +146,9 @@ MASTER: dict[str, list[Json]] = {
     },
   ],
 }
+
+
+DAY_17 = "2026-11-17T04:50:59+09:00"
 
 
 class GachaTest(unittest.TestCase):
@@ -176,7 +214,7 @@ class GachaTest(unittest.TestCase):
     for answer in answers:  # kept, but never answered as a model
       self.assertNotIn("gachaHistoryList", answer)
     page = gacha.page_fields(
-      "GachaHistory", partial(self.store.load_rows, self.user["snsUserId"])
+      "GachaHistory", partial(self.store.load_rows, self.user["snsUserId"]), {}
     )
     entries = page["gachaHistoryList"]
     self.assertEqual(page["gachaHistoryCount"], 3)
@@ -212,7 +250,7 @@ class GachaTest(unittest.TestCase):
       "gacha/selectCard", {"gachaScheduleId": 1795, "cardIds": [401, 402]}
     )
     page = gacha.page_fields(
-      "GachaHistory", partial(self.store.load_rows, self.user["snsUserId"])
+      "GachaHistory", partial(self.store.load_rows, self.user["snsUserId"]), {}
     )
     self.assertEqual(page["gachaHistoryCount"], 3)
 
@@ -552,14 +590,94 @@ class GachaTest(unittest.TestCase):
       "gacha/selectCard", {"gachaScheduleId": 1795, "cardIds": [401, 402]}
     )
     fields = gacha.page_fields(
-      "GachaTop", lambda m: self.store.load_rows(self.user["snsUserId"], m)
+      "GachaTop", lambda m: self.store.load_rows(self.user["snsUserId"], m), {}
     )
     self.assertEqual(
-      [s["id"] for s in fields["gachaScheduleList"]], [1795, 1004, 1900]
+      [s["id"] for s in fields["gachaScheduleList"]],
+      [1795, 1004, 1900, 1001, 1804],
     )
     self.assertEqual(fields["userGachaGroupList"][0]["cardIds"], [401, 402])
     self.assertIn("gachaExchangeList", fields)
-    self.assertEqual(gacha.page_fields("MyPage", lambda m: []), {})
+    self.assertEqual(gacha.page_fields("MyPage", lambda m: [], {}), {})
+
+  def kinds_at(self, banner: int) -> list[str]:
+    fields = gacha.page_fields(
+      "GachaTop",
+      lambda m: self.store.load_rows(self.user["snsUserId"], m),
+      self.store.load_object(self.user["snsUserId"], "gameUser") or {},
+    )
+    schedule = next(s for s in fields["gachaScheduleList"] if s["id"] == banner)
+    return [k["beanKind"] for k in schedule["gachaKindList"]]
+
+  def test_daily_pull_replaces_the_single_pull_until_midnight(self) -> None:
+    with mock.patch.object(gacha, "now", return_value=DAY_17):
+      self.assertEqual(self.kinds_at(1001), ["DAILY", "RARE10"])
+      answer = self.draw(1001, "DAILY")
+      self.assertEqual(len(answer["gachaAnimation"]["cardList"]), 1)
+      money = {r: v["quantity"] for r, v in self.rows("userItemList").items()}
+      self.assertEqual(money["PRESENTED_MONEY"], 2000)
+      self.assertEqual(self.rows("userGachaPointList")[1001]["point"], 1)
+      self.assertEqual(answer["gameUser"]["freeGachaAt"], DAY_17)
+      self.assertEqual(self.kinds_at(1001), ["RARE", "RARE10"])
+      with self.assertRaises(actions.ActionError):
+        self.draw(1001, "DAILY")
+    # 23:59 is still the same day in Japan, 00:00 is the next.
+    with mock.patch.object(
+      gacha, "now", return_value="2026-11-17T23:59:59+09:00"
+    ):
+      self.assertEqual(self.kinds_at(1001), ["RARE", "RARE10"])
+    with mock.patch.object(
+      gacha, "now", return_value="2026-11-18T00:00:00+09:00"
+    ):
+      self.assertEqual(self.kinds_at(1001), ["DAILY", "RARE10"])
+      self.draw(1001, "DAILY")
+    game_user = self.store.load_object(self.user["snsUserId"], "gameUser")
+    self.assertEqual(
+      game_user and game_user["freeGachaAt"],
+      "2026-11-18T00:00:00+09:00",
+    )
+    self.assertEqual(self.rows("userGachaKindList")[1003]["totalCount"], 2)
+
+  def test_daily_pull_is_in_the_history(self) -> None:
+    with mock.patch.object(gacha, "now", return_value=DAY_17):
+      self.draw(1001, "DAILY")
+    entries = gacha.history_entries(self.stored_history())
+    self.assertEqual([e["gachaBeanKind"] for e in entries], ["DAILY"])
+    kinds = entries[0]["gachaSchedule"]["gachaKindList"]
+    self.assertIn("DAILY", [k["beanKind"] for k in kinds])
+
+  def test_stock_pull_gives_one_a_day_and_keeps_unused_ones(self) -> None:
+    # The sixth day of banner 1804, as in the capture: 6 given, none drawn.
+    with mock.patch.object(gacha, "now", return_value=DAY_17):
+      actions.apply(self.store, self.user, gacha.refresh)
+      row = self.rows("userGachaKindList")[3365]
+      self.assertEqual((row["stockCount"], row["totalCount"]), (6, 0))
+      answer = self.draw(1804, "RARE10")
+      self.assertEqual(len(answer["gachaAnimation"]["cardList"]), 10)
+      row = self.rows("userGachaKindList")[3365]
+      self.assertEqual((row["stockCount"], row["totalCount"]), (6, 1))
+      items = self.rows("userItemList")
+      self.assertEqual(items["PRESENTED_MONEY"]["quantity"], 2000)
+    # Never more than `times`, also after the banner has ended.
+    with mock.patch.object(
+      gacha, "now", return_value="2026-12-30T10:00:00+09:00"
+    ):
+      actions.apply(self.store, self.user, gacha.refresh)
+      self.assertEqual(self.rows("userGachaKindList")[3365]["stockCount"], 20)
+
+  def test_stock_pull_is_refused_when_none_is_left(self) -> None:
+    with mock.patch.object(
+      gacha, "now", return_value="2026-11-12T18:23:02+09:00"
+    ):
+      self.draw(1804, "RARE10")
+      with self.assertRaises(actions.ActionError):
+        self.draw(1804, "RARE10")
+    with (
+      mock.patch.object(gacha, "now", return_value="2026-11-11T18:00:00+09:00"),
+      self.assertRaises(actions.ActionError),
+    ):
+      self.draw(1804, "RARE10")
+    self.assertEqual(self.rows("userGachaKindList")[3365]["totalCount"], 1)
 
 
 if __name__ == "__main__":

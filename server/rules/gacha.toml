@@ -45,6 +45,16 @@ cards = { CARD_4 = 1000 }
 # (npcList, knightmareFrameCustomizeId 282001; your decision, 2026-11-18).
 103048 = 2820
 
+# Banners with a free daily pull. While it is unused (it resets at 00:00 JST),
+# the banner offers it instead of its single pull; afterwards the single pull
+# is back. Captured on banner 1001 (2026-11-17): kind 1003, group 100, free, 1
+# card, 1 exchange point. The day is gameUser.freeGachaAt (verified).
+[[daily_pulls]]
+banner = 1001
+kind_id = 1003
+group_id = 100
+name = "1回スカウト"
+
 # Our own banners, not from the game: a PICKUP banner per entry, copied from
 # an existing banner (template: its look, art and costs) with new ids. Its
 # rate-up pilots should be limited, i.e. not in the standard pool, so only

@@ -364,6 +364,8 @@ class Handler(BaseHTTPRequestHandler):
     sns_user_id, user = self.account()
     if user is not None and "userTrainingList" in ids:
       actions.apply(self.site.store, user, training.refresh)
+    if user is not None and "userGachaKindList" in ids:
+      actions.apply(self.site.store, user, gacha.refresh)
     if user is not None and "userStatusList" in ids:
       actions.apply(self.site.store, user, stamina.refresh)
     if user is not None and {"userQuestList", "userChapterList"} & set(ids):
@@ -394,8 +396,13 @@ class Handler(BaseHTTPRequestHandler):
       if user and sns_user_id
       else no_rows
     )
-    for hook in (gacha.page_fields, presents.page_fields):
-      out.update(hook(name, rows))
+    game_user = (
+      self.site.store.load_object(sns_user_id, "gameUser") or {}
+      if user and sns_user_id
+      else {}
+    )
+    out.update(gacha.page_fields(name, rows, game_user))
+    out.update(presents.page_fields(name, rows))
     self.reply_json(out)
     self.note(
       200,
