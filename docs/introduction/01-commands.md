@@ -9,30 +9,31 @@ Shells: "admin" means a PowerShell started as administrator. Everything else run
 From `<repo>`:
 
 ```powershell
-hatch run server:offline-server serve
+cargo manager serve
 ```
 
 Stop it with `Ctrl+C`. It reads `server.toml`. That file is set up for the test VM: it listens on `192.168.250.1:443` with HTTPS, using the certificate in `local/work/server/certs/`, and with the fixed user on. Logs go to the console, `data/server.log`, and on route B `data/game.log`.
 
 | Variant | Command |
 |---|---|
-| Only on this PC, plain HTTP (quick check in a browser) | `hatch run server:offline-server serve --host 127.0.0.1 --port 8080 --http` |
-| Other settings file | `hatch run server:offline-server serve --config other.toml` |
+| Only on this PC, plain HTTP (quick check in a browser) | `cargo manager serve --host 127.0.0.1 --port 8080 --http` |
+| Other settings file | `cargo manager serve --server-config other.toml` |
 | Make the fixed account again from scratch | `cgls-manager user delete` (server stopped; `cgls-manager` is the Rust CLI of `server/manager/`) |
-| All options | `hatch run server:offline-server serve --help` |
+| All options | `cargo manager serve --help` |
 
-`192.168.250.1` exists only while the VM's internal switch is up. If the server cannot bind to it, use `127.0.0.1`. Details: [Design and status](../../server/docs/40-our-server.md), the docstrings of `server/prototype/src/offline_server/cli.py` and `server.py`, and the comments in `server.toml`.
+`192.168.250.1` exists only while the VM's internal switch is up. If the server cannot bind to it, use `127.0.0.1`. Details: [Design and status](../../server/docs/40-our-server.md), the docstrings of `server/prototype/src/offline_server/__main__.py` and `server.py`, and the comments in `server.toml`.
 
 ### Build its data and certificate
 
-Also from `<repo>`. `prepare` reads only local copies (the cache copies, captures and contributions named in `[prepare]` of `server.toml`) and writes what the server reads (`[content]`).
+Also from `<repo>`. `cargo manager` is the Rust management program of `server/manager/`; since 2026-11-30 it replaces the old `hatch run server:offline-server serve|prepare|certs` (that hatch script now starts only the core server and needs `--config`). `bootstrap` (before: `prepare`) reads only local copies (the cache copies, captures and contributions named in `[prepare]` of `server.toml`) and writes what the server reads (`[content]`).
 
 | What | Command |
 |---|---|
-| Everything the server reads | `hatch run server:offline-server prepare` |
-| Only some steps, for example after a new capture | `hatch run server:offline-server prepare training gacha` (steps: `webapp`, `web-files`, `quests`, `battles`, `training`, `gacha`, `filelist`) |
-| New data from the game's web cache | With the game closed, copy `AppData\LocalLow\dmm\ロススト\Vuplex.WebView\chromium-cache\Cache` to `local\work\web\webcache-raw\live-<date>\Cache`, then `prepare` |
-| Server certificate (once; reuses the CA) | `hatch run server:offline-server certs` (for `app.lost-stories.net` and the `[server]` host) |
+| Everything the server reads | `cargo manager bootstrap`, then the Python command below for every step it reports as "not ported to Rust yet" |
+| Only some steps, for example after a new capture | `cargo manager bootstrap battles` (steps: `webapp`, `web-files`, `quests`, `battles`, `training`, `gacha`, `filelist`; ported to Rust so far: `web-files`, `battles`, `filelist`) |
+| A step that is not ported yet (`webapp`, `quests`, `training`, `gacha`) | `hatch run server:python -X utf8 -c "from offline_server import cli; cli.main()" prepare <step>` (the Python original; `hatch run server:offline-server prepare` no longer exists) |
+| New data from the game's web cache | With the game closed, copy `AppData\LocalLow\dmm\ロススト\Vuplex.WebView\chromium-cache\Cache` to `local\work\web\webcache-raw\live-<date>\Cache`, then `cargo manager bootstrap` (and the Python command for the steps not ported yet) |
+| Server certificate (once; reuses the CA) | `cargo manager certs` (for `app.lost-stories.net` and the `[server]` host) |
 
 ### Tests and code style
 
@@ -55,7 +56,7 @@ In this order. Background: [Testing in a Hyper-V VM](../server/42-testing-in-a-v
 | 1 | Host, admin | `Set-NetConnectionProfile -InterfaceAlias 'vEthernet (cgls-internal)' -NetworkCategory Private` (Windows resets it to Public, [Host firewall](../server/42-testing-in-a-vm.md#host-firewall)) |
 | 2 | Host | Check: `Get-NetConnectionProfile -InterfaceAlias 'vEthernet (cgls-internal)'` must say `Private` |
 | 3 | Host | Start the VM: `Start-VM 'CGLS Test VM'`, window: `vmconnect localhost 'CGLS Test VM'` (or Hyper-V Manager) |
-| 4 | Host, project root | `hatch run server:offline-server serve` |
+| 4 | Host, project root | `cargo manager serve` |
 | 5 | Host, project root | Only after changes: `cgls server vm scripts` (guest scripts), `cgls server vm bepinex` (plugin, game closed in the VM) |
 | 6 | Guest | Desktop: `Start CGLS test.cmd` (runs `start-cgls.ps1`) |
 | 7 | Host | Watch the server console and `server\data\game.log` |

@@ -95,7 +95,7 @@ Take a Hyper-V checkpoint before the first start (without a GPU share attached, 
 
 Our server always speaks HTTPS.
 
-1. `hatch run server:offline-server certs` makes the local CA and the server certificate in `local/work/server/certs/`, valid for the host name (route A) and the IP address (route B). OpenSSL from Git for Windows, nothing new installed.
+1. `cargo manager certs` makes the local CA and the server certificate in `local/work/server/certs/`, valid for the host name (route A) and the IP address (route B). OpenSSL from Git for Windows, nothing new installed.
 2. `cgls server vm cert` copies the CA into the guest. Import it into the **VM's** "Trusted Root Certification Authorities" store, in an admin PowerShell in the guest: `Import-Certificate -FilePath C:\cgls-transfer\cgls-ca.crt -CertStoreLocation Cert:\LocalMachine\Root`. This PC's store stays untouched.
 
 Verified: the web view (Chromium) and Unity's requests trust the CA, by name and by IP.
