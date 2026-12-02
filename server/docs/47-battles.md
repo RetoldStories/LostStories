@@ -4,6 +4,10 @@ A battle is played entirely by the client. The server hands out the battle data 
 
 Sources: the captures of 2026-11-14 to 16 (`local/work/captures/event1740-battles/`, private): five `battle/start` and `battle/end` pairs (main story `424103`, `424104`; event `917001`, `917002`, `917003`), one more start in `event1740/`, one `battle/skip` of daily quest `517002`. **A contributor's recording of 2026-12-02** (`local/work/contributions/store/captures/storyMissions-e5e3dd06/`, merged and prepared 2026-12-03) adds the starts of the EXTRA quests `422205` (11-5) and `423205` (12-5); both battles were retired at once, so the recording has no result, drops or clear rewards. `battles.json` holds 39 quests since then (checked: the 37 older entries are unchanged, both new ones have their waves, 149 and 158 enemies, skills and affectors, no drops). **Verified** = seen in those answers or read in the client, **inferred** = our server's choice.
 
+## How battles are played (decision of 2026-12-03)
+
+Your decision, 2026-12-03: most battles are skipped, and only a few are played out completely. Battle data from a retired or partial run is enough to open a quest, because `battle/start` carries the waves and the enemies; a cleared quest is normally skipped with `battle/skip`. Only a few quests are played out to the end, to learn the drop rates and rewards ([I-037](../../issues/037-first-clear-rank-reward.md), [I-050](../../issues/050-battle-drop-rates.md)). So a recording without a result or drops (the two EXTRA quests above) is not a gap.
+
 ## Where the battle data comes from
 
 The `battle` object has three parts: `questData` (map, waves, enemies), `playerData` (the deck as battle units) and `affiliationData`.
