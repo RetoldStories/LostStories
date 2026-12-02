@@ -9,8 +9,11 @@ old-id: I-34
 ---
 
 `battle/start` needs the quest's waves and its enemies' battle values,
-which only the real server's answer carries. Today 5 quests have them (2 of
-the main story); the others are refused. Fill them in from more captures,
+which only the real server's answer carries. Today 39 quests have them (ids in
+`battles.json`: a few main story and EXTRA quests, the story event 917001 to
+917003 and the daily quests 510001 to 519003; the last two, the EXTRA quests
+422205 and 423205, came from a contributor's recording on 2026-12-03); the
+others are refused. Fill them in from more captures,
 or generate waves from the quest object (enemy types, bases, enemy count).
 See `server/docs/47-battles.md`.
 
