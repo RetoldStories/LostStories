@@ -883,7 +883,13 @@ def give_reward(act: Action, code: str, times: int, created: str) -> None:
   kind, _, rest = code.partition("_")
   target, _, num = rest.rpartition("_")
   count = int(num) * times
-  if kind == "ITEM":
+  if kind == "ITEM" and target.startswith("COSTUME_"):
+    # A costume item is the costume itself: it has no item row (the item
+    # list marks it INVISIBLE).
+    costume = int(target.removeprefix("COSTUME_"))
+    if act.find("userCostumeList", costume) is None:
+      act.put("userCostumeList", {"costumeId": costume, "createdAt": created})
+  elif kind == "ITEM":
     row = act.find("userItemList", target) or {
       "itemId": target,
       "environmentId": "COMMON",
