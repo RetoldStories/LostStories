@@ -4,7 +4,7 @@ type: Feature
 state: closed
 labels: [component:offline-server]
 closed: 2026-11-15
-commits: [7428b18]
+commits: [b2148e6]
 ---
 
 One ready-made account with made-up starter data serves every request

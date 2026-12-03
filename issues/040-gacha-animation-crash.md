@@ -6,7 +6,7 @@ status: Ready
 labels: [area:gacha, component:game-client, component:offline-server]
 milestone: Playable offline
 old-id: I-15
-commits: [1c48898]
+commits: [2c88dd3]
 ---
 
 The game's piece animation crashed rarely with a `NullReferenceException` in `GachaPiecePickSequence.PlayAsync` (1 in 18 pulls in the last test, after our first fix). The cause is unknown.

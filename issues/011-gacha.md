@@ -5,7 +5,7 @@ state: closed
 labels: [area:gacha, component:offline-server]
 old-id: I-8
 closed: 2026-11-16
-commits: [85acf60, 4e47668, 1a91222]
+commits: [1bb6df7, 2d92554, 184d910]
 ---
 
 Single and 10-pulls, pick-up banners, bonus KMFs and the rates popup, with

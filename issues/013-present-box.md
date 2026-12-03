@@ -4,7 +4,7 @@ type: Feature
 state: closed
 labels: [component:offline-server]
 closed: 2026-11-15
-commits: [64f9479]
+commits: [b16f7f7]
 ---
 
 Exchange rewards go into the present box, as in the real game, and can be

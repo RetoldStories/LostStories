@@ -4,7 +4,7 @@ type: Feature
 state: closed
 labels: [area:training, component:offline-server]
 closed: 2026-11-15
-commits: [d096226]
+commits: [bc321ab]
 ---
 
 Training rooms open by their real conditions; starting, collecting and

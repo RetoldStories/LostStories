@@ -4,7 +4,7 @@ type: Feature
 state: closed
 labels: [component:offline-server]
 closed: 2026-11-15
-commits: [d38f0a9]
+commits: [6de034d]
 ---
 
 The main menu (`MyPage`) and the profile screen open with the fixed user:

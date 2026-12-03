@@ -4,7 +4,7 @@ type: Feature
 state: closed
 labels: [component:offline-server]
 closed: 2026-11-13
-commits: [23023e8]
+commits: [5efd877]
 ---
 
 Every request and the client's own error reports are logged to the console

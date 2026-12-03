@@ -96,7 +96,7 @@ Planned for later.
 | I-008 | Feature | [Serve a fixed user with minimal data](../../issues/008-fixed-user.md) | 2026-11-15 |  |
 | I-009 | Feature | [Make the main menu and profile work](../../issues/009-menu-profile.md) | 2026-11-15 |  |
 | I-010 | Feature | [Add training](../../issues/010-training.md) | 2026-11-15 |  |
-| I-011 | Feature | [Add the gacha](../../issues/011-gacha.md) | 2026-11-16 | Fixed: our 10-pull shuffles (`1a91222`); not tested in the game yet |
+| I-011 | Feature | [Add the gacha](../../issues/011-gacha.md) | 2026-11-16 | Fixed: our 10-pull shuffles (`184d910`); not tested in the game yet |
 | I-012 | Feature | [Add the gacha exchange](../../issues/012-gacha-exchange.md) | 2026-11-15 |  |
 | I-013 | Feature | [Add the present box](../../issues/013-present-box.md) | 2026-11-15 |  |
 | I-014 | Feature | [Answer money/init](../../issues/014-money-init.md) | 2026-11-15 |  |

@@ -5,7 +5,7 @@ state: closed
 labels: [area:quests, component:offline-server]
 old-id: I-6 (shared with 031)
 closed: 2026-11-17
-commits: [c78722c, d5a1b26]
+commits: [4063dc3, 751ec94]
 ---
 
 The quest screens get their quest and chapter rows. Main story quests open

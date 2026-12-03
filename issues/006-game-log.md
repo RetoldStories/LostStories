@@ -4,7 +4,7 @@ type: Feature
 state: closed
 labels: [component:plugin, component:offline-server]
 closed: 2026-11-14
-commits: [ed5803d, 68edab9]
+commits: [872a330, 7a825df]
 ---
 
 The plugin sends the game's own log to the server over HTTPS, and the

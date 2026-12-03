@@ -4,7 +4,7 @@ type: Task
 state: closed
 labels: [component:offline-server]
 closed: 2026-11-15
-commits: [b5633ec]
+commits: [10e7571]
 ---
 
 About 150 POST actions share one contract: change some account rows and

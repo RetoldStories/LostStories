@@ -4,7 +4,7 @@ type: Feature
 state: closed
 labels: [component:offline-server]
 closed: 2026-11-15
-commits: [b0b0dfd, 002281b]
+commits: [3b42d44, 03e32bf]
 ---
 
 Decks can be saved and the save list works. Rows are stored as the real

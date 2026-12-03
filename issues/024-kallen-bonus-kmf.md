@@ -5,7 +5,7 @@ state: closed
 labels: [area:gacha, component:offline-server]
 old-id: I-5
 closed: 2026-11-18
-commits: [e4db080]
+commits: [804841e]
 ---
 
 The test banner's limited pilot, Kallen ナイトオブイレヴン (card 103048),

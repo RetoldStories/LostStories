@@ -6,7 +6,7 @@ labels: [area:battles, component:offline-server]
 parent: 034
 old-id: I-35
 closed: 2026-11-19
-commits: [160e217]
+commits: [cef9abe]
 ---
 
 The game lets a player continue a lost battle with weakened enemies (`retryWeakenedData`, `isRetryWeakened`). Our server now sends the retry's costs in `battle/start` and charges one retry item, or else 50 Sakuradite, once in `battle/end`. Not tried in the game yet.
