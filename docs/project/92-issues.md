@@ -25,7 +25,6 @@ Decisions only you can make.
 |---|---|---|---|---|
 | I-035 | Decision | [Decide how contributors send in their data](../../issues/035-contributor-delivery.md) | First public release | `component:tooling`, `state:human-work` |
 | I-036 | Decision | [Decide where BepInEx and XUnity are installed](../../issues/036-bepinex-in-game-folder.md) (sub-issue of I-028) | Translation | `component:plugin`, `area:translation` |
-| I-048 | Task | [Prepare the repository for GitHub](../../issues/048-prepare-github-repository.md) | First public release | `component:docs` |
 
 ## Ready
 
@@ -120,6 +119,7 @@ Planned for later.
 | I-055 | Feature | [Add the newer banner list and the free daily pull](../../issues/055-gacha-banner-list-daily.md) | 2026-12-02 | The daily pull (banner 1001, resets 00:00 JST) and the free event 10-pull of banner 1804 (one stock pull a day, 20 in all) work; not tried in the game yet [Gacha](../../server/docs/43-gacha.md) |
 | I-062 | Feature | [Add daily quests](../../issues/062-daily-quests.md) | 2026-11-28 | Built, your decisions: the limit per type resets at 0:00 Japan time, extra clears cost 25 Sakuradite, the bonus weekday doubles every drop, drops measured from the captures; 26 of 30 quests have battle data (`515001` to `515003`, `516002` missing, I-034); not tried in the game yet ([Battles](../../server/docs/47-battles.md)) |
 | I-063 | Feature | [Add the daily login bonus](../../issues/063-login-bonus.md) | 2026-11-28 | Built, your decisions: rewards straight to the account, only days with a login count, weeks change Monday 0:00 Japan time, patterns `A1` to `A4` in turn (the order after `A2` is a guess); comeback, start dash, campaign, lottery and birthday bonuses not built; not tried in the game yet ([Login bonus](../../server/docs/49-login-bonus.md)) |
+| I-048 | Task | [Prepare the repository for GitHub](../../issues/048-prepare-github-repository.md) | 2026-12-03 | The repository is public; board, token and team left out |
 
 ## Old numbers
 
