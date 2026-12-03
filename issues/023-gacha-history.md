@@ -3,6 +3,7 @@ title: Add the gacha history
 type: Feature
 state: closed
 labels: [area:gacha, component:offline-server]
+milestone: Battles and gacha extras
 old-id: I-16
 closed: 2026-11-19
 commits: [eab5a96, 5725d6a]

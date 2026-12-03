@@ -3,6 +3,7 @@ title: Add a stand-in web server for the game
 type: Feature
 state: closed
 labels: [component:offline-server]
+milestone: Server foundation
 closed: 2026-11-08
 commits: [bea87fe, 5e50dd5]
 ---

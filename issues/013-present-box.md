@@ -3,6 +3,7 @@ title: Add the present box
 type: Feature
 state: closed
 labels: [component:offline-server]
+milestone: First playable screens
 closed: 2026-11-15
 commits: [b16f7f7]
 ---

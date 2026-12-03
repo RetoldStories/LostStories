@@ -3,6 +3,7 @@ title: Keep the issues as files for GitHub
 type: Task
 state: closed
 labels: [component:docs]
+milestone: Battles and gacha extras
 old-id: I-29
 closed: 2026-11-17
 commits: [736d58d, a3a8e04, a0bcdbd]

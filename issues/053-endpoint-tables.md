@@ -3,6 +3,7 @@ title: Refresh the web endpoint tables
 type: Task
 state: closed
 labels: [component:tooling]
+milestone: Battles and gacha extras
 old-id: I-7
 closed: 2026-11-19
 commits: [4392d53]

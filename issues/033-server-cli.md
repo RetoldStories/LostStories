@@ -3,6 +3,7 @@ title: Give the server its own command line
 type: Feature
 state: closed
 labels: [component:build, component:offline-server]
+milestone: Battles and gacha extras
 closed: 2026-11-18
 commits: [b77f631, e566594, 9ebcef5, 468a5c5, d012f55]
 ---

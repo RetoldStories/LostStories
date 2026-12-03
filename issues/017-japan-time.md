@@ -3,6 +3,7 @@ title: Answer in Japan time
 type: Bug
 state: closed
 labels: [component:offline-server]
+milestone: First playable screens
 closed: 2026-11-16
 commits: [e6b66d2]
 ---

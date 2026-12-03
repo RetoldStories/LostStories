@@ -3,6 +3,7 @@ title: Add the gacha exchange
 type: Feature
 state: closed
 labels: [area:gacha, area:exchange, component:offline-server]
+milestone: First playable screens
 closed: 2026-11-15
 commits: [19fa15d]
 ---

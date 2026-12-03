@@ -3,6 +3,7 @@ title: Add daily quests
 type: Feature
 state: closed
 labels: [area:battles, area:quests, component:offline-server]
+milestone: Daily content and shop
 closed: 2026-11-28
 ---
 

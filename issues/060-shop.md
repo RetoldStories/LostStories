@@ -3,6 +3,7 @@ title: Add the in-game shop
 type: Feature
 state: closed
 labels: [component:offline-server]
+milestone: Daily content and shop
 closed: 2026-12-03
 commits: []
 ---

@@ -3,6 +3,7 @@ title: Add the weakened retry of a lost battle
 type: Feature
 state: closed
 labels: [area:battles, component:offline-server]
+milestone: Battles and gacha extras
 parent: 034
 old-id: I-35
 closed: 2026-11-19

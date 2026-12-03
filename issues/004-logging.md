@@ -3,6 +3,7 @@ title: Log to the console and a rotating file
 type: Feature
 state: closed
 labels: [component:offline-server]
+milestone: Server foundation
 closed: 2026-11-13
 commits: [5efd877]
 ---

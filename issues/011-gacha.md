@@ -3,6 +3,7 @@ title: Add the gacha
 type: Feature
 state: closed
 labels: [area:gacha, component:offline-server]
+milestone: First playable screens
 old-id: I-8
 closed: 2026-11-16
 commits: [1bb6df7, 2d92554, 184d910]

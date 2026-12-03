@@ -3,6 +3,7 @@ title: Refill stamina
 type: Feature
 state: closed
 labels: [component:offline-server]
+milestone: First playable screens
 old-id: I-12
 closed: 2026-11-16
 commits: [c370ea2]

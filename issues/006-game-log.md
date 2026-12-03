@@ -3,6 +3,7 @@ title: Forward the game's log to the server
 type: Feature
 state: closed
 labels: [component:plugin, component:offline-server]
+milestone: Server foundation
 closed: 2026-11-14
 commits: [872a330, 7a825df]
 ---
