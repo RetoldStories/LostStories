@@ -12,7 +12,7 @@ From `<repo>`:
 cargo manager serve
 ```
 
-Stop it with `Ctrl+C`. It reads `server.toml`. That file is set up for the test VM: it listens on `192.168.250.1:443` with HTTPS, using the certificate in `local/work/server/certs/`, and with the fixed user on. Logs go to the console, `data/server.log`, and on route B `data/game.log`.
+Stop it with `Ctrl+C`. It reads `server/server.toml`, your own copy of `server/server.example.toml` (git ignores the copy, so your paths stay private; replace `<user>` in it with your Windows user name). The example is set up for the test VM: it listens on `192.168.250.1:443` with HTTPS, using the certificate in `local/work/server/certs/`, and with the fixed user on. Logs go to the console, `data/server.log`, and on route B `data/game.log`.
 
 | Variant | Command |
 |---|---|
