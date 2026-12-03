@@ -4,7 +4,7 @@ type: Task
 state: closed
 labels: [component:build, component:offline-server]
 closed: 2026-11-16
-commits: [d79c844]
+commits: [87b5ded]
 ---
 
 The server passes basedpyright in strict mode, so its data shapes are

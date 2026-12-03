@@ -4,7 +4,7 @@ type: Feature
 state: closed
 labels: [component:offline-server]
 closed: 2026-11-13
-commits: [df47a2a]
+commits: [f4ccf81]
 ---
 
 Players log in to a persistent account store, so the game can tell a new

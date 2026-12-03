@@ -4,7 +4,7 @@ type: Task
 state: closed
 labels: [component:build, component:offline-server]
 closed: 2026-11-13
-commits: [a1e4c3e, efc26c1]
+commits: [3c3a0a1, b0a3bfb]
 ---
 
 The server is a hatch project using uv, with separate default, lint and test

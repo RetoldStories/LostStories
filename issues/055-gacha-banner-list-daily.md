@@ -4,7 +4,7 @@ type: Feature
 state: closed
 labels: [area:gacha, component:offline-server]
 closed: 2026-12-02
-commits: [5445966]
+commits: [07d21d8]
 ---
 
 The free daily pull and the free event 10-pull (banner 1804, 20 stock pulls, one a day) work now: the banner list already holds 1804 since the master data of 2026-11-17, and the server swaps the single pull of banner 1001 for the daily pull until it is drawn (resets at 00:00 Japan time). Not tried in the game yet. Spec: [Gacha](../server/docs/43-gacha.md), the daily and stock pulls.

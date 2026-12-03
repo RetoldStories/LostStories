@@ -4,7 +4,7 @@ type: Feature
 state: closed
 labels: [area:gacha, area:exchange, component:offline-server]
 closed: 2026-11-15
-commits: [96bf706]
+commits: [19fa15d]
 ---
 
 Gacha points can be exchanged for rewards, including a banner's ★4 pilots.

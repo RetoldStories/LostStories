@@ -6,7 +6,7 @@ status: Waiting for data
 labels: [area:battles, state:human-work]
 parent: 034
 old-id: I-9
-commits: [1999239]
+commits: [84bcbe0]
 ---
 
 Daily quests are measured now (2026-11-28, issue 062): 25 percent of the enemies drop, crystals and badges 65 to 35. The main story and event quests still use the guesses.

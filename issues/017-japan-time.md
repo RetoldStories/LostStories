@@ -4,7 +4,7 @@ type: Bug
 state: closed
 labels: [component:offline-server]
 closed: 2026-11-16
-commits: [48039f4]
+commits: [e6b66d2]
 ---
 
 All server times are sent in Japan time (+09:00), as the real server does.

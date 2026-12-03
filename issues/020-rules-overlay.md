@@ -5,7 +5,7 @@ state: closed
 labels: [component:offline-server]
 old-id: I-27
 closed: 2026-11-17
-commits: [1507392]
+commits: [38a8e52]
 ---
 
 Gacha rates, training odds, stamina values and the fixed user's starting

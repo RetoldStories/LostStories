@@ -6,7 +6,7 @@ status: Waiting for data
 labels: [area:battles, state:human-work]
 parent: 034
 old-id: I-10
-commits: [1999239]
+commits: [84bcbe0]
 ---
 
 Only `battle/start` carries the enemies' skills, and we have them for the 5 captured quests only.

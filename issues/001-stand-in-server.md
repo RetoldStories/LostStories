@@ -4,7 +4,7 @@ type: Feature
 state: closed
 labels: [component:offline-server]
 closed: 2026-11-08
-commits: [459b834, 5b22f19]
+commits: [bea87fe, 5e50dd5]
 ---
 
 A local Python server that answers the game in place of the real one, so we

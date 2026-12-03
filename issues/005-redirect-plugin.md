@@ -4,7 +4,7 @@ type: Feature
 state: closed
 labels: [component:plugin]
 closed: 2026-11-13
-commits: [1cd1bde, cd5c54a]
+commits: [60b8c64, 2ff532d]
 ---
 
 A BepInEx plugin (`plugins/CglsRedirect`) swaps the game's server host for

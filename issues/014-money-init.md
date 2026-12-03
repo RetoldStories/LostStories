@@ -4,7 +4,7 @@ type: Feature
 state: closed
 labels: [component:offline-server]
 closed: 2026-11-15
-commits: [e7a20a0, 5ac508c]
+commits: [94020ce, 0f5e84f]
 ---
 
 The menu sends `money/init` on every visit. The server answers with an

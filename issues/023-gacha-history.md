@@ -5,7 +5,7 @@ state: closed
 labels: [area:gacha, component:offline-server]
 old-id: I-16
 closed: 2026-11-19
-commits: [7228765, 872115f]
+commits: [eab5a96, 5725d6a]
 ---
 
 The gacha top's history popup lists the account's past pulls and replays one. Every pull is now kept (the newest 100 by default, up to 1000, `history_size` in `rules/gacha.toml`), listed by the page `GachaHistory` and replayed by `GET gacha/result/<id>`, as in the capture of 2026-11-16. Not tried in the game yet.

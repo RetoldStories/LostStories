@@ -4,7 +4,7 @@ type: Task
 state: closed
 labels: [component:offline-server]
 closed: 2026-11-16
-commits: [e8ba5cd]
+commits: [25c8d70]
 ---
 
 One JSON file per account replaces the sqlite database, readable and

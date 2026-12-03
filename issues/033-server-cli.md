@@ -4,7 +4,7 @@ type: Feature
 state: closed
 labels: [component:build, component:offline-server]
 closed: 2026-11-18
-commits: [dbf86f7, 4d3ad81, 2680503, 01260c4, d2c3763, c2f4370]
+commits: [b77f631, e566594, 9ebcef5, 468a5c5, d012f55]
 ---
 
 Everything that runs or builds the server goes into the server's command
