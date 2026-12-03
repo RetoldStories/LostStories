@@ -11,6 +11,7 @@ Notes for AI agents picking up this project: where the work stands, how a screen
 
 ## Current state (2026-12-03)
 ## Current state (2026-11-22)
+- **Rebased 2026-12-03 (main, linear history, not pushed):** the chain `vm-bepinex-redirect` -> `daily-quests` -> `free-gacha-pulls` (made before the restructure) was replayed commit by commit onto `main`, then `main` was fast-forwarded; no merge commit. Its files moved to `server/prototype/`, `server/` and `tools/`. Their issues are I-062 (daily quests) and I-063 (login bonus), since I-059 and I-060 were taken by the costumes and the shop; the login bonus page is `server/docs/49-login-bonus.md`. **Both chains built the free gacha pulls (I-055); only the `gacha-daily-pull` version is kept**: the commits `feat(server): Add the free gacha pulls` and its two doc commits, and the issue to merge the branch, were dropped (`free_pulls.py` is gone). The plugin-only redirect (no hosts-file route) is the only redirect. Server 0.9.0, cgls 0.6.2, plugin 0.3.0. README, LICENSE (MIT) and CONTRIBUTING exist; the README's plugin route cannot be finished by players yet (I-064).
 ## Current state (2026-11-23)
 ## Current state (2026-11-28)
 ## Current state (2026-11-30)
