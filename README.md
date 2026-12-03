@@ -42,7 +42,8 @@ Other things to know:
 
 - A PC with **Windows 10 or 11**.
 - **The game**, installed and started at least once, with its downloads finished.
-- These free programs: [Git](https://git-scm.com/download/win) (it also brings OpenSSL, which we use to make the certificate), [Rust](https://rustup.rs/), [Python 3.12](https://www.python.org/downloads/) with [uv](https://docs.astral.sh/uv/) and [hatch](https://hatch.pypa.io/), and the [.NET SDK](https://dotnet.microsoft.com/download) (to build the plugin).
+- These free programs: [Git](https://git-scm.com/download/win) (it also brings OpenSSL, which we use to make the certificate), [Rust](https://rustup.rs/) and [Python 3.12](https://www.python.org/downloads/) with [uv](https://docs.astral.sh/uv/) and [hatch](https://hatch.pypa.io/).
+- The plugin, `CglsRedirect.dll`, from the [latest plugin release](https://github.com/RetoldStories/LostStories/releases) (a pre-release for now).
 - [BepInEx 5.4.23.6](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6), the file `BepInEx_win_x64_5.4.23.6.zip`.
 - About 10 minutes for the first build, since Rust compiles the server's manager on first use.
 
@@ -52,7 +53,7 @@ Every command is typed into **PowerShell**. Open it from the Start menu. Command
 
 ### 1. Install the programs
 
-Install Git, Rust, Python 3.12, uv, hatch and the .NET SDK from the links above. Close and reopen PowerShell afterwards so that it finds them.
+Install Git, Rust, Python 3.12, uv and hatch from the links above. Close and reopen PowerShell afterwards so that it finds them.
 
 ### 2. Get the project
 
@@ -122,18 +123,12 @@ After this, **delete the file `local\work\server\certs\cgls-ca.key`**. It is the
 
 ### 7. Install the loader and the plugin
 
-Build the plugin:
-
-```powershell
-dotnet build plugins\CglsRedirect -c Release
-```
-
-The building needs the game's own program code. By default it looks in `local\work\game\managed`; copy the folder `ロススト_Data\Managed` of your game there first (a copy, not the original), or pass its path with `-p:GameManaged=<folder>\`.
+Download `CglsRedirect.dll` from the [latest plugin release](https://github.com/RetoldStories/LostStories/releases). (Developers can build it themselves: `dotnet build plugins\CglsRedirect -c Release` with the .NET SDK, and a copy of the game's folder `ロススト_Data\Managed` in `local\work\game\managed`.)
 
 Then, with the game closed, put these into the game's install folder (the one that holds `ロススト.exe`):
 
 1. The contents of `BepInEx_win_x64_5.4.23.6.zip`, so that `winhttp.dll` and the folder `BepInEx` sit next to `ロススト.exe`.
-2. `plugins\CglsRedirect\bin\CglsRedirect.dll` in `BepInEx\plugins\`.
+2. The downloaded `CglsRedirect.dll` in `BepInEx\plugins\`.
 3. **The complete core libraries.** This is the step we have not solved. BepInEx does not start with the game's stripped `mscorlib.dll`, `System.dll` and `System.Core.dll`. It needs complete copies from the same Unity version family (2021.3), placed in `BepInEx\corlib\`, and the line `dll_search_path_override = BepInEx\corlib` in `doorstop_config.ini`. We tested with copies taken from another Unity program on our own PC. They are Unity's files, so we cannot include them, and we have no instructions yet for getting them any other way. [Issue 064](issues/064-package-the-plugin-install.md) is about this. Until it is solved, only people who can get those files themselves can finish this step. Details: [BepInEx and our plugins](docs/tooling/53-bepinex.md#the-games-stripped-core-libraries).
 
 Start the game once from the folder and close it again, so that the plugin writes its settings file `BepInEx\config\cgls.redirect.cfg`. Open it and set `Host = 127.0.0.1`. (The default is the address of our own test setup.)
