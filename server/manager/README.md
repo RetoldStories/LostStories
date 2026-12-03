@@ -9,11 +9,11 @@ It replaces the Python command line `offline-server serve | prepare | certs` one
 | Command | State | Python original |
 |---|---|---|
 | `serve` | ported 2026-11-20 (launcher; checked on localhost) | `offline-server serve` |
-| `bootstrap [STEP...]` | `filelist` ported 2026-12-01 (byte-identical to Python on the real `raw_data`); the other six steps are skipped and logged | `offline-server prepare` (renamed in Rust only) |
+| `bootstrap [STEP...]` | `filelist`, `web-files` and `battles` ported 2026-12-01 (`filelist` byte-identical to Python on the real `raw_data`); the other four steps (`webapp`, `quests`, `training`, `gacha`) are skipped and logged | `offline-server prepare` (renamed in Rust only) |
 | `certs [HOST...]` | ported 2026-11-20 (calls `openssl` on PATH as Python does; checked against Python's certificates) | `offline-server certs` |
 | `user create\|delete\|list\|show\|manage` | new in Rust (2026-11-20); `create` is step 1 of porting the seeding (the `user` only), `delete` replaces `serve --reset-fixed-user`, `manage` is a stub | `seed.py` (still in the server); the reset option is gone |
 
-Planned next, in order: the shared readers in `cgls-server-common` (web cache, master lists, rules), the other `bootstrap` steps one by one (`web-files`, `battles`, `lists`, `training`, `quests`, `webapp`, `gacha`), then interactive prompts (`inquire`) and the account setup of [issue 057](../../issues/057-account-setup-wizard.md). The Python command line is removed only after you have accepted each Rust replacement.
+Planned next, in order: the shared readers in `cgls-server-common` (web cache, master lists, rules), the four `bootstrap` steps that are still Python (`training`, `quests`, `webapp`, `gacha`), one by one, then interactive prompts (`inquire`) and the account setup of [issue 057](../../issues/057-account-setup-wizard.md). The Python command line is removed only after you have accepted each Rust replacement.
 
 ## Names
 
@@ -41,7 +41,7 @@ The binary ends up in `../../target/debug/cgls-manager` (`target/` is not tracke
 
 The manager reads its own settings file (below), not the server's `server.toml`. The commands that are not ported yet still read `server.toml` in Python.
 
-Three options apply to every command and are accepted before or after it: `--config` (the manager's settings file), `--server-dir` (the server's folder) and `--server-config` (the server's `server.toml`). Each is resolved the same way: the flag, else the settings file, else the default (`offline-server/` here or next to here; `server.toml` in the server's folder).
+Three options apply to every command and are accepted before or after it: `--config` (the manager's settings file), `--server-dir` (the server's folder) and `--server-config` (the server's `server.toml`). Each is resolved the same way: the flag, else the settings file, else the default (`server/` in the current folder, or the parent folder; `server.toml` in the server's folder).
 
 - **`serve`**: start the server. Options: `--python`, `--host`, `--port`, `--http` (plain HTTP even if cert and key are set), `--log`.
 - **`user`**: manage the accounts in the server's database, the folder named by `[database] path` in the server config (`--server-config`). Only the database kind `files` is supported (`accounts/<id>.json`). Stop the server before changing accounts: it keeps them in memory.
@@ -50,7 +50,7 @@ Three options apply to every command and are accepted before or after it: `--con
   - **`user list`**: a table (`comfy-table`) of every account's name (the game user's, `-` while there is none) and snsUserId.
   - **`user show [ACCOUNT]`**: one account's id, file, creation time, name, tutorial state, objects and row counts; without an id, the fixed user.
   - **`user manage`**: the interactive account menu; a stub for now (exits with a message).
-- **`bootstrap [STEP...]`** (Python: `prepare`): build the server's data from local copies only. Without steps, all of them run, in this order: `webapp`, `web-files`, `quests`, `battles`, `training`, `gacha`, `filelist`. With steps, only those run, still in that order. Only `filelist` is ported so far: it reads every `.info` file under `[content] raw_data` (read-only) and writes `[content] filelist`. A step that is not ported is skipped with a line saying so (exit code 0); the Python `prepare` does it meanwhile.
+- **`bootstrap [STEP...]`** (Python: `prepare`): build the server's data from local copies only. Without steps, all of them run, in this order: `webapp`, `web-files`, `quests`, `battles`, `training`, `gacha`, `filelist`. With steps, only those run, still in that order. Ported so far: `filelist` (reads every `.info` file under `[content] raw_data`, read-only, and writes `[content] filelist`), `web-files` and `battles`. A step that is not ported (`webapp`, `quests`, `training`, `gacha`) is skipped with a line saying so (exit code 0); the Python `prepare` does it meanwhile.
 - **`certs [HOST...]`**: make a local CA (reused if present) and the server's certificate for the given host names and IP addresses; the first is also the common name. Without hosts: `app.lost-stories.net` and the server's own `[server] host` (unless it is a loopback address). It needs `[server] cert` and `key` in the server config and the `openssl` on PATH (Git for Windows has one); the CA, `cgls-ca.crt` and its key, goes next to the certificate and is reused, so only a new CA needs a new import in the VM.
 
 ### Settings file
@@ -95,6 +95,8 @@ Each crate is added only with the project owner's OK (name, version, source).
 | `nutype` (feature `serde`) | 0.8.0 | validated id types `AccountId` and `RowId` with serde, `FromStr` and `Display`, in `cgls-server-common` | [crates.io](https://crates.io/crates/nutype), [source](https://github.com/greyblake/nutype) |
 | `serde_with` | 3.25.0 | missing/null/value fields (`double_option`), `""` as none (`NoneAsEmptyString`), numbers as text keys, in `cgls-server-common` | [crates.io](https://crates.io/crates/serde_with), [source](https://github.com/jonasbb/serde_with) |
 | `derive_more` (features `display`, `from_str`) | 2.1.1 | `Display` and `FromStr` of `IntKey`, in `cgls-server-common` | [crates.io](https://crates.io/crates/derive_more), [source](https://github.com/JelteF/derive_more) |
+| `brotli-decompressor` | 6.4.1 | undo the brotli compression of cached web responses, for `bootstrap web-files` | [crates.io](https://crates.io/crates/brotli-decompressor), [source](https://github.com/dropbox/rust-brotli-decompressor) |
+| `flate2` | 1.1.11 | undo gzip and deflate of cached web responses, and write the gzip copies, for `bootstrap web-files` | [crates.io](https://crates.io/crates/flate2), [source](https://github.com/rust-lang/flate2-rs) |
 | `walkdir` | 2.5.1 | walk `raw_data` in sorted order for `bootstrap filelist` | [crates.io](https://crates.io/crates/walkdir), [source](https://github.com/BurntSushi/walkdir) |
 | `comfy-table` (no default features) | 8.0.1 | tables such as `user list`, aligned also for wide Japanese characters | [crates.io](https://crates.io/crates/comfy-table), [source](https://github.com/nukesor/comfy-table) |
 
