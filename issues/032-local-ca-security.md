@@ -21,3 +21,5 @@ again. Details: server/docs/30-replacing-the-server.md.
 
 Since 2026-11-22 the BepInEx plugin is the only redirect, so pinning our
 certificate in the plugin is the natural fit.
+
+Decided 2026-12-03: `cargo manager certs` keeps calling `openssl` from Git for Windows (players who want to contribute have Git anyway), so the `rcgen` crate is not added. Checked 2026-12-03 for the record: `rcgen` 0.14.10 can restrict a CA to names (a critical name constraints extension), but with its default `ring` backend it cannot make RSA keys, only ECDSA; RSA needs the `aws-lc-rs` backend with a heavier build. Not verified: whether the game accepts an ECDSA certificate, and whether Windows enforces the constraint for the game's TLS stack. A CA restricted to our names can still be made with `openssl` (`nameConstraints=critical,permitted;DNS:...`); not tried.
