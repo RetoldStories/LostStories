@@ -4,6 +4,7 @@
 #   hatch run server:types                     type check (strict)
 #   hatch run tools:cgls --help                the maintainer CLI
 #   hatch run tools:types                      type check (strict)
+#   hatch run tools:test                       tests of the maintainer CLI
 #   hatch check code --fix                     lint with fixes (ruff check)
 #   hatch check fmt --fix                      format (ruff format)
 # Nothing here is installed as a package: each environment gets its own
@@ -52,6 +53,7 @@ dependencies = [
 [envs.tools.scripts]
 cgls = "python -m cgls {args}"
 types = 'basedpyright --project "{root}/tools"'
+test = 'python -m unittest discover -s "{root}/tools/tests" {args}'
 
 # `hatch check code` (lint) and `hatch check fmt` (format) replace the
 # deprecated `hatch fmt`. config-path = "none" makes ruff read the ruff.toml
