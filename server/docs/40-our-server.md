@@ -146,7 +146,7 @@ Python 3.12, hatch with uv, ruff, and strict type checking with basedpyright: ev
 | Model kinds (list or single object), read at start from the web app's `js/common/storageKey.js` in the `[content] web` folders (since 2026-11-18; before, `models.tsv` from `cgls server endpoints`) | `model_kinds` in `src/offline_server/server.py` |
 | Building the server's data: the steps, their inputs (`[prepare]`) and outputs (`[content]`) | `src/offline_server/prepare/` (each module's docstring); the cache rules are a copy of the contributor script's, checked by `tests/test_prepare.py` |
 | The certificate: local CA and server certificate | `src/offline_server/certs.py`; the CA's risk on players' PCs: I-032 ([Replacing the server](30-replacing-the-server.md#the-local-ca-on-other-peoples-pcs-open-i-32)) |
-| Settings | `server.toml` (comments) and `src/offline_server/config.py` |
+| Settings | `server.example.toml` (comments; copy it to `server.toml`, which git ignores) and `src/offline_server/config.py` |
 | Logging: line format, levels, the game log | `src/offline_server/logs.py` |
 | Store tables | `src/offline_server/store.py` |
 | Action handlers: registration, the `Action` methods, errors | `src/offline_server/actions.py` |
