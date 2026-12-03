@@ -16,20 +16,22 @@ The detailed, always-current list is on [Status and next steps](docs/introductio
 
 ## Read this first
 
-The game only talks to its official address, `app.lost-stories.net`. To make it talk to our server instead, your PC has to be told two things:
+The game only talks to its official address, `app.lost-stories.net`. To make it talk to our server instead, two things have to change on your PC:
 
-1. **That address means your own PC.** We do this with one line in the Windows `hosts` file.
-2. **Our security certificate is trusted.** The game connects over a secure connection, so it must trust the certificate our server shows.
+1. **The game must be sent to our server.** A small add-on for the game, our *plugin*, does this. It needs a loader called BepInEx next to the game's program. Nothing in the game's own files is changed: the loader and the plugin are extra files that you can delete again.
+2. **Our security certificate must be trusted.** The game connects over a secure connection, so Windows must trust the certificate our server shows.
 
 The second point is a real security risk. **A certificate you trust is trusted for every website.** Whoever gets hold of its secret key (the file `cgls-ca.key`) could pretend to be any website, for example your bank, and your PC would believe it. We have not solved this yet ([issue 032](issues/032-local-ca-security.md)). So:
 
 - Do this only on a PC you control, and only while you play.
 - **Never share or upload anything from the folder `local\work\server\certs\`.**
-- Follow [step 8](#8-undo-everything-when-you-are-done) when you are done. It removes the certificate and the hosts line again.
+- Follow [step 9](#9-undo-everything-when-you-are-done) when you are done. It removes the certificate and the add-on again.
+
+**The add-on is the hard part, and it is not packaged yet.** The game ships stripped-down copies of some Windows programming libraries, and BepInEx only starts with the complete ones. We cannot hand those files out, so [step 7](#7-install-the-loader-and-the-plugin) tells you what is needed and where we are stuck ([issue 064](issues/064-package-the-plugin-install.md)). Please read it before you start.
 
 Other things to know:
 
-- **Use the game's own program to start it** while the hosts line is set (step 7).
+- **Start the game from its own program** (step 8).
 - **Never move or delete your original game files.** The server only reads them.
 - **Your account.** Changing how a game connects can go against its terms of service. You use this at your own risk.
 - **Your saved login.** The game remembers an account number on your PC. The test account may replace it. We have not tested this on a PC with a real account, so do not rely on the real account afterwards.
@@ -40,7 +42,8 @@ Other things to know:
 
 - A PC with **Windows 10 or 11**.
 - **The game**, installed and started at least once, with its downloads finished.
-- These free programs: [Git](https://git-scm.com/download/win) (it also brings OpenSSL, which we use to make the certificate), [Rust](https://rustup.rs/) and [Python 3.12](https://www.python.org/downloads/) with [uv](https://docs.astral.sh/uv/) and [hatch](https://hatch.pypa.io/).
+- These free programs: [Git](https://git-scm.com/download/win) (it also brings OpenSSL, which we use to make the certificate), [Rust](https://rustup.rs/), [Python 3.12](https://www.python.org/downloads/) with [uv](https://docs.astral.sh/uv/) and [hatch](https://hatch.pypa.io/), and the [.NET SDK](https://dotnet.microsoft.com/download) (to build the plugin).
+- [BepInEx 5.4.23.6](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6), the file `BepInEx_win_x64_5.4.23.6.zip`.
 - About 10 minutes for the first build, since Rust compiles the server's manager on first use.
 
 ## Step by step
@@ -49,7 +52,7 @@ Every command is typed into **PowerShell**. Open it from the Start menu. Command
 
 ### 1. Install the programs
 
-Install Git, Rust, Python 3.12, uv and hatch from the links above. Close and reopen PowerShell afterwards so that it finds them.
+Install Git, Rust, Python 3.12, uv, hatch and the .NET SDK from the links above. Close and reopen PowerShell afterwards so that it finds them.
 
 ### 2. Get the project
 
@@ -97,25 +100,42 @@ It reads your copies and makes the lists the server needs. Some steps are still 
 ### 6. Make the certificate and trust it (admin)
 
 ```powershell
-cargo manager certs
+cargo manager certs app.lost-stories.net 127.0.0.1
 ```
 
-This writes the certificate to `local\work\server\certs\`. Then, in an **admin** PowerShell in the project folder, tell Windows to trust it and to send the game's address to your own PC:
+This writes the certificate to `local\work\server\certs\`. Then, in an **admin** PowerShell in the project folder, tell Windows to trust it:
 
 ```powershell
 Import-Certificate -FilePath local\work\server\certs\cgls-ca.crt -CertStoreLocation Cert:\LocalMachine\Root
-Add-Content C:\Windows\System32\drivers\etc\hosts "127.0.0.1  app.lost-stories.net"
 ```
 
 After this, **delete the file `local\work\server\certs\cgls-ca.key`**. It is the part that makes the certificate dangerous, and Windows only needs the other file. (If you run `cargo manager certs` again later, it makes a new certificate, which you must trust again.)
 
-### 7. Play
+### 7. Install the loader and the plugin
+
+Build the plugin:
+
+```powershell
+dotnet build plugins\CglsRedirect -c Release
+```
+
+The building needs the game's own program code. By default it looks in `local\work\game\managed`; copy the folder `ロススト_Data\Managed` of your game there first (a copy, not the original), or pass its path with `-p:GameManaged=<folder>\`.
+
+Then, with the game closed, put these into the game's install folder (the one that holds `ロススト.exe`):
+
+1. The contents of `BepInEx_win_x64_5.4.23.6.zip`, so that `winhttp.dll` and the folder `BepInEx` sit next to `ロススト.exe`.
+2. `plugins\CglsRedirect\bin\CglsRedirect.dll` in `BepInEx\plugins\`.
+3. **The complete core libraries.** This is the step we have not solved. BepInEx does not start with the game's stripped `mscorlib.dll`, `System.dll` and `System.Core.dll`. It needs complete copies from the same Unity version family (2021.3), placed in `BepInEx\corlib\`, and the line `dll_search_path_override = BepInEx\corlib` in `doorstop_config.ini`. We tested with copies taken from another Unity program on our own PC. They are Unity's files, so we cannot include them, and we have no instructions yet for getting them any other way. [Issue 065](issues/064-package-the-plugin-install.md) is about this. Until it is solved, only people who can get those files themselves can finish this step. Details: [BepInEx and our plugins](docs/tooling/53-bepinex.md#the-games-stripped-core-libraries).
+
+Start the game once from the folder and close it again, so that the plugin writes its settings file `BepInEx\config\cgls.redirect.cfg`. Open it and set `Host = 127.0.0.1`. (The default is the address of our own test setup.)
+
+### 8. Play
 
 1. Start the server and leave its window open:
    ```powershell
    cargo manager serve
    ```
-2. Start the game from its own program. Open PowerShell in the game's install folder (the one that holds `ロススト.exe`) and type:
+2. Start the game from its own program. Open PowerShell in the game's install folder and type:
    ```powershell
    .\ロススト.exe /access_token=x /viewer_id=1 /onetime_token=y
    ```
@@ -123,17 +143,15 @@ After this, **delete the file `local\work\server\certs\cgls-ca.key`**. It is the
 
 You should reach the main menu with the test account. To stop, close the game and press `Ctrl+C` in the server window.
 
-### 8. Undo everything when you are done
+### 9. Undo everything when you are done
 
-In an **admin** PowerShell:
+In an **admin** PowerShell, remove the certificate:
 
 ```powershell
 Get-ChildItem Cert:\LocalMachine\Root | Where-Object Subject -eq 'CN=CGLS local test CA' | Remove-Item
-(Get-Content C:\Windows\System32\drivers\etc\hosts) | Where-Object { $_ -notmatch 'app\.lost-stories\.net' } | Set-Content C:\Windows\System32\drivers\etc\hosts
-ipconfig /flushdns
 ```
 
-The first line removes the certificate, the second removes the hosts line. Afterwards your PC is as before, and the game goes back to the official address (as long as it still exists).
+Then switch the add-on off: in the game's install folder, set `enabled = false` in `doorstop_config.ini`, or delete `winhttp.dll`. To remove it completely, also delete the folder `BepInEx` and the files `doorstop_config.ini` and `.doorstop_version`. Afterwards the game goes back to the official address (as long as it still exists).
 
 ## Where to read more
 
