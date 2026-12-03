@@ -1,5 +1,5 @@
 //! The server config must be read as the Python server reads it. Loads the
-//! real `offline-server/server.toml` with both and compares every value,
+//! `server/server.example.toml` with both and compares every value,
 //! apart from how a path is spelled. Skipped when the server's Python
 //! environment is missing.
 
@@ -56,7 +56,7 @@ fn normalise(value: &mut Value) {
 }
 
 #[test]
-fn the_real_server_toml_is_read_as_python_reads_it() {
+fn the_example_server_toml_is_read_as_python_reads_it() {
   if !python().is_file() {
     eprintln!(
       "skipped: no Python environment at {}",
@@ -64,7 +64,7 @@ fn the_real_server_toml_is_read_as_python_reads_it() {
     );
     return;
   }
-  let file = std::path::absolute(server_dir().join("server.toml")).unwrap();
+  let file = std::path::absolute(server_dir().join("server.example.toml")).unwrap();
   let output = Command::new(python())
     .current_dir(server_dir())
     .args(["-X", "utf8", "-c"])

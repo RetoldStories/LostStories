@@ -1,3 +1,6 @@
+# Example settings for offline-server. Copy this file to server.toml (git ignores
+# that copy, so your paths stay out of the repository) and replace <user> in
+# [content] addressables and raw_data with your Windows user name.
 # Settings for offline-server. Relative paths are resolved against this file's
 # folder. Start with `cargo manager serve` from the repository root;
 # `cargo manager bootstrap` builds the data it reads ([content], from
@@ -73,7 +76,7 @@ rules = "rules"
 # What `offline-server prepare` reads; it never touches the live game folders
 # except raw_data. Copies of the web view's Cache folder (private: account
 # data), one folder each named by date with Cache in it; copy the live one
-# there by hand (C:/Users/<you>/AppData/LocalLow/dmm/ロススト/Vuplex.WebView/
+# there by hand (C:/Users/<user>/AppData/LocalLow/dmm/ロススト/Vuplex.WebView/
 # chromium-cache/Cache, with the game closed).
 cache_copies = "../local/work/web/webcache-raw"
 # Folders of split captures (private), each subfolder one capture: ours and
