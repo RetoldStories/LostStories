@@ -38,6 +38,6 @@ commits: the commits that did the work
 | `priority` | Issue field "Priority" | Urgent, High, Medium, Low; only High is set |
 | `state` | Open or closed | |
 
-The project is one user project with a board (by status), a table (by type and area) and a roadmap (by milestone); new issues are added automatically. Issue forms for a capture request and for a decision are planned for `.github/ISSUE_TEMPLATE/` once the repository is public (issue 048). The GitHub features are described in the [GitHub Issues documentation](https://docs.github.com/en/issues) (read 2026-11-19).
+The project is one user project with a board (by status), a table (by type and area) and a roadmap (by milestone); new issues are added automatically. Issue forms for a capture request and for a decision are in `.github/ISSUE_TEMPLATE/` (issue 048); they set the custom types Capture and Decision. The GitHub features are described in the [GitHub Issues documentation](https://docs.github.com/en/issues) (read 2026-11-19).
 
 A capture issue never asks for traffic capture by itself: contacting the game's server needs the user's explicit permission (`CLAUDE.local.md`).
