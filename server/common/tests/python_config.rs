@@ -64,7 +64,8 @@ fn the_example_server_toml_is_read_as_python_reads_it() {
     );
     return;
   }
-  let file = std::path::absolute(server_dir().join("server.example.toml")).unwrap();
+  let file =
+    std::path::absolute(server_dir().join("server.example.toml")).unwrap();
   let output = Command::new(python())
     .current_dir(server_dir())
     .args(["-X", "utf8", "-c"])
