@@ -9,10 +9,10 @@ This project is **not** affiliated with, endorsed by or connected to the makers 
 ## What works today
 
 - **Works:** the main menu, the profile, training, the gacha (with the real rates), the gacha exchange and history, the present box, deck formation, the shop, and the quest screens.
-- **Battles:** built, but only for the two main-story quests whose battles we have recorded so far (4-24-3 and 4-24-4). Other quests cannot be fought yet.
+- **Battles:** built, but only for quests whose battles we have recorded: two main-story quests, three event quests and the 30 daily quests. Other quests cannot be fought yet. The newest screens (battles, daily quests, the shop) are built from recordings but **not yet tried in the game**.
 - **Not built yet:** new accounts and the tutorial (you play with one ready-made test account), and most of the other menu screens.
 
-The detailed, always-current list is on [Status and next steps](docs/introduction/00-progress.md). So far the whole setup was tested only on a separate test computer, not yet on an everyday PC: please tell us where the steps below went wrong.
+The detailed, always-current list is on [Status and next steps](docs/introduction/00-progress.md). So far the whole setup was tested only on a separate test computer, not yet on an everyday PC: please tell us where the steps below went wrong, in an [issue](https://github.com/RetoldStories/LostStories/issues).
 
 ## Read this first
 
@@ -92,10 +92,19 @@ into a new folder of the project, `local\work\web\webcache-raw\live-<today's dat
 ### 5. Let the server prepare its data
 
 ```powershell
+hatch env create server
 cargo manager bootstrap
 ```
 
-It reads your copies and makes the lists the server needs. Some steps are still written in Python, and the command tells you which ones. For each one it reports, run the matching command from [Commands](docs/introduction/01-commands.md#build-its-data-and-certificate). The first run also downloads some programs, which can take a few minutes.
+The first command sets up the Python part of the server (it downloads a few Python packages). The server needs it to run, so do not skip it. The second reads your copies and makes the lists the server needs.
+
+Four of its steps are still written in Python: `webapp`, `quests`, `training` and `gacha`. The command skips them and says so. Run each one yourself:
+
+```powershell
+hatch run server:python -X utf8 -c "from offline_server import cli; cli.main()" prepare webapp
+```
+
+Then do the same with `quests`, `training` and `gacha` in place of `webapp`. More details are in [Commands](docs/introduction/01-commands.md#build-its-data-and-certificate). The first run can take a few minutes.
 
 ### 6. Make the certificate and trust it (admin)
 

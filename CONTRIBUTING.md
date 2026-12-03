@@ -23,7 +23,7 @@ You can help without writing code. Pick what fits you.
 
 ## Setting up for code
 
-Follow the README steps 1 and 2, then copy `server/server.example.toml` to `server/server.toml`. You need Git, Rust (with the nightly toolchain for formatting), Python 3.12, uv and hatch. The [Project layout](docs/introduction/02-project-layout.md) shows what is where. All commands run from the repository root.
+Follow the README steps 1 and 2, then copy `server/server.example.toml` to `server/server.toml`. You need Git, Rust (with the nightly toolchain for formatting), Python 3.12, uv, hatch and, for the documentation book, [mdBook](https://rust-lang.github.io/mdBook/). Create the server's Python environment once with `hatch env create server`. The [Project layout](docs/introduction/02-project-layout.md) shows what is where. All commands run from the repository root.
 
 | What | Command |
 |---|---|
@@ -55,7 +55,7 @@ The full command list is in [Commands](docs/introduction/01-commands.md).
 
 ## Issues
 
-Every issue is a file in [`issues/`](issues/README.md) with a permanent ID `I-NNN` (the file number) and an entry in the register `docs/project/92-issues.md`. To propose work, open a GitHub issue. A maintainer turns it into an issue file when it is accepted. If you open a pull request that finishes an issue, name it in the description.
+Every issue is a file in [`issues/`](issues/README.md) with a permanent ID `I-NNN` (the file number) and an entry in the register `docs/project/92-issues.md`. To propose work, open a GitHub issue; the forms for a capture request (type Capture) and for a decision (type Decision) are there for those cases. A maintainer turns it into an issue file when it is accepted. If you open a pull request that finishes an issue, name it in the description.
 
 ## Commits and pull requests
 
