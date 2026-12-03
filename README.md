@@ -6,39 +6,21 @@ An unofficial, fan-made server for **Code Geass: Lost Stories** (ロススト), 
 
 This project is **not** affiliated with, endorsed by or connected to the makers or publishers of the game. It contains **no game files**: you need your own copy of the game, and the server only ever uses files you copy from it yourself. Our server never contacts the official game servers.
 
-## What works today
+## Contents
 
-- **Works:** the main menu, the profile, training, the gacha (with the real rates), the gacha exchange and history, the present box, deck formation, the shop, and the quest screens.
-- **Battles:** built, but only for quests whose battles we have recorded: two main-story quests, three event quests and the 30 daily quests. Other quests cannot be fought yet. The newest screens (battles, daily quests, the shop) are built from recordings but **not yet tried in the game**.
-- **Not built yet:** new accounts and the tutorial (you play with one ready-made test account), and most of the other menu screens.
+- [Quick start](#quick-start)
+  - [What you need](#what-you-need)
+  - [Steps 1 to 9](#1-install-the-programs): install, get the project, configure, prepare, certificate, plugin, play, undo
+- [Read this first](#read-this-first): the security risk and what to know
+- [What works today](#what-works-today)
+- [Where to read more](#where-to-read-more)
+- [Helping](#helping) and [License](#license)
 
-The detailed, always-current list is on [Status and next steps](docs/introduction/00-progress.md). So far the whole setup was tested only on a separate test computer, not yet on an everyday PC: please tell us where the steps below went wrong, in an [issue](https://github.com/RetoldStories/LostStories/issues).
+## Quick start
 
-## Read this first
+> **Before you start:** this changes your PC's security settings (a trusted certificate) for as long as you use it, and the add-on install is not finished for everyone yet ([issue 64](issues/064-package-the-plugin-install.md)). Read [Read this first](#read-this-first) once, then follow the steps. Step 9 undoes everything.
 
-The game only talks to its official address, `app.lost-stories.net`. To make it talk to our server instead, two things have to change on your PC:
-
-1. **The game must be sent to our server.** A small add-on for the game, our *plugin*, does this. It needs a loader called BepInEx next to the game's program. Nothing in the game's own files is changed: the loader and the plugin are extra files that you can delete again.
-2. **Our security certificate must be trusted.** The game connects over a secure connection, so Windows must trust the certificate our server shows.
-
-The second point is a real security risk. **A certificate you trust is trusted for every website.** Whoever gets hold of its secret key (the file `cgls-ca.key`) could pretend to be any website, for example your bank, and your PC would believe it. We have not solved this yet ([issue 032](issues/032-local-ca-security.md)). So:
-
-- Do this only on a PC you control, and only while you play.
-- **Never share or upload anything from the folder `local\work\server\certs\`.**
-- Follow [step 9](#9-undo-everything-when-you-are-done) when you are done. It removes the certificate and the add-on again.
-
-**The add-on is the hard part, and it is not packaged yet.** The game ships stripped-down copies of some Windows programming libraries, and BepInEx only starts with the complete ones. We cannot hand those files out, so [step 7](#7-install-the-loader-and-the-plugin) tells you what is needed and where we are stuck ([issue 064](issues/064-package-the-plugin-install.md)). Please read it before you start.
-
-Other things to know:
-
-- **Start the game from its own program** (step 8).
-- **Never move or delete your original game files.** The server only reads them.
-- **Your account.** Changing how a game connects can go against its terms of service. You use this at your own risk.
-- **Your saved login.** The game remembers an account number on your PC. The test account may replace it. We have not tested this on a PC with a real account, so do not rely on the real account afterwards.
-- **Let the game finish its downloads first.** The game loads much of its content from the official server on demand, and our server can only serve what is already on your PC. While the official server is still running, start the game normally and let it download everything it offers.
-- This server is a **prototype**. Its Python part is meant to be rewritten in Rust later, so details will change.
-
-## What you need
+### What you need
 
 - A PC with **Windows 10 or 11**.
 - **The game**, installed and started at least once, with its downloads finished.
@@ -46,8 +28,6 @@ Other things to know:
 - The plugin, `CglsRedirect.dll`, from the [latest plugin release](https://github.com/RetoldStories/LostStories/releases) (a pre-release for now).
 - [BepInEx 5.4.23.6](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6), the file `BepInEx_win_x64_5.4.23.6.zip`.
 - About 10 minutes for the first build, since Rust compiles the server's manager on first use.
-
-## Step by step
 
 Every command is typed into **PowerShell**. Open it from the Start menu. Commands marked *admin* need a PowerShell started with "Run as administrator".
 
@@ -156,6 +136,38 @@ Get-ChildItem Cert:\LocalMachine\Root | Where-Object Subject -eq 'CN=CGLS local 
 ```
 
 Then switch the add-on off: in the game's install folder, set `enabled = false` in `doorstop_config.ini`, or delete `winhttp.dll`. To remove it completely, also delete the folder `BepInEx` and the files `doorstop_config.ini` and `.doorstop_version`. Afterwards the game goes back to the official address (as long as it still exists).
+
+## Read this first
+
+The game only talks to its official address, `app.lost-stories.net`. To make it talk to our server instead, two things have to change on your PC:
+
+1. **The game must be sent to our server.** A small add-on for the game, our *plugin*, does this. It needs a loader called BepInEx next to the game's program. Nothing in the game's own files is changed: the loader and the plugin are extra files that you can delete again.
+2. **Our security certificate must be trusted.** The game connects over a secure connection, so Windows must trust the certificate our server shows.
+
+The second point is a real security risk. **A certificate you trust is trusted for every website.** Whoever gets hold of its secret key (the file `cgls-ca.key`) could pretend to be any website, for example your bank, and your PC would believe it. We have not solved this yet ([issue 032](issues/032-local-ca-security.md)). So:
+
+- Do this only on a PC you control, and only while you play.
+- **Never share or upload anything from the folder `local\work\server\certs\`.**
+- Follow [step 9](#9-undo-everything-when-you-are-done) when you are done. It removes the certificate and the add-on again.
+
+**The add-on is the hard part, and it is not packaged yet.** The game ships stripped-down copies of some Windows programming libraries, and BepInEx only starts with the complete ones. We cannot hand those files out, so [step 7](#7-install-the-loader-and-the-plugin) tells you what is needed and where we are stuck ([issue 064](issues/064-package-the-plugin-install.md)). Please read it before you start.
+
+Other things to know:
+
+- **Start the game from its own program** (step 8).
+- **Never move or delete your original game files.** The server only reads them.
+- **Your account.** Changing how a game connects can go against its terms of service. You use this at your own risk.
+- **Your saved login.** The game remembers an account number on your PC. The test account may replace it. We have not tested this on a PC with a real account, so do not rely on the real account afterwards.
+- **Let the game finish its downloads first.** The game loads much of its content from the official server on demand, and our server can only serve what is already on your PC. While the official server is still running, start the game normally and let it download everything it offers.
+- This server is a **prototype**. Its Python part is meant to be rewritten in Rust later, so details will change.
+
+## What works today
+
+- **Works:** the main menu, the profile, training, the gacha (with the real rates), the gacha exchange and history, the present box, deck formation, the shop, and the quest screens.
+- **Battles:** built, but only for quests whose battles we have recorded: two main-story quests, three event quests and the 30 daily quests. Other quests cannot be fought yet. The newest screens (battles, daily quests, the shop) are built from recordings but **not yet tried in the game**.
+- **Not built yet:** new accounts and the tutorial (you play with one ready-made test account), and most of the other menu screens.
+
+The detailed, always-current list is on [Status and next steps](docs/introduction/00-progress.md). So far the whole setup was tested only on a separate test computer, not yet on an everyday PC: please tell us where the steps below went wrong, in an [issue](https://github.com/RetoldStories/LostStories/issues).
 
 ## Where to read more
 
