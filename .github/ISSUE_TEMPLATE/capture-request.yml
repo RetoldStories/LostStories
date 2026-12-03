@@ -1,0 +1,28 @@
+name: Game data we still need
+description: Offer or request a recording of a game screen or action
+type: Capture
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never post files from your game folder or account data here.
+        Do not contact the official server for us. See CONTRIBUTING.md.
+  - type: input
+    id: screen
+    attributes:
+      label: Which screen or action?
+      placeholder: "e.g. expedition list, battle of quest 4-24-5"
+    validations:
+      required: true
+  - type: textarea
+    id: have
+    attributes:
+      label: What you can provide
+      description: What you have, and how it was made (see the capture guide in the docs).
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Checks
+      options:
+        - label: The data contains no password, token or personal details.
+          required: true
