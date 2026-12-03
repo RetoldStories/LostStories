@@ -3,6 +3,7 @@ title: Add a BepInEx plugin that redirects the game
 type: Feature
 state: closed
 labels: [component:plugin]
+milestone: Server foundation
 closed: 2026-11-13
 commits: [60b8c64, 2ff532d]
 ---

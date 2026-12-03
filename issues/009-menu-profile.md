@@ -3,6 +3,7 @@ title: Make the main menu and profile work
 type: Feature
 state: closed
 labels: [component:offline-server]
+milestone: First playable screens
 closed: 2026-11-15
 commits: [6de034d]
 ---

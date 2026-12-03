@@ -3,6 +3,7 @@ title: Add login, HTTPS and a TOML config
 type: Feature
 state: closed
 labels: [component:offline-server]
+milestone: Server foundation
 closed: 2026-11-13
 commits: [f4ccf81]
 ---

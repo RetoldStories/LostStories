@@ -3,6 +3,7 @@ title: Store accounts as JSON files
 type: Task
 state: closed
 labels: [component:offline-server]
+milestone: First playable screens
 closed: 2026-11-16
 commits: [25c8d70]
 ---

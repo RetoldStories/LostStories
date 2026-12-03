@@ -3,6 +3,7 @@ title: Type the server strictly
 type: Task
 state: closed
 labels: [component:build, component:offline-server]
+milestone: First playable screens
 closed: 2026-11-16
 commits: [87b5ded]
 ---

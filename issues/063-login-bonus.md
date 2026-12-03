@@ -3,6 +3,7 @@ title: Add the daily login bonus
 type: Feature
 state: closed
 labels: [area:login, component:offline-server]
+milestone: Daily content and shop
 closed: 2026-11-28
 ---
 

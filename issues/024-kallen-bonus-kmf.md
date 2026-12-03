@@ -3,6 +3,7 @@ title: Add a bonus KMF for Kallen on test banner 9001
 type: Feature
 state: closed
 labels: [area:gacha, component:offline-server]
+milestone: Battles and gacha extras
 old-id: I-5
 closed: 2026-11-18
 commits: [804841e]

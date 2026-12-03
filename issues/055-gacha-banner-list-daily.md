@@ -3,6 +3,7 @@ title: Add the newer banner list and the free daily pull
 type: Feature
 state: closed
 labels: [area:gacha, component:offline-server]
+milestone: Daily content and shop
 closed: 2026-12-02
 commits: [07d21d8]
 ---

@@ -3,6 +3,7 @@ title: Add battles
 type: Feature
 state: closed
 labels: [area:battles, component:offline-server]
+milestone: Battles and gacha extras
 old-id: I-6
 closed: 2026-11-18
 commits: [9bb5fab, 7b8dc66]

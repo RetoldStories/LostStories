@@ -3,6 +3,7 @@ title: Move game rules into editable files
 type: Feature
 state: closed
 labels: [component:offline-server]
+milestone: First playable screens
 old-id: I-27
 closed: 2026-11-17
 commits: [38a8e52]
