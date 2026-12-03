@@ -80,6 +80,7 @@ Planned for later.
 | I-026 | Feature | [Run the web app's clock on Japan time](../../issues/026-web-clock.md) |  | `component:offline-server`, `component:game-client` |
 | I-027 | Feature | [Allow rules as CSV](../../issues/027-rules-csv.md) |  | `component:offline-server` |
 | I-057 | Feature | [Let the player build their account in an interactive setup](../../issues/057-account-setup-wizard.md) (sub-issue of I-058) |  | `component:offline-server` |
+| I-064 | Task | [Package the plugin install for players' PCs](../../issues/064-package-the-plugin-install.md) | First public release | `component:plugin`, `component:tooling`, `area:security` |
 
 ## Closed
 
