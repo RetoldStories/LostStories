@@ -56,6 +56,7 @@ Notes on the PC version of Code Geass: Lost Stories (ロススト): how the game
 - [Open issues](project/92-issues.md): every issue, grouped by status, with a permanent ID (`I-001`, `I-002`, ...); one file per issue in `issues/`.
 - [Work for humans](project/93-human-work.md): translation, collecting game data and battle details, which people do and the agent does not.
 - [Captures still needed](project/94-captures-needed.md): the open issues that wait for captured game data, and what each needs.
+- [Missing battles](project/95-missing-battles.md): the quests without battle data, by type and chapter.
 
 ## Building this book
 
