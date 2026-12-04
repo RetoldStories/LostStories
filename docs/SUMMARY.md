@@ -43,3 +43,4 @@
 - [Open issues](project/92-issues.md)
 - [Work for humans](project/93-human-work.md)
 - [Captures still needed](project/94-captures-needed.md)
+- [Missing battles](project/95-missing-battles.md)
