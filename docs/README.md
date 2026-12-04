@@ -55,6 +55,7 @@ Notes on the PC (DMM) version of Code Geass: Lost Stories (ロススト): how th
 - [Backup and private data](project/91-backup-and-privacy.md): the backups, how to restore them, and what must not be shared.
 - [Open issues](project/92-issues.md): every issue, grouped by status, with a permanent ID (`I-001`, `I-002`, ...); one file per issue in `issues/`.
 - [Work for humans](project/93-human-work.md): translation, collecting game data and battle details, which people do and the agent does not.
+- [Captures still needed](project/94-captures-needed.md): the open issues that wait for captured game data, and what each needs.
 
 ## Building this book
 
