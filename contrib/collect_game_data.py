@@ -60,7 +60,7 @@ from typing import Any, Callable, Iterator, cast
 
 # The version of this script (SemVer). It goes into report.txt and send-me.zip (about.json), so the
 # maintainer knows which rules made a package; raise it with every change handed out.
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 brotli_decompress: Callable[[bytes], bytes] | None
 try:
@@ -697,6 +697,70 @@ def write_package(path: Path, report: str, report_tsv: Path | None, rows: list[R
 # Restore a complete backup ---------------------------------------------------------------------------
 
 
+def sha256_of(path: Path) -> str:
+    """The SHA-256 of a file, read in blocks."""
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        while block := handle.read(16 * 1024 * 1024):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def backup(output: Path, game: Path) -> None:
+    """Pack the game content (see included()) into 4 GiB 7z volumes plus a .sha256 list, and test them."""
+    sevenzip = shutil.which("7z")
+    if sevenzip is None:
+        sys.exit("7-Zip is needed (the command 7z was not found); install it from https://www.7-zip.org/")
+    roots = default_roots(game)
+    missing = [str(root) for root in roots.values() if not root.is_dir()]
+    if missing:
+        sys.exit("folder not found: " + ", ".join(missing))
+    output = output.resolve()
+    if any(output == root.resolve() or root.resolve() in output.parents for root in roots.values()):
+        sys.exit("the backup folder must not be inside a game folder")
+    stem = f"codegeass-complete-{datetime.date.today().isoformat()}"
+    if any(output.glob(stem + ".*")):
+        sys.exit(f"{stem} exists in {output} already; choose another folder or delete it")
+    output.mkdir(parents=True, exist_ok=True)
+    print("Close the game first: open files cannot be packed.")
+    # 7z stores the paths as given, so the archive needs the three folders under the names the restore expects.
+    # A junction per folder gives them without copying; only the junction itself is removed afterwards.
+    import _winapi  # Windows only, like the rest of this script's folder handling
+
+    stage = Path(tempfile.mkdtemp())
+    try:
+        lines: list[str] = []
+        for area, root in roots.items():
+            _winapi.CreateJunction(str(root), str(stage / area))
+            for folder, _, names in os.walk(root):
+                relative = Path(folder).relative_to(root)
+                lines += [str(Path(area) / relative / name) for name in names
+                          if included(area, (relative / name).as_posix())]
+        list_file = stage / "files.txt"
+        list_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        print(f"packing {len(lines)} files into {output / stem}.7z.001 ... (about 25 GB, this takes a while)")
+        pack = subprocess.run([sevenzip, "a", "-t7z", "-mx=1", "-mmt=on", "-v4g", "-sccUTF-8", "-scsUTF-8",
+                               str(output / (stem + ".7z")), "@files.txt"], cwd=stage, check=False)
+        if pack.returncode != 0:
+            sys.exit(f"packing failed (7z exit code {pack.returncode}); the game was not changed")
+    finally:
+        for area in roots:
+            if (stage / area).exists():
+                os.rmdir(stage / area)
+        list_file_path = stage / "files.txt"
+        if list_file_path.exists():
+            list_file_path.unlink()
+        stage.rmdir()
+    first_volume = output / (stem + ".7z.001")
+    print("testing the archive")
+    if subprocess.run([sevenzip, "t", "-sccUTF-8", "-scsUTF-8", str(first_volume)], check=False).returncode != 0:
+        sys.exit("the test of the new archive failed; do not use it")
+    (output / (stem + ".sha256")).write_text(
+        "".join(f"{sha256_of(volume).upper()}  {volume.name}\n" for volume in sorted(output.glob(stem + ".7z.*"))),
+        encoding="utf-8")
+    print(f"done: {first_volume} and {stem}.sha256. Hand out all volumes and the .sha256 file together.")
+
+
 def verify_volumes(first_volume: Path) -> bool:
     """Check every volume against the .sha256 list beside them; False if there is no list."""
     list_path = first_volume.with_name(first_volume.name.split(".7z")[0] + ".sha256")
@@ -706,11 +770,7 @@ def verify_volumes(first_volume: Path) -> bool:
         expected, _, name = line.partition("  ")
         volume = first_volume.with_name(name.strip())
         print(f"checking {volume.name}")
-        digest = hashlib.sha256()
-        with volume.open("rb") as handle:
-            while block := handle.read(16 * 1024 * 1024):
-                digest.update(block)
-        if digest.hexdigest().lower() != expected.strip().lower():
+        if sha256_of(volume).lower() != expected.strip().lower():
             sys.exit(f"{volume.name} is damaged (its SHA-256 differs from {list_path.name}); download it again")
     return True
 
@@ -767,10 +827,18 @@ def main() -> None:
     parser.add_argument("--no-files", action="store_true", help="skip the game files")
     parser.add_argument("--no-cache", action="store_true", help="skip the web cache")
     parser.add_argument("--captures", type=Path, help="a folder of mitmproxy recordings (*.flows) to pack, masked")
+    parser.add_argument("--backup", type=Path, metavar="FOLDER",
+                        help="pack your game files into 4 GiB volumes in FOLDER (needs 7z, about 25 GB) instead of collecting")
     parser.add_argument("--restore", type=Path, metavar="FIRST_VOLUME",
                         help="restore a complete backup (codegeass-complete-*.7z.001) instead of collecting; --game is the new install folder")
     parser.add_argument("--version", action="version", version=f"collect_game_data {__version__}")
     args = parser.parse_args()
+    if args.backup is not None:
+        found = args.game or find_game()
+        if found is None:
+            sys.exit("the game folder was not found; pass it with --game \"<folder>\"")
+        backup(args.backup, found)
+        return
     if args.restore is not None:
         if args.game is None:
             sys.exit("--restore needs --game \"<new install folder>\", for example D:\\Games\\codegeass")
