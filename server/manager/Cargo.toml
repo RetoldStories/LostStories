@@ -1,6 +1,6 @@
 [package]
 name = "cgls-server-manager"
-version = "0.1.0"
+version = "0.2.0"
 edition.workspace = true
 publish.workspace = true
 description = "CG: LS - Server Manager: the management command line of the offline server"
@@ -21,6 +21,7 @@ serde_json.workspace = true
 walkdir.workspace = true
 brotli-decompressor.workspace = true
 flate2.workspace = true
+sha2 = "0.11.3"
 
 [dev-dependencies]
 tempfile.workspace = true

@@ -249,7 +249,7 @@ fn io_error(path: &Path, source: std::io::Error) -> Error {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
   use std::collections::BTreeMap;
   use std::io::Write;
 
@@ -272,7 +272,7 @@ mod tests {
 
   /// A cache copy `<root>/<name>/Cache` with one `(url, created, body)` per
   /// entry; returns the `Cache` folder.
-  fn make_copy(
+  pub(crate) fn make_copy(
     root: &Path,
     name: &str,
     entries: &[(&str, u64, &[u8])],

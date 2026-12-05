@@ -4,7 +4,7 @@
 use std::io;
 
 use serde::Serialize;
-use serde_json::ser::{Formatter, Serializer};
+use serde_json::ser::{Formatter, PrettyFormatter, Serializer};
 
 /// Compact like `serde_json`, but with the `", "` and `": "` separators of
 /// Python.
@@ -43,6 +43,43 @@ pub fn to_string<T: Serialize>(value: &T) -> serde_json::Result<String> {
   value.serialize(&mut Serializer::with_formatter(
     &mut out,
     PythonFormat,
+  ))?;
+  Ok(String::from_utf8(out).expect("serde_json writes UTF-8"))
+}
+
+/// The JSON text of `value` as `json.dumps(value, ensure_ascii=False,
+/// indent=1)` writes it: one space per level, `","` at the end of a line,
+/// `"[]"` and `"{}"` for empty containers. Line ends are LF (Python on
+/// Windows writes CRLF through `write_text`; the readers accept both).
+///
+/// # Errors
+///
+/// When `value` cannot be serialized (a map with keys that are not strings).
+pub fn to_string_indented<T: Serialize>(
+  value: &T,
+) -> serde_json::Result<String> {
+  let mut out = Vec::new();
+  value.serialize(&mut Serializer::with_formatter(
+    &mut out,
+    PrettyFormatter::with_indent(b" "),
+  ))?;
+  Ok(String::from_utf8(out).expect("serde_json writes UTF-8"))
+}
+
+/// The JSON text of `value` as `json.dump(value, ensure_ascii=False,
+/// indent=0)` writes it: a new line per item without any indent. Line ends
+/// are LF.
+///
+/// # Errors
+///
+/// When `value` cannot be serialized (a map with keys that are not strings).
+pub fn to_string_unindented<T: Serialize>(
+  value: &T,
+) -> serde_json::Result<String> {
+  let mut out = Vec::new();
+  value.serialize(&mut Serializer::with_formatter(
+    &mut out,
+    PrettyFormatter::with_indent(b""),
   ))?;
   Ok(String::from_utf8(out).expect("serde_json writes UTF-8"))
 }
