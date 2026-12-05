@@ -67,6 +67,30 @@ You started the game on 2026-11-18 to apply the patch. **It changed no game cont
 
 So the backup (full backup plus the 2026-11-16 supplement) still holds the current game content, and no new supplement is needed. What the patch changed, if anything, would be on the server's side (its data and web app), which reaches this PC only through the web cache.
 
+### Complete backup of 2026-12-05 (the one to hand out)
+
+Made on 2026-12-05, the last day before the server shutdown, with the game closed and before the developer's final update. It is self-contained and replaces the full backup and both supplements as the backup of the **game content** (verified below). `local/backup/README-complete-2026-12-05.txt` has the restore steps for a user.
+
+| Item | Value |
+|---|---|
+| Files | `codegeass-complete-2026-12-05.7z.001` to `.007` (7 volumes of 4 GiB), hashes in `codegeass-complete-2026-12-05.sha256` |
+| Size | 26,000,839,496 bytes (25 GiB) from 29,450,535,868 bytes; 77,661 files, 611 folders; 7-Zip `-mx=1`, because the content is compressed already |
+| Content | The same three folders as before (`codegeass`, `ロススト`, `dmm_ロススト`) |
+| Left out | The web view (`ロススト\Vuplex.WebView`: cookies, storage, cache), crash reports (`backtrace`), analytics (`Unity`), `Player.log`, `Player-prev.log`, `debug.log`. The registry key with the account is not part of any backup. These are private or rebuilt by the game, so the archive is made to be shared (expected to hold no account data, since it is all game content; no scan for account data was made) |
+| Program build | `ロススト.exe` and `Assembly-CSharp.dll` of 2026-10-04, `UnityPlayer.dll` of 2026-03-11, version 1.6.11 (SHA-256 in the README) |
+| Checked 2026-12-05 | `7z t` passed; a full extract into a scratch folder had all 77,661 files with the right size (sizes only, no content hashes); volume SHA-256 recorded |
+
+**Comparison with the older backups** (path, size and CRC, 2026-12-05): of the 78,084 files of the full backup of 2026-11-06, 77,627 are identical in the new one, 11 changed (the catalogs, `asset-bundle-hash.csv` and `__info` index files, which the game rewrites), and 446 are not in it. Those 446 are only what was left out on purpose: 433 web view files, 6 analytics files, 4 crash report files and the logs. The new archive has 24 files that the full backup lacks. The two supplements add nothing the new archive lacks, apart from the same left-out kinds and their difference lists. So the three old archives are not needed as backups of game content. They still hold the web view data of 2026-11-06 to 2026-11-16 (private); raw copies of that cache are in `local/work/web/webcache-raw/` (`backup-2026-11-06` and later copies, not compared file by file).
+
+**What the left-out web view files and the difference lists are** (read from the archives, 2026-12-05):
+
+- The web view data (433 files, 78 MB in the full backup) is Chromium's profile for the game's menus: 292 cached server answers and images (`Cache`), 111 compiled code files (`Code Cache`), GPU shader caches, `Local Storage` and `Session Storage` (6 small files each), the cookie database `Cookies` and `LocalPrefs.json`. The cache is where the web app files and master data came from ([The web app](../server/36-web-app.md)); cookies and storage are the account's session. It changes with every start of the game: in the supplement of 2026-11-16, 396 of its 410 changed rows and 44 of its 71 added rows are web view files.
+- A difference list (`.tsv`) is not game data. It is the output of `cgls backup compare`: one row per file with its status (`added`, `changed`, `removed`), path, size and modification time in the backup and on the live disk. The one of 2026-11-16 has 492 rows (71 added, 410 changed, 11 removed). It tells which files the supplement of that date holds and was used to make it.
+
+**Restore command (2026-12-05, contributor script 0.3.0):** `uv run collect_game_data.py --restore <first volume> --game <new install folder>` checks the volumes against the `.sha256` list, unpacks with `7z` into a staging folder next to the `LocalLow` folders and moves the three folders into place. It refuses when one of the three target folders exists. Tested on 2026-12-05 against a scratch profile (`USERPROFILE` redirected): hashes checked, 77,661 files restored, three folders in place, staging folder gone. Python code of the script only; a backup command is not built (the archive was made by hand with `7z a -mx=1 -v4g` over junctions).
+
+**After the final update (expected 2026-12-06, unverified):** you expect the developer to push a last update that disables everything except story and archives, most likely as a program update. A program update would replace the install folder; it cannot reach the offline server, which never forwards requests to the real one (verified in the server code, [Boot sequence](../../server/docs/31-boot-sequence.md)). Players must not start the game from the Player (README of the backup). Do not merge contributions or web cache copies made after the update without checking that their `catalog.hash` is still `6dd9f65d40bc0794edb7412df3dbb907`.
+
 ## Web cache cleared by mistake (2026-11-09)
 
 The Chromium web cache was cleared by accident. Everything else was unharmed. The cache was **not restored** (the game rebuilds it). Everything useful from it is in the project:
