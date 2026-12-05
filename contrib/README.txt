@@ -682,6 +682,21 @@ not want to record again, the mitmproxy-env folder inside it and
 %USERPROFILE%\.mitmproxy (it holds the certificate's secret key).
 setup.ps1 -Uninstall never deletes your recordings: that is up to you.
 
+MAKING A BACKUP OF YOUR GAME
+----------------------------
+
+The script can also pack your own game into one backup you can keep or hand
+on. It needs 7-Zip (the command 7z) and about 25 GB free where you put it.
+Close the game and the DMM Game Player first.
+
+  uv run collect_game_data.py --backup "E:\backup"
+
+It finds the game through the DMM Game Player (or add --game "D:\Games\codegeass"),
+packs only game content (never your web view data, logs or account), in parts
+of 4 GiB named codegeass-complete-<date>.7z.001, .002, ..., tests them and
+writes codegeass-complete-<date>.sha256. Keep all parts and that file together.
+It changes nothing in your game folders.
+
 RESTORING THE COMPLETE BACKUP
 -----------------------------
 
