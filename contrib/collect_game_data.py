@@ -50,6 +50,7 @@ import os
 import re
 import shutil
 import struct
+import subprocess
 import sys
 import tempfile
 import zipfile
@@ -59,7 +60,7 @@ from typing import Any, Callable, Iterator, cast
 
 # The version of this script (SemVer). It goes into report.txt and send-me.zip (about.json), so the
 # maintainer knows which rules made a package; raise it with every change handed out.
-__version__ = "0.2.1"
+__version__ = "0.3.0"
 
 brotli_decompress: Callable[[bytes], bytes] | None
 try:
@@ -693,6 +694,56 @@ def write_package(path: Path, report: str, report_tsv: Path | None, rows: list[R
                 archive.writestr("quests/chapters.json", json.dumps({str(k): v for k, v in new.chapters.items()}, ensure_ascii=False))
 
 
+# Restore a complete backup ---------------------------------------------------------------------------
+
+
+def verify_volumes(first_volume: Path) -> bool:
+    """Check every volume against the .sha256 list beside them; False if there is no list."""
+    list_path = first_volume.with_name(first_volume.name.split(".7z")[0] + ".sha256")
+    if not list_path.is_file():
+        return False
+    for line in list_path.read_text(encoding="utf-8").splitlines():
+        expected, _, name = line.partition("  ")
+        volume = first_volume.with_name(name.strip())
+        print(f"checking {volume.name}")
+        digest = hashlib.sha256()
+        with volume.open("rb") as handle:
+            while block := handle.read(16 * 1024 * 1024):
+                digest.update(block)
+        if digest.hexdigest().lower() != expected.strip().lower():
+            sys.exit(f"{volume.name} is damaged (its SHA-256 differs from {list_path.name}); download it again")
+    return True
+
+
+def restore(first_volume: Path, game: Path) -> None:
+    """Unpack a complete backup (codegeass-complete-*.7z.001) into new folders, replacing nothing."""
+    sevenzip = shutil.which("7z")
+    if sevenzip is None:
+        sys.exit("7-Zip is needed (the command 7z was not found); install it from https://www.7-zip.org/")
+    if not first_volume.is_file():
+        sys.exit(f"archive not found: {first_volume}")
+    targets = {INSTALL: game.resolve(), **{area: root for area, root in default_roots(game).items() if area != INSTALL}}
+    existing = [str(target) for target in targets.values() if target.exists()]
+    if existing:
+        sys.exit("these folders exist already, rename or move them first: " + ", ".join(existing))
+    print("SHA-256 of the volumes checked" if verify_volumes(first_volume) else "no .sha256 list beside the archive: volumes not checked")
+    # The staging folder sits next to the big download folders, so moving them is a rename.
+    staging = locallow() / "lost-stories-restore"
+    if staging.exists():
+        sys.exit(f"{staging} exists from an earlier restore; delete it first")
+    staging.mkdir(parents=True)
+    print(f"unpacking into {staging} (about 29 GB, this takes a while)")
+    result = subprocess.run([sevenzip, "x", "-y", "-sccUTF-8", "-scsUTF-8", f"-o{staging}", str(first_volume)], check=False)
+    if result.returncode != 0 or not all((staging / area).is_dir() for area in targets):
+        sys.exit(f"unpacking failed (7z exit code {result.returncode}); nothing was moved, the files are in {staging}")
+    for area, target in targets.items():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(staging / area), str(target))
+        print(f"restored {target}")
+    staging.rmdir()
+    print("done. Start the game only through the offline server's launcher.")
+
+
 def newest(folder: Path, pattern: str) -> Path | None:
     found = sorted(folder.glob(pattern))
     return found[-1] if found else None
@@ -700,9 +751,10 @@ def newest(folder: Path, pattern: str) -> Path | None:
 
 def main() -> None:
     # Japanese paths on a console with another code page.
-    reconfigure = getattr(sys.stdout, "reconfigure", None)
-    if reconfigure is not None:
-        reconfigure(encoding="utf-8", errors="replace")
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8", errors="replace")
     here = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     parser.add_argument("--game", type=Path, help="the folder that holds ロススト.exe (default: from the game's settings)")
@@ -715,8 +767,15 @@ def main() -> None:
     parser.add_argument("--no-files", action="store_true", help="skip the game files")
     parser.add_argument("--no-cache", action="store_true", help="skip the web cache")
     parser.add_argument("--captures", type=Path, help="a folder of mitmproxy recordings (*.flows) to pack, masked")
+    parser.add_argument("--restore", type=Path, metavar="FIRST_VOLUME",
+                        help="restore a complete backup (codegeass-complete-*.7z.001) instead of collecting; --game is the new install folder")
     parser.add_argument("--version", action="version", version=f"collect_game_data {__version__}")
     args = parser.parse_args()
+    if args.restore is not None:
+        if args.game is None:
+            sys.exit("--restore needs --game \"<new install folder>\", for example D:\\Games\\codegeass")
+        restore(args.restore, args.game)
+        return
     out: Path = args.out.resolve()
     notes: list[str] = []
 

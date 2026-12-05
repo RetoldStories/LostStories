@@ -678,3 +678,23 @@ C:\lost-stories-capture (it holds the private .flows files) and, if you do
 not want to record again, the mitmproxy-env folder inside it and
 %USERPROFILE%\.mitmproxy (it holds the certificate's secret key).
 setup.ps1 -Uninstall never deletes your recordings: that is up to you.
+
+RESTORING THE COMPLETE BACKUP
+-----------------------------
+
+If you got the complete game backup (codegeass-complete-*.7z.001, .002, ...
+with a .sha256 file; all parts in ONE folder), this script can unpack it.
+It needs 7-Zip (the command 7z) and about 30 GB free on the drive that holds
+your AppData folder. Close the game first.
+
+  uv run collect_game_data.py --restore "<folder>\codegeass-complete-2026-12-05.7z.001" --game "D:\Games\codegeass"
+
+--game is the NEW folder for the installed game. The script checks every part
+against the .sha256 file, unpacks, and then puts the three folders in their
+places (the game, and AppData\LocalLow\dmm\ロススト and
+AppData\LocalLow\Unity\dmm_ロススト). It never overwrites: if one of the
+three folders exists already, it stops before doing anything, so rename or
+move the old ones first.
+
+Afterwards start the game only
+through the offline server's launcher.
