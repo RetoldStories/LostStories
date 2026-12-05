@@ -51,10 +51,13 @@ def rooms(capture_dirs: list[Path]) -> list[dict[str, Any]]:
   for folder in capture_dirs:
     for path in sorted(Path(folder).rglob("*.response.json")):
       try:
-        data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+        data: Any = json.loads(path.read_text(encoding="utf-8"))
       except ValueError:
         continue
-      rows: list[Any] = data.get("userTrainingList") or []
+      if not isinstance(data, dict):
+        # An answer that is JSON null or a list (seen in contributed captures).
+        continue
+      rows: list[Any] = cast(dict[str, Any], data).get("userTrainingList") or []
       for row in rows:
         if isinstance(row, dict) and cast(dict[str, Any], row).get(
           "trainingRoom"
