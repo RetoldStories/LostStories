@@ -46,6 +46,8 @@ There are three kinds of update, and none of them is a version check inside the 
 
 **The version check is the server's.** The web app asks Unity for the program version (`GET_APP_VERSION`, kept as `window.app_ver`) and sends it with every request as the header `X-App-Ver` (verified; all captured requests of 2026-11-14 to 16 sent `1.6.11`). The client compares nothing itself. It has a page `NewVersionRecommend` (`js/top/NewVersionRecommend.js`, saved in `local/work/web/fetched/web/`) that shows "現在のバージョン" (`app_ver`) and "最新のバージョン" (`requiredVersion` from its page answer) with a download button; but no client code leads there except a button in a debug menu of `MyPage`. How the real server sends an outdated client there is unknown (not captured; perhaps by refusing its requests). The only answer the client redirects on by itself is `resultCode: "maintenance"` (to the maintenance page); any other error shows the answer's `title` and `errorTxt` with a button to the top page.
 
+**Last update (user's expectation, 2026-12-05, unverified):** the developer pushes a final update on 2026-12-06 that disables everything but story and archives, most likely as a program update through the DMM Game Player. The offline server cannot deliver it (it never forwards to the real one, 2026-12-05, checked in the server code). A player's own Player could patch the install, so the backup README tells players to start the game only through our launcher.
+
 **For our server:** it ignores `X-App-Ver`, so it never asks for an update, and any program version the content fits keeps working. A game update on the real server does not reach a player of our server unless our server serves its new content.
 
 ## Serving the boot from this PC
