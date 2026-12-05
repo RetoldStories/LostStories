@@ -257,6 +257,17 @@ def contrib_manifest(out: Path | None = None, game: Path | None = None) -> None:
     manifest.main(out or MANIFESTS / f"game-manifest-{datetime.date.today().isoformat()}.tsv.gz", game)
 
 
+@contrib.command(name="missing-battles")
+def contrib_missing_battles(out: Path | None = None) -> None:
+    """Write the battles contributors should still record, by name (default: contrib/missing-battles.md).
+
+    Needs the quests and battles of `offline-server prepare`/`cargo manager bootstrap` and the web app's master lists.
+    Leaves out battles of closed events, expeditions, the tutorial and the retired daily quests 501 to 504.
+    """
+    from cgls.contrib import missing_battles
+    missing_battles.main(out or ROOT / "contrib" / "missing-battles.md")
+
+
 @contrib.command(name="merge")
 def contrib_merge(zips: list[Path], *, no_verify: bool = False) -> None:
     """Store contributors' send-me.zip files (deduplicated); offline-server prepare uses them.
