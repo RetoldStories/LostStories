@@ -31,6 +31,7 @@ Work that can start now.
 
 | ID | Type | Issue | Milestone | Labels |
 |---|---|---|---|---|
+| I-029 | Feature | [Build a start program for the game with its plugins](../../issues/029-plugin-start-program.md) (sub-issue of I-028) | First public release | `component:plugin`, `area:translation`, `component:game-client` |
 | I-030 | Task | [Test the untested features in the game](../../issues/030-in-game-tests.md) | Playable offline | `component:offline-server`, `area:gacha`, `area:training`, `area:quests` |
 | I-032 | Feature | [Make the local CA safe for players' PCs](../../issues/032-local-ca-security.md) (priority High) | First public release | `area:security`, `component:offline-server`, `component:plugin` |
 | I-040 | Bug | [Find the gacha piece animation crash](../../issues/040-gacha-animation-crash.md) | Playable offline | `area:gacha`, `component:game-client`, `component:offline-server` |
@@ -60,7 +61,6 @@ Shelved or paused on your decision, among them the translation work.
 | ID | Type | Issue | Milestone | Labels |
 |---|---|---|---|---|
 | I-028 | Feature | [Add a translation plugin](../../issues/028-translation-plugin.md) | Translation | `component:plugin`, `area:translation` |
-| I-029 | Question | [Run the plugins in the game](../../issues/029-plugin-start-program.md) (sub-issue of I-028) | Translation | `component:plugin`, `area:translation`, `component:game-client` |
 | I-044 | Question | [Check whether a server reacts to a modded client](../../issues/044-modded-client-reaction.md) (sub-issue of I-028) | Translation | `area:translation`, `component:plugin` |
 | I-045 | Question | [Check that translated lines fit the game's text boxes](../../issues/045-translated-lines-fit.md) (sub-issue of I-028) | Translation | `area:translation`, `state:human-work` |
 | I-046 | Question | [Watch the older System and mscorlib code paths](../../issues/046-system-mscorlib-paths.md) (sub-issue of I-028) | Translation | `component:plugin` |
