@@ -60,7 +60,7 @@ from typing import Any, Callable, Iterator, cast
 
 # The version of this script (SemVer). It goes into report.txt and send-me.zip (about.json), so the
 # maintainer knows which rules made a package; raise it with every change handed out.
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 brotli_decompress: Callable[[bytes], bytes] | None
 try:
@@ -804,6 +804,111 @@ def restore(first_volume: Path, game: Path) -> None:
     print("done. Start the game only through the offline server's launcher, never from the DMM Game Player.")
 
 
+# Your own data: a separate private backup -------------------------------------------------------
+
+REGISTRY_KEY = "HKCU\\Software\\dmm\\ロススト"
+# In the downloads folder: the web view's browser profile (cookies, session) is private; the logs optionally.
+PRIVATE_ITEMS = ("Vuplex.WebView",)
+LOG_ITEMS = ("Player.log", "Player-prev.log", "backtrace", "Unity")
+ZIP_FILES = "files/ロススト/"
+ZIP_REGISTRY = "registry/dmm-ロススト.reg"
+PRIVATE_README = """PRIVATE: this file holds your own game data (your account's session and its key).
+Never send it to anyone. The collector's send-me.zip does not contain any of it.
+
+files/     the game's web view profile (and logs, if you asked for them), from
+           AppData\\LocalLow\\dmm\\ロススト
+registry/  the game's saved settings and account key (HKCU\\Software\\dmm\\ロススト)
+
+Put it back with: uv run collect_game_data.py --restore-personal <this zip>
+"""
+
+
+def downloads_root() -> Path:
+    """The game's download folder under LocalLow, which also holds the player's own data."""
+    return locallow() / "dmm" / "ロススト"
+
+
+def registry_key_exists() -> bool:
+    """True if the game's registry key is there."""
+    return subprocess.run(["reg", "query", REGISTRY_KEY], capture_output=True, check=False).returncode == 0
+
+
+def backup_personal(output: Path, with_logs: bool) -> None:
+    """Pack the player's own data (web view profile, account registry key, optionally logs) into one private zip."""
+    root = downloads_root()
+    names = PRIVATE_ITEMS + (LOG_ITEMS if with_logs else ())
+    items = [root / name for name in names if (root / name).exists()]
+    output = output.resolve()
+    if (output / "send-me.zip").exists():
+        sys.exit("this folder holds a send-me.zip; use another folder so the private backup is not shared by accident")
+    if output == root.resolve() or root.resolve() in output.parents:
+        sys.exit("the backup folder must not be inside the game's download folder")
+    target = output / f"my-private-data-{datetime.date.today().isoformat()}.zip"
+    if target.exists():
+        sys.exit(f"{target} exists already; delete or move it first")
+    temp = Path(tempfile.mkdtemp())
+    try:
+        registry_file = temp / "registry.reg"
+        exported = subprocess.run(["reg", "export", REGISTRY_KEY, str(registry_file), "/y"],
+                                  capture_output=True, check=False).returncode == 0
+        if not exported:
+            print(f"no registry key {REGISTRY_KEY} found, continuing without it")
+        if not items and not exported:
+            sys.exit("nothing to back up: no web view profile and no registry key found")
+        print("Close the game and the DMM Game Player first: open files cannot be read.")
+        output.mkdir(parents=True, exist_ok=True)
+        partial = target.with_name(target.name + ".part")
+        try:
+            with zipfile.ZipFile(partial, "w", zipfile.ZIP_DEFLATED) as archive:
+                archive.writestr("README-PRIVATE.txt", PRIVATE_README)
+                if exported:
+                    archive.write(registry_file, ZIP_REGISTRY)
+                for item in items:
+                    for path in [item] if item.is_file() else [p for p in item.rglob("*") if p.is_file()]:
+                        archive.write(path, ZIP_FILES + path.relative_to(root).as_posix())
+        except OSError as error:
+            partial.unlink(missing_ok=True)
+            sys.exit(f"could not read {error.filename}: close the game and the DMM Game Player and try again")
+        partial.replace(target)
+    finally:
+        shutil.rmtree(temp, ignore_errors=True)
+    print(f"done: {target}\nKeep it private. Never send it to anyone; only send-me.zip is for the maintainer.")
+
+
+def restore_personal(archive: Path) -> None:
+    """Put a private backup (from backup_personal) back: its folders and its registry key, replacing nothing."""
+    if not archive.is_file():
+        sys.exit(f"zip not found: {archive}")
+    root = downloads_root()
+    with zipfile.ZipFile(archive) as backup_zip:
+        names = backup_zip.namelist()
+        if "README-PRIVATE.txt" not in names:
+            sys.exit("this is not a private backup made by --backup-personal")
+        destinations = {name: root / name.removeprefix(ZIP_FILES) for name in names
+                        if name.startswith(ZIP_FILES) and not name.endswith("/")}
+        if any(root.resolve() not in destination.resolve().parents for destination in destinations.values()):
+            sys.exit("the zip holds a path outside the game's folder; refusing it")
+        existing = sorted({str(root / name.removeprefix(ZIP_FILES).split("/")[0]) for name in destinations if (root / name.removeprefix(ZIP_FILES).split("/")[0]).exists()})
+        has_registry = ZIP_REGISTRY in names
+        if has_registry and registry_key_exists():
+            existing.append(REGISTRY_KEY)
+        if existing:
+            sys.exit("these exist already, rename, move or delete them first: " + ", ".join(existing))
+        for name, destination in destinations.items():
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            with backup_zip.open(name) as source, destination.open("wb") as target:
+                shutil.copyfileobj(source, target)
+        if has_registry:
+            temp = Path(tempfile.mkdtemp())
+            try:
+                registry_file = Path(backup_zip.extract(ZIP_REGISTRY, temp))
+                if subprocess.run(["reg", "import", str(registry_file)], capture_output=True, check=False).returncode != 0:
+                    sys.exit("the registry key could not be imported; the folders were restored")
+            finally:
+                shutil.rmtree(temp, ignore_errors=True)
+    print("restored your own data. Close the game and the DMM Game Player before you start the game.")
+
+
 def newest(folder: Path, pattern: str) -> Path | None:
     found = sorted(folder.glob(pattern))
     return found[-1] if found else None
@@ -829,10 +934,23 @@ def main() -> None:
     parser.add_argument("--captures", type=Path, help="a folder of mitmproxy recordings (*.flows) to pack, masked")
     parser.add_argument("--backup", type=Path, metavar="FOLDER",
                         help="pack your game files into 4 GiB volumes in FOLDER (needs 7z, about 25 GB) instead of collecting")
+    parser.add_argument("--backup-personal", type=Path, metavar="FOLDER",
+                        help="pack your OWN data (web view profile, account registry key) into a separate private zip in FOLDER")
+    parser.add_argument("--with-logs", action="store_true", help="with --backup-personal: also pack the logs and crash reports")
+    parser.add_argument("--restore-personal", type=Path, metavar="ZIP",
+                        help="put a private zip made by --backup-personal back (never overwrites)")
     parser.add_argument("--restore", type=Path, metavar="FIRST_VOLUME",
                         help="restore a complete backup (codegeass-complete-*.7z.001) instead of collecting; --game is the new install folder")
     parser.add_argument("--version", action="version", version=f"collect_game_data {__version__}")
     args = parser.parse_args()
+    if args.with_logs and args.backup_personal is None:
+        sys.exit("--with-logs only goes with --backup-personal")
+    if args.backup_personal is not None:
+        backup_personal(args.backup_personal, args.with_logs)
+        return
+    if args.restore_personal is not None:
+        restore_personal(args.restore_personal)
+        return
     if args.backup is not None:
         found = args.game or find_game()
         if found is None:
@@ -916,7 +1034,7 @@ def main() -> None:
     elif args.list_only:
         notes.append("Nothing packed (--list-only).")
     else:
-        notes.append("Upload send-me.zip to a file hoster (for example MEGA or MediaFire) and send the link to the maintainer.")
+        notes.append("Upload send-me.zip to a file hoster (for example MEGA or MediaFire) and send the link to the maintainer. Send only send-me.zip, never a my-private-data zip.")
     report = plain_report(rows, new, notes, captures)
     (out / "report.txt").write_text(report, encoding="utf-8")
     print(report)

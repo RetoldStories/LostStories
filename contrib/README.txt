@@ -697,6 +697,29 @@ of 4 GiB named codegeass-complete-<date>.7z.001, .002, ..., tests them and
 writes codegeass-complete-<date>.sha256. Keep all parts and that file together.
 It changes nothing in your game folders.
 
+BACKING UP YOUR OWN DATA (PRIVATE, NEVER SEND IT)
+------------------------------------------------
+
+The game backup above holds no personal data. To keep your own data safe too
+(your account's session and key), use a second command. It writes a SEPARATE
+zip that the collector never uses and that you must never send to anyone:
+
+  uv run collect_game_data.py --backup-personal "E:\backup"
+
+The zip my-private-data-<date>.zip holds the game's web view profile (cookies
+and session), the game's registry key (your saved account link; exported with
+the Windows command reg export) and a README-PRIVATE.txt. Add --with-logs to
+include the game's logs and crash reports as well. It refuses a folder that
+holds a send-me.zip, so the two cannot end up side by side by accident. Close
+the game and the DMM Game Player first.
+
+To put it back (it never overwrites: if the web view folders or the registry
+key exist already, it stops before doing anything):
+
+  uv run collect_game_data.py --restore-personal "E:\backup\my-private-data-<date>.zip"
+
+When you are done, send only send-me.zip.
+
 RESTORING THE COMPLETE BACKUP
 -----------------------------
 
