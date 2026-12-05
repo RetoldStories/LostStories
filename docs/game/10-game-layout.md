@@ -53,7 +53,7 @@ The file types:
 
 ### 2026-11-12: a content update only
 
-This was verified against the backup: `cgls backup compare` compared every file in the three locations with the backup of 2026-11-06, first by size, then by CRC32. The full list is in `local/work/updates/update-2026-11-12/diff-vs-backup.tsv`.
+This was verified against the backup: `cgls backup compare` (now the `game-backup` skill) compared every file in the three locations with the backup of 2026-11-06, first by size, then by CRC32. The full list is in `local/work/updates/update-2026-11-12/diff-vs-backup.tsv`.
 
 **The program did not change.** `D:\Games\codegeass` is byte-identical apart from `debug.log`, so `Assembly-CSharp.dll` and the decompiled code in `local/work/game/src` are still current.
 

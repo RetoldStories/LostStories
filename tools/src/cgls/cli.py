@@ -1,11 +1,9 @@
 """The `cgls` command: every analysis tool of this project behind one CLI.
 
 The groups follow the sections of the project's book (docs/): the game, translation, the server
-(analysis and its test VM; the server's own commands are in offline-server), contributors, the
-backup. Run it from the project root (<repo>) or set
+(analysis and its test VM; the server's own commands are in offline-server) and contributors. Run it from the project root (<repo>) or set
 CGLS_ROOT; CGLS_GAME overrides the game folder found. Defaults point
-at the usual places under local/work/ (layout: docs/tooling/54-work-folder.md). Every command only reads the game folders; outputs go to local/work/
-or local/backup/.
+at the usual places under local/work/ (layout: docs/tooling/54-work-folder.md). Every command only reads the game folders; outputs go to local/work/.
 """
 import io
 import sys
@@ -24,7 +22,6 @@ translation = app.command(App(name="translation", help="Story text, story comman
 server = app.command(App(name="server", help="Our offline server project: the game's web API, its events, the test VM."))
 vm = server.command(App(name="vm", help="Push files into the Hyper-V test VM (needs it running)."))
 contrib = app.command(App(name="contrib", help="Contributors: the folder for them, our lists, merging what they send."))
-backup = app.command(App(name="backup", help="Compare the game folders with the backup and pack supplements."))
 
 VM_NAME = "CGLS Test VM"
 
@@ -257,17 +254,6 @@ def contrib_manifest(out: Path | None = None, game: Path | None = None) -> None:
     manifest.main(out or MANIFESTS / f"game-manifest-{datetime.date.today().isoformat()}.tsv.gz", game)
 
 
-@contrib.command(name="missing-battles")
-def contrib_missing_battles(out: Path | None = None) -> None:
-    """Write the battles contributors should still record, by name (default: contrib/missing-battles.md).
-
-    Needs the quests and battles of `offline-server prepare`/`cargo manager bootstrap` and the web app's master lists.
-    Leaves out battles of closed events, expeditions, the tutorial and the retired daily quests 501 to 504.
-    """
-    from cgls.contrib import missing_battles
-    missing_battles.main(out or ROOT / "contrib" / "missing-battles.md")
-
-
 @contrib.command(name="merge")
 def contrib_merge(zips: list[Path], *, no_verify: bool = False) -> None:
     """Store contributors' send-me.zip files (deduplicated); offline-server prepare uses them.
@@ -282,22 +268,6 @@ def contrib_merge(zips: list[Path], *, no_verify: bool = False) -> None:
     from cgls.contrib import contributions
     contributions.merge(zips, verify=not no_verify)
 
-
-
-# backup -----------------------------------------------------------------------------------------
-
-@backup.command(name="compare")
-def backup_compare(listing: Path, out: Path) -> None:
-    """Compare the three game folders with a `7z l -slt` listing of the full backup (size, CRC32)."""
-    from cgls.backup import compare
-    compare.main(listing, out)
-
-
-@backup.command(name="supplement")
-def backup_supplement(diff: Path, out: Path) -> None:
-    """Pack the added and changed files of a comparison into a supplement archive (needs 7z)."""
-    from cgls.backup import supplement
-    supplement.main(diff, out)
 
 
 def main() -> None:

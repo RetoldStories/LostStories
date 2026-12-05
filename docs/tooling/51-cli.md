@@ -2,7 +2,7 @@
 
 - **All our analysis tools are one command, `cgls`**, from the project `tools/` (since 2026-11-13). It replaces the loose scripts in `scripts/`, which are removed (they stay in git history).
 - A hatch environment (`tools` in the root `hatch.toml`) with a `src` layout and the version as `__version__` in `tools/src/cgls/__init__.py` (0.5.0 since 2026-11-21; 0.4.0 on 2026-11-18: the commands that build the server's data and its certificate moved to `offline-server`). Command line with **Cyclopts**.
-- Every command only reads the game folders. Outputs go to `local/work/` (defaults) or `local/backup/`.
+- Every command only reads the game folders. Outputs go to `local/work/` (defaults).
 - Our server is a separate project, `server/`, with its own command line for everything that runs or builds the server: `cargo manager serve`, `bootstrap` (before: `prepare`) and `certs` ([below](#our-server-server)).
 
 ## Setup and use
@@ -22,7 +22,7 @@ Dependencies: `cyclopts` 5.4, `UnityPy` 1.25.4, `Pillow` 13, `brotli` 1.2 (the v
 
 ## Commands
 
-The groups follow the sections of this book (since 2026-11-17): the game, translation, the server project (analysis and the test VM), contributors, the backup. Since 2026-11-18 the commands that build the server's data (`server webapp`, `web-files`, `quests`, `training`, `gacha`, `game filelist`) and its certificate (`server certs`) are `offline-server prepare` and `offline-server certs`. The source of each group is in `tools/src/cgls/<group>/`.
+The groups follow the sections of this book (since 2026-11-17): the game, translation, the server project (analysis and the test VM), and contributors (the backup commands became the local `game-backup` skill, `.claude/skills/game-backup/`, and the battle list the `missing-battles` skill, both on 2026-12-05). Since 2026-11-18 the commands that build the server's data (`server webapp`, `web-files`, `quests`, `training`, `gacha`, `game filelist`) and its certificate (`server certs`) are `offline-server prepare` and `offline-server certs`. The source of each group is in `tools/src/cgls/<group>/`.
 
 | Command | What it does | Default output |
 |---|---|---|
@@ -47,11 +47,7 @@ The groups follow the sections of this book (since 2026-11-17): the game, transl
 | `cgls server vm push [--game]`, `scripts`, `game`, `cert`, `bepinex`, `gpu-driver` | Push files (`push` = scripts, cert and BepInEx in one go, `--game` adds the zips, `--gpu-driver` the NVIDIA driver) into the Hyper-V test VM with `Copy-VMFile` (VM running, Hyper-V Administrators). Guest scripts are package data in `cgls/server/vm/guest/`. Details: [Testing in a Hyper-V VM](../server/42-testing-in-a-vm.md#tooling) | Guest `C:\cgls-transfer\`, `C:\Games\codegeass\`; zips in `local/work/vm/transfer/` |
 | **contrib** | | |
 | `cgls contrib manifest [--out FILE] [--game DIR]` | Path, size and SHA-256 of every game content file (personal folders left out), for the contributor script below. About 27 GB to read. `--game`: the install folder (holding `ロススト.exe`), default `CGLS_GAME` or the game's settings; any other folder is refused | `local/work/game/manifests/game-manifest-<date>.tsv.gz` |
-| `cgls contrib missing-battles [--out FILE]` | The battles contributors should still record, by their names in the game (default `contrib/missing-battles.md`, since 2026-12-05): battles with a finish condition and no `battle/start` answer, whose event has not closed; expeditions, the tutorial and the daily quests 501 to 504 are left out ([why](../project/95-missing-battles.md)). Reads `local/work/server/offline/` and the web app's master lists. Rerun after each import, then `contrib pack` |
 | `cgls contrib pack`, `merge` | The contributor folder, merging what contributors send: see [below](#contributor-package-cglscontribcollect_game_datapy-cgls-contrib) | `local/work/contributions/package/`, `local/work/contributions/store/` |
-| **backup** | | |
-| `cgls backup compare LISTING OUT` | Compares the three game folders with a `7z l -slt` listing of the full backup (size, CRC32) | `OUT` |
-| `cgls backup supplement DIFF OUT` | Packs added and changed files into a supplement archive, tests it (needs 7z, game closed) | `OUT` |
 
 ## Checked on 2026-11-13
 
@@ -63,8 +59,8 @@ Every command was run into a scratch folder and compared with the output of the 
 |---|---|
 | Byte-identical output | `game catalog-index`, `game textassets`, `story export`, `story fields`, `story timeline`, `story caption-match`, `quests definitions`, `quests events`, `code affectors`, `code battle-ui`, `code strings`, `web endpoints` (5 of 6 tables) |
 | Differs only because the data changed | `game filelist` (the new movie of the 2026-11-12 update), `web endpoints` `web_modules.tsv` (`ArenaDeck.js` fetched after the old run) |
-| Ran without error | `web files`, `web image-sheets`, `media textures`, the listing parser of `backup compare` |
-| Not run, only imported | `web extract`, `media voice`, `backup supplement` |
+| Ran without error | `web files`, `web image-sheets`, `media textures`, the listing parser of the former `backup compare` |
+| Not run, only imported | `web extract`, `media voice`, the former `backup supplement` |
 
 Dropped: `catalog_resolve.py`, `read_cri_prefab.py`, `wav_check.py` (one-off checks with fixed test paths, in git history).
 
