@@ -28,7 +28,7 @@ Same rules as the project's notes (`CLAUDE.local.md` in the repository root): nu
 - [Battles](47-battles.md): `battle/start`, `battle/end`, `battle/skip`, daily quests, where the battle data comes from, our implementation.
 - [Pilot enforcement](50-cards.md): the compose screen's actions (experience, trust, limit break, features, revision) as captured on 2026-12-06, our implementation.
 - [Missions](51-missions.md): the mission lists, what each mission counts, receiving the rewards, as captured on 2026-12-06, our implementation.
-- [Profile settings](52-profile.md): the favorite pilot and the menu pilot, read from the web app code; the other profile actions are not built.
+- [Profile settings](52-profile.md): 12 of the 14 `gameUser` actions (name, comment, sex, birthday, emblem, BGM, background, home KMFs, pilots shown, flags), read from the web app code; `review/reject` and `initialize` are left out.
 - [Knightmare frames](54-kmf.md): carry in and out, dismantle, development start, colouring, flags, and the parts (select, unlock, revision); from the captures of 2026-12-06, the part strength is approximate.
 - [Expeditions](53-expeditions.md): the permanent areas, the sortie, the stage battles with their carried HP, skip and return; start, skip and the stage battles are from the capture of 2026-12-06.
 - [Login bonus](49-login-bonus.md): the daily login on the first menu page, the weekly tables and the total milestones, our implementation.
