@@ -11,13 +11,7 @@ Thank you for recording! This list shows the battles whose data the maintainer s
 
 Each line is `- [ ] name (id)`: tick it off when done. The name is what the game shows; the id is the internal number.
 
-## Story, main quests (1 battles)
-
-### Part 3, chapter 10 別つ空 (`310204` to `310204`, 1 battle)
-
-- [ ] EXTRA　10 - 4 (`310204`)
-
-## Challenge towers (696 battles)
+## Challenge towers (674 battles)
 
 ### Tower 701 (`701001` to `701019`, 19 battles)
 
@@ -483,20 +477,8 @@ Each line is `- [ ] name (id)`: tick it off when done. The name is what the game
 - [ ] 第3層 (`740503`)
 - [ ] 第4層 (`740504`)
 
-### Tower 742 ブリタニア勢力パイロット&KMF (`742001` to `742504`, 36 battles)
+### Tower 742 (`742201` to `742306`, 14 battles)
 
-- [ ] 第1層 (`742001`)
-- [ ] 第2層 (`742002`)
-- [ ] 第3層 (`742003`)
-- [ ] 第4層 (`742004`)
-- [ ] 第5層 (`742005`)
-- [ ] 第6層 (`742006`)
-- [ ] 第1層 (`742101`)
-- [ ] 第2層 (`742102`)
-- [ ] 第3層 (`742103`)
-- [ ] 第4層 (`742104`)
-- [ ] 第5層 (`742105`)
-- [ ] 第6層 (`742106`)
 - [ ] 第1層 (`742201`)
 - [ ] 第2層 (`742202`)
 - [ ] 第3層 (`742203`)
@@ -511,16 +493,6 @@ Each line is `- [ ] name (id)`: tick it off when done. The name is what the game
 - [ ] 第4層 (`742304`)
 - [ ] 第5層 (`742305`)
 - [ ] 第6層 (`742306`)
-- [ ] 第1層 (`742401`)
-- [ ] 第2層 (`742402`)
-- [ ] 第3層 (`742403`)
-- [ ] 第4層 (`742404`)
-- [ ] 第5層 (`742405`)
-- [ ] 第6層 (`742406`)
-- [ ] 第1層 (`742501`)
-- [ ] 第2層 (`742502`)
-- [ ] 第3層 (`742503`)
-- [ ] 第4層 (`742504`)
 
 ### Tower 743 超合集国 (`743001` to `743704`, 35 battles)
 
@@ -822,6 +794,6 @@ Each line is `- [ ] name (id)`: tick it off when done. The name is what the game
 
 - [ ] 第1話 (`902001`)
 
-Total: 705 battles.
+Total: 682 battles.
 
 Not listed: battles of events that have ended (the game no longer offers them), expedition quests (probably not battles), the tutorial (needs a new account) and the old daily quests `501` to `504` (replaced by `510` to `519`, which are done).
