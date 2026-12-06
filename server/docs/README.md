@@ -31,6 +31,7 @@ Same rules as the project's notes (`CLAUDE.local.md` in the repository root): nu
 - [Profile settings](52-profile.md): 12 of the 14 `gameUser` actions (name, comment, sex, birthday, emblem, BGM, background, home KMFs, pilots shown, flags), read from the web app code; `review/reject` and `initialize` are left out.
 - [Knightmare frames](54-kmf.md): carry in and out, dismantle, development start, colouring, flags, and the parts (select, unlock, revision); from the captures of 2026-12-06, the part strength is approximate.
 - [Expeditions](53-expeditions.md): the permanent areas, the sortie, the stage battles with their carried HP, skip and return; start, skip and the stage battles are from the capture of 2026-12-06.
+- [Guild](55-guild.md): the guild home, chat, item requests, skills and missions as recorded on 2026-12-06; not built yet.
 - [Login bonus](49-login-bonus.md): the daily login on the first menu page, the weekly tables and the total milestones, our implementation.
 
 ## Related pages that stay in `docs/`

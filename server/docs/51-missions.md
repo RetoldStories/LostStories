@@ -40,7 +40,7 @@ A mission is cleared when `clearedCount` reaches `count`. Clearing one opens the
 
 ## Known limits
 
-- The guild and arena beans (`GUILD_GREETING_*`, `GUILD_ITEM_REQUEST`, `ARENA_*`) stay at 0 because those screens do not exist; `AUTH_LINK` (linking an outside account) too, and `MAIN_QUEST_MAX_DAMAGE` is not counted yet.
+- The guild and arena beans (`GUILD_GREETING_*`, `GUILD_ITEM_REQUEST`, `ARENA_*`) stay at 0 because those screens do not exist (the guild screens are recorded in [Guild](55-guild.md)); `AUTH_LINK` (linking an outside account) too, and `MAIN_QUEST_MAX_DAMAGE` is not counted yet.
 - The notification wording of the lists other than total was never seen, so they send none.
 - Closed limited (event) missions are not offered at all: their quests may no longer be playable, and old rows are never made.
 - A new daily or weekly list opens all missions at 0; whether the real server kept unreceived rewards of the day before is unknown (yours: the list is replaced entirely).
