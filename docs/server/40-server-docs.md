@@ -25,6 +25,7 @@ Open those files in an editor or a repository viewer. The links below work there
 | [Pilot enforcement](../../server/docs/50-cards.md) | The compose screen's actions (experience, trust, limit break, features, revision) as captured on 2026-12-06 |
 | [Missions](../../server/docs/51-missions.md) | The mission lists, what each mission counts, receiving the rewards, as captured on 2026-12-06 |
 | [Profile settings](../../server/docs/52-profile.md) | The favorite pilot and the menu pilot, read from the web app code |
+| [Knightmare frames](../../server/docs/54-kmf.md) | Carry in and out, dismantle, development start, colouring and the parts of a KMF; the part strength is approximate |
 | [Expeditions](../../server/docs/53-expeditions.md) | The permanent expedition areas, the sortie, the stage battles with carried HP, skip and return |
 | [Login bonus](../../server/docs/49-login-bonus.md) | The daily login on the first menu page, the weekly tables and the total milestones |
 

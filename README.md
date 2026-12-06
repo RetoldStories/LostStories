@@ -163,7 +163,7 @@ Other things to know:
 
 ## Progress
 
-*Last updated 2026-12-06.* Rough estimate, without battles: **28%** of the menu areas work and were tried in the game, **44%** are built but not tried in the game yet, and **28%** are still missing. It counts 18 areas of the same weight (small things like chat are not counted), so it is a guide, not a measurement.
+*Last updated 2026-12-06.* Rough estimate, without battles: **28%** of the menu areas work and were tried in the game, **50%** are built but not tried in the game yet, and **22%** are still missing. It counts 18 areas of the same weight (small things like chat are not counted), so it is a guide, not a measurement.
 
 **Works and was tried in the game (5 of 18):**
 
@@ -173,7 +173,7 @@ Other things to know:
 4. Present box
 5. Deck formation
 
-**Built from recordings, not tried in the game yet (8 of 18):**
+**Built from recordings, not tried in the game yet (9 of 18):**
 
 1. Quest screens, including the daily quests
 2. Daily login bonus
@@ -183,14 +183,14 @@ Other things to know:
 6. Pilot costumes
 7. Missions (so far only those that count pilot upgrades)
 8. Expeditions (the permanent areas; the event areas are missing)
+9. KMF screens (the development, conversion and archive calls come from the game's code only)
 
-**Not built yet (5 of 18):**
+**Not built yet (4 of 18):**
 
-1. KMF screens
-2. Profile settings
-3. Arena
-4. Guilds
-5. New accounts and the tutorial (you play with one ready-made test account)
+1. Profile settings
+2. Arena
+3. Guilds
+4. New accounts and the tutorial (you play with one ready-made test account)
 
 **Battles** are not in the numbers. They are built, but only for quests whose battles we have recorded: 985 quests so far (2026-12-06), among them 863 main-story quests, the daily quests and the ten stages of one expedition area. Other quests cannot be fought yet.
 
