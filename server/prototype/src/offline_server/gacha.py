@@ -605,6 +605,15 @@ def give_kmf(act: Action, card_id: int, entry: Json, created: str) -> None:
     entry["keyNum"] = 1
 
 
+def note_collection(act: Action, kmf_id: int, created: str) -> None:
+  """The archive entry of a KMF the account has now, new on first sight."""
+  if act.find("userKnightmareFrameCollectionList", kmf_id) is None:
+    act.put(
+      "userKnightmareFrameCollectionList",
+      {"knightmareFrameId": kmf_id, "isArchiveNew": True, "createdAt": created},
+    )
+
+
 def add_kmf(act: Action, kmf_id: int, created: str) -> str | None:
   """Give a KMF: "key" (+1 core luminous, already owned), "new" (added with
   all its parts, the first by sortKey selected) or None (unknown KMF)."""
@@ -625,6 +634,7 @@ def add_kmf(act: Action, kmf_id: int, created: str) -> str | None:
     row["quantity"] += 1
     act.put("userKnightmareFrameKeyList", row)
     return "key"
+  note_collection(act, kmf_id, created)
   row = seed.user_kmf(kmf, created)
   row["isNew"] = True
   act.put("userKnightmareFrameList", row)

@@ -60,6 +60,7 @@ from offline_server import (
   deck,
   expedition,
   gacha,
+  kmf,
   login,
   logs,
   money,
@@ -91,6 +92,7 @@ ACTION_MODULES = (
   cards,
   challenges,
   expedition,
+  kmf,
   profile,
 )
 
@@ -675,6 +677,7 @@ def serve(
     shop.configure(c.master)
     login.configure(c.master)
     cards.configure(c.master)
+    kmf.configure(c.master)
 
   build()
   rules.on_change(build)
