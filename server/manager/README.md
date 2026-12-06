@@ -9,7 +9,7 @@ It replaces the Python command line `offline-server serve | prepare | certs` one
 | Command | State | Python original |
 |---|---|---|
 | `serve` | ported 2026-11-20 (launcher; checked on localhost) | `offline-server serve` |
-| `bootstrap [STEP...]` | `filelist`, `web-files` and `battles` ported 2026-12-01 (`filelist` byte-identical to Python on the real `raw_data`); the other four steps (`webapp`, `quests`, `training`, `gacha`) are skipped and logged | `offline-server prepare` (renamed in Rust only) |
+| `bootstrap [STEP...]` | all nine steps ported (2026-12-01 to 2026-12-06), each checked against its Python original on awkward input and the real data | `offline-server prepare` (renamed in Rust only) |
 | `certs [HOST...]` | ported 2026-11-20 (calls `openssl` on PATH as Python does; checked against Python's certificates) | `offline-server certs` |
 | `user create\|delete\|list\|show\|manage` | new in Rust (2026-11-20); `create` is step 1 of porting the seeding (the `user` only), `delete` replaces `serve --reset-fixed-user`, `manage` is a stub | `seed.py` (still in the server); the reset option is gone |
 
@@ -51,7 +51,7 @@ Three options apply to every command and are accepted before or after it: `--con
   - **`user list`**: a table (`comfy-table`) of every account's name (the game user's, `-` while there is none) and snsUserId.
   - **`user show [ACCOUNT]`**: one account's id, file, creation time, name, tutorial state, objects and row counts; without an id, the fixed user.
   - **`user manage`**: the interactive account menu; a stub for now (exits with a message).
-- **`bootstrap [STEP...]`** (Python: `prepare`): build the server's data from local copies only. Without steps, all of them run, in this order: `webapp`, `web-files`, `quests`, `battles`, `training`, `gacha`, `filelist`. With steps, only those run, still in that order. Ported so far: `filelist` (reads every `.info` file under `[content] raw_data`, read-only, and writes `[content] filelist`), `web-files` and `battles`. A step that is not ported (`webapp`, `quests`, `training`, `gacha`) is skipped with a line saying so (exit code 0); the Python `prepare` does it meanwhile.
+- **`bootstrap [STEP...]`** (Python: `prepare`): build the server's data from local copies only. Without steps, all of them run, in this order: `webapp`, `web-files`, `quests`, `challenges`, `expeditions`, `battles`, `training`, `gacha`, `filelist`. With steps, only those run, still in that order. A step whose `server.toml` setting is missing is skipped with a line saying so (exit code 0). `filelist` reads every `.info` file under `[content] raw_data`, read-only, and writes `[content] filelist`.
 - **`certs [HOST...]`**: make a local CA (reused if present) and the server's certificate for the given host names and IP addresses; the first is also the common name. Without hosts: `app.lost-stories.net` and the server's own `[server] host` (unless it is a loopback address). It needs `[server] cert` and `key` in the server config and the `openssl` on PATH (Git for Windows has one); the CA, `cgls-ca.crt` and its key, goes next to the certificate and is reused, so only a new CA needs a new import in the VM.
 
 ### Settings file

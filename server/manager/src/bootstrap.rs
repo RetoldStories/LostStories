@@ -5,6 +5,7 @@
 
 mod battles;
 mod challenges;
+mod expeditions;
 mod filelist;
 mod gacha;
 mod json;
@@ -27,6 +28,9 @@ use clap::ValueEnum;
 enum Error {
   #[error(transparent)]
   Config(#[from] config::Error),
+
+  #[error("expeditions: {0}")]
+  Expeditions(#[from] expeditions::Error),
 
   #[error("filelist: {0}")]
   Filelist(#[from] filelist::Error),
@@ -66,6 +70,7 @@ pub enum Step {
   WebFiles,
   Quests,
   Challenges,
+  Expeditions,
   Battles,
   Training,
   Gacha,
@@ -73,11 +78,12 @@ pub enum Step {
 }
 
 impl Step {
-  const ALL: [Step; 8] = [
+  const ALL: [Step; 9] = [
     Step::Webapp,
     Step::WebFiles,
     Step::Quests,
     Step::Challenges,
+    Step::Expeditions,
     Step::Battles,
     Step::Training,
     Step::Gacha,
@@ -91,6 +97,7 @@ impl Step {
       Step::WebFiles => "web-files",
       Step::Quests => "quests",
       Step::Challenges => "challenges",
+      Step::Expeditions => "expeditions",
       Step::Battles => "battles",
       Step::Training => "training",
       Step::Gacha => "gacha",
@@ -133,6 +140,7 @@ fn run_step(step: Step, config: &Config) -> Result<(), Error> {
     Step::Training => run_training(config),
     Step::Quests => run_quests(config),
     Step::Challenges => run_challenges(config),
+    Step::Expeditions => run_expeditions(config),
     Step::Webapp => run_webapp(config),
   }
 }
@@ -222,6 +230,33 @@ fn run_challenges(config: &Config) -> Result<(), Error> {
   println!(
     "{}",
     challenges::build(
+      out,
+      &copies,
+      &quests::capture_folders(&config.prepare.captures),
+    )?
+  );
+  Ok(())
+}
+
+/// The `expeditions` step with the cache copies and capture folders of
+/// `[prepare]`, writing to `[content] quests`.
+fn run_expeditions(config: &Config) -> Result<(), Error> {
+  let Some(out) = &config.content.quests else {
+    println!("  skipped: no [content] quests in server.toml");
+    return Ok(());
+  };
+  let copies = match &config.prepare.cache_copies {
+    Some(root) => {
+      webcache::copies(root).map_err(|source| Error::CacheCopies {
+        path: root.clone(),
+        source,
+      })?
+    }
+    None => Vec::new(),
+  };
+  println!(
+    "{}",
+    expeditions::build(
       out,
       &copies,
       &quests::capture_folders(&config.prepare.captures),
