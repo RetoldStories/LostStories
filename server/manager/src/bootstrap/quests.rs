@@ -128,9 +128,12 @@ fn collect_objects(value: &Value, found: &mut Found) {
           keep_largest(target, id, object);
         }
       }
+      // battle.questData has the quest's id and type but is not the quest
+      // (the quest definitions of 48 quests lost their area to it).
       object
-        .values()
-        .for_each(|item| collect_objects(item, found));
+        .iter()
+        .filter(|(key, _)| key.as_str() != "battle")
+        .for_each(|(_, item)| collect_objects(item, found));
     }
     Value::Array(items) => {
       items.iter().for_each(|item| collect_objects(item, found));
