@@ -60,7 +60,7 @@ Since 2026-11-17 the server keeps its data in **one database, set in `[database]
 - `training.toml`: the odds and the experience factor of each training result.
 - `stamina.toml`: the refill step, the pizza values and the Sakuradite refill (cost, minimum, daily limit).
 - `battle.toml`: the drop chance per enemy, the skip and drop boost items, the bond points per battle.
-- `fixed-user.toml`: the fixed user's starting data. It is used only when the account is made, so run `cgls-manager user delete` (server stopped) after a change.
+- `fixed-user.toml`: the fixed user's starting data. It is used only when the account is made, so run `cgls-manager user reset` (server stopped) after a change; it makes the account again with these values.
 - `battle.toml`: the drop chance per enemy, the skip and drop boost items, the bond points per battle, the daily quest drops and the price of an extra daily clear.
 - `login.toml`: the order of the weekly login bonus tables.
 - `cards.toml`: the experience of each experience item, the trust points, the item rockets convert into and the attribute rank needs.

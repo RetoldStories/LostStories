@@ -19,7 +19,7 @@ Stop it with `Ctrl+C`. It reads `server.toml`. That file is set up for the test 
 |---|---|
 | Only on this PC, plain HTTP (quick check in a browser) | `cargo manager serve --host 127.0.0.1 --port 8080 --http` |
 | Other settings file | `cargo manager serve --server-config other.toml` |
-| Make the fixed account again from scratch | `cgls-manager user delete` (server stopped; `cgls-manager` is the Rust CLI of `server/manager/`) |
+| Make the fixed account again from scratch | `cgls-manager user reset` (server stopped; `cgls-manager` is the Rust CLI of `server/manager/`; it builds the seeded test account from the rules and master lists and replaces the old one) |
 | All options | `cargo manager serve --help` |
 
 `192.168.250.1` exists only while the VM's internal switch is up. If the server cannot bind to it, use `127.0.0.1`. Details: [Design and status](../../server/docs/40-our-server.md), the docstrings of `server/prototype/src/offline_server/__main__.py` and `server.py`, and the comments in `server.toml`.
@@ -31,8 +31,8 @@ Also from `<repo>`. `cargo manager` is the Rust management program of `server/ma
 | What | Command |
 |---|---|
 | Everything the server reads | `cargo manager bootstrap`, then the Python command below for every step it reports as "not ported to Rust yet" |
-| Only some steps, for example after a new capture | `cargo manager bootstrap battles` (steps: `webapp`, `web-files`, `quests`, `challenges`, `expeditions`, `battles`, `training`, `gacha`, `filelist`; ported to Rust so far: `web-files`, `battles`, `filelist`) |
-| A step that is not ported yet (`webapp`, `quests`, `challenges`, `expeditions`, `training`, `gacha`) | `hatch run server:python -X utf8 -c "from offline_server import cli; cli.main()" prepare <step>` (the Python original; `hatch run server:offline-server prepare` no longer exists) |
+| Only some steps, for example after a new capture | `cargo manager bootstrap battles` (steps: `webapp`, `web-files`, `quests`, `challenges`, `expeditions`, `battles`, `training`, `gacha`, `filelist`; ported to Rust: all but `expeditions`) |
+| A step that is not ported yet (`expeditions`) | `hatch run server:python -X utf8 -c "from offline_server import cli; cli.main()" prepare <step>` (the Python original; `hatch run server:offline-server prepare` no longer exists) |
 | New data from the game's web cache | With the game closed, copy `AppData\LocalLow\dmm\ロススト\Vuplex.WebView\chromium-cache\Cache` to `local\work\web\webcache-raw\live-<date>\Cache`, then `cargo manager bootstrap` (and the Python command for the steps not ported yet) |
 | Server certificate (once; reuses the CA) | `cargo manager certs` (for `app.lost-stories.net` and the `[server]` host) |
 
