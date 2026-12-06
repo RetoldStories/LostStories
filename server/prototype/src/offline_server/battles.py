@@ -42,7 +42,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from offline_server import daily, quests, rules, stamina, training
+from offline_server import daily, expedition, quests, rules, stamina, training
 from offline_server.actions import RANDOM, Action, ActionError, Random, action
 from offline_server.battle_data import Master, Unit, player_data
 from offline_server.store import new_row_id, now
@@ -110,6 +110,10 @@ def data() -> BattleData:
 # Checks --------------------------------------------------------------------
 
 
+# Quest types a battle can be started for (the others come with their screens).
+PLAYABLE_TYPES = quests.OPENED_TYPES | {"EXPEDITION"}
+
+
 def playable(act: Action, body: Json) -> tuple[Json, Json]:
   """The quest object and the account's row of a quest the player may
   fight: a battle of an opened type with an OPENED or CLEARED row."""
@@ -121,9 +125,9 @@ def playable(act: Action, body: Json) -> tuple[Json, Json]:
   if (
     quest is None
     or row is None
-    or row["questStatus"] == quests.CANDIDATE
+    or row["questStatus"] in (quests.CANDIDATE, "NOT_PLAYED")
     or quest.get("onlyStory")
-    or quest["questType"] not in quests.OPENED_TYPES
+    or quest["questType"] not in PLAYABLE_TYPES
   ):
     raise ActionError("エラー", "このバトルには出撃できません。")
   return quest, row
@@ -431,6 +435,8 @@ def start(act: Action, body: Body, rng: Random = RANDOM) -> None:
     raise ActionError("エラー", "このバトルは準備中です。")
   units = deck_units(act, body)
   daily.check(act, quest)
+  if quest["questType"] == "EXPEDITION":
+    expedition.check_battle(act, quest)
   check_stamina(act, quest)
   battle_quest, drops = with_drops(quest_data, quest, rng)
   game_user = act.get("gameUser") or {}
@@ -544,13 +550,18 @@ def end(act: Action, body: Body) -> None:
       if card and kmf
     ]
     win(act, quest, units)
-    done = cleared_row(row, quest, result, now())
-    pay_clear(act, row, done, quest)
-    act.put("userQuestList", done)
-    daily.count_clear(act, quest)
-    chapter_damage(
-      act, quest, json_obj(result, "battleResultDetailData").get("maxDamage")
-    )
+    if quest["questType"] == "EXPEDITION":
+      expedition.win(act, quest, result)
+    else:
+      done = cleared_row(row, quest, result, now())
+      pay_clear(act, row, done, quest)
+      act.put("userQuestList", done)
+      daily.count_clear(act, quest)
+      chapter_damage(
+        act,
+        quest,
+        json_obj(result, "battleResultDetailData").get("maxDamage"),
+      )
     quests.refresh(act)
   act.extra["battleResult"] = battle_result(result, drop_ids, rewards)
 

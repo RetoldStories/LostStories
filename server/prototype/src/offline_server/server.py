@@ -58,6 +58,7 @@ from offline_server import (
   daily,
   database,
   deck,
+  expedition,
   gacha,
   login,
   logs,
@@ -89,6 +90,7 @@ ACTION_MODULES = (
   shop,
   cards,
   challenges,
+  expedition,
   profile,
 )
 
@@ -145,6 +147,8 @@ PAGE_EXTRAS: dict[str, Json] = {
   "GachaHistory": QUEST_PAGE,
   "ShopTop": QUEST_PAGE,
   "MissionTop": QUEST_PAGE,
+  "ExpeditionTop": QUEST_PAGE,
+  "ExpeditionMap": QUEST_PAGE,
 }
 
 
@@ -390,6 +394,8 @@ class Handler(BaseHTTPRequestHandler):
       actions.apply(self.site.store, user, shop.refresh)
     if user is not None and any(m in ids for m in challenges.COUNTED):
       actions.apply(self.site.store, user, challenges.refresh)
+    if user is not None and "userExpeditionAreaList" in ids:
+      actions.apply(self.site.store, user, expedition.refresh)
     if user is not None and "userStatusList" in ids:
       actions.apply(self.site.store, user, stamina.refresh)
     if user is not None and {"userQuestList", "userChapterList"} & set(ids):
@@ -434,6 +440,7 @@ class Handler(BaseHTTPRequestHandler):
     out.update(presents.page_fields(name, rows))
     out.update(shop.page_fields(name))
     out.update(challenges.page_fields(name))
+    out.update(expedition.page_fields(name, rows("userExpeditionAreaList")))
     out.update(login_fields)
     self.reply_json(out)
     self.note(
@@ -673,6 +680,7 @@ def serve(
   rules.on_change(build)
   quests.configure(c.quests)
   challenges.configure(c.quests)
+  expedition.configure(c.quests, c.master)
   if not training.enabled():
     logger.warning("no training data ({}): rooms not offered", c.training)
   if not quests.enabled():

@@ -17,7 +17,9 @@ from offline_server.actions import Action, ActionError, action
 from offline_server.store import now
 from offline_server.wire import Body, Json, as_json, json_list
 
-DECK_TYPES = re.compile(r"^(MAIN([1-9]|1[0-5])|ARENA|MULTI_FRONT|EXPEDITION)$")
+DECK_TYPES = re.compile(
+  r"^(MAIN([1-9]|1[0-5])|ARENA|MULTI_FRONT|EXPEDITION[2-5]?)$"
+)
 NAME_MAX = 10
 SLOTS = 10
 

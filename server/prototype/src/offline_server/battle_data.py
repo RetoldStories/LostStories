@@ -347,6 +347,33 @@ def kmf_status(c: Collector, unit: Unit) -> Json:
   return out
 
 
+def expedition_data(units: list[Unit]) -> Json:
+  """playerData.expeditionData: the HP the pilots carry from the expedition
+  stages before (verified on the captured starts), and the KMF skill points.
+  A pilot without carried HP is listed by its ids only."""
+  pilots: list[Json] = []
+  for u in units:
+    entry: Json = {
+      "userPilotId": u.card["userCardId"],
+      "userKnightmareId": u.kmf["userKnightmareFrameId"],
+    }
+    if u.card.get("expeditionHp") is not None:
+      entry["hp"] = u.card["expeditionHp"]
+      entry["hpOfDefault"] = u.card["expeditionHpOfDefault"]
+      entry["hpOfPassiveRise"] = u.card["expeditionHpOfPassiveRise"]
+    pilots.append(entry)
+  return {
+    "pilotStatusData": pilots,
+    "knightmareStatusData": [
+      {
+        "userKnightmareId": u.kmf["userKnightmareFrameId"],
+        "kmfSkillPoint": u.kmf.get("skillPoint", 0),
+      }
+      for u in units
+    ],
+  }
+
+
 def player_data(
   master: Master,
   units: list[Unit],
@@ -388,20 +415,7 @@ def player_data(
     "transformDetailData": list(c.transforms.values()),
     "affectorData": list(c.affectors.values()),
     "affectorCodeGroupData": list(c.code_groups.values()),
-    # Expedition HP carry-over: none outside expeditions (a guess).
-    "expeditionData": {
-      "pilotStatusData": [
-        {
-          "userPilotId": p["userPilotId"],
-          "userKnightmareId": p["userKnightmareId"],
-        }
-        for p in pilots
-      ],
-      "knightmareStatusData": [
-        {"userKnightmareId": k["userKnightmareId"], "kmfSkillPoint": 0}
-        for k in kmfs
-      ],
-    },
+    "expeditionData": expedition_data(units),
     "multiFrontData": {
       "extraGimmickData": [],
       "extraGimmickRangeData": [],

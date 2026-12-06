@@ -11,6 +11,7 @@ Steps, in the order they run (training reads CardUtil.js from the web app):
   web-files  every /web/ file of the cache copies (web_files.py)
   quests     quest and chapter definitions (quests.py)
   challenges mission definitions, next to the quests (challenges.py)
+  expeditions expedition area definitions, next to the quests (expeditions.py)
   battles    the battle data of the captured quests (battles.py)
   training   training rooms and card tables (training.py)
   gacha      gacha pools, rates and bonus KMFs (gacha.py)
@@ -24,6 +25,7 @@ from offline_server.config import Config
 from offline_server.prepare import (
   battles,
   challenges,
+  expeditions,
   filelist,
   gacha,
   quests,
@@ -37,6 +39,7 @@ STEPS = (
   "web-files",
   "quests",
   "challenges",
+  "expeditions",
   "battles",
   "training",
   "gacha",
@@ -112,6 +115,12 @@ def step_challenges(conf: Config) -> None:
     challenges.main(out, cache_copies(conf), capture_folders(conf))
 
 
+def step_expeditions(conf: Config) -> None:
+  out = conf.content.quests
+  if needs(out, "[content] quests") and out is not None:
+    expeditions.main(out, cache_copies(conf), capture_folders(conf))
+
+
 def step_battles(conf: Config) -> None:
   out = conf.content.battles
   if needs(out, "[content] battles") and out is not None:
@@ -151,6 +160,7 @@ RUN: dict[str, Callable[[Config], None]] = {
   "web-files": step_web_files,
   "quests": step_quests,
   "challenges": step_challenges,
+  "expeditions": step_expeditions,
   "battles": step_battles,
   "training": step_training,
   "gacha": step_gacha,

@@ -22,6 +22,7 @@ type Step = Literal[
   "web-files",
   "quests",
   "challenges",
+  "expeditions",
   "battles",
   "training",
   "gacha",
