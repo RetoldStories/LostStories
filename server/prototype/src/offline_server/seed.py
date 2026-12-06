@@ -86,7 +86,7 @@ def user_card(card: Json, created: str) -> Json:
   row = UserCard(
     avoid_rate=0,
     block_num=0,
-    bonds_level=0,
+    bonds_level=1,
     bonds_point=0,
     bonus_list=[],
     card_id=card["cardId"],
