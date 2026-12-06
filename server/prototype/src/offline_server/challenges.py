@@ -17,9 +17,12 @@ A mission is cleared when `clearedCount` reaches its `count`; clearing it
 opens the missions that name it in `requiredChallengeId`, at the same count
 for a counter. Rewards are paid by challenge/.../receive.
 
-Built so far: the lists the pilot beans live in (COUNTED), opened and counted
-when a pilot action or a page reads them. Missions of other beans (quests,
-chapters, KMFs, guild, arena) are opened and stay at 0.
+Built so far: the lists the pilot and KMF beans live in (COUNTED), opened and
+counted when a pilot or KMF action or a page reads them. The KMF beans: part
+unlocks and revisions are counters, the KMFs owned and the KMFs with a part at
+a revision class (state beans; what the stage bean measures is a guess, no
+capture shows it). Missions of other beans (quests, chapters, guild, arena)
+are opened and stay at 0.
 """
 
 import json
@@ -100,10 +103,16 @@ class Snapshot:
   owned: int
   ranks: dict[str, int]
   player_rank: int
+  kmfs_owned: int
+  kmf_stages: list[int]
 
 
 def snapshot(act: Action) -> Snapshot:
   pilots = act.list("userCardList")
+  stages: dict[str, int] = {}
+  for part in act.list("userKnightmareFrameCustomizeList"):
+    kmf = part["userKnightmareFrameId"]
+    stages[kmf] = max(stages.get(kmf, 0), part.get("revisionClass", 0))
   return Snapshot(
     levels=[p["level"] for p in pilots],
     revisions=[p["revision"] for p in pilots],
@@ -113,6 +122,10 @@ def snapshot(act: Action) -> Snapshot:
       r["attribute"]: r["level"] for r in act.list("userCardAttributeRankList")
     },
     player_rank=(act.get("gameUser") or {}).get("rank", 1),
+    kmfs_owned=len(
+      {k["knightmareFrameId"] for k in act.list("userKnightmareFrameList")}
+    ),
+    kmf_stages=list(stages.values()),
   )
 
 
@@ -130,6 +143,10 @@ def measure(state: Snapshot, bean: str, parameter: str | None) -> int | None:
       return state.owned
     case "USER_RANK":
       return state.player_rank
+    case "COLLECT_KNIGHTMARE_FRAME":
+      return state.kmfs_owned
+    case "KMF_CUSTOMIZE_REVISION_STAGE_COUNT":
+      return sum(stage >= need for stage in state.kmf_stages)
     case _:
       pass
   pilot_type = bean.removeprefix("PILOT_TYPE_RANK_").removesuffix("_COUNT")
