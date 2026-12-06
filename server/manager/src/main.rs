@@ -3,6 +3,9 @@
 //! (issue 058; `prepare` is called `bootstrap` here); a command that is not
 //! ported yet only says so.
 
+// The seed's `json!` rows are long.
+#![recursion_limit = "256"]
+
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -10,6 +13,7 @@ use clap::{Parser, Subcommand};
 
 mod bootstrap;
 mod certs;
+mod seed;
 mod serve;
 mod settings;
 mod user;

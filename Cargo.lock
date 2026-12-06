@@ -192,12 +192,14 @@ dependencies = [
  "comfy-table",
  "ctrlc",
  "flate2",
+ "indexmap 2.14.2",
  "serde",
  "serde_json",
  "sha2",
  "tempfile",
  "thiserror",
  "toml",
+ "uuid",
  "walkdir",
 ]
 

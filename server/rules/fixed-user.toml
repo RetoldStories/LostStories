@@ -1,6 +1,6 @@
 # Starting data of the fixed user ([login] fixed_user in server.toml), a
 # minimal made-up account (docs/40-our-server.md). Used only when the account
-# is made: run `cgls-manager user delete` (server stopped) after a change.
+# is made: run `cgls-manager user reset` (server stopped) after a change.
 
 name = "テストユーザー"
 # Rank 20 and the cleared quest open training rooms 1 and 2; room 3 needs

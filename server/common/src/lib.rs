@@ -149,6 +149,22 @@ pub fn now() -> String {
   time.strftime(TIME_FORMAT).to_string()
 }
 
+/// Midnight of the day before today in Japan time, as Python's
+/// `isoformat()` writes it (`2026-12-05T00:00:00+09:00`).
+pub fn yesterday() -> String {
+  let today = ZonedDateTime::now().with_time_zone(japan());
+  let midnight = japan()
+    .to_zoned_datetime(
+      today
+        .date()
+        .yesterday()
+        .expect("a day before today")
+        .at(0, 0, 0, 0),
+    )
+    .expect("midnight exists in Japan time");
+  midnight.strftime("%Y-%m-%dT%H:%M:%S%:z").to_string()
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;

@@ -2,10 +2,13 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use cgls_server_common::account::{self, new_account, write_account};
+use cgls_server_common::config::Config;
 use cgls_server_common::{AccountId, config};
 use clap::Subcommand;
 use comfy_table::Table;
 use comfy_table::presets::ASCII_FULL_CONDENSED;
+
+use crate::seed;
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -31,6 +34,9 @@ pub enum Error {
 
   #[error(transparent)]
   Account(#[from] account::Error),
+
+  #[error(transparent)]
+  Seed(#[from] seed::Error),
 }
 
 #[derive(Debug, Subcommand)]
@@ -47,6 +53,14 @@ pub enum UserAction {
   Delete {
     /// The account's snsUserId
     account: AccountId,
+  },
+
+  /// Make the test account again from scratch: the seeded one the server
+  /// made on its first request (the fixed user by default). Replaces the
+  /// account if it exists; stop the server first.
+  Reset {
+    /// The account's snsUserId; default: the fixed user
+    account: Option<AccountId>,
   },
 
   /// List all accounts with their name and snsUserId
@@ -80,6 +94,12 @@ pub fn run(server_config: &Path, action: UserAction) -> ExitCode {
           UserAction::Delete {
             account,
           } => delete(data_dir, account),
+          UserAction::Reset {
+            account,
+          } => reset(
+            &config,
+            account.unwrap_or(AccountId::fixed()),
+          ),
           UserAction::List => list(data_dir),
           UserAction::Show {
             account,
@@ -124,6 +144,25 @@ fn create(data_dir: &Path, id: AccountId) -> Result<(), Error> {
 
   println!("Made account {id}: {}", file.display());
 
+  Ok(())
+}
+
+/// Make the seeded test account `id`, replacing the account of that id. The
+/// account is built first, so a broken rules file or master list leaves the
+/// old one in place.
+fn reset(config: &Config, id: AccountId) -> Result<(), Error> {
+  let data_dir = config.database.path.as_path();
+  let account = seed::fixed_account(
+    &id,
+    &seed::Inputs {
+      master: &config.content.master,
+      rules: &config.content.rules,
+      database: data_dir,
+      quests: config.content.quests.as_deref(),
+    },
+  )?;
+  let file = write_account(data_dir, &account).map_err(io_error(data_dir))?;
+  println!("Made account {id}: {}", file.display());
   Ok(())
 }
 
