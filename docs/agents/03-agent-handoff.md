@@ -9,7 +9,24 @@ Notes for AI agents picking up this project: where the work stands, how a screen
 3. Server work: `server/docs/README.md` and the spec page of the screen at hand.
 4. Status for humans and the user's pending decisions: [Status and next steps](../introduction/00-progress.md).
 
-## Next session (written 2026-12-03)
+## Next session (written 2026-12-06)
+
+State: nothing is uncommitted. Two branches are pushed and not merged into `main`: `rust-bootstrap` (all seven `bootstrap` steps in Rust, manager 0.2.0, the I-035 and I-029 changes; waits for the user's review, then `cargo build --release`, sha256, and a question before `gh release create manager-v0.2.0 --prerelease`) and `card-enforce` (pilot enforcement, costumes and rocket conversion, the skill fix, trust rank 1 in the seed and the missions of the pilot beans, offline-server 0.11.0; I-059 and I-066 closed, I-067 to I-070 new). Both change `docs/project/92-issues.md` and `90-log.md`, so expect a small merge conflict there. Tests: 164 server tests, ruff and basedpyright clean. Run `prepare challenges` (Python, see `docs/introduction/01-commands.md`) once on a PC that lacks `challenges.json` in `[content] quests`; it is not ported to Rust.
+
+Pilot route, in order (the user's decision: pilot guesses are accepted for now):
+
+1. **Done 2026-12-06: replay of `local/work/captures/pilot/`.** The shop buys and the limit breaks matched. The experience call found that a level-up raises the skill levels (`training.level_skills`, now in the two capture replays).
+2. **Done 2026-12-06: seed fix** (`bondsLevel` 1). An existing fixed user needs `cgls-manager user delete`.
+3. **Done 2026-12-06 for the pilot beans: missions (I-070)**, spec `server/docs/51-missions.md`, code `challenges.py`, tests `tests/test_challenges.py` (replays `pilot/058` and `pilot/062` against the real definitions). **Still open in I-070:** the other beans (`QUEST_CLEARED` and `CHAPTER_MISSION_CLEARED` are 369 of the total missions and can be derived from `userQuestList`/`userChapterList`; KMF beans wait for I-067), counting from training, gacha and presents (pilot rows changed there are only picked up at the next action or page read), daily and weekly rows and their 00:00 JST reset, the limited, side and entangle lists, the notification wording of the non-total lists, and `challenges.json` in Rust `bootstrap`. Not tried in the game (the seven model lists are in `storageKey.js`, so the page should load).
+4. **Profile settings (I-068):** the favorite pilot and the my-page pilot are `gameUser/set/favorite` and `set/mypage`.
+5. **Strength formula (optional):** the client's formula is within 1.6 percent of 44 real rows; the real one is unknown (skill levels or trust may be in it).
+6. **Not tried in the game:** run the compose, costume and item screens in the VM; they use the generic page handler and need no code, but nobody has checked that every model they ask for exists.
+
+Cannot be settled any more (the real server is gone), guessed and documented in `server/docs/50-cards.md`: trust (the client's table, no captured call), pilot features, `enforceResult` of trust and feature, attribute rank needs of unseen ranks, the popup texts of refusals.
+
+After the pilots: the KMF actions (I-067; the captures `level2/` and `pilot/` hold carry in and out, dismantle, development start, customize revision and colour), then expeditions (I-069). GitHub: issues 66 to 70 are not created there yet and #59 is still open; `gh` needs `GH_TOKEN` (see below).
+
+## Next session (written 2026-12-03, older)
 
 State: `main` = `origin/main` (`cc9cb89`), working tree clean, repository public at `https://github.com/RetoldStories/LostStories`. 30 issues open on GitHub (`grep -l "state: open" issues/*.md`). Nothing is uncommitted. Release blockers are I-064 and I-065.
 
