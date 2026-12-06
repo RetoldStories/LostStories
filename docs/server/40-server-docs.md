@@ -22,6 +22,7 @@ Open those files in an editor or a repository viewer. The links below work there
 | [Battles](../../server/docs/47-battles.md) | Starting, ending and skipping a battle; where the battle data comes from |
 | [Shop](../../server/docs/48-shop.md) | The shop page, the shops and their reset times, `shop/buy` as captured |
 | [Battles](../../server/docs/47-battles.md) | Starting, ending and skipping a battle; daily quests; where the battle data comes from |
+| [Pilot enforcement](../../server/docs/50-cards.md) | The compose screen's actions (experience, trust, limit break, features, revision) as captured on 2026-12-06 |
 | [Login bonus](../../server/docs/49-login-bonus.md) | The daily login on the first menu page, the weekly tables and the total milestones |
 
 Server-related pages that stay in this book: [Events, quests and battle data](34-events-and-quests.md), [The web app](36-web-app.md), [Testing in a Hyper-V VM](42-testing-in-a-vm.md).
