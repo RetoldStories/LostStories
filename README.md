@@ -183,7 +183,7 @@ Other things to know:
 4. Shop
 5. Pilot upgrades: experience, trust, limit break, features and revision
 6. Pilot costumes
-7. Missions (so far only those that count pilot upgrades)
+7. Missions (all lists; the guild and arena ones stay at 0)
 8. Expeditions (the permanent areas; the event areas are missing)
 9. KMF screens (the development, conversion and archive calls come from the game's code only)
 10. Profile settings (name, comment, sex, birthday, emblem, BGM, background, home KMFs; from the game's code only)
