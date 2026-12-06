@@ -324,6 +324,15 @@ def power(s: dict[str, int]) -> float:
   return value / max(s["cost"] ** (1 / 3), 1)
 
 
+def restat(row: Json, card: Json) -> Json:
+  """The card row with the stats and strength of its level and revision."""
+  grown = stats(card, row["level"], row.get("revision", 0))
+  strength = math.floor(
+    card["strength"] * power(grown) / power(stats(card, 1, 0))
+  )
+  return {**row, **grown, "strength": strength}
+
+
 def gain_exp(row: Json, card: Json, amount: int) -> Json:
   """The card row after gaining experience: level, experience, stats."""
   table = data().exp[card["rarity"]["rarity"]]
@@ -335,13 +344,7 @@ def gain_exp(row: Json, card: Json, amount: int) -> Json:
     level += 1
   experience = 0 if level >= cap else total - table[level - 1]
   out: Json = {**row, "level": level, "experience": experience}
-  if level != row["level"]:
-    now_stats = stats(card, level, row.get("revision", 0))
-    out.update(now_stats)
-    out["strength"] = math.floor(
-      card["strength"] * power(now_stats) / power(stats(card, 1, 0))
-    )
-  return out
+  return restat(out, card) if level != row["level"] else out
 
 
 # Actions -------------------------------------------------------------------
