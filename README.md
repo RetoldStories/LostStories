@@ -2,7 +2,7 @@
 
 An unofficial, fan-made server for **Code Geass: Lost Stories** (ロススト), the PC version. It lets the game run on your own computer, without the official servers, so it can still be played once they are switched off.
 
-> **Status: early and for testers.** The game starts, logs in with a ready-made test account and reaches the main menu. Several screens work, and many others do not exist yet (see [What works today](#what-works-today)). Setting it up takes some effort and changes your PC's security settings for as long as you use it (see [Read this first](#read-this-first)). If you are not comfortable following a longer guide, please wait for a later version.
+> **Status: early and for testers.** The game starts, logs in with a ready-made test account and reaches the main menu. Several screens work, and many others do not exist yet (see [Progress](#progress)). Setting it up takes some effort and changes your PC's security settings for as long as you use it (see [Read this first](#read-this-first)). If you are not comfortable following a longer guide, please wait for a later version.
 
 This project is **not** affiliated with, endorsed by or connected to the makers or publishers of the game. It contains **no game files**: you need your own copy of the game, and the server only ever uses files you copy from it yourself. Our server never contacts the official game servers.
 
@@ -12,7 +12,7 @@ This project is **not** affiliated with, endorsed by or connected to the makers 
   - [What you need](#what-you-need)
   - [Steps 1 to 9](#1-install-the-programs): install, get the project, configure, prepare, certificate, plugin, play, undo
 - [Read this first](#read-this-first): the security risk and what to know
-- [What works today](#what-works-today)
+- [Progress](#progress): what works, what is built, what is missing
 - [Where to read more](#where-to-read-more)
 - [Helping](#helping) and [License](#license)
 
@@ -161,13 +161,40 @@ Other things to know:
 - **Let the game finish its downloads first.** The game loads much of its content from the official server on demand, and our server can only serve what is already on your PC. While the official server is still running, start the game normally and let it download everything it offers.
 - This server is a **prototype**. Its Python part is meant to be rewritten in Rust later, so details will change.
 
-## What works today
+## Progress
 
-- **Works:** the main menu, the profile, training, the gacha (with the real rates), the gacha exchange and history, the present box, deck formation, the shop, and the quest screens.
-- **Battles:** built, but only for quests whose battles we have recorded: two main-story quests, three event quests and the 30 daily quests. Other quests cannot be fought yet. The newest screens (battles, daily quests, the shop) are built from recordings but **not yet tried in the game**.
-- **Not built yet:** new accounts and the tutorial (you play with one ready-made test account), and most of the other menu screens.
+*Last updated 2026-12-06.* Rough estimate, without battles: **28%** of the menu areas work and were tried in the game, **33%** are built but not tried in the game yet, and **39%** are still missing. It counts 18 areas of the same weight (small things like chat are not counted), so it is a guide, not a measurement.
 
-The detailed, always-current list is on [Status and next steps](docs/introduction/00-progress.md). So far the whole setup was tested only on a separate test computer, not yet on an everyday PC: please tell us where the steps below went wrong, in an [issue](https://github.com/RetoldStories/LostStories/issues).
+**Works and was tried in the game (5 of 18):**
+
+1. Main menu and profile
+2. Training
+3. Gacha (with the real rates) and the gacha exchange
+4. Present box
+5. Deck formation
+
+**Built from recordings, not tried in the game yet (6 of 18):**
+
+1. Quest screens, including the daily quests
+2. Daily login bonus
+3. Free gacha pulls and the gacha history
+4. Shop
+5. Pilot upgrades: experience, trust, limit break, features and revision
+6. Pilot costumes
+
+**Not built yet (7 of 18):**
+
+1. KMF screens
+2. Profile settings
+3. Expeditions
+4. Missions
+5. Arena
+6. Guilds
+7. New accounts and the tutorial (you play with one ready-made test account)
+
+**Battles** are not in the numbers. They are built, but only for quests whose battles we have recorded: two main-story quests, three event quests and the 30 daily quests. Other quests cannot be fought yet.
+
+"Built" means written from recordings and the game's own code, so some details are still educated guesses until they are tried in the game. The detailed, always-current list is on [Status and next steps](docs/introduction/00-progress.md). So far the whole setup was tested only on a separate test computer, not yet on an everyday PC: please tell us where the steps above went wrong, in an [issue](https://github.com/RetoldStories/LostStories/issues).
 
 ## Where to read more
 
