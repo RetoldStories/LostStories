@@ -83,6 +83,7 @@ Planned for later.
 | I-068 | Feature | [Add the profile and account settings actions](../../issues/068-profile-settings.md) | Playable offline | `component:offline-server` |
 | I-069 | Feature | [Add expeditions](../../issues/069-expeditions.md) | Playable offline | `component:offline-server`, `area:expeditions` |
 | I-070 | Feature | [Add the missions and their rewards](../../issues/070-missions.md) | Playable offline | `component:offline-server` |
+| I-071 | Feature | [Add the guild](../../issues/071-guild.md) | Playable offline | `component:offline-server` |
 
 ## Closed
 
