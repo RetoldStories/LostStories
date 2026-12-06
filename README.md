@@ -163,7 +163,7 @@ Other things to know:
 
 ## Progress
 
-*Last updated 2026-12-06.* Rough estimate, without battles: **28%** of the menu areas work and were tried in the game, **39%** are built but not tried in the game yet, and **33%** are still missing. It counts 18 areas of the same weight (small things like chat are not counted), so it is a guide, not a measurement.
+*Last updated 2026-12-06.* Rough estimate, without battles: **28%** of the menu areas work and were tried in the game, **44%** are built but not tried in the game yet, and **28%** are still missing. It counts 18 areas of the same weight (small things like chat are not counted), so it is a guide, not a measurement.
 
 **Works and was tried in the game (5 of 18):**
 
@@ -173,7 +173,7 @@ Other things to know:
 4. Present box
 5. Deck formation
 
-**Built from recordings, not tried in the game yet (7 of 18):**
+**Built from recordings, not tried in the game yet (8 of 18):**
 
 1. Quest screens, including the daily quests
 2. Daily login bonus
@@ -182,17 +182,17 @@ Other things to know:
 5. Pilot upgrades: experience, trust, limit break, features and revision
 6. Pilot costumes
 7. Missions (so far only those that count pilot upgrades)
+8. Expeditions (the permanent areas; the event areas are missing)
 
-**Not built yet (6 of 18):**
+**Not built yet (5 of 18):**
 
 1. KMF screens
 2. Profile settings
-3. Expeditions
-4. Arena
-5. Guilds
-6. New accounts and the tutorial (you play with one ready-made test account)
+3. Arena
+4. Guilds
+5. New accounts and the tutorial (you play with one ready-made test account)
 
-**Battles** are not in the numbers. They are built, but only for quests whose battles we have recorded: two main-story quests, three event quests and the 30 daily quests. Other quests cannot be fought yet.
+**Battles** are not in the numbers. They are built, but only for quests whose battles we have recorded: 985 quests so far (2026-12-06), among them 863 main-story quests, the daily quests and the ten stages of one expedition area. Other quests cannot be fought yet.
 
 "Built" means written from recordings and the game's own code, so some details are still educated guesses until they are tried in the game. The detailed, always-current list is on [Status and next steps](docs/introduction/00-progress.md). So far the whole setup was tested only on a separate test computer, not yet on an everyday PC: please tell us where the steps above went wrong, in an [issue](https://github.com/RetoldStories/LostStories/issues).
 
