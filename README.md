@@ -10,13 +10,48 @@ This project is **not** affiliated with, endorsed by or connected to the makers 
 
 ## Contents
 
+- [Progress](#progress): what works, what is built, what is missing
 - [Quick start](#quick-start)
   - [What you need](#what-you-need)
   - [Steps 1 to 9](#1-install-the-programs): install, get the project, configure, prepare, certificate, plugin, play, undo
 - [Read this first](#read-this-first): the security risk and what to know
-- [Progress](#progress): what works, what is built, what is missing
 - [Where to read more](#where-to-read-more)
 - [Helping](#helping) and [License](#license)
+
+## Progress
+
+*Last updated 2026-12-06.* Rough estimate, without battles: **28%** of the menu areas work and were tried in the game, **56%** are built but not tried in the game yet, and **17%** are still missing (rounded, so the three add up to 101). It counts 18 areas of the same weight (small things like chat are not counted), so it is a guide, not a measurement.
+
+**Works and was tried in the game (5 of 18):**
+
+1. Main menu and profile
+2. Training
+3. Gacha (with the real rates) and the gacha exchange
+4. Present box
+5. Deck formation
+
+**Built from recordings, not tried in the game yet (10 of 18):**
+
+1. Quest screens, including the daily quests
+2. Daily login bonus
+3. Free gacha pulls and the gacha history
+4. Shop
+5. Pilot upgrades: experience, trust, limit break, features and revision
+6. Pilot costumes
+7. Missions (all lists; the guild and arena ones stay at 0)
+8. Expeditions (the permanent areas; the event areas are missing)
+9. KMF screens (the development, conversion and archive calls come from the game's code only)
+10. Profile settings (name, comment, sex, birthday, emblem, BGM, background, home KMFs; from the game's code only)
+
+**Not built yet (3 of 18):**
+
+1. Arena
+2. Guilds
+3. New accounts and the tutorial (you play with one ready-made test account)
+
+**Battles** are not in the numbers. They are built, but only for quests whose battles we have recorded: 1,323 quests so far (2026-12-06), among them 983 of the 984 main-story quests, the daily quests, most side and entangle quests and the ten stages of one expedition area. 705 recordable battles are still open (696 of them challenge quests); other quests cannot be fought yet. All the server's data preparation (`cargo manager bootstrap`) now runs in Rust; only the server itself is still the Python prototype.
+
+"Built" means written from recordings and the game's own code, so some details are still educated guesses until they are tried in the game. The detailed, always-current list is on [Status and next steps](docs/introduction/00-progress.md). So far the whole setup was tested only on a separate test computer, not yet on an everyday PC: please tell us where the steps above went wrong, in an [issue](https://github.com/RetoldStories/LostStories/issues).
 
 ## Quick start
 
@@ -154,41 +189,6 @@ Other things to know:
 - **Your saved login.** The game remembers an account number on your PC. The test account may replace it. We have not tested this on a PC with a real account, so do not rely on the real account afterwards.
 - **Let the game finish its downloads first.** The game loads much of its content from the official server on demand, and our server can only serve what is already on your PC. While the official server is still running, start the game normally and let it download everything it offers.
 - This server is a **prototype**. Its Python part is meant to be rewritten in Rust later, so details will change.
-
-## Progress
-
-*Last updated 2026-12-06.* Rough estimate, without battles: **28%** of the menu areas work and were tried in the game, **56%** are built but not tried in the game yet, and **17%** are still missing (rounded, so the three add up to 101). It counts 18 areas of the same weight (small things like chat are not counted), so it is a guide, not a measurement.
-
-**Works and was tried in the game (5 of 18):**
-
-1. Main menu and profile
-2. Training
-3. Gacha (with the real rates) and the gacha exchange
-4. Present box
-5. Deck formation
-
-**Built from recordings, not tried in the game yet (10 of 18):**
-
-1. Quest screens, including the daily quests
-2. Daily login bonus
-3. Free gacha pulls and the gacha history
-4. Shop
-5. Pilot upgrades: experience, trust, limit break, features and revision
-6. Pilot costumes
-7. Missions (all lists; the guild and arena ones stay at 0)
-8. Expeditions (the permanent areas; the event areas are missing)
-9. KMF screens (the development, conversion and archive calls come from the game's code only)
-10. Profile settings (name, comment, sex, birthday, emblem, BGM, background, home KMFs; from the game's code only)
-
-**Not built yet (3 of 18):**
-
-1. Arena
-2. Guilds
-3. New accounts and the tutorial (you play with one ready-made test account)
-
-**Battles** are not in the numbers. They are built, but only for quests whose battles we have recorded: 1,323 quests so far (2026-12-06), among them 983 of the 984 main-story quests, the daily quests, most side and entangle quests and the ten stages of one expedition area. 705 recordable battles are still open (696 of them challenge quests); other quests cannot be fought yet. All the server's data preparation (`cargo manager bootstrap`) now runs in Rust; only the server itself is still the Python prototype.
-
-"Built" means written from recordings and the game's own code, so some details are still educated guesses until they are tried in the game. The detailed, always-current list is on [Status and next steps](docs/introduction/00-progress.md). So far the whole setup was tested only on a separate test computer, not yet on an everyday PC: please tell us where the steps above went wrong, in an [issue](https://github.com/RetoldStories/LostStories/issues).
 
 ## Where to read more
 
