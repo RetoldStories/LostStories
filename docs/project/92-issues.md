@@ -23,7 +23,6 @@ Decisions only you can make.
 
 | ID | Type | Issue | Milestone | Labels |
 |---|---|---|---|---|
-| I-035 | Decision | [Decide how contributors send in their data](../../issues/035-contributor-delivery.md) | First public release | `component:tooling`, `state:human-work` |
 | I-036 | Decision | [Decide where BepInEx and XUnity are installed](../../issues/036-bepinex-in-game-folder.md) (sub-issue of I-028) | Translation | `component:plugin`, `area:translation` |
 
 ## Ready
@@ -114,6 +113,7 @@ Planned for later.
 | I-024 | Feature | [Add a bonus KMF for Kallen on test banner 9001](../../issues/024-kallen-bonus-kmf.md) | 2026-11-18 | Done, your decision: she brings her ボールス (Bors, KMF 2820), set in the new `bonus_kmfs` rule; not tested in the game yet [Gacha](../../server/docs/43-gacha.md) |
 | I-031 | Feature | [Add battles](../../issues/031-battles.md) | 2026-11-18 | Built, your decisions: only quests with a captured battle (I-034), the deck's battle data built from the master lists, drops one enemy in three, main story only. `battle/start`, `battle/end`, `battle/skip` pay drops, stamina, experience and clear rewards; not tested in the game yet [Battles](../../server/docs/47-battles.md) |
 | I-033 | Feature | [Give the server its own command line](../../issues/033-server-cli.md) | 2026-11-18 |  |
+| I-035 | Decision | [Decide how contributors send in their data](../../issues/035-contributor-delivery.md) | 2026-12-06 | Decided: contributors upload `send-me.zip` to a file hoster and send the maintainer the link |
 | I-043 | Feature | [Add the weakened retry of a lost battle](../../issues/043-battle-retry.md) | 2026-11-19 | `battle/start` sends `retryWeakenedData`; `battle/end` with `isRetryWeakened` takes one retry item or else 50 Sakuradite, once (a guess, verified by I-056); not tried in the game yet |
 | I-052 | Task | [Apply the game patch of 2026-11-16](../../issues/052-game-patch-2026-11-16.md) | 2026-11-18 |  |
 | I-053 | Task | [Refresh the web endpoint tables](../../issues/053-endpoint-tables.md) | 2026-11-19 |  |
