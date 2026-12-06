@@ -49,7 +49,7 @@ This project is **not** affiliated with, endorsed by or connected to the makers 
 2. Guilds
 3. New accounts and the tutorial (you play with one ready-made test account)
 
-**Battles** are not in the numbers. They are built, but only for quests whose battles we have recorded: 1,323 quests so far (2026-12-06), among them 983 of the 984 main-story quests, the daily quests, most side and entangle quests and the ten stages of one expedition area. 705 recordable battles are still open (696 of them challenge quests); other quests cannot be fought yet. All the server's data preparation (`cargo manager bootstrap`) now runs in Rust; only the server itself is still the Python prototype.
+**Battles** are not in the numbers. They are built, but only for quests whose battles we have recorded: 1,347 quests so far (2026-12-06), among them all 984 main-story quests, the daily quests, most side and entangle quests and the ten stages of one expedition area. 682 recordable battles are still open (674 of them challenge quests); other quests cannot be fought yet. All the server's data preparation (`cargo manager bootstrap`) now runs in Rust; only the server itself is still the Python prototype.
 
 "Built" means written from recordings and the game's own code, so some details are still educated guesses until they are tried in the game. The detailed, always-current list is on [Status and next steps](docs/introduction/00-progress.md). So far the whole setup was tested only on a separate test computer, not yet on an everyday PC: please tell us where the steps above went wrong, in an [issue](https://github.com/RetoldStories/LostStories/issues).
 
