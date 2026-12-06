@@ -2,6 +2,8 @@
 
 An unofficial, fan-made server for **Code Geass: Lost Stories** (ロススト), the PC version. It lets the game run on your own computer, without the official servers, so it can still be played once they are switched off.
 
+> **Written by Claude.** This README, like most of the code and documentation in this repository, was written by Claude (an AI model made by Anthropic) and checked by the project owner. It will be rewritten without Claude once the current prototype is complete and its main functionality has been tested.
+
 > **Status: early and for testers.** The game starts, logs in with a ready-made test account and reaches the main menu. Several screens work, and many others do not exist yet (see [Progress](#progress)). Setting it up takes some effort and changes your PC's security settings for as long as you use it (see [Read this first](#read-this-first)). If you are not comfortable following a longer guide, please wait for a later version.
 
 This project is **not** affiliated with, endorsed by or connected to the makers or publishers of the game. It contains **no game files**: you need your own copy of the game, and the server only ever uses files you copy from it yourself. Our server never contacts the official game servers.
