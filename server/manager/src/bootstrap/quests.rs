@@ -142,8 +142,11 @@ fn collect_objects(value: &Value, found: &mut Found) {
   }
 }
 
-/// The objects of the `/api/` answers in the cache copies.
-fn from_copies(copies: &[PathBuf], found: &mut Found) -> Result<(), Error> {
+/// Every `/api/` answer in the cache copies that is JSON, in cache order.
+pub(super) fn each_cache_answer(
+  copies: &[PathBuf],
+  mut visit: impl FnMut(&Value),
+) -> Result<(), webcache::Error> {
   for folder in copies {
     let mut cache = Cache::new(folder);
     for entry in cache.entries()? {
@@ -156,12 +159,12 @@ fn from_copies(copies: &[PathBuf], found: &mut Found) -> Result<(), Error> {
         Err(webcache::Error::Read {
           ..
         }) => continue,
-        Err(error) => return Err(error.into()),
+        Err(error) => return Err(error),
       };
       if let Ok(answer) =
         serde_json::from_slice::<Value>(&webcache::decode(&raw))
       {
-        collect_objects(&answer, found);
+        visit(&answer);
       }
     }
   }
@@ -196,9 +199,12 @@ pub(super) fn sort_key(path: &Path) -> (String, String) {
   (name.to_lowercase(), name)
 }
 
-/// The objects of the `*.response.json` files directly in each capture
-/// folder.
-fn from_captures(folders: &[PathBuf], found: &mut Found) {
+/// Every `*.response.json` file directly in each capture folder that is
+/// JSON, in Python's order.
+pub(super) fn each_capture_answer(
+  folders: &[PathBuf],
+  mut visit: impl FnMut(&Value),
+) {
   for folder in folders {
     let mut files: Vec<PathBuf> = std::fs::read_dir(folder)
       .into_iter()
@@ -221,7 +227,7 @@ fn from_captures(folders: &[PathBuf], found: &mut Found) {
         .ok()
         .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
       {
-        collect_objects(&answer, found);
+        visit(&answer);
       }
     }
   }
@@ -322,8 +328,12 @@ pub fn build(
   contributed: Option<&Path>,
 ) -> Result<Summary, Error> {
   let mut found = Found::default();
-  from_copies(copies, &mut found)?;
-  from_captures(captures, &mut found);
+  each_cache_answer(copies, |answer| {
+    collect_objects(answer, &mut found)
+  })?;
+  each_capture_answer(captures, |answer| {
+    collect_objects(answer, &mut found)
+  });
   if let Some(folder) = contributed {
     from_contributed(
       &folder.join("quests.json"),

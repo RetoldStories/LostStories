@@ -4,6 +4,7 @@
 //! checked against its Python original by the tests of its module.
 
 mod battles;
+mod challenges;
 mod filelist;
 mod gacha;
 mod json;
@@ -33,6 +34,9 @@ enum Error {
   #[error("battles: {0}")]
   Battles(#[from] battles::Error),
 
+  #[error("challenges: {0}")]
+  Challenges(#[from] challenges::Error),
+
   #[error("gacha: {0}")]
   Gacha(#[from] gacha::Error),
 
@@ -61,6 +65,7 @@ pub enum Step {
   Webapp,
   WebFiles,
   Quests,
+  Challenges,
   Battles,
   Training,
   Gacha,
@@ -68,10 +73,11 @@ pub enum Step {
 }
 
 impl Step {
-  const ALL: [Step; 7] = [
+  const ALL: [Step; 8] = [
     Step::Webapp,
     Step::WebFiles,
     Step::Quests,
+    Step::Challenges,
     Step::Battles,
     Step::Training,
     Step::Gacha,
@@ -84,6 +90,7 @@ impl Step {
       Step::Webapp => "webapp",
       Step::WebFiles => "web-files",
       Step::Quests => "quests",
+      Step::Challenges => "challenges",
       Step::Battles => "battles",
       Step::Training => "training",
       Step::Gacha => "gacha",
@@ -125,6 +132,7 @@ fn run_step(step: Step, config: &Config) -> Result<(), Error> {
     Step::Gacha => run_gacha(config),
     Step::Training => run_training(config),
     Step::Quests => run_quests(config),
+    Step::Challenges => run_challenges(config),
     Step::Webapp => run_webapp(config),
   }
 }
@@ -191,6 +199,33 @@ fn run_battles(config: &Config) -> Result<(), Error> {
   println!(
     "  {}",
     battles::build(&config.prepare.captures, out)?
+  );
+  Ok(())
+}
+
+/// The `challenges` step with the cache copies and capture folders of
+/// `[prepare]`, writing to `[content] quests`.
+fn run_challenges(config: &Config) -> Result<(), Error> {
+  let Some(out) = &config.content.quests else {
+    println!("  skipped: no [content] quests in server.toml");
+    return Ok(());
+  };
+  let copies = match &config.prepare.cache_copies {
+    Some(root) => {
+      webcache::copies(root).map_err(|source| Error::CacheCopies {
+        path: root.clone(),
+        source,
+      })?
+    }
+    None => Vec::new(),
+  };
+  println!(
+    "{}",
+    challenges::build(
+      out,
+      &copies,
+      &quests::capture_folders(&config.prepare.captures),
+    )?
   );
   Ok(())
 }
