@@ -133,8 +133,11 @@ def collect_objects(
       keep_largest(quests, obj["questId"], obj)
     if all(key in obj for key in CHAPTER_KEYS):
       keep_largest(chapters, obj["chapterId"], obj)
-    for item in obj.values():
-      collect_objects(item, quests, chapters)
+    for key, item in obj.items():
+      # battle.questData has the quest's id and type but is not the quest
+      # (no area, cost or requirement), and has more fields than some.
+      if key != "battle":
+        collect_objects(item, quests, chapters)
   elif isinstance(value, list):
     for item in cast(list[Any], value):
       collect_objects(item, quests, chapters)
