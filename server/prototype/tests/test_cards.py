@@ -379,6 +379,8 @@ class CapturedLevellingTest(unittest.TestCase):
           "hp",
           "farAttackAdjust",
           "cost",
+          "cardSkillLevel1",
+          "cardSkillLevel2",
         ):
           self.assertEqual(have[field], want[field], f"{name} {field}")
         # Strength is the client's own formula, a few points off the real one.
@@ -525,7 +527,8 @@ class SecondCapturedLevellingTest(unittest.TestCase):
         for field in (
           "level", "experience", "revision", "revisionClass", "lbCount", "hp",
           "nearAttackAdjust", "farAttackAdjust", "defenseAdjust", "cost",
-          "avoidRate", "blockNum", "relocationTime",
+          "avoidRate", "blockNum", "relocationTime", "cardSkillLevel1",
+          "cardSkillLevel2", "cardSkillLocked1", "cardSkillLocked2",
         ):  # fmt: skip
           self.assertEqual(have[field], want[field], f"{stem} {field}")
         # Strength is the client's formula: within 2 percent of the real one.

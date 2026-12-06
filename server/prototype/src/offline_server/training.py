@@ -333,8 +333,26 @@ def restat(row: Json, card: Json) -> Json:
   return {**row, **grown, "strength": strength}
 
 
+def level_skills(row: Json, card: Json, reached: int) -> Json:
+  """The skill fields a pilot gets for the levels between its level and
+  `reached`: the level bonus raises a skill level or unlocks the second skill
+  (verified on 43 captured level-ups)."""
+  out: Json = {}
+  for b in json_list(json_obj(card, "cardLevelBonus"), "boostList"):
+    if not row["level"] < b["level"] <= reached:
+      continue
+    if b["boostCode"] == "CARD_SKILL_LEVEL_UP":
+      skill, added = b["value"].split(",")
+      field = f"cardSkillLevel{skill}"
+      out[field] = out.get(field, row[field]) + int(added)
+    elif b["boostCode"] == "CARD_SKILL_UNLOCK":
+      out[f"cardSkillLocked{b['value']}"] = False
+  return out
+
+
 def gain_exp(row: Json, card: Json, amount: int) -> Json:
-  """The card row after gaining experience: level, experience, stats."""
+  """The card row after gaining experience: level, experience, skills and
+  stats."""
   table = data().exp[card["rarity"]["rarity"]]
   cap: int = card["rarity"]["maxCardLevelList"][row.get("lbCount", 0)]
   level: int = row["level"]
@@ -343,7 +361,12 @@ def gain_exp(row: Json, card: Json, amount: int) -> Json:
   while level < cap and level < len(table) and table[level] <= total:
     level += 1
   experience = 0 if level >= cap else total - table[level - 1]
-  out: Json = {**row, "level": level, "experience": experience}
+  out: Json = {
+    **row,
+    **level_skills(row, card, level),
+    "level": level,
+    "experience": experience,
+  }
   return restat(out, card) if level != row["level"] else out
 
 
