@@ -63,6 +63,7 @@ from offline_server import (
   logs,
   money,
   presents,
+  profile,
   quests,
   rules,
   seed,
@@ -88,6 +89,7 @@ ACTION_MODULES = (
   shop,
   cards,
   challenges,
+  profile,
 )
 
 TYPES = {
