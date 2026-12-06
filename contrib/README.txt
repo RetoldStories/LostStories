@@ -190,7 +190,9 @@ You start exactly one mode (or none). Each mode asks before every step.
    a) It makes sure uv, mitmproxy and the certificate exist (the steps
       above, skipped where already done).
    b) It checks that your Windows user trusts the certificate. If not, it
-      stops and tells you to run  .\setup.ps1 -TrustCertificate  first.
+      stops and tells you to run (as in "How to start it"):
+        powershell -ExecutionPolicy Bypass -File .\setup.ps1 -TrustCertificate
+      first.
    c) It shows the warnings (your account, your decision; the terms of
       service; only play normally; never send the .flows file) and asks
       "I understand and want to record. Continue?".
@@ -294,7 +296,8 @@ If the script stops or complains
       Run it again. If it keeps failing, do the steps by hand (RECORDINGS,
       step R2).
   "The mitmproxy certificate is not trusted ... yet"
-      Run  .\setup.ps1 -TrustCertificate  first.
+      Run this first:
+        powershell -ExecutionPolicy Bypass -File .\setup.ps1 -TrustCertificate
   Anything else
       Copy ALL the text of the window (select it with the mouse, then press
       Enter) and send it to the maintainer.
@@ -442,13 +445,17 @@ What you need: Windows 10 or 11, the game working, uv (step 1 above), and about 
 The easy way: setup.ps1 (see "THE EASY WAY") does steps R1 to R8 for you,
 with an explanation and a y/n question before each:
 
-  .\setup.ps1 -TrustCertificate     once, before recording (step R2)
-  .\setup.ps1 -Record               installs mitmproxy if needed, opens the
-                                    administrator window for you (step R3),
-                                    packs the recording (step R6) and offers
-                                    to remove the certificate (step R7)
-  .\setup.ps1 -RemoveCertificate    removes the certificate (step R7) if you
-                                    skipped it or answered n
+Start it each time as  powershell -ExecutionPolicy Bypass -File .\setup.ps1
+followed by one of these options (without -ExecutionPolicy Bypass Windows
+refuses to run the script, see "How to start it"):
+
+  -TrustCertificate     once, before recording (step R2)
+  -Record               installs mitmproxy if needed, opens the
+                        administrator window for you (step R3),
+                        packs the recording (step R6) and offers
+                        to remove the certificate (step R7)
+  -RemoveCertificate    removes the certificate (step R7) if you
+                        skipped it or answered n
 
 The steps below are what it does, for those who prefer to do it by hand.
 
@@ -669,12 +676,15 @@ You can delete the folder C:\lost-stories when the maintainer has your
 file. uv keeps its downloads in its own cache; "uv cache clean" removes
 them, and "winget uninstall astral-sh.uv" removes uv itself.
 
-If you used setup.ps1: .\setup.ps1 -Uninstall removes what it installed
-(it asks for each item; see "THE EASY WAY").
+If you used setup.ps1: this removes what it installed (it asks for
+each item; see "THE EASY WAY"):
+  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -Uninstall
 
 If you made recordings: make sure mitmproxy's certificate is removed (step
-R7, or .\setup.ps1 -RemoveCertificate), and delete the folder
-C:\lost-stories-capture (it holds the private .flows files) and, if you do
+R7, or with the script:
+  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -RemoveCertificate
+Then delete the folder C:\lost-stories-capture (it holds the private
+.flows files) and, if you do
 not want to record again, the mitmproxy-env folder inside it and
 %USERPROFILE%\.mitmproxy (it holds the certificate's secret key).
 setup.ps1 -Uninstall never deletes your recordings: that is up to you.

@@ -37,7 +37,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $Mode = $PSCmdlet.ParameterSetName
-$SetupVersion = '0.1.1'
+$SetupVersion = '0.1.2'
 $MitmproxyVersion = '12.3.1'
 $EnvDir = Join-Path $Folder 'mitmproxy-env'
 $CertDir = Join-Path $env:USERPROFILE '.mitmproxy'
@@ -448,7 +448,7 @@ function Invoke-TrustCertificate {
     Write-Info "I will add $CaFile to the 'Trusted Root Certification Authorities' of YOUR Windows user (not the whole PC)."
     Write-Info "Its thumbprint is $thumbprint. Windows shows a security warning: click Yes."
     Write-Warn 'While it is trusted and mitmproxy is running, mitmproxy can read this PC''s secure connections.'
-    Write-Warn 'Remove it right after recording:  .\setup.ps1 -RemoveCertificate'
+    Write-Warn 'Remove it right after recording:  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -RemoveCertificate'
     if (-not (Confirm-Action 'Trust the certificate now?')) {
         Stop-Here 'Alright, the certificate is not trusted. No changes have been made.'
     }
@@ -469,7 +469,7 @@ function Invoke-TrustCertificate {
     }
     Update-Receipt @{ certThumbprint = $thumbprint }
     Write-Info 'The certificate is trusted now.'
-    Add-Reminder 'The mitmproxy certificate is TRUSTED on this PC. Remove it after recording:  .\setup.ps1 -RemoveCertificate'
+    Add-Reminder 'The mitmproxy certificate is TRUSTED on this PC. Remove it after recording:  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -RemoveCertificate'
 }
 
 function Invoke-RemoveCertificate {
@@ -492,7 +492,7 @@ function Invoke-RemoveCertificate {
     Write-Info 'Windows may ask you to confirm: click Yes.'
     if (-not (Confirm-Action 'Remove them?')) {
         Write-Warn 'The certificate stays trusted. Please remove it when you are done recording.'
-        Add-Reminder 'The mitmproxy certificate is STILL TRUSTED on this PC. Remove it:  .\setup.ps1 -RemoveCertificate'
+        Add-Reminder 'The mitmproxy certificate is STILL TRUSTED on this PC. Remove it:  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -RemoveCertificate'
         return
     }
     if ($WhatIfPreference) {
@@ -557,7 +557,7 @@ function Invoke-Guided {
     if (Confirm-Action 'Do you also want to set up recording (install mitmproxy and create its certificate)?') {
         Install-Mitmproxy $uv
         New-Certificate
-        Add-Reminder 'To record later: run  .\setup.ps1 -TrustCertificate  once, then  .\setup.ps1 -Record  (and afterwards  .\setup.ps1 -RemoveCertificate ).'
+        Add-Reminder 'To record later: run  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -TrustCertificate  once, then  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -Record  (and afterwards  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -RemoveCertificate ).'
     }
 
     Write-Step 'Step: look for game data and pack it'
@@ -586,7 +586,7 @@ function Invoke-Record {
         Write-WhatIf 'check that the certificate is trusted by this Windows user (stop here if not)'
     }
     elseif (-not (Test-CaTrusted)) {
-        Stop-Here 'The mitmproxy certificate is not trusted by this Windows user yet. Run  .\setup.ps1 -TrustCertificate  first (it explains and asks), then start this again.'
+        Stop-Here 'The mitmproxy certificate is not trusted by this Windows user yet. Run  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -TrustCertificate  first (it explains and asks), then start this again.'
     }
     else {
         Write-Info 'Yes, the certificate is trusted.'
@@ -654,7 +654,7 @@ function Invoke-Record {
 
     Write-Step 'Step: pack the recording'
     if (-not $WhatIfPreference -and -not ((Test-Path -LiteralPath $flows) -and (Get-Item -LiteralPath $flows).Length -gt 0)) {
-        Add-Reminder "No recording was found at $flows. Was the game started after mitmweb? Run  .\setup.ps1 -Record  again."
+        Add-Reminder "No recording was found at $flows. Was the game started after mitmweb? Run  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -Record  again."
     }
     else {
         Write-Info 'The collector reads your .flows files on this PC only. It keeps only the game''s requests and answers, never'
