@@ -1,0 +1,22 @@
+# Pilot enforcement rules (docs/50-cards.md). Read again when this file changes.
+
+# Experience one item gives a pilot. EXP and EXP_P are measured (capture of
+# 2026-12-06: +100 and +250); EXP_PP follows from the same capture (level 38
+# to 39 took 600, with the experience table of the pilot's rarity).
+experience_items = { EXP = 100, EXP_P = 250, EXP_PP = 600 }
+
+# Trust: each item gives trust_points_per_item points, and a pilot at rank N
+# needs trust_rank_points[N - 1] points to reach the next rank. Both are the
+# game's own numbers from its trust screen (ComposePilotTrustupView.js; your
+# decision 2026-12-06: the code over your memory of one rank per item). No
+# trust call was captured. The most a pilot reaches is its rarity's
+# maxBondsLevel.
+trust_item = "TRUST_EXP"
+trust_points_per_item = 50
+trust_rank_points = [100, 150, 200, 250]
+
+# The attribute rank a revision's MASTER_LEVEL_EXP boost raises: pairs of
+# (from this rank, experience needed to reach the next one). The needs seen
+# in captures are 1 at rank 1, 2 at ranks 4, 5 and 7, and 3 at ranks 9 and 10;
+# the ranks in between are a guess.
+master_rank_needed = [[1, 1], [4, 2], [9, 3]]

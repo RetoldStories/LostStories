@@ -2,7 +2,7 @@
 the database (database.py) on top.
 
 One default file per topic: gacha.toml, training.toml, stamina.toml,
-battle.toml, fixed-user.toml. Every rule must be in them, the code has no defaults;
+battle.toml, login.toml, cards.toml, fixed-user.toml. Every rule must be in them, the code has no defaults;
 unknown keys are rejected. A change in the database names only the values
 it changes (tables are merged key by key, anything else replaces the
 default). Changed pilots and KMFs replace fields of the saved master lists
@@ -42,6 +42,7 @@ FILES = {
   "stamina": "stamina.toml",
   "battle": "battle.toml",
   "login": "login.toml",
+  "cards": "cards.toml",
   "fixed_user": "fixed-user.toml",
 }
 # Master list: entry kind (pilots, kmfs) changed in the database
@@ -152,6 +153,16 @@ class LoginRules(Rule):
   patterns: list[str]
 
 
+class CardRules(Rule):
+  experience_items: dict[str, int]
+  trust_item: str
+  trust_points_per_item: int = Field(gt=0)
+  # Points a pilot at rank 1, 2, ... needs to reach the next rank
+  trust_rank_points: list[int] = Field(min_length=1)
+  # (from this attribute rank, experience needed per rank), in rank order
+  master_rank_needed: list[tuple[int, int]] = Field(min_length=1)
+
+
 class FixedUserRules(Rule):
   name: str
   rank: int
@@ -172,6 +183,7 @@ class Rules(Rule):
   stamina: StaminaRules
   battle: BattleRules
   login: LoginRules
+  cards: CardRules
   fixed_user: FixedUserRules
   pilots: Changes
   kmfs: Changes
