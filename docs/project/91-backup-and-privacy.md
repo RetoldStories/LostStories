@@ -75,7 +75,7 @@ Made on 2026-12-05, the last day before the server shutdown, with the game close
 
 | Item | Value |
 |---|---|
-| Files | `codegeass-complete-2026-12-05.7z.001` to `.007` (7 volumes of 4 GiB), hashes in `codegeass-complete-2026-12-05.sha256` |
+| Files | `codegeass-complete-2026-12-05.7z.001` to `.007` (7 volumes of 4 GiB), hashes in `codegeass-complete-2026-12-05.sha256`. **Deleted on 2026-12-06 at your request, from `local/backup` and from the second copy in `D:\geass-backup`**: the contributor script's backup of 2026-12-06 (`local/backup/codegeass-complete-2026-12-06.7z.*`, made by the contributor script into `contrib/` and moved here the same day because `contrib/` is tracked and zipped for contributors, `7z t` and hashes OK) has the same 77,659 files with equal size and CRC; it differs in the reordered download index `asset-bundle-hash.csv` (the game rewrites it on every start) and lacks `dmm_ロススト\__info`, which the script leaves out on purpose. The contributor script's archive is now the only copy of the complete backup. |
 | Size | 26,000,839,496 bytes (25 GiB) from 29,450,535,868 bytes; 77,661 files, 611 folders; 7-Zip `-mx=1`, because the content is compressed already |
 | Content | The same three folders as before (`codegeass`, `ロススト`, `dmm_ロススト`) |
 | Left out | The web view (`ロススト\Vuplex.WebView`: cookies, storage, cache), crash reports (`backtrace`), analytics (`Unity`), `Player.log`, `Player-prev.log`, `debug.log`. The registry key with the account is not part of any backup. These are private or rebuilt by the game, so the archive is made to be shared (expected to hold no account data, since it is all game content; no scan for account data was made) |

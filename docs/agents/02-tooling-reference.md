@@ -29,7 +29,7 @@ Layout of `local/work/` (since 2026-11-21): [The work folder](../tooling/54-work
 | Game code | `...\ロススト_Data\Managed\Assembly-CSharp.dll`, decompiled to `local\work\game\src` (4,038 files), others in `local\work\game\src-other` |
 | Downloaded media, catalogs, web cache | `C:\Users\<user>\AppData\LocalLow\dmm\ロススト` (`raw_data`, `com.unity.addressables`, `asset-bundle`, `Vuplex.WebView`) |
 | Bundle cache | `C:\Users\<user>\AppData\LocalLow\Unity\dmm_ロススト` (`<name hash>_<content hash>`) |
-| Backup | `local\backup\codegeass-complete-2026-12-05.7z.001` (7 volumes, complete, the one to share), second copy in `D:\geass-backup`; the older archives were deleted 2026-12-05 |
+| Backup | `local\backup\codegeass-complete-2026-12-06.7z.001` (7 volumes, complete, made by the contributor script, tested 2026-12-06); **the only copy**; the earlier hand-made one of 2026-12-05 was deleted from `local\backup` and from `D:\geass-backup` on 2026-12-06 (the file lists were equal but for a reordered index and `__info`); the older archives were deleted 2026-12-05 |
 | Story | `local\work\game\story\json`, `local\work\game\story\lines.tsv` |
 | Web app, master lists | `local\work\web\webapp\app\web`, `local\work\web\webapp\master` (private); `local\work\web\fetched\web`; `local\work\web\cache-web\web` |
 | Analysis tables | `local\work\server\offline\*.tsv` |
