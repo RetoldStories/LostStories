@@ -81,6 +81,10 @@ Planned for later.
 | I-057 | Feature | [Let the player build their account in an interactive setup](../../issues/057-account-setup-wizard.md) (sub-issue of I-058) |  | `component:offline-server` |
 | I-064 | Task | [Package the plugin install for players' PCs](../../issues/064-package-the-plugin-install.md) | First public release | `component:plugin`, `component:tooling`, `area:security` |
 | I-065 | Task | [Test the README on an everyday PC](../../issues/065-test-the-readme-on-a-pc.md) | First public release | `component:docs` |
+| I-067 | Feature | [Add the KMF actions](../../issues/067-knightmare-frame-actions.md) | Playable offline | `component:offline-server`, `area:training` |
+| I-068 | Feature | [Add the profile and account settings actions](../../issues/068-profile-settings.md) | Playable offline | `component:offline-server` |
+| I-069 | Feature | [Add expeditions](../../issues/069-expeditions.md) | Playable offline | `component:offline-server`, `area:expeditions` |
+| I-070 | Feature | [Add the missions and their rewards](../../issues/070-missions.md) | Playable offline | `component:offline-server` |
 
 ## Closed
 
@@ -120,6 +124,7 @@ Planned for later.
 | I-062 | Feature | [Add daily quests](../../issues/062-daily-quests.md) | 2026-11-28 | Built, your decisions: the limit per type resets at 0:00 Japan time, extra clears cost 25 Sakuradite, the bonus weekday doubles every drop, drops measured from the captures; 26 of 30 quests have battle data (`515001` to `515003`, `516002` missing, I-034); not tried in the game yet ([Battles](../../server/docs/47-battles.md)) |
 | I-063 | Feature | [Add the daily login bonus](../../issues/063-login-bonus.md) | 2026-11-28 | Built, your decisions: rewards straight to the account, only days with a login count, weeks change Monday 0:00 Japan time, patterns `A1` to `A4` in turn (the order after `A2` is a guess); comeback, start dash, campaign, lottery and birthday bonuses not built; not tried in the game yet ([Login bonus](../../server/docs/49-login-bonus.md)) |
 | I-048 | Task | [Prepare the repository for GitHub](../../issues/048-prepare-github-repository.md) | 2026-12-03 | The repository is public; board, token and team left out |
+| I-066 | Feature | [Add pilot enforcement](../../issues/066-pilot-enforcement.md) | 2026-12-06 | Experience, trust, limit break, feature, revision and the favorite and archive flags work; experience and revision match the capture of 2026-12-06; not tried in the game yet [Pilot enforcement](../../server/docs/50-cards.md) |
 
 ## Old numbers
 
