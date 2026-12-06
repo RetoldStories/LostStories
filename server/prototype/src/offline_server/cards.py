@@ -26,7 +26,7 @@ pilots (dress up, bookmark), read from the capture of 2026-12-06.
 
 from pathlib import Path
 
-from offline_server import rules, training
+from offline_server import challenges, rules, training
 from offline_server.actions import Action, ActionError, action
 from offline_server.store import now
 from offline_server.wire import Body, Json, as_json, json_list, json_obj
@@ -102,6 +102,7 @@ def enforce_experience(act: Action, body: Body) -> None:
   pay(act, used)
   gained = sum(experience[item] * count for item, count in used.items())
   finish(act, training.gain_exp(row, card, gained), True)
+  challenges.update(act, {})
 
 
 @action("card/enforce/bonds")
@@ -129,6 +130,7 @@ def enforce_bonds(act: Action, body: Body) -> None:
     {**row, "bondsLevel": rank, "bondsPoint": 0 if rank >= top else points},
     True,
   )
+  challenges.update(act, {})
 
 
 # Limit break and features --------------------------------------------------
@@ -161,6 +163,7 @@ def enforce_limit_break(act: Action, body: Body) -> None:
       )
   pay(act, {GOLD: rarity["neededGoldLimitBreakList"][step]})
   finish(act, {**row, "lbCount": step + 1}, False)
+  challenges.update(act, {"CARD_LIMIT_BREAK_TIMES_COUNT": 1})
 
 
 @action("card/enforce/feature")
@@ -255,6 +258,7 @@ def enforce_revision(act: Action, body: Body) -> None:
     {**row, "revision": revision, "revisionClass": revision // 3 + 1}, card
   )
   finish(act, grown, False)
+  challenges.update(act, {"CARD_REVISION_TIMES_COUNT": 1})
 
 
 # Limit break conversion ----------------------------------------------------

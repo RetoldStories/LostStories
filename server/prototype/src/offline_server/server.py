@@ -54,6 +54,7 @@ from offline_server import (
   actions,
   battles,
   cards,
+  challenges,
   daily,
   database,
   deck,
@@ -86,6 +87,7 @@ ACTION_MODULES = (
   daily,
   shop,
   cards,
+  challenges,
 )
 
 TYPES = {
@@ -140,6 +142,7 @@ PAGE_EXTRAS: dict[str, Json] = {
   # are the quest pages' fields; its list comes from gacha.page_fields.
   "GachaHistory": QUEST_PAGE,
   "ShopTop": QUEST_PAGE,
+  "MissionTop": QUEST_PAGE,
 }
 
 
@@ -383,6 +386,8 @@ class Handler(BaseHTTPRequestHandler):
       actions.apply(self.site.store, user, gacha.refresh)
     if user is not None and "userShopItemList" in ids:
       actions.apply(self.site.store, user, shop.refresh)
+    if user is not None and any(m in ids for m in challenges.COUNTED):
+      actions.apply(self.site.store, user, challenges.refresh)
     if user is not None and "userStatusList" in ids:
       actions.apply(self.site.store, user, stamina.refresh)
     if user is not None and {"userQuestList", "userChapterList"} & set(ids):
@@ -426,6 +431,7 @@ class Handler(BaseHTTPRequestHandler):
     out.update(gacha.page_fields(name, rows, game_user))
     out.update(presents.page_fields(name, rows))
     out.update(shop.page_fields(name))
+    out.update(challenges.page_fields(name))
     out.update(login_fields)
     self.reply_json(out)
     self.note(
@@ -664,6 +670,7 @@ def serve(
   build()
   rules.on_change(build)
   quests.configure(c.quests)
+  challenges.configure(c.quests)
   if not training.enabled():
     logger.warning("no training data ({}): rooms not offered", c.training)
   if not quests.enabled():
