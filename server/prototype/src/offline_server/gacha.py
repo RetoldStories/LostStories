@@ -753,6 +753,8 @@ def draw(act: Action, body: Body, rng: Random = RANDOM) -> None:
   }
   count.update(totalCount=count["totalCount"] + 1, gachaKind=kind)
   act.put("userGachaKindList", count)
+  # One per pulled pilot (a guess: the real count of a ten-pull is unknown).
+  act.count("GACHA_COUNT", len(ids))
   fx = effects(entries, rng)
   record_history(act, schedule["id"], kind["beanKind"], created, entries, fx)
   # For I-040: ties a client crash in the piece animation to the pull.

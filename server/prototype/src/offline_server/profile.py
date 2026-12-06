@@ -30,6 +30,7 @@ def set_my_page(act: Action, body: Body) -> None:
   `myPageCard` its master card, as the account is made with them."""
   _, _, card = cards.pilot(act, body)
   act.update("gameUser", myPageCardId=card["cardId"], myPageCard=card)
+  act.count("CHANGE_HOME_CHARACTER", 1)
 
 
 # The game's limits (the popups of js/profile/MyProfile.js).

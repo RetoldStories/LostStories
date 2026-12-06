@@ -42,7 +42,15 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from offline_server import daily, expedition, quests, rules, stamina, training
+from offline_server import (
+  challenges,
+  daily,
+  expedition,
+  quests,
+  rules,
+  stamina,
+  training,
+)
 from offline_server.actions import RANDOM, Action, ActionError, Random, action
 from offline_server.battle_data import Master, Unit, player_data
 from offline_server.store import new_row_id, now
@@ -550,6 +558,10 @@ def end(act: Action, body: Body) -> None:
       if card and kmf
     ]
     win(act, quest, units)
+    defeats = result.get("defeatCount")
+    challenges.count_clear(
+      act, quest, defeats if isinstance(defeats, int) else 0
+    )
     if quest["questType"] == "EXPEDITION":
       expedition.win(act, quest, result)
     else:
@@ -590,6 +602,7 @@ def skip(act: Action, body: Body, rng: Random = RANDOM) -> None:
   rewards = pay_drops(act, list(drops.values()), times)
   win(act, quest, units)
   daily.count_clear(act, quest)
+  challenges.count_clear(act, quest, 0)
   act.put("userQuestList", row)
   act.extra["battleResult"] = {
     "result": "WIN",

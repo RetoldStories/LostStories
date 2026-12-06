@@ -137,6 +137,10 @@ class Random(Protocol):
   def shuffle(self, x: list[Any], /) -> None: ...
 
 
+# Run after every handler, before the changes are saved (the missions).
+type Hook = Callable[[Action], None]
+AFTER: list[Hook] = []
+
 # The default for handlers that take an rng.
 RANDOM: Random = random
 
@@ -189,6 +193,13 @@ class Action:
     self.rows: dict[str, dict[str, Json]] = {}
     self.deleted: dict[str, dict[str, Key]] = {}
     self.extra: Json = {}
+    # What the player did, for the missions: {bean: times} (count()).
+    self.events: dict[str, int] = {}
+
+  def count(self, bean: str, times: int) -> None:
+    """Note that the player did something a mission counts (a clear, a
+    pull); the missions are counted when the action ends (AFTER)."""
+    self.events[bean] = self.events.get(bean, 0) + times
 
   # Object models -----------------------------------------------------------
 
@@ -304,5 +315,7 @@ def run(store: Store, name: str, sns_user_id: str | None, body: Body) -> Json:
       raise ActionError("エラー", "アカウントが見つかりません。")
     act = Action(store, user)
     HANDLERS[name](act, body)
+    for hook in AFTER:
+      hook(act)
     act.save()
   return act.answer()
