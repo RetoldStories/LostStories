@@ -194,7 +194,7 @@ Other things to know:
 2. Guilds
 3. New accounts and the tutorial (you play with one ready-made test account)
 
-**Battles** are not in the numbers. They are built, but only for quests whose battles we have recorded: 985 quests so far (2026-12-06), among them 863 main-story quests, the daily quests and the ten stages of one expedition area. Other quests cannot be fought yet.
+**Battles** are not in the numbers. They are built, but only for quests whose battles we have recorded: 1,323 quests so far (2026-12-06), among them 983 of the 984 main-story quests, the daily quests, most side and entangle quests and the ten stages of one expedition area. Other quests cannot be fought yet.
 
 "Built" means written from recordings and the game's own code, so some details are still educated guesses until they are tried in the game. The detailed, always-current list is on [Status and next steps](docs/introduction/00-progress.md). So far the whole setup was tested only on a separate test computer, not yet on an everyday PC: please tell us where the steps above went wrong, in an [issue](https://github.com/RetoldStories/LostStories/issues).
 
