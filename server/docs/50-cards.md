@@ -8,7 +8,7 @@ Sources: three captures recorded on 2026-12-06 by the user (private): `local/wor
 
 | Action | Body | Answer (besides `resultCode` and `currentTime`) |
 |---|---|---|
-| `card/enforce/experience` | `userCardId`, `useItem` `{EXP, EXP_P, EXP_PP}` (a count each, zero allowed) | `userCardList`, `userItemList`, `enforceResult`; the call that raised a level also had `userTotalChallengeList` (mission progress) (verified) |
+| `card/enforce/experience` | `userCardId`, `useItem` `{EXP, EXP_P, EXP_PP}` (a count each, zero allowed) | `userCardList`, `userItemList`, `enforceResult`; the call that raised a level also had `userTotalChallengeList` (mission progress, see [Missions](51-missions.md)) (verified) |
 | `card/enforce/bonds` | `userCardId`, `useItem` `{TRUST_EXP: n}` | the same (read from the code; not captured) |
 | `card/enforce/limitBreak` | `userCardId`, `limitBreakType` (`UNIQUE` or `COMMON`) | `userCardList`, `userTotalChallengeList`, and `userCardLimitBreakList` (`UNIQUE`) or `userItemList` (gold, and the common item for `COMMON`); no `enforceResult` (verified) |
 | `card/enforce/feature` | `userCardId`, `cardFeatureId` | `userCardList`, `userItemList`, `enforceResult` (inferred) |
@@ -19,7 +19,7 @@ Sources: three captures recorded on 2026-12-06 by the user (private): `local/wor
 | `card/costume/dressUp` | `userCardId`, `costumeId` | `userCardList` (verified) |
 | `chara/addBookmarkCostume`, `chara/removeBookmarkCostume` | `charaId` | `userCharaList` with `bookmarkCostume` true or false (verified) |
 
-An answer carries only the changed rows. Some answers also carry `gameUser` (the player's own experience) and `floatingNotificationList` (a mission was completed or opened); we leave both out with the missions and the player's experience. `ComposePilot` does not send the account's pilots again: its page answer holds only the campaign fields, so the game keeps its own copy of the rows.
+An answer carries only the changed rows. Some answers also carry `gameUser` (the player's own experience) and `floatingNotificationList` (a mission was completed or opened); we send the mission fields (see [Missions](51-missions.md)) but leave out `gameUser`, the player's experience. `ComposePilot` does not send the account's pilots again: its page answer holds only the campaign fields, so the game keeps its own copy of the rows.
 
 ## Experience and levels (verified)
 
@@ -51,7 +51,6 @@ The game's trust screen (`ComposePilotTrustupView.js`) counts 50 trust points pe
 - The bookmark only sets `bookmarkCostume` on the character's `userCharaList` row.
 
 ## Not built
-- The mission progress the answers carry (`userTotalChallengeList`; missions are not built).
 - Anything about what a level, a revision or a trust rank does in a battle: the battle data is the captured one.
 
 Our implementation is `cards.py`; its rules are `rules/cards.toml`; the level and stat formulas are in `training.py`. The tests replay the capture against the real master data.

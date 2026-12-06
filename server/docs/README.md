@@ -27,6 +27,7 @@ Same rules as the project's notes (`CLAUDE.local.md` in the repository root): nu
 - [Shop](48-shop.md): the shop page, the shops and their reset times, `shop/buy` as captured, our implementation.
 - [Battles](47-battles.md): `battle/start`, `battle/end`, `battle/skip`, daily quests, where the battle data comes from, our implementation.
 - [Pilot enforcement](50-cards.md): the compose screen's actions (experience, trust, limit break, features, revision) as captured on 2026-12-06, our implementation.
+- [Missions](51-missions.md): the mission lists, what each mission counts, receiving the rewards, as captured on 2026-12-06, our implementation.
 - [Login bonus](49-login-bonus.md): the daily login on the first menu page, the weekly tables and the total milestones, our implementation.
 
 ## Related pages that stay in `docs/`
