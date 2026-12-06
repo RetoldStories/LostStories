@@ -154,8 +154,7 @@ fn delete(data_dir: &Path, id: AccountId) -> Result<(), Error> {
 
 /// Print the accounts as a table of name and id.
 fn list(data_dir: &Path) -> Result<(), Error> {
-  let data_dir = data_dir.join("accounts");
-  let rows = read_account_files(&data_dir)?;
+  let rows = read_account_files(data_dir)?;
   if rows.is_empty() {
     println!(
       "No accounts in {}.",
@@ -179,8 +178,12 @@ fn list(data_dir: &Path) -> Result<(), Error> {
 /// Read the accounts directory and returns a list of all accounts
 ///
 /// # Arguments
-/// `dir`: The directory where the account files are stored.
-fn read_account_files(dir: &Path) -> Result<Vec<(String, AccountId)>, Error> {
+/// `data_dir`: The directory where the server data is located.
+fn read_account_files(
+  data_dir: &Path,
+) -> Result<Vec<(String, AccountId)>, Error> {
+  let dir = data_dir.join("accounts");
+  let dir = dir.as_path();
   let entries = match std::fs::read_dir(dir) {
     Ok(entries) => entries,
     Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
@@ -201,7 +204,7 @@ fn read_account_files(dir: &Path) -> Result<Vec<(String, AccountId)>, Error> {
       continue;
     };
 
-    let name = match account::read(dir, &id) {
+    let name = match account::read(data_dir, &id) {
       Ok(account) => account
         .objects
         .game_user
