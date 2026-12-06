@@ -18,7 +18,14 @@ from offline_server import config as settings
 
 # The steps of offline-server prepare (prepare.STEPS).
 type Step = Literal[
-  "webapp", "web-files", "quests", "battles", "training", "gacha", "filelist"
+  "webapp",
+  "web-files",
+  "quests",
+  "challenges",
+  "battles",
+  "training",
+  "gacha",
+  "filelist",
 ]
 
 # Only the first docstring line: the rest documents the module for readers.
