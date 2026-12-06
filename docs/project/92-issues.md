@@ -36,7 +36,6 @@ Work that can start now.
 | I-032 | Feature | [Make the local CA safe for players' PCs](../../issues/032-local-ca-security.md) (priority High) | First public release | `area:security`, `component:offline-server`, `component:plugin` |
 | I-040 | Bug | [Find the gacha piece animation crash](../../issues/040-gacha-animation-crash.md) | Playable offline | `area:gacha`, `component:game-client`, `component:offline-server` |
 | I-058 | Feature | [Move the server's command line to Rust with clap and inquire](../../issues/058-rust-server-cli.md) |  | `component:offline-server`, `component:build` |
-| I-059 | Feature | [Add pilot costumes](../../issues/059-pilot-costumes.md) |  | `component:offline-server` |
 
 ## Waiting for data
 
@@ -125,6 +124,7 @@ Planned for later.
 | I-063 | Feature | [Add the daily login bonus](../../issues/063-login-bonus.md) | 2026-11-28 | Built, your decisions: rewards straight to the account, only days with a login count, weeks change Monday 0:00 Japan time, patterns `A1` to `A4` in turn (the order after `A2` is a guess); comeback, start dash, campaign, lottery and birthday bonuses not built; not tried in the game yet ([Login bonus](../../server/docs/49-login-bonus.md)) |
 | I-048 | Task | [Prepare the repository for GitHub](../../issues/048-prepare-github-repository.md) | 2026-12-03 | The repository is public; board, token and team left out |
 | I-066 | Feature | [Add pilot enforcement](../../issues/066-pilot-enforcement.md) | 2026-12-06 | Experience, trust, limit break, feature, revision and the favorite and archive flags work; experience and revision match the capture of 2026-12-06; not tried in the game yet [Pilot enforcement](../../server/docs/50-cards.md) |
+| I-059 | Feature | [Add pilot costumes](../../issues/059-pilot-costumes.md) | 2026-12-06 | `card/costume/dressUp` and the costume bookmarks work from the capture of 2026-12-06; not tried in the game yet; how a player gets arena medals for the costume shop is still open [Pilot enforcement](../../server/docs/50-cards.md#rocket-conversion-and-costumes-verified) |
 
 ## Old numbers
 

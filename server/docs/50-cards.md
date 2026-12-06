@@ -2,7 +2,7 @@
 
 The compose screen (`ComposePilot`) raises a pilot's level with experience items, its trust with trust items, its level cap with limit breaks, and its stats with revisions (awakenings); a pilot can also unlock features and be marked as a favorite. This page records what the game sends and what the server answers, and what our implementation guesses.
 
-Sources: two captures recorded on 2026-12-06 by the user (private): `local/work/captures/level/` (four `card/enforce/experience` calls and one `card/enforce/revision`) and `local/work/captures/level2/` (24 revisions and 16 experience calls of 12 pilots, 4 limit breaks, and KMF, mission and shop calls; all answered `success`), the web app code (`js/compose/ComposePilot.js` and the views `ComposePilotLevelupView`, `...LimitbreakView`, `...TrustupView`) and the saved master lists `cardList` and `itemList`. **Verified** = seen in the capture or the master data, **inferred** = fits what was seen, **unknown** = guessed.
+Sources: three captures recorded on 2026-12-06 by the user (private): `local/work/captures/pilot/` (rocket conversions, the costume actions and a KMF color call), `local/work/captures/level/` (four `card/enforce/experience` calls and one `card/enforce/revision`) and `local/work/captures/level2/` (24 revisions and 16 experience calls of 12 pilots, 4 limit breaks, and KMF, mission and shop calls; all answered `success`), the web app code (`js/compose/ComposePilot.js` and the views `ComposePilotLevelupView`, `...LimitbreakView`, `...TrustupView`) and the saved master lists `cardList` and `itemList`. **Verified** = seen in the capture or the master data, **inferred** = fits what was seen, **unknown** = guessed.
 
 ## What the game sends
 
@@ -15,6 +15,9 @@ Sources: two captures recorded on 2026-12-06 by the user (private): `local/work/
 | `card/enforce/revision` | `userCardId` | `userCardList`, `userItemList`, `userTotalChallengeList`, `userCardAttributeRankList` when the step has `MASTER_LEVEL_EXP`; no `enforceResult` (verified) |
 | `card/addFavorite`, `card/removeFavorite` | `userCardId` | `userCardList` (inferred) |
 | `card/archive/view` | `userCardId` | `userCardList` (inferred) |
+| `card/disassemble/limitBreak` | `disassembleList` `[{cardId, num}]` | `userCardLimitBreakList` (the rows, at 0 when all were converted) and `userItemList` (the medals) (verified) |
+| `card/costume/dressUp` | `userCardId`, `costumeId` | `userCardList` (verified) |
+| `chara/addBookmarkCostume`, `chara/removeBookmarkCostume` | `charaId` | `userCharaList` with `bookmarkCostume` true or false (verified) |
 
 An answer carries only the changed rows. Some answers also carry `gameUser` (the player's own experience) and `floatingNotificationList` (a mission was completed or opened); we leave both out with the missions and the player's experience. `ComposePilot` does not send the account's pilots again: its page answer holds only the campaign fields, so the game keeps its own copy of the rows.
 
@@ -40,9 +43,13 @@ The game's trust screen (`ComposePilotTrustupView.js`) counts 50 trust points pe
 - A limit break (four captured, on one pilot) raises `lbCount` by one, up to `rarity.maxLbCount`; the level cap rises with it. It costs `rarity.neededGoldLimitBreakList[lbCount]` gold and either the pilot's own limit break items (`useUniqueLimitBreakNumList[lbCount]` of its `userCardLimitBreakList` row, `UNIQUE`) or the common item of its rarity (`useCommonLimitBreakItemMap`, `COMMON`).
 - A feature (`cardFeatureList` of the card, 44 of the 689 pilots have one) is unlocked once for its `cardFeatureItem` (`needGold` and up to three items). The pilot's `unlockedFeatureIdList` gets its id.
 
-## Not built
+## Rocket conversion and costumes (verified)
 
-- `card/disassemble/limitBreak` (turning limit break items into others) and the costume actions (`card/costume/dressUp`, I-059).
+- The item screen (`ItemTop`, mode `CONVERT`, "アイテム変換") converts a pilot's own limit break items ("rockets", `userCardLimitBreakList`) into `LIMIT_BREAK_MEDAL`: `disassembleNum` of the pilot's rarity medals each (RARE_2: 2, seen twice; RARE_1: 1, fits). The row stays with quantity 0. The same screen converts the KMF counterpart (`knightmareFrameKey/disassemble`, I-067).
+- `card/costume/dressUp` sets the pilot's `costumeId` and answers only the pilot row. The captured costume was a `CHARA` costume of the pilot's own character. We refuse a costume of another character, or one the account does not own: a `CHARA` costume needs its `userCostumeList` row, a `CARD` costume the pilot whose default costume it is. The real refusals were not captured; the popup texts are made up.
+- The bookmark only sets `bookmarkCostume` on the character's `userCharaList` row.
+
+## Not built
 - The mission progress the answers carry (`userTotalChallengeList`; missions are not built).
 - Anything about what a level, a revision or a trust rank does in a battle: the battle data is the captured one.
 

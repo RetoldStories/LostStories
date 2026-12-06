@@ -1,9 +1,16 @@
 ---
 title: Add pilot costumes
 type: Feature
-state: open
-status: Ready
+state: closed
 labels: [component:offline-server]
+closed: 2026-12-06
+commits: []
+---
+
+The costume actions work now (server 0.10.0, not tried in the game yet): `card/costume/dressUp`, `chara/addBookmarkCostume` and `chara/removeBookmarkCostume`, read from the capture of 2026-12-06 and replayed as a test. A costume of another character or one the account does not own is refused. Spec: [Pilot enforcement](../server/docs/50-cards.md#rocket-conversion-and-costumes-verified).
+
+Still open and not part of this issue: how an offline player gets the arena medals that buy the 57 shop costumes (see below).
+
 ---
 
 Let the player change a pilot's costume and bookmark costumes. The server stores the owned costumes (`userCostumeList`) and the costume each card wears (`costumeId`), but answers none of the costume actions.
