@@ -659,6 +659,7 @@ def serve(
     battles.configure(c.battles, c.master)
     shop.configure(c.master)
     login.configure(c.master)
+    cards.configure(c.master)
 
   build()
   rules.on_change(build)

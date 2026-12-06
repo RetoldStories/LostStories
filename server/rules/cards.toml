@@ -15,6 +15,10 @@ trust_item = "TRUST_EXP"
 trust_points_per_item = 50
 trust_rank_points = [100, 150, 200, 250]
 
+# What a pilot's own limit break items (rockets) convert into, at the rate of
+# the rarity's disassembleNum (capture of 2026-12-06: 2 for a two-star pilot).
+disassemble_item = "LIMIT_BREAK_MEDAL"
+
 # The attribute rank a revision's MASTER_LEVEL_EXP boost raises: pairs of
 # (from this rank, experience needed to reach the next one). The needs seen
 # in captures are 1 at rank 1, 2 at ranks 4, 5 and 7, and 3 at ranks 9 and 10;

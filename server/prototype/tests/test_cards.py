@@ -33,6 +33,8 @@ STATS = {
 CARD: Json = {
   **STATS,
   "cardId": 1,
+  "charaId": 5,
+  "defaultCostumeId": 50,
   "attribute": "QUEEN",
   "growthType": "FLAT",
   "strength": 100,
@@ -56,6 +58,7 @@ CARD: Json = {
     "useUniqueLimitBreakNumList": [4],
     "useCommonLimitBreakItemMap": {"LIMIT_BREAK_RANK_4": [6]},
     "neededGoldLimitBreakList": [1000],
+    "disassembleNum": 2,
   },
   "revisionGroup": {
     "revision1": {
@@ -79,6 +82,12 @@ CARD: Json = {
 # Total experience per level 1 to 7: 100 for each level.
 EXPERIENCE = [0, 100, 200, 300, 400, 500, 600]
 GROWTH = {"FLAT": {"NEAR": 0, "FAR": 0, "HP": 0, "DEF": 0}}
+COSTUMES: dict[int, Json] = {
+  50: {"costumeId": 50, "charaId": 5, "type": "CARD"},
+  51: {"costumeId": 51, "charaId": 5, "type": "CHARA"},
+  52: {"costumeId": 52, "charaId": 6, "type": "CHARA"},
+  53: {"costumeId": 53, "charaId": 5, "type": "CHARA"},
+}
 ITEMS = {"EXP": 10, "EXP_P": 10, "TRUST_EXP": 5, "CRYSTAL": 100, "BADGE": 5}
 
 
@@ -111,11 +120,14 @@ class CardsTest(unittest.TestCase):
       cards={1: CARD},
       items={},
     )
+    cards.COSTUMES.update(COSTUMES)
     self.store = Store(Path(self.tmp.name) / "accounts")
     self.user = self.store.create_user(viewer_id="1", tutorial_id=None)
 
     def fill(act: Action) -> None:
       act.put("userCardList", card_row())
+      act.put("userCostumeList", {"costumeId": 51})
+      act.put("userCharaList", {"charaId": 5, "bookmarkCostume": False})
       for item_id, quantity in {**ITEMS, "GOLD": 5000}.items():
         act.put("userItemList", {"itemId": item_id, "quantity": quantity})
       act.put("userCardLimitBreakList", {"cardId": 1, "quantity": 4})
@@ -124,6 +136,7 @@ class CardsTest(unittest.TestCase):
 
   def tearDown(self) -> None:
     training.DATA = None
+    cards.COSTUMES.clear()
     self.tmp.cleanup()
 
   def run_action(self, name: str, **body: object) -> Json:
@@ -249,6 +262,46 @@ class CardsTest(unittest.TestCase):
       with self.assertRaises(ActionError):
         self.run_action("card/enforce/feature", cardFeatureId=feature)
 
+  def test_disassembling_rockets_pays_the_rarity_rate(self) -> None:
+    answer = self.run_action(
+      "card/disassemble/limitBreak", disassembleList=[{"cardId": 1, "num": 3}]
+    )
+    self.assertEqual(self.quantity("LIMIT_BREAK_MEDAL"), 6)
+    self.assertEqual(self.rows("userCardLimitBreakList")[1]["quantity"], 1)
+    self.assertEqual(answer["userCardLimitBreakList"][0]["quantity"], 1)
+
+  def test_disassembling_what_is_not_there_changes_nothing(self) -> None:
+    for chosen in (
+      [],
+      [{"cardId": 1, "num": 5}],
+      [{"cardId": 1, "num": 0}],
+      [{"cardId": 2, "num": 1}],
+      [{"cardId": 1, "num": 1}, {"cardId": 1, "num": 1}],
+    ):
+      with self.assertRaises(ActionError):
+        self.run_action("card/disassemble/limitBreak", disassembleList=chosen)
+    self.assertEqual(self.rows("userCardLimitBreakList")[1]["quantity"], 4)
+    self.assertNotIn("LIMIT_BREAK_MEDAL", self.rows("userItemList"))
+
+  def test_dress_up_needs_an_owned_costume_of_the_same_character(self) -> None:
+    self.run_action("card/costume/dressUp", costumeId=51)
+    self.assertEqual(self.pilot()["costumeId"], 51)
+    # The pilot's own card costume is owned through the pilot.
+    self.run_action("card/costume/dressUp", costumeId=50)
+    self.assertEqual(self.pilot()["costumeId"], 50)
+    for costume_id in (52, 53, 99, "51"):
+      with self.assertRaises(ActionError):
+        self.run_action("card/costume/dressUp", costumeId=costume_id)
+    self.assertEqual(self.pilot()["costumeId"], 50)
+
+  def test_the_costume_bookmark_follows_the_character(self) -> None:
+    answer = self.run_action("chara/addBookmarkCostume", charaId=5)
+    self.assertTrue(answer["userCharaList"][0]["bookmarkCostume"])
+    self.run_action("chara/removeBookmarkCostume", charaId=5)
+    self.assertFalse(self.rows("userCharaList")[5]["bookmarkCostume"])
+    with self.assertRaises(ActionError):
+      self.run_action("chara/addBookmarkCostume", charaId=9)
+
   def test_flags_and_unknown_pilots(self) -> None:
     self.run_action("card/addFavorite")
     self.assertTrue(self.pilot()["favorite"])
@@ -343,6 +396,81 @@ class CapturedLevellingTest(unittest.TestCase):
         {k: rank[k] for k in ("level", "exp", "nextCardAttributeRank")},
         {k: want_rank[k] for k in ("level", "exp", "nextCardAttributeRank")},
       )
+
+
+CAPTURE_3 = ROOT / "local/work/captures/pilot"
+
+
+@unittest.skipUnless(
+  CAPTURE_3.is_dir() and TRAINING.is_file() and MASTER.is_dir(),
+  "needs the capture of 2026-12-06 (pilot) and the prepared training data",
+)
+class CapturedPilotActionsTest(unittest.TestCase):
+  """The captured rocket conversions, costume change and bookmarks."""
+
+  def load(self, name: str) -> Json:
+    return json.loads((CAPTURE_3 / name).read_text(encoding="utf-8"))
+
+  def test_replay(self) -> None:
+    training.configure(TRAINING, MASTER)
+    cards.configure(MASTER)
+    self.addCleanup(setattr, training, "DATA", None)
+    self.addCleanup(cards.COSTUMES.clear)
+    with tempfile.TemporaryDirectory() as tmp:
+      store = Store(Path(tmp) / "accounts")
+      user = store.create_user(viewer_id="1", tutorial_id=None)
+      sns = user["snsUserId"]
+      medals = "LIMIT_BREAK_MEDAL"
+      for stem in (
+        "049_card_disassemble_limitBreak",
+        "050_card_disassemble_limitBreak",
+        "051_card_disassemble_limitBreak",
+      ):
+        request = self.load(f"{stem}.request.json")
+        want = self.load(f"{stem}.response.json")
+        entry = request["disassembleList"][0]
+        rate = training.data().cards[entry["cardId"]]["rarity"][
+          "disassembleNum"
+        ]
+        after = want["userItemList"][0]["quantity"]
+
+        def fill(
+          act: Action, entry: Json = entry, after: int = after, rate: int = rate
+        ) -> None:
+          act.put(
+            "userCardLimitBreakList",
+            {"cardId": entry["cardId"], "quantity": entry["num"]},
+          )
+          act.put(
+            "userItemList",
+            {"itemId": medals, "quantity": after - entry["num"] * rate},
+          )
+
+        actions.apply(store, user, fill)
+        have = actions.run(store, "card/disassemble/limitBreak", sns, request)
+        self.assertEqual(have["userItemList"][0]["quantity"], after, stem)
+        self.assertEqual(
+          have["userCardLimitBreakList"][0]["quantity"],
+          want["userCardLimitBreakList"][0]["quantity"],
+          stem,
+        )
+      dress = self.load("014_card_costume_dressUp.request.json")
+      row = self.load("014_card_costume_dressUp.response.json")["userCardList"][
+        0
+      ]
+
+      def wear(act: Action) -> None:
+        act.put("userCardList", {**row, "costumeId": row["cardId"]})
+        act.put("userCostumeList", {"costumeId": dress["costumeId"]})
+        act.put("userCharaList", {"charaId": 103, "bookmarkCostume": False})
+
+      actions.apply(store, user, wear)
+      have = actions.run(store, "card/costume/dressUp", sns, dress)
+      self.assertEqual(have["userCardList"][0]["costumeId"], dress["costumeId"])
+      marked = actions.run(
+        store, "chara/addBookmarkCostume", sns, {"charaId": 103}
+      )
+      self.assertEqual(marked["userCharaList"][0]["bookmarkCostume"], True)
 
 
 CAPTURE_2 = ROOT / "local/work/captures/level2"

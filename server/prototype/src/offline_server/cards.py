@@ -1,8 +1,9 @@
 """Pilot enforcement (docs/50-cards.md): the actions of the compose screen
 and the favorite flag.
 
-Read from the web app code (ComposePilot.js and its views) and the capture of
-2026-12-06 (four experience enforcements and one revision, verified). An
+Read from the web app code (ComposePilot.js and its views) and the captures
+of 2026-12-06 (experience, revision, limit break, rocket conversion and
+costumes, verified; the trust action is not captured). An
 answer holds the changed userCardList row and the changed userItemList rows,
 plus `enforceResult` for the experience, trust and feature actions.
 
@@ -17,17 +18,33 @@ Guesses: the answer is always GOOD (the experience answers always were);
 trust follows the game's own trust screen (not captured); the attribute rank
 needs of the ranks nobody saw (rules/cards.toml); the limit break and
 feature answers carry the same rows as the others.
-Not built: card/disassemble/limitBreak, the costume actions (I-059).
+
+Also here: card/disassemble/limitBreak (the item screen's conversion of a
+pilot's own limit break items into medals) and the costume actions of
+pilots (dress up, bookmark), read from the capture of 2026-12-06.
 """
+
+from pathlib import Path
 
 from offline_server import rules, training
 from offline_server.actions import Action, ActionError, action
 from offline_server.store import now
-from offline_server.wire import Body, Json, as_json, json_obj
+from offline_server.wire import Body, Json, as_json, json_list, json_obj
 
 GOLD = "GOLD"
 GOOD = "GOOD"
 MISSING_PILOT = "パイロットが見つかりません。"
+# The costumes of the master list costumeList by id.
+COSTUMES: dict[int, Json] = {}
+
+
+def configure(master: Path) -> None:
+  """Load the costumes from the master lists; none if the list is missing."""
+  COSTUMES.clear()
+  if (master / "costumeList.json").is_file():
+    COSTUMES.update(
+      {c["costumeId"]: c for c in rules.master_list(master, "costumeList")}
+    )
 
 
 def pilot(act: Action, body: Body) -> tuple[Json, Json, Json]:
@@ -238,6 +255,86 @@ def enforce_revision(act: Action, body: Body) -> None:
     {**row, "revision": revision, "revisionClass": revision // 3 + 1}, card
   )
   finish(act, grown, False)
+
+
+# Limit break conversion ----------------------------------------------------
+
+
+@action("card/disassemble/limitBreak")
+def disassemble_limit_break(act: Action, body: Body) -> None:
+  """Convert pilots' own limit break items {disassembleList: [{cardId, num}]}
+  into medals, `disassembleNum` of the pilot's rarity for each (verified for
+  two-star pilots; the row stays at 0)."""
+  entries = [as_json(e) for e in json_list(as_json(body), "disassembleList")]
+  wanted = [(e.get("cardId"), e.get("num")) for e in entries]
+  choice = "変換するアイテムを選択してください。"
+  if not wanted or len({card_id for card_id, _ in wanted}) < len(wanted):
+    raise ActionError("エラー", choice)
+  medals = 0
+  for card_id, num in wanted:
+    if not (isinstance(card_id, int) and isinstance(num, int) and num > 0):
+      raise ActionError("エラー", choice)
+    card = training.data().cards.get(card_id)
+    own = act.find("userCardLimitBreakList", card_id)
+    if card is None or own is None:
+      raise ActionError("エラー", choice)
+    if own["quantity"] < num:
+      raise ActionError("エラー", "変換するアイテムが足りません。")
+    act.put(
+      "userCardLimitBreakList", {**own, "quantity": own["quantity"] - num}
+    )
+    medals += num * card["rarity"]["disassembleNum"]
+  training.change_item(act, rules.current().cards.disassemble_item, medals)
+
+
+# Costumes ------------------------------------------------------------------
+
+
+def owns_costume(act: Action, costume: Json) -> bool:
+  """A CHARA costume is owned with its userCostumeList row, a CARD costume
+  with the pilot whose default costume it is."""
+  if act.find("userCostumeList", costume["costumeId"]):
+    return True
+  return costume["type"] == "CARD" and any(
+    training.data().cards.get(row["cardId"], {}).get("defaultCostumeId")
+    == costume["costumeId"]
+    for row in act.list("userCardList")
+  )
+
+
+@action("card/costume/dressUp")
+def dress_up(act: Action, body: Body) -> None:
+  """Put a costume of the pilot's character on a pilot {userCardId,
+  costumeId} (verified: the answer is the changed pilot row)."""
+  request, row, card = pilot(act, body)
+  costume_id = request.get("costumeId")
+  costume = COSTUMES.get(costume_id) if isinstance(costume_id, int) else None
+  if costume is None or costume["charaId"] != card["charaId"]:
+    raise ActionError("エラー", "このコスチュームは着用できません。")
+  if not owns_costume(act, costume):
+    raise ActionError("エラー", "このコスチュームは所持していません。")
+  finish(act, {**row, "costumeId": costume["costumeId"]}, False)
+
+
+def set_bookmark(act: Action, body: Body, marked: bool) -> None:
+  chara_id = as_json(body).get("charaId")
+  row = (
+    act.find("userCharaList", chara_id) if isinstance(chara_id, int) else None
+  )
+  if row is None:
+    raise ActionError("エラー", "キャラクターが見つかりません。")
+  act.put("userCharaList", {**row, "bookmarkCostume": marked})
+
+
+@action("chara/addBookmarkCostume")
+def add_bookmark(act: Action, body: Body) -> None:
+  """Bookmark the costume of a character {charaId} (verified)."""
+  set_bookmark(act, body, True)
+
+
+@action("chara/removeBookmarkCostume")
+def remove_bookmark(act: Action, body: Body) -> None:
+  set_bookmark(act, body, False)
 
 
 # Flags ---------------------------------------------------------------------

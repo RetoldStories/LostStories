@@ -156,6 +156,7 @@ class LoginRules(Rule):
 class CardRules(Rule):
   experience_items: dict[str, int]
   trust_item: str
+  disassemble_item: str
   trust_points_per_item: int = Field(gt=0)
   # Points a pilot at rank 1, 2, ... needs to reach the next rank
   trust_rank_points: list[int] = Field(min_length=1)
