@@ -10,13 +10,13 @@ Entering a battle and retiring is enough to capture a quest ([I-034](../../issue
 
 | Type | Battle quests | Covered | Missing | Missing and playable |
 |---|---|---|---|---|
-| MAIN | 983 | 533 | 450 | 450 |
+| MAIN | 984 | 863 | 121 | 121 |
 | DAILY | 51 | 30 | 21 | 21 |
 | EVENT | 182 | 6 | 176 | 0 |
 | EVENT_RAID | 219 | 0 | 219 | 0 |
 | SIDE | 25 | 0 | 25 | 25 |
-| SIDE_CHALLENGE | 36 | 1 | 35 | 35 |
-| CHALLENGE | 730 | 0 | 730 | 730 |
+| SIDE_CHALLENGE | 70 | 35 | 35 | 35 |
+| CHALLENGE | 730 | 34 | 696 | 696 |
 | MULTI_FRONT | 335 | 0 | 335 | 0 |
 | ENTANGLE | 21 | 0 | 21 | 21 |
 | ENTANGLE_CHALLENGE | 113 | 0 | 113 | 113 |
@@ -24,10 +24,10 @@ Entering a battle and retiring is enough to capture a quest ([I-034](../../issue
 | ANOTHER_CHARA | 14 | 0 | 14 | 14 |
 | ANOTHER_SIDE | 2 | 0 | 2 | 2 |
 | TUTORIAL | 1 | 0 | 1 | 0 (needs a new account, I-022) |
-| EXPEDITION | 2,235 | 1 | 2,234 | 0 (probably not battles) |
-| Total | 4,977 | 571 | 4,406 | 1,411 |
+| EXPEDITION | 2,241 | 17 | 2,224 | 0 (probably not battles) |
+| Total | 5,018 | 985 | 4,033 | 1,027 |
 
-**Playable filter (2026-12-04, unverified in the game):** a quest with an `eventId` counts as playable only if that event is in `eventList.json` with a `closeDate` after today (the current events 1672, 1720, 1721, 1730, 1740, 1741, 1750, 1751; only 1750 and 1751 are still open, until 2026-12-07). Quests of events in `endEventList.json` or in no list are not playable. Quests without an event (main story, daily, side, challenge, entangle, another story) are assumed permanent; whether the limited entangle challenges and the daily types 501 to 504 are really open is unchecked. Several master lists end on 2026-12-07, so the game may stop that day (unverified). The contributor list [`contrib/missing-battles.md`](../../contrib/missing-battles.md) uses the playable set (108 chunks, 1,411 quests).
+**Playable filter (2026-12-04, unverified in the game):** a quest with an `eventId` counts as playable only if that event is in `eventList.json` with a `closeDate` after today (the current events 1672, 1720, 1721, 1730, 1740, 1741, 1750, 1751; only 1750 and 1751 are still open, until 2026-12-07). Quests of events in `endEventList.json` or in no list are not playable. Quests without an event (main story, daily, side, challenge, entangle, another story) are assumed permanent; whether the limited entangle challenges and the daily types 501 to 504 are really open is unchecked. Several master lists end on 2026-12-07, so the game may stop that day (unverified). The contributor list [`contrib/missing-battles.md`](../../contrib/missing-battles.md) uses the playable set (refreshed 2026-12-06: 1,027 quests).
 
 ## Main story (the first priority)
 
