@@ -12,7 +12,7 @@
     <TargetFramework>net472</TargetFramework>
     <AssemblyName>CglsRedirect</AssemblyName>
     <Description>Test VM: redirects the game to our offline server and forwards its log</Description>
-    <Version>0.3.0</Version>
+    <Version>0.3.1</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <LangVersion>latest</LangVersion>
     <RootNamespace>Cgls.Redirect</RootNamespace>

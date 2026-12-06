@@ -91,7 +91,7 @@ Our BepInEx plugins live in `plugins/<Name>/` at the project root, separate from
 
 ### Redirect
 
-A Harmony postfix on `Zero.Config.Environment.GetServerConnectionData` replaces the host in its result with ours (the `Host` setting, default `192.168.250.1`). Every host the game uses comes from there: the web app, the API, the catalogs and the bundles ([Replacing the server](../../server/docs/30-replacing-the-server.md#redirect-with-bepinex)). This larger method was chosen over the one-line getters (`Domain`, `Scheme`), which Mono's JIT may inline. After patching, the plugin calls `Environment.SetServerConnectionType` once more, in case the game read its connection data before the plugin loaded.
+A Harmony postfix on `Zero.Config.Environment.GetServerConnectionData` replaces the host in its result with ours (the `Host` setting, default `127.0.0.1` since 0.3.1; 192.168.250.1 before). Every host the game uses comes from there: the web app, the API, the catalogs and the bundles ([Replacing the server](../../server/docs/30-replacing-the-server.md#redirect-with-bepinex)). This larger method was chosen over the one-line getters (`Domain`, `Scheme`), which Mono's JIT may inline. After patching, the plugin calls `Environment.SetServerConnectionType` once more, in case the game read its connection data before the plugin loaded.
 
 **HTTPS stays** (your decision, 2026-11-13). The server certificate also names `IP:192.168.250.1` (`offline-server certs`), and the VM trusts our local certificate authority (`cgls-ca.crt`). Verified 2026-11-14: the web view (Chromium) and Unity's requests accept it.
 
@@ -109,7 +109,7 @@ The plugin adds a listener to BepInEx's log. That log also receives the game's o
 
 The settings are in `BepInEx\config\cgls.redirect.cfg`, written with their defaults on the first start:
 
-- `[Server] Host` (default `192.168.250.1`): our server, optionally with `:port`. The scheme stays `https`.
+- `[Server] Host` (default `127.0.0.1` since 0.3.1, `192.168.250.1` before; the test VM sets the old value): our server, optionally with `:port`. The scheme stays `https`.
 - The redirect is always on. The `[Server] Redirect` switch of 0.2.0 was removed in 0.3.0 (a leftover entry in an old config file is ignored).
 - `[Logging] Forward` (default `true`): `false` turns the log forwarding off.
 

@@ -21,7 +21,7 @@ namespace Cgls.Redirect
         Host = config.Bind(
           "Server",
           "Host",
-          "192.168.250.1",
+          "127.0.0.1",
           "Our server: host, optionally with :port. The scheme stays https."
         ).Value,
         ForwardLogs = config.Bind(
