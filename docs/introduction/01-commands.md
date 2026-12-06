@@ -31,8 +31,7 @@ Also from `<repo>`. `cargo manager` is the Rust management program of `server/ma
 | What | Command |
 |---|---|
 | Everything the server reads | `cargo manager bootstrap`, then the Python command below for every step it reports as "not ported to Rust yet" |
-| Only some steps, for example after a new capture | `cargo manager bootstrap battles` (steps: `webapp`, `web-files`, `quests`, `challenges`, `expeditions`, `battles`, `training`, `gacha`, `filelist`; ported to Rust: all but `expeditions`) |
-| A step that is not ported yet (`expeditions`) | `hatch run server:python -X utf8 -c "from offline_server import cli; cli.main()" prepare <step>` (the Python original; `hatch run server:offline-server prepare` no longer exists) |
+| Only some steps, for example after a new capture | `cargo manager bootstrap battles` (steps: `webapp`, `web-files`, `quests`, `challenges`, `expeditions`, `battles`, `training`, `gacha`, `filelist`) |
 | New data from the game's web cache | With the game closed, copy `AppData\LocalLow\dmm\ロススト\Vuplex.WebView\chromium-cache\Cache` to `local\work\web\webcache-raw\live-<date>\Cache`, then `cargo manager bootstrap` (and the Python command for the steps not ported yet) |
 | Server certificate (once; reuses the CA) | `cargo manager certs` (for `app.lost-stories.net` and the `[server]` host) |
 

@@ -4,7 +4,7 @@ An unofficial, fan-made server for **Code Geass: Lost Stories** (ロススト), 
 
 > **Written by Claude.** This README, like most of the code and documentation in this repository, was written by Claude (an AI model made by Anthropic) and checked by the project owner. It will be rewritten without Claude once the current prototype is complete and its main functionality has been tested.
 
-> **Status: early and for testers.** The game starts, logs in with a ready-made test account and reaches the main menu. Several screens work, and many others do not exist yet (see [Progress](#progress)). Setting it up takes some effort and changes your PC's security settings for as long as you use it (see [Read this first](#read-this-first)). If you are not comfortable following a longer guide, please wait for a later version.
+> **Status: early and for testers.** The game starts, logs in with a ready-made test account and reaches the main menu. Many screens are built, but most were not tried in the game yet, and a few do not exist yet (see [Progress](#progress)). Setting it up takes some effort and changes your PC's security settings for as long as you use it (see [Read this first](#read-this-first)). If you are not comfortable following a longer guide, please wait for a later version.
 
 This project is **not** affiliated with, endorsed by or connected to the makers or publishers of the game. It contains **no game files**: you need your own copy of the game, and the server only ever uses files you copy from it yourself. Our server never contacts the official game servers.
 
@@ -79,15 +79,7 @@ hatch env create server
 cargo manager bootstrap
 ```
 
-The first command sets up the Python part of the server (it downloads a few Python packages). The server needs it to run, so do not skip it. The second reads your copies and makes the lists the server needs.
-
-Four of its steps are still written in Python: `webapp`, `quests`, `training` and `gacha`. The command skips them and says so. Run each one yourself:
-
-```powershell
-hatch run server:python -X utf8 -c "from offline_server import cli; cli.main()" prepare webapp
-```
-
-Then do the same with `quests`, `training` and `gacha` in place of `webapp`. More details are in [Commands](docs/introduction/01-commands.md#build-its-data-and-certificate). The first run can take a few minutes.
+The first command sets up the Python part of the server (it downloads a few Python packages). The server needs it to run, so do not skip it. The second reads your copies and makes the lists the server needs. The first run can take a few minutes.
 
 ### 6. Make the certificate and trust it (admin)
 
@@ -194,7 +186,7 @@ Other things to know:
 2. Guilds
 3. New accounts and the tutorial (you play with one ready-made test account)
 
-**Battles** are not in the numbers. They are built, but only for quests whose battles we have recorded: 1,323 quests so far (2026-12-06), among them 983 of the 984 main-story quests, the daily quests, most side and entangle quests and the ten stages of one expedition area. Other quests cannot be fought yet.
+**Battles** are not in the numbers. They are built, but only for quests whose battles we have recorded: 1,323 quests so far (2026-12-06), among them 983 of the 984 main-story quests, the daily quests, most side and entangle quests and the ten stages of one expedition area. 705 recordable battles are still open (696 of them challenge quests); other quests cannot be fought yet. All the server's data preparation (`cargo manager bootstrap`) now runs in Rust; only the server itself is still the Python prototype.
 
 "Built" means written from recordings and the game's own code, so some details are still educated guesses until they are tried in the game. The detailed, always-current list is on [Status and next steps](docs/introduction/00-progress.md). So far the whole setup was tested only on a separate test computer, not yet on an everyday PC: please tell us where the steps above went wrong, in an [issue](https://github.com/RetoldStories/LostStories/issues).
 
