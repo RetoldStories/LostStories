@@ -14,6 +14,7 @@
 - **Planned:** the server's command line moves to Rust, with an interactive setup for rebuilding your account (I-058, I-057).
 - **The gacha's free pulls are built** (2026-11-28, I-055, not tried in the game yet): the free 10-pull of banner 1804 (one per day, unused days are kept) and the free daily pull of the standard banner.
 - **Next:** testing quests and battles in the VM, then the remaining screens. New accounts and the tutorial come last.
+- **Battle test by testers, then the real server (your decision, 2026-12-07):** testers get the battle data privately (a zip through a file hoster, not GitHub, as it is the game's own content) and run a general test of the battles with the server version on GitHub. If the battles work, the real server is written in a new repository, and this one's Python server stays the prototype it was built from.
 - **Translation is on hold** (your decision).
 
 The full history is in the [Project log](../project/90-log.md), and the commands are on [Commands](01-commands.md).
