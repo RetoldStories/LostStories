@@ -13,7 +13,7 @@ The rule that applies to all of it: **the game folders are never changed, and no
 | `game/managed/` | Copies of the game's managed DLLs | by hand |
 | `game/index/bundles.tsv` | The index of the asset bundles | `cgls game catalog-index` |
 | `game/story/` | Story JSON copied out of the bundles, and `lines.tsv` | `cgls translation story-json`, `export` |
-| `game/voice/` | Decoded voice lines (FLAC) and their manifest | `cgls translation voice` |
+| `game/voice/` | Decoded voice lines (FLAC) and their manifest. Deleted on 2026-12-07 to free 18 GB (your decision; translation is on hold): run the command again when needed | `cgls translation voice` |
 | `game/bundle-textures/` | Texture lists and contact sheets of bundle groups | `cgls translation textures` |
 | `game/fonts/`, `game/ui-scan/` | The game's fonts, and a scan of its UI strings | by hand |
 | `game/manifests/` | `game-manifest-<date>.tsv.gz`: path, size and checksum of every game content file | `cgls contrib manifest` |
@@ -30,7 +30,7 @@ The rule that applies to all of it: **the game folders are never changed, and no
 | `contributions/store/` | What contributors sent, stored once each | `cgls contrib merge` |
 | `updates/` | One folder per game update: what changed against the backup | by hand |
 | `vm/transfer/` | The three zips of the game copy for the test VM | `cgls vm game` |
-| `scratch/` | One-off experiments (audio, video and image tests, a battle start). Safe to delete when you no longer need them | by hand |
+| `scratch/` | One-off experiments (audio, video and image tests, a battle start). Safe to delete when you no longer need them (emptied 2026-12-07) | by hand |
 
 The folders marked **private** hold account data, tokens or keys. They stay out of git and are never shared; the sharing rules are in [Backup and private data](../project/91-backup-and-privacy.md).
 

@@ -14,7 +14,7 @@ The layout was restructured on 2026-11-30 (branch `restructure-layout`). Before 
 | `plugins/` | BepInEx plugins in C#, one folder per plugin |
 | `docs/` | This book (mdBook) |
 | `issues/` | Every issue as a file, ready for GitHub |
-| `local/` | Ignored by Git, and everything large, generated or private is in it: `work/` (extracted game data and what the commands make), `backup/` (private backups), `contributions/` (what contributors sent before it is merged), `book/` (the built book) and `downloads/` (the third-party tools you downloaded: BepInEx, mitmproxy, vgmstream, ...) |
+| `local/` | Ignored by Git, and everything large, generated or private is in it: `work/` (extracted game data and what the commands make), `backup/` (private backups), `contributions/` (what contributors sent before it is merged; merged packages are moved to `D:\geass-backup\contributions\` afterwards, since 2026-12-07), `book/` (the built book) and `downloads/` (the third-party tools you downloaded: BepInEx, mitmproxy, vgmstream, ...) |
 
 The root also holds the config of each tool, in the tool's own file: `Cargo.toml` (the Rust workspace), `hatch.toml` (the Python environments), `pyproject.toml` (project metadata, which hatch needs to find the project), `ruff.toml`, `rustfmt.toml`, `clippy.toml`, `bacon.toml` and `book.toml`. Hatch writes a lockfile for every environment, `pylock.<environment>.toml`, and they are tracked.
 
