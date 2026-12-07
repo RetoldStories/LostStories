@@ -1,6 +1,6 @@
 # Missing battles
 
-This page lists the quests whose battle data (`battle/start` answer) we do not have, so our server refuses to start them (issue [I-034](../../issues/034-battle-data-gaps.md)). It is computed on 2026-12-06, after the contributor import of that day, from `local/work/server/offline/quests/quests.json` (6,473 quests) against `battles.json` (1,347 quests). Nothing here is verified in the game.
+This page lists the quests whose battle data (`battle/start` answer) we do not have, so our server refuses to start them (issue [I-034](../../issues/034-battle-data-gaps.md)). It is computed on 2026-12-07, after the contributor import of that day, from `local/work/server/offline/quests/quests.json` (6,473 quests) against `battles.json` (1,348 quests). Nothing here is verified in the game.
 
 How the list was made (unverified heuristic): a quest counts as a battle when its `questFinishConditionId` is set. Story-only quests (for example `101001` "1章 PHASE 1", no finish condition, no bases) need no battle data and are left out. That gives 4,977 battle quests, of which 571 are covered and 4,406 missing. The other 40 of the 611 covered quests have no finish condition and are not counted.
 
@@ -15,7 +15,7 @@ Entering a battle and retiring is enough to capture a quest ([I-034](../../issue
 | EVENT | 182 | 6 | 176 | 0 |
 | EVENT_RAID | 219 | 0 | 219 | 0 |
 | SIDE | 25 | 25 | 0 | 0 |
-| SIDE_CHALLENGE | 70 | 67 | 3 | 3 |
+| SIDE_CHALLENGE | 70 | 68 | 2 | 2 |
 | CHALLENGE | 730 | 56 | 674 | 674 |
 | MULTI_FRONT | 335 | 0 | 335 | 0 |
 | ENTANGLE | 21 | 21 | 0 | 0 |
@@ -25,9 +25,9 @@ Entering a battle and retiring is enough to capture a quest ([I-034](../../issue
 | ANOTHER_SIDE | 2 | 0 | 2 | 2 |
 | TUTORIAL | 1 | 0 | 1 | 0 (needs a new account, I-022) |
 | EXPEDITION | 2,241 | 34 | 2,207 | 0 (probably not battles) |
-| Total | 5,018 | 1,347 | 3,671 | 682 |
+| Total | 5,018 | 1,348 | 3,670 | 681 |
 
-**Playable filter (2026-12-04, unverified in the game):** a quest with an `eventId` counts as playable only if that event is in `eventList.json` with a `closeDate` after today (the current events 1672, 1720, 1721, 1730, 1740, 1741, 1750, 1751; only 1750 and 1751 are still open, until 2026-12-07). Quests of events in `endEventList.json` or in no list are not playable. Quests without an event (main story, daily, side, challenge, entangle, another story) are assumed permanent; whether the limited entangle challenges and the daily types 501 to 504 are really open is unchecked. Several master lists end on 2026-12-07, so the game may stop that day (unverified). The contributor list [`contrib/missing-battles.md`](../../contrib/missing-battles.md) uses the playable set (refreshed 2026-12-06: 1,027 quests).
+**Playable filter (2026-12-04, unverified in the game):** a quest with an `eventId` counts as playable only if that event is in `eventList.json` with a `closeDate` after today (the current events 1672, 1720, 1721, 1730, 1740, 1741, 1750, 1751; only 1750 and 1751 are still open, until 2026-12-07). Quests of events in `endEventList.json` or in no list are not playable. Quests without an event (main story, daily, side, challenge, entangle, another story) are assumed permanent; whether the limited entangle challenges and the daily types 501 to 504 are really open is unchecked. Several master lists end on 2026-12-07, so the game may stop that day (unverified). The contributor list [`contrib/missing-battles.md`](../../contrib/missing-battles.md) uses the playable set (refreshed 2026-12-07: 681 quests).
 
 ## Main story (the first priority)
 
@@ -41,7 +41,7 @@ Complete since the second import of 2026-12-06: all 984 main story quests are co
 | EVENT | `910` (57), `911` (39), `912` (18), `913` (15), `914` (12), `915` (18), `916` (17), `917` (21 more than the 6 covered) | `917001` to `917003` and `917101` to `917103` are covered. |
 | EVENT_RAID | `920` (85), `921` (18), `922` (6), `923` (6), `924` (60), `925` (44) | |
 | SIDE | none | All 25 covered. |
-| SIDE_CHALLENGE | `941107`, `945101`, `945102` | |
+| SIDE_CHALLENGE | `945101`, `945102` | `941107` is covered since 2026-12-07. |
 | CHALLENGE | `701` to `704`, `711` to `714`, `720` to `724`, `730` to `734`, `740` to `744`, `750`, `751` | 730 quests in 33 groups. |
 | MULTI_FRONT | `930` (208), `931` to `937` (127) | |
 | ENTANGLE | none | All 21 covered. |

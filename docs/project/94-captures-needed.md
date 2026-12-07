@@ -5,7 +5,7 @@ This page lists the open issues that wait for captured game data, and what each 
 | ID | Issue | Still needs | State |
 |---|---|---|---|
 | I-022 | [Account creation and the tutorial](../../issues/022-tutorial.md) | Capture of the real tutorial. Fresh users are blocked without it. | Biggest gap |
-| I-034 | [Battle data for quests without a capture](../../issues/034-battle-data-gaps.md) | Enter-and-retire captures of the remaining quests. 1,347 battle quests are covered since 2026-12-06 (main story, side and entangle quests complete); the open ones are 674 challenge quests and 8 others ([Missing battles](95-missing-battles.md)). | Mostly done |
+| I-034 | [Battle data for quests without a capture](../../issues/034-battle-data-gaps.md) | Enter-and-retire captures of the remaining quests. 1,348 battle quests are covered since 2026-12-07 (main story, side and entangle quests complete); the open ones are 674 challenge quests and 7 others ([Missing battles](95-missing-battles.md)). | Mostly done |
 | I-037 | [First-clear reward `LIMIT_BREAK_RANK_3`](../../issues/037-first-clear-rank-reward.md) (sub-issue of I-034) | Full wins of first clears, to confirm the reward is for completing all missions. | Inferred only |
 | I-038 | [Training room bonus and odds](../../issues/038-training-room-bonus.md) | Many collects, including some with a room bonus of 1 or more: settles whether the bonus affects experience, the GREAT/EXCELLENT odds and the drop rule. | Guesses |
 | I-039 | [Rates of other banner types](../../issues/039-gacha-banner-rates.md) | Pulls on pick-up and step-up banners, a new pilot of an unowned character, a new bonus KMF, and paid Sakuradite and ticket pulls. | Guesses |

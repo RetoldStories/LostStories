@@ -759,11 +759,7 @@ Each line is `- [ ] name (id)`: tick it off when done. The name is what the game
 - [ ] 第4層 (`751269`)
 - [ ] 第5層 (`751270`)
 
-## Side stories, challenge (3 battles)
-
-### Chapter 1 翼竜は舞い降りた (`941107` to `941107`, 1 battle)
-
-- [ ] 守護タイプ使用不可 2 (`941107`)
+## Side stories, challenge (2 battles)
 
 ### Chapter 5 愛シキモノタチヘ (`945101` to `945102`, 2 battles)
 
@@ -794,6 +790,6 @@ Each line is `- [ ] name (id)`: tick it off when done. The name is what the game
 
 - [ ] 第1話 (`902001`)
 
-Total: 682 battles.
+Total: 681 battles.
 
 Not listed: battles of events that have ended (the game no longer offers them), expedition quests (probably not battles), the tutorial (needs a new account) and the old daily quests `501` to `504` (replaced by `510` to `519`, which are done).
