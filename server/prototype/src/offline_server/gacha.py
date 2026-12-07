@@ -738,21 +738,33 @@ def draw(act: Action, body: Body, rng: Random = RANDOM) -> None:
   use_daily(act, kind, created)
   ids = draw_cards(schedule, kind, chosen, rng)
   entries = [give(act, card_id, created) for card_id in ids]
-  points = act.find("userGachaPointList", schedule["id"]) or {
-    "gachaScheduleId": schedule["id"],
-    "point": 0,
-    "createdAt": created,
-  }
-  points["point"] += len(ids)
-  act.put("userGachaPointList", points)
-  count = act.find("userGachaKindList", kind["gachaKindId"]) or {
-    "gachaKindId": kind["gachaKindId"],
-    "totalCount": 0,
-    "stockCount": 0,
-    "createdAt": created,
-  }
-  count.update(totalCount=count["totalCount"] + 1, gachaKind=kind)
-  act.put("userGachaKindList", count)
+  # Points only where they can be spent: the captured pulls on banners
+  # without exchange offers (1004, 1005, 1804) answered no points row
+  # (verified 2026-12-07 on 12 pulls; 1005 seen only once).
+  schedule_key = str(schedule["id"])
+  if any(
+    schedule_key in str(x["gachaScheduleIds"]).split(",")
+    for x in data().exchange
+  ):
+    points = act.find("userGachaPointList", schedule["id"]) or {
+      "gachaScheduleId": schedule["id"],
+      "point": 0,
+      "createdAt": created,
+    }
+    points["point"] += len(ids)
+    act.put("userGachaPointList", points)
+  # Only limited kinds (DAILY, STOCK) are counted: the real server answered
+  # a userGachaKindList row for those pulls only (verified 2026-12-07), and
+  # the client reads the counts of STOCK kinds only.
+  if kind.get("type"):
+    count = act.find("userGachaKindList", kind["gachaKindId"]) or {
+      "gachaKindId": kind["gachaKindId"],
+      "totalCount": 0,
+      "stockCount": 0,
+      "createdAt": created,
+    }
+    count.update(totalCount=count["totalCount"] + 1, gachaKind=kind)
+    act.put("userGachaKindList", count)
   # One per pulled pilot (a guess: the real count of a ten-pull is unknown).
   act.count("GACHA_COUNT", len(ids))
   fx = effects(entries, rng)

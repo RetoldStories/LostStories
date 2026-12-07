@@ -1,3 +1,3 @@
 """Code Geass: Lost Stories offline server (Python prototype)."""
 
-__version__ = "0.16.0"
+__version__ = "0.16.1"

@@ -122,7 +122,11 @@ MASTER: dict[str, list[Json]] = {
     for c in range(1, 8)
   ],
   "gachaScheduleList": [SELECTABLE, TICKET, PICKUP, STANDARD, EVENT],
-  "gachaExchangeList": [],
+  # Points are only added on banners with offers.
+  "gachaExchangeList": [
+    {"gachaExchangeId": 1, "gachaScheduleIds": "1795", "needGachaPoint": 100},
+    {"gachaExchangeId": 2, "gachaScheduleIds": "1001", "needGachaPoint": 100},
+  ],
   "itemList": [
     {"itemId": "GACHA_RANK_4_TICKET", "name": "★4確定スカウトチケット"}
   ],
@@ -304,7 +308,8 @@ class GachaTest(unittest.TestCase):
       self.assertEqual((final, chess), (entry["rarity"], 2))
       self.assertLessEqual(start, final)
     self.assertEqual(self.rows("userGachaPointList")[1795]["point"], 10)
-    self.assertEqual(self.rows("userGachaKindList")[3347]["totalCount"], 1)
+    # An unlimited kind keeps no count, as the real server answered.
+    self.assertNotIn(3347, self.rows("userGachaKindList"))
 
   def test_new_cards_and_duplicates(self) -> None:
     self.run_action(
@@ -354,6 +359,8 @@ class GachaTest(unittest.TestCase):
     self.assertEqual(
       self.rows("userItemList")["GACHA_RANK_4_TICKET"]["quantity"], 0
     )
+    # A banner without exchange offers collects no points.
+    self.assertNotIn("userGachaPointList", answer)
 
   def test_pickup_banner_draws_without_a_choice(self) -> None:
     answer = self.draw(1900, "RARE10")
