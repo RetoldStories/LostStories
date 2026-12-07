@@ -1,14 +1,19 @@
 <#
 .SYNOPSIS
-    Guided setup for the Lost Stories contributor package: installs what is needed, asks before every
-    step, and runs the data collector.
+    The one entry point of the Lost Stories contributor package: a menu for everything it can do. It
+    installs what is needed, asks before every step, and runs collect_game_data.py.
 
 .DESCRIPTION
     Every step is announced, explained (what, why, where it comes from, what changes on this PC, how to
     undo it) and needs a typed "y" before anything happens. Nothing is sent anywhere.
 
-    Modes (use at most one):
-      (none)              Guided: install uv, optionally set up recording, run collect_game_data.py.
+    Without a mode it shows a menu: collect game data for the maintainer, save what your account
+    holds (private), back up the game, back up your own data (private), restore a backup, remove
+    mitmproxy's certificate, uninstall.
+
+    Modes (use at most one; each skips the menu):
+      -Collect            Guided: install uv, optionally set up recording, run collect_game_data.py.
+                          Also what -Yes without a mode does, as before version 0.2.0.
       -Record             Record the game's traffic with mitmproxy, then pack the recording.
       -TrustCertificate   Make this Windows user trust mitmproxy's certificate (needed to record).
       -RemoveCertificate  Remove mitmproxy's certificate from this Windows user's trusted roots.
@@ -24,8 +29,9 @@
     Start it with:  powershell -ExecutionPolicy Bypass -File setup.ps1
     The script is not signed, hence -ExecutionPolicy Bypass for this one run.
 #>
-[CmdletBinding(SupportsShouldProcess = $true, DefaultParameterSetName = 'Guided')]
+[CmdletBinding(SupportsShouldProcess = $true, DefaultParameterSetName = 'Menu')]
 param(
+    [Parameter(ParameterSetName = 'Guided')][switch]$Collect,
     [Parameter(ParameterSetName = 'Record')][switch]$Record,
     [Parameter(ParameterSetName = 'Trust')][switch]$TrustCertificate,
     [Parameter(ParameterSetName = 'RemoveCert')][switch]$RemoveCertificate,
@@ -37,7 +43,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $Mode = $PSCmdlet.ParameterSetName
-$SetupVersion = '0.1.2'
+$SetupVersion = '0.2.0'
 $MitmproxyVersion = '12.3.1'
 $EnvDir = Join-Path $Folder 'mitmproxy-env'
 $CertDir = Join-Path $env:USERPROFILE '.mitmproxy'
@@ -85,6 +91,25 @@ function Confirm-Action([string]$Question) {
             'n' { return $false }
             default { Write-Host 'Sorry, I only understand y or n.' }
         }
+    }
+}
+
+# A typed answer, such as a folder. Enter takes the default, if there is one. Quotes around a pasted
+# path are removed. Without a terminal it stops: there is nobody to answer.
+function Read-Text([string]$Question, [string]$Default) {
+    if ([Console]::IsInputRedirected) {
+        throw 'There is no terminal to ask you in. Start the script in a normal PowerShell window.'
+    }
+    $prompt = if ($Default) { "$Question [Enter = $Default]" } else { $Question }
+    while ($true) {
+        $answer = (Read-Host $prompt).Trim().Trim('"')
+        if ($answer) {
+            return $answer
+        }
+        if ($Default) {
+            return $Default
+        }
+        Write-Host 'Please type an answer.'
     }
 }
 
@@ -148,6 +173,58 @@ function Get-Plan([string]$Mode) {
             return @{
                 Outline = @('Remove mitmproxy''s certificate from the trusted roots of this Windows user.')
                 Detail  = @('I list every matching certificate and ask before removing it. Windows may ask you to confirm: click Yes.')
+            }
+        }
+        'SaveAccount' {
+            return @{
+                Outline = @(
+                    'Install uv, the program that runs the collector (skipped if you have it).',
+                    'Save what your account holds into a folder of your choice: a list in words, the same as data, and a private zip.'
+                )
+                Detail  = @(
+                    'The collector reads the copy of the server''s answers that the game keeps on this PC (its web cache). It only has the screens you opened, as they were the last time.',
+                    'It writes account-contents-<date>.md (pilots, frames, items, music, scout history ...), account-snapshot-<date>.json, my-private-data-<date>.zip (your login session and the game''s registry key) and SHA256.txt.',
+                    'All of it is PRIVATE: your player name, ids and login. Never send it to anyone. It is refused in a folder that holds a send-me.zip.',
+                    'It changes nothing in the game and contacts no server.'
+                )
+            }
+        }
+        'Backup' {
+            return @{
+                Outline = @(
+                    'Install uv, the program that runs the collector (skipped if you have it).',
+                    'Pack the game (the program and everything it downloaded) into 4 GB parts with 7-Zip, test them and list their checksums.'
+                )
+                Detail  = @(
+                    'Needs 7-Zip (https://www.7-zip.org/) and about 26 GB of free space. It takes 15 to 60 minutes.',
+                    'Left out: your login, the web view''s data, logs and analytics. The backup is meant to be shared.',
+                    'Nothing in the game folders is changed: the collector reaches them through temporary links and removes only those.'
+                )
+            }
+        }
+        'BackupPersonal' {
+            return @{
+                Outline = @(
+                    'Install uv, the program that runs the collector (skipped if you have it).',
+                    'Pack your own data (the game''s browser profile with your login, and its registry key) into a private zip.'
+                )
+                Detail  = @(
+                    'It writes my-private-data-<date>.zip into a folder of your choice. Never send it to anyone.',
+                    'It is refused in a folder that holds a send-me.zip. Put it back later with the menu''s Restore.'
+                )
+            }
+        }
+        'Restore' {
+            return @{
+                Outline = @(
+                    'Install uv, the program that runs the collector (skipped if you have it).',
+                    'Put a complete game backup, or your private zip, back in place. Nothing that exists is replaced.'
+                )
+                Detail  = @(
+                    'A game backup: its parts are checked against their .sha256 list, unpacked (about 29 GB, needs 7-Zip) and moved into a new install folder and the two LocalLow folders. It stops if one of them exists.',
+                    'A private zip: its files go back into LocalLow\dmm and its registry key is imported. It stops if they exist.',
+                    'Never start a restored game from the DMM Game Player: it may update it.'
+                )
             }
         }
         'Uninstall' {
@@ -250,6 +327,20 @@ function Find-Uv {
         }
     }
     return $null
+}
+
+# 7-Zip's installer does not put 7z.exe on the PATH; the collector needs it there, so for this window
+# its usual folder is added.
+function Find-SevenZip {
+    if (Get-Command 7z.exe -ErrorAction SilentlyContinue) {
+        return $true
+    }
+    $folder = Join-Path $env:ProgramFiles '7-Zip'
+    if (Test-Path -LiteralPath (Join-Path $folder '7z.exe')) {
+        $env:Path = "$env:Path;$folder"
+        return $true
+    }
+    return $false
 }
 
 function Get-MitmTool([string]$Name) {
@@ -528,7 +619,7 @@ function Invoke-Collector([string]$Uv, [string[]]$Extra) {
         throw "collect_game_data.py must be next to this script ($PSScriptRoot). Unpack the whole package into one folder."
     }
     $arguments = @('run', 'collect_game_data.py') + $Extra
-    if ($Game) {
+    if ($Game -and $Extra -notcontains '--game') {
         $arguments += @('--game', $Game)
     }
     if ($WhatIfPreference) {
@@ -572,6 +663,105 @@ function Invoke-Guided {
     }
     else {
         Add-Reminder 'The collector was not run. Run it later with this script, or:  uv run collect_game_data.py'
+    }
+}
+
+function Get-DocumentsFolder([string]$Name) {
+    return Join-Path ([Environment]::GetFolderPath('MyDocuments')) $Name
+}
+
+function Invoke-SaveAccount {
+    Show-Welcome 'SaveAccount'
+    $uv = Install-Uv
+
+    Write-Step 'Step: save what your account holds'
+    Write-Warn 'Everything this step writes is PRIVATE: your player name, ids and login. Never send it to anyone.'
+    Write-Info 'Choose a folder of your own, not lost-stories-data (the folder with send-me.zip).'
+    $out = Read-Text 'Folder' (Get-DocumentsFolder 'lost-stories-my-account')
+    $extra = @('--save-account', $out)
+    if (Test-Path -Path (Join-Path $Folder '*.flows')) {
+        Write-Info "There are recordings (.flows) in $Folder. They can hold more of your account (for example the item box)."
+        if (Confirm-Action 'Read them too?') {
+            $extra += @('--captures', $Folder)
+        }
+    }
+    if (Confirm-Action 'Also put the game''s logs and crash reports into the private zip?') {
+        $extra += '--with-logs'
+    }
+    Write-Info 'Please close the game first.'
+    if (Confirm-Action 'Save your account now?') {
+        Invoke-Collector $uv $extra
+        Add-Reminder "Your account is saved in $out. Keep it private and never send it to anyone. account-contents-<date>.md lists, in words, what it holds."
+    }
+}
+
+function Invoke-BackupGame {
+    Show-Welcome 'Backup'
+    $uv = Install-Uv
+
+    Write-Step 'Step: back up the game'
+    if (-not (Find-SevenZip)) {
+        Stop-Here '7-Zip was not found. Install it from https://www.7-zip.org/ (free, open source), then start this again.'
+    }
+    Write-Info 'Choose a folder on a drive with about 26 GB free. The backup holds no account data, so you may share it:'
+    Write-Info 'hand out all its parts (.7z.001, .7z.002 ...) together with the .sha256 file.'
+    $out = Read-Text 'Folder' (Get-DocumentsFolder 'lost-stories-backup')
+    Write-Info 'Please close the game and the DMM Game Player first. Packing takes 15 to 60 minutes.'
+    if (Confirm-Action 'Back up the game now?') {
+        Invoke-Collector $uv @('--backup', $out)
+        Add-Reminder "The game backup is in $out. Keep all its parts and the .sha256 file together."
+    }
+}
+
+function Invoke-BackupPersonal {
+    Show-Welcome 'BackupPersonal'
+    $uv = Install-Uv
+
+    Write-Step 'Step: back up your own data'
+    Write-Warn 'The zip holds your login. It is PRIVATE: never send it to anyone.'
+    $out = Read-Text 'Folder' (Get-DocumentsFolder 'lost-stories-my-account')
+    $extra = @('--backup-personal', $out)
+    if (Confirm-Action 'Also put the game''s logs and crash reports into it?') {
+        $extra += '--with-logs'
+    }
+    Write-Info 'Please close the game first.'
+    if (Confirm-Action 'Back up your own data now?') {
+        Invoke-Collector $uv $extra
+        Add-Reminder "Your private zip is in $out. Never send it to anyone."
+    }
+}
+
+function Invoke-Restore {
+    Show-Welcome 'Restore'
+    $uv = Install-Uv
+
+    Write-Step 'Step: what to restore'
+    Write-Info '  1  A complete game backup (codegeass-complete-<date>.7z.001 and its other parts)'
+    Write-Info '  2  Your own data (my-private-data-<date>.zip)'
+    $choice = ''
+    while ($choice -ne '1' -and $choice -ne '2') {
+        $choice = Read-Text 'Type 1 or 2' ''
+    }
+    Write-Info 'Please close the game and the DMM Game Player first. Nothing that exists is replaced: the restore stops instead.'
+    if ($choice -eq '1') {
+        if (-not (Find-SevenZip)) {
+            Stop-Here '7-Zip was not found. Install it from https://www.7-zip.org/ (free, open source), then start this again.'
+        }
+        $volume = Read-Text 'The full path of the first part (.7z.001)' ''
+        Write-Info 'The game itself goes into a new folder of your choice; it must not exist yet.'
+        $target = Read-Text 'New install folder' 'C:\Games\codegeass'
+        Write-Warn 'Never start the restored game from the DMM Game Player: it may update it.'
+        if (Confirm-Action 'Restore the game backup now (about 29 GB)?') {
+            Invoke-Collector $uv @('--restore', $volume, '--game', $target)
+            Add-Reminder "The game is restored to $target. Never start it from the DMM Game Player."
+        }
+    }
+    else {
+        $zip = Read-Text 'The full path of your my-private-data zip' ''
+        Write-Info 'Its files go back into AppData\LocalLow\dmm, and the game''s registry key is imported.'
+        if (Confirm-Action 'Restore your own data now?') {
+            Invoke-Collector $uv @('--restore-personal', $zip)
+        }
     }
 }
 
@@ -776,13 +966,52 @@ function Show-Reminders {
     Write-Host "Alright! We're done." -ForegroundColor Green
 }
 
+# The menu: the package's one entry point. With -Yes there is nobody to choose, so it collects, as
+# the script did without a mode before 0.2.0.
+function Select-Mode {
+    if ($Yes) {
+        return 'Guided'
+    }
+    $items = [ordered]@{
+        '1' = @('Guided', 'Collect game data for the maintainer (send-me.zip)')
+        '2' = @('SaveAccount', 'Save what my account holds (PRIVATE, stays on this PC)')
+        '3' = @('Backup', 'Back up the game (7-Zip parts, about 26 GB)')
+        '4' = @('BackupPersonal', 'Back up my own data: login and registry key (PRIVATE zip)')
+        '5' = @('Restore', 'Restore a game backup or my own data')
+        '6' = @('RemoveCert', 'Remove the mitmproxy certificate (if you ever recorded)')
+        '7' = @('Uninstall', 'Uninstall what this script installed')
+    }
+    Write-Host ''
+    Write-Host "Lost Stories contributor package (setup version $SetupVersion)" -ForegroundColor Cyan
+    Write-Host 'What would you like to do?'
+    foreach ($key in $items.Keys) {
+        Write-Host "  $key  $($items[$key][1])"
+    }
+    Write-Host '  0  Nothing, quit'
+    while ($true) {
+        $choice = Read-Text 'Type a number' ''
+        if ($choice -eq '0') {
+            Stop-Here 'Alright, no changes have been made.'
+        }
+        if ($items.Contains($choice)) {
+            return $items[$choice][0]
+        }
+        Write-Host 'Sorry, please type one of the numbers above.'
+    }
+}
+
 function Invoke-Main {
     try {
-        switch ($Mode) {
+        $chosen = if ($Mode -eq 'Menu') { Select-Mode } else { $Mode }
+        switch ($chosen) {
             'Record' { Invoke-Record }
             'Trust' { Show-Welcome 'Trust'; Invoke-TrustCertificate }
             'RemoveCert' { Show-Welcome 'RemoveCert'; Invoke-RemoveCertificate }
             'Uninstall' { Invoke-Uninstall }
+            'SaveAccount' { Invoke-SaveAccount }
+            'Backup' { Invoke-BackupGame }
+            'BackupPersonal' { Invoke-BackupPersonal }
+            'Restore' { Invoke-Restore }
             default { Invoke-Guided }
         }
         Show-Reminders
