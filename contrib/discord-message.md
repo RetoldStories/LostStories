@@ -20,6 +20,8 @@ Optionally, it can also record what the game and its server say to each other wh
 ```
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
-(`-ExecutionPolicy Bypass` because the script isn't signed; this run only.) Add `-WhatIf` for a dry run, `powershell -ExecutionPolicy Bypass -File .\setup.ps1 -Uninstall` to undo.
+(`-ExecutionPolicy Bypass` because the script isn't signed; this run only.) It shows a menu: **1** collects the data for me. Add `-WhatIf` for a dry run, `powershell -ExecutionPolicy Bypass -File .\setup.ps1 -Uninstall` to undo.
+
+**Game not updated yet? Save your account first.** Menu choice **2** saves what your account holds (pilots, frames, items, scout history ...) from the copy your game still has on your PC, into a folder of your choice. That folder is **private**: never send it to anyone, not even to me. Don't start the DMM Game Player or the game before running it, or it may update. The menu also backs up the game itself (**3**), backs up your login (**4**) and restores either (**5**).
 
 Look through `send-me.zip` before sending. Upload it to a file hoster of your choice (MEGA, MediaFire, ...) and send me the link, not the file. **Never send a `.flows` file.** First version: if something breaks, send me the text from the window.

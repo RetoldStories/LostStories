@@ -50,7 +50,7 @@ Options, added to the line in step 4:
 
 **Without uv:** with Python 3.12 installed, run `python -m pip install brotli` once, then `python collect_game_data.py`. Without brotli the program still compares the game files and says the web cache was skipped.
 
-**The easy way (since 2026-11-21):** the package also holds `setup.ps1`, a guided PowerShell script that installs uv, runs the program and, if wanted, sets up recording. It explains every step and asks y/n before it changes anything; `-WhatIf` shows what it would do. Start it with `powershell -ExecutionPolicy Bypass -File .\setup.ps1`. The steps above are what it does by hand.
+**The easy way (since 2026-11-21):** the package also holds `setup.ps1`, a guided PowerShell script that installs uv, runs the program and, if wanted, sets up recording. Since 2026-12-07 it is the package's one entry point: it opens with a menu that also saves what a player's account holds (private, for players whose game has not been updated to the memorial version), backs up the game or the player's own data, and restores either. It explains every step and asks y/n before it changes anything; `-WhatIf` shows what it would do. Start it with `powershell -ExecutionPolicy Bypass -File .\setup.ps1`. The steps above are what it does by hand.
 
 ## Recordings (optional, for people who use mitmproxy)
 

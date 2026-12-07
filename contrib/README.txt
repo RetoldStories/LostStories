@@ -85,6 +85,21 @@ How to start it
 
        powershell -ExecutionPolicy Bypass -File .\setup.ps1
 
+     It shows a menu. Type the number of what you want and press Enter:
+
+       1  Collect game data for the maintainer (send-me.zip)
+       2  Save what my account holds (PRIVATE, stays on this PC)
+       3  Back up the game (7-Zip parts, about 26 GB)
+       4  Back up my own data: login and registry key (PRIVATE zip)
+       5  Restore a game backup or my own data
+       6  Remove the mitmproxy certificate (if you ever recorded)
+       7  Uninstall what this script installed
+       0  Nothing, quit
+
+     1 is what this package is mainly for; 2 to 5 are described in the
+     sections at the end of this file. Each choice first installs uv if you
+     do not have it, then asks before every step, like the rest of the script.
+
 Why "-ExecutionPolicy Bypass": the script is not digitally signed, so by
 default Windows refuses to run it ("running scripts is disabled on this
 system"). This option lifts that for this one run only; it changes no
@@ -116,9 +131,10 @@ How it talks to you
 
 What it does, mode by mode
 
-You start exactly one mode (or none). Each mode asks before every step.
+You start exactly one mode (or none, for the menu). Each mode asks before
+every step. The numbers below are this file's, not the menu's.
 
-1) Without an option: the guided setup.
+1) Menu choice 1, or the option -Collect: the guided setup.
 
    Step uv. If uv is already installed (found on your PATH or in one of its
    usual folders), it says so and goes on. Otherwise it shows the command
@@ -256,7 +272,9 @@ Options
 
   -Yes       answers y to every question, for unattended use. It prints each
              question with "y (-Yes)" so you can see what was answered.
-             Without -Yes and without a terminal, the script stops.
+             Without -Yes and without a terminal, the script stops. There is
+             nobody to pick from the menu then, so -Yes without a mode runs
+             the guided setup (menu choice 1).
   -WhatIf    a dry run: it walks through every step, says "[WhatIf] would:
              ..." for each change, and changes nothing. Use it to see what
              the script would do. With -Yes as well, the dry run needs no
@@ -689,11 +707,48 @@ not want to record again, the mitmproxy-env folder inside it and
 %USERPROFILE%\.mitmproxy (it holds the certificate's secret key).
 setup.ps1 -Uninstall never deletes your recordings: that is up to you.
 
+SAVING WHAT YOUR ACCOUNT HOLDS (PRIVATE, NEVER SEND IT)
+-------------------------------------------------------
+
+Menu choice 2 in setup.ps1. If your game has not been updated to the final
+(memorial) version, it still holds a copy of what the server last told it
+about your account. This saves that copy before it is gone. Do not start
+the DMM Game Player or the game before you have run it: they may update the
+game. It contacts no server and changes nothing in the game.
+
+  uv run collect_game_data.py --save-account "E:\my-account"
+
+It writes into that folder:
+
+  account-contents-<date>.md     what your account holds, in words: pilots,
+                                 Knightmare frames, items and sakuradite,
+                                 costumes, unlocked music, your scout
+                                 history (with the cards of every roll whose
+                                 Results you opened), the item box, progress
+  account-snapshot-<date>.json   the same as data
+  my-private-data-<date>.zip     your login and the game's registry key, as
+                                 in "BACKING UP YOUR OWN DATA" below
+  SHA256.txt                     checksums of the three files
+
+It can only save what the game kept: the screens you opened, as they were the
+last time you opened them. At the end it names the screens it found nothing
+from. The item box is never in that copy; it comes only from a recording
+(add --captures "<folder with .flows files>"). Guild pages are left out on
+purpose: they are mostly other players' data. --with-logs adds the game's
+logs to the zip. With --cache "<folder>" it reads another copy instead of
+your game's (for example the Vuplex.WebView\chromium-cache\Cache folder from
+an unpacked my-private-data zip); the zip is left out then, because it would
+hold this PC's data, not that copy's.
+
+Everything it writes holds your player name, ids and login: keep it, never
+send it to anyone. It refuses a folder that holds a send-me.zip.
+
 MAKING A BACKUP OF YOUR GAME
 ----------------------------
 
-The script can also pack your own game into one backup you can keep or hand
-on. It needs 7-Zip (the command 7z) and about 25 GB free where you put it.
+Menu choice 3 in setup.ps1. The script can also pack your own game into one
+backup you can keep or hand on. It needs 7-Zip (the command 7z; setup.ps1
+also finds it in its usual folder) and about 26 GB free where you put it.
 Close the game first.
 
   uv run collect_game_data.py --backup "E:\backup"
@@ -707,6 +762,7 @@ It changes nothing in your game folders.
 BACKING UP YOUR OWN DATA (PRIVATE, NEVER SEND IT)
 ------------------------------------------------
 
+Menu choice 4 in setup.ps1 (choice 2 makes this zip as well).
 The game backup above holds no personal data. To keep your own data safe too
 (your account's session and key), use a second command. It writes a SEPARATE
 zip that the collector never uses and that you must never send to anyone:
@@ -730,6 +786,7 @@ When you are done, send only send-me.zip.
 RESTORING THE COMPLETE BACKUP
 -----------------------------
 
+Menu choice 5 in setup.ps1 (it also restores a my-private-data zip).
 If you got the complete game backup (codegeass-complete-*.7z.001, .002, ...
 with a .sha256 file; all parts in ONE folder), this script can unpack it.
 It needs 7-Zip (the command 7z) and about 30 GB free on the drive that holds
