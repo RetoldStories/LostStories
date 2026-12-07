@@ -539,5 +539,65 @@ class SecondCapturedLevellingTest(unittest.TestCase):
     self.assertGreater(compared, 25)
 
 
+CAPTURE_4 = ROOT / "local/work/captures/news"
+
+
+@unittest.skipUnless(
+  CAPTURE_3.is_dir()
+  and CAPTURE_4.is_dir()
+  and TRAINING.is_file()
+  and MASTER.is_dir(),
+  "needs the captures of 2026-12-06 (pilot) and 2026-12-07 (news) and the "
+  "prepared training data",
+)
+class NewsCapturedExperienceTest(unittest.TestCase):
+  """The experience call of 2026-12-07 (level 60 to 64), run with exactly
+  the captured items from the pilot's row in the capture of 2026-12-06."""
+
+  def test_replay(self) -> None:
+    training.configure(TRAINING, MASTER)
+    self.addCleanup(setattr, training, "DATA", None)
+    stem = "13_card_enforce_experience"
+    request: Json = json.loads(
+      (CAPTURE_4 / f"{stem}.request.json").read_text(encoding="utf-8")
+    )
+    answer: Json = json.loads(
+      (CAPTURE_4 / f"{stem}.response.json").read_text(encoding="utf-8")
+    )
+    old: Json = json.loads(
+      (CAPTURE_3 / "060_card_enforce_revision.response.json").read_text(
+        encoding="utf-8"
+      )
+    )
+    # Four limit breaks were done between the two captures, unrecorded.
+    before = next(
+      c for c in old["userCardList"] if c["userCardId"] == request["userCardId"]
+    ) | {"lbCount": 4}
+    want: Json = answer["userCardList"][0]
+    with tempfile.TemporaryDirectory() as tmp:
+      store = Store(Path(tmp) / "accounts")
+      user = store.create_user(viewer_id="1", tutorial_id=None)
+
+      def fill(act: Action) -> None:
+        act.put("userCardList", before)
+        for item_id, quantity in request["useItem"].items():
+          act.put("userItemList", {"itemId": item_id, "quantity": quantity})
+
+      actions.apply(store, user, fill)
+      have: Json = actions.run(
+        store, "card/enforce/experience", user["snsUserId"], request
+      )
+    card: Json = have["userCardList"][0]
+    for field in want.keys() - {"strength"}:
+      self.assertEqual(card[field], want[field], field)
+    # Strength is the client's formula: within 2 percent of the real one.
+    self.assertLess(abs(card["strength"] / want["strength"] - 1), 0.02)
+    self.assertEqual(
+      sorted((i["itemId"], i["quantity"]) for i in have["userItemList"]),
+      sorted((i["itemId"], i["quantity"]) for i in answer["userItemList"]),
+    )
+    self.assertEqual(have["enforceResult"], answer["enforceResult"])
+
+
 if __name__ == "__main__":
   unittest.main()
