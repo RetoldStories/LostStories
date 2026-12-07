@@ -9,7 +9,7 @@ You can help without writing code. Pick what fits you.
 | You | What to do |
 |---|---|
 | **Play the game on PC** | Share game data we do not have yet, or record what the game and its server say during a battle or a menu action. Start with [Sharing game data](docs/introduction/61-sharing-game-data.md) and [Recording the game](docs/introduction/60-capturing-for-contributors.md). The contributor program removes your account data before packing. How to hand the packed file over is not decided yet ([issue 035](issues/035-contributor-delivery.md)): open an issue first, and do not attach the file or any raw recording to a public issue. |
-| **Test** | Follow the README, then tell us where it went wrong or where a screen behaves differently from the real game. |
+| **Test** | Follow the README and the checklists in [TESTING.md](TESTING.md), then tell us where it went wrong or where a screen behaves differently from the real game. |
 | **Write** | Fix or improve the documentation in `docs/` and `server/docs/`. |
 | **Code** | Work on the server, the Rust manager, the tools or the plugins, see below. |
 

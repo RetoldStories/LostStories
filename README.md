@@ -201,7 +201,7 @@ Other things to know:
 
 ## Helping
 
-Contributions are welcome, from sharing game data to code. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Contributions are welcome, from sharing game data to code. See [CONTRIBUTING.md](CONTRIBUTING.md). To test the server in the game, see [TESTING.md](TESTING.md): what to try in each part and how to report it.
 
 ## License
 
