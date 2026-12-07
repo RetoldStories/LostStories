@@ -1,6 +1,6 @@
 # Profile settings
 
-The player's profile has 14 `gameUser` actions (name, comment, sex, birthday, emblem, BGM, the pilots shown, the home KMF, the announcement flag and a few more; the list is in [Actions](33-actions.md)). This page records them all and what was left out. No real call or answer of any of them was captured, so everything here is read from the web app code (**verified** against the code, never against the real server) or guessed.
+The player's profile has 14 `gameUser` actions (name, comment, sex, birthday, emblem, BGM, the pilots shown, the home KMF, the announcement flag and a few more; the list is in [Actions](33-actions.md)). This page records them all and what was left out. Only one of them was captured, `gameUser/read/announcement` (2026-12-07, see its row); the others are read from the web app code (**verified** against the code, never against the real server) or guessed.
 
 ## Favorite pilot and menu pilot
 
@@ -26,7 +26,7 @@ All answer the changed `gameUser` object, again a guess. A request the client wo
 | `gameUser/set/bgm` | one `<place>BgmItemId`, the places being `home`, `quest`, `battle`, `gacha`, `arena`, `guild`, `deck`, `training`, `boss` | that key of `gameUser`; the item must be a `BGM` item of the master list. Whether the account must own it is not checked |
 | `gameUser/unset/bgm` | one `unset<Place>Bgm: true` | that BGM key becomes `null` (the default; the client tests it for being empty) |
 | `gameUser/save/homeKnightmareFrameCustomize` | `homeUserKnightmareFrameCustomizeId1` to `6` | per slot `gameUser.homeUserKnightmareFrameCustomizeIdN` (row id) and `homeKnightmareFrameCustomizeIdN` (master id); a slot the request leaves out becomes `""` and `0`; each part must be the account's |
-| `gameUser/read/announcement` | none | `gameUser.announcementViewAt` is now; the client counts the announcements newer than it |
+| `gameUser/read/announcement` | none | `gameUser.announcementViewAt` is now; the client counts the announcements newer than it. **Verified 2026-12-07** (capture `news`): the real answer is the whole `gameUser` with only `announcementViewAt` changed, to the call's time |
 | `gameUser/review/accept` | none | `gameUser.userReviewStatus` is `ACCEPTED`, the only value in 198 recorded `gameUser` objects. The gacha result page sends it once, while the status is `NOT_ANSWERED`, and then opens the store's review popup |
 
 ## Left out on purpose
