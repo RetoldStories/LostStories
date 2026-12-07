@@ -32,14 +32,21 @@ It does NOT:
 - send anything anywhere. It only writes files on your PC. You decide
   whether to send send-me.zip.
 - change, move or delete anything in your game folders.
-- take personal data. Your account is never included: not your player
-  name, player ID, comment, friends, guild, progress, items or purchases,
-  and never your login or cookies (it does not even open them). As a last
-  safety check, anything that contains your player name, comment or IDs is
-  left out, and the report says how many items that were.
+- put personal data into send-me.zip. Collecting (setup.ps1 menu choice 1)
+  never includes your account: not your player name, player ID, comment,
+  friends, guild, progress, items or purchases, and never your login or
+  cookies (collecting does not even open them). As a last safety check,
+  anything that contains your player name, comment or IDs is left out, and
+  the report says how many items that were.
 
 If you want to check what it found before sending, open report.txt, or
 open send-me.zip like a folder (double-click it in Windows).
+
+The other menu choices are for you, not for the maintainer. Two of them DO
+read your own data on purpose and write PRIVATE files that stay on your PC:
+choice 2 saves what your account holds (and your login), choice 4 backs up
+your login. Never send those files to anyone, not even to the maintainer.
+Both refuse a folder that holds a send-me.zip, so they cannot end up in it.
 
 
 WHAT YOU NEED

@@ -10,7 +10,7 @@ Optionally, it can also record what the game and its server say to each other wh
 **What it does NOT do**
 - Send anything anywhere. You decide whether to send `send-me.zip`.
 - Change, move or delete anything in your game folders.
-- Take account data (name, ID, friends, guild, progress, items, purchases, login, cookies).
+- Put account data into `send-me.zip` (name, ID, friends, guild, progress, items, purchases, login, cookies). Only menu choices 2 and 4 read your own data, on purpose, into private files that stay on your PC.
 - Delete your recordings.
 
 **Run it**
