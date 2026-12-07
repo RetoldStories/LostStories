@@ -38,6 +38,13 @@ Writes into --out (default: lost-stories-data in the current folder):
   report.txt  what was found, in plain words
   report.tsv  the game files: added (you have it, the maintainer not), changed, missing
   send-me.zip report.txt plus everything new or changed: upload this file to a file hoster and send the link to the maintainer
+
+Other modes, one per run, instead of collecting:
+  --save-account FOLDER     what YOUR account holds, PRIVATE, never send it (see save_account below)
+  --backup FOLDER           the game content as 4 GiB 7z volumes (needs 7-Zip)
+  --restore FIRST_VOLUME    put such a backup back (with --game NEW_INSTALL_FOLDER)
+  --backup-personal FOLDER  your own data (web view profile, account registry key) as a PRIVATE zip
+  --restore-personal ZIP    put that zip back
 """
 from __future__ import annotations
 
@@ -55,12 +62,13 @@ import sys
 import tempfile
 import zipfile
 import zlib
+from collections import Counter, defaultdict
 from pathlib import Path
-from typing import Any, Callable, Iterator, cast
+from typing import Any, Callable, Iterator, NamedTuple, cast
 
 # The version of this script (SemVer). It goes into report.txt and send-me.zip (about.json), so the
 # maintainer knows which rules made a package; raise it with every change handed out.
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 
 brotli_decompress: Callable[[bytes], bytes] | None
 try:
@@ -833,16 +841,23 @@ def registry_key_exists() -> bool:
     return subprocess.run(["reg", "query", REGISTRY_KEY], capture_output=True, check=False).returncode == 0
 
 
-def backup_personal(output: Path, with_logs: bool) -> None:
-    """Pack the player's own data (web view profile, account registry key, optionally logs) into one private zip."""
+def private_folder(output: Path) -> Path:
+    """The folder for private files, resolved; stops if it could be shared or lies inside the game's data."""
+    output = output.resolve()
+    root = downloads_root().resolve()
+    if (output / "send-me.zip").exists():
+        sys.exit("this folder holds a send-me.zip; use another folder so private data is not shared by accident")
+    if output == root or root in output.parents:
+        sys.exit("the folder for private files must not be inside the game's download folder")
+    return output
+
+
+def backup_personal(output: Path, with_logs: bool) -> Path:
+    """Pack the player's own data (web view profile, account registry key, optionally logs) into one private zip; the zip."""
     root = downloads_root()
     names = PRIVATE_ITEMS + (LOG_ITEMS if with_logs else ())
     items = [root / name for name in names if (root / name).exists()]
-    output = output.resolve()
-    if (output / "send-me.zip").exists():
-        sys.exit("this folder holds a send-me.zip; use another folder so the private backup is not shared by accident")
-    if output == root.resolve() or root.resolve() in output.parents:
-        sys.exit("the backup folder must not be inside the game's download folder")
+    output = private_folder(output)
     target = output / f"my-private-data-{datetime.date.today().isoformat()}.zip"
     if target.exists():
         sys.exit(f"{target} exists already; delete or move it first")
@@ -873,6 +888,7 @@ def backup_personal(output: Path, with_logs: bool) -> None:
     finally:
         shutil.rmtree(temp, ignore_errors=True)
     print(f"done: {target}\nKeep it private. Never send it to anyone; only send-me.zip is for the maintainer.")
+    return target
 
 
 def restore_personal(archive: Path) -> None:
@@ -909,6 +925,286 @@ def restore_personal(archive: Path) -> None:
     print("restored your own data. Close the game before you start the game.")
 
 
+# What your account holds: a private report and snapshot ------------------------------------------
+# --save-account reads the same web cache (and recordings) as the collector, but keeps exactly what
+# the collector leaves out: the account's own lists. Everything it writes is private.
+
+# A list from an older or a partial answer (a screen that shows only part of a list) must not
+# replace a fuller one: only answers holding at least this share of the longest version compete.
+FULL_SHARE = 0.8
+# Master lists (the game's own data, inside the MyPage answer) that give ids their names.
+MASTER_LISTS = ("cardList", "charaList", "knightmareFrameList", "knightmareFrameCustomizeList", "costumeList", "emblemList", "itemList")
+# The screens that carry the account's lists (seen in recordings; the game shares many lists between
+# screens, so one is enough): (where it is in the game, the lists it carries).
+SCREENS = (
+    ("Home", ("gameUser", "userCardList", "userCharaList", "userKnightmareFrameList", "userKnightmareFrameCustomizeList",
+              "userItemList", "userStatusList", "userCostumeList", "userTotalChallengeList")),
+    ("Pilots > Upgrade, or Formation", ("userCardLimitBreakList", "userCardAttributeRankList", "userDeckList")),
+    ("Knightmare frames > Development", ("userKnightmareFrameDevelopmentList",)),
+    ("Quests", ("userQuestList", "userChapterList", "userDailyQuestList", "userExpeditionAreaList")),
+    ("Quests > Side story > Another quests", ("userKnightmareFrameCollectionList",)),
+    ("Scout", ("userGachaPointList", "userGachaGroupList", "userGachaGroupPointList")),
+    ("Shop", ("userShopItemList",)),
+)
+# The two item box screens, loaded with POST and therefore only in recordings: (call, snapshot name).
+PRESENT_PAGES = (("page/PresentList", "presentBox"), ("page/PresentHistory", "presentBoxHistory"))
+
+
+class Answer(NamedTuple):
+    """One answer of the game's API."""
+
+    when: str  # when the server made it, as a sortable text
+    path: str  # the call after /api/, without the query: "page/MyPage", "gacha/result/<id>"
+    request: Json  # the request's JSON body; empty for GET calls and everything from the cache
+    data: Json  # the answer's JSON object
+
+
+def cached_answers(cache: Cache) -> Iterator[Answer]:
+    """Every answer of the game's API in the cache (only GET calls: pages and scout results)."""
+    for path, created, body in server_answers(cache):
+        if not path.startswith("api/"):
+            continue
+        try:
+            answer = json.loads(body)
+        except ValueError:
+            continue
+        if isinstance(answer, dict):
+            answer = cast(Json, answer)
+            # The cache's own time (microseconds since 1601) for answers without currentTime.
+            fallback = datetime.datetime(1601, 1, 1) + datetime.timedelta(microseconds=created)
+            yield Answer(str(answer.get("currentTime") or fallback.isoformat()), path.removeprefix("api/"), {}, answer)
+
+
+def recorded_answers(path: Path) -> Iterator[Answer]:
+    """Every JSON answer of the game's API in a recording, with its request body."""
+    for flow in read_flows(path):
+        request, response = flow.get("request"), flow.get("response")
+        if not isinstance(request, dict) or not isinstance(response, dict):
+            continue
+        request, response = cast(Json, request), cast(Json, response)
+        host = text(request.get("authority")) or header(request, "host") or text(request.get("host"))
+        call = text(request.get("path")).split("?")[0]
+        if host.split(":")[0] != HOST or not call.startswith("/api/"):
+            continue
+        answer: Any = message_json(response)
+        sent: Any = message_json(request) if request.get("content") else None
+        if isinstance(answer, dict):
+            answer = cast(Json, answer)
+            yield Answer(str(answer.get("currentTime") or ""), call.removeprefix("/api/"), cast(Json, sent) if isinstance(sent, dict) else {}, answer)
+
+
+def is_account_key(key: str) -> bool:
+    """The answer keys that hold the account's state: user lists, the profile, the running expedition and the item master."""
+    return key.startswith("user") or key in ("gameUser", "expeditionData", "itemList")
+
+
+def newest_full_versions(answers: list[Answer]) -> dict[str, tuple[str, Any]]:
+    """Per account key, the newest version among those that are nearly as long as the longest one."""
+    versions: dict[str, list[tuple[str, Any]]] = defaultdict(list)
+    for answer in answers:
+        for key, value in answer.data.items():
+            if is_account_key(key) and isinstance(value, (list, dict)):
+                versions[key].append((answer.when, value))
+    merged: dict[str, tuple[str, Any]] = {}
+    for key, found in versions.items():
+        longest = max(len(v) for _, v in found)
+        merged[key] = max((f for f in found if len(f[1]) >= longest * FULL_SHARE), key=lambda f: f[0])
+    return merged
+
+
+def newest_masters(answers: list[Answer]) -> dict[str, list[Json]]:
+    """The game's master lists (names of cards, frames, items ...) from the newest answer that holds each."""
+    found: dict[str, tuple[str, list[Json]]] = {}
+    for answer in answers:
+        for key in MASTER_LISTS:
+            value = answer.data.get(key)
+            if isinstance(value, list) and value and (key not in found or answer.when >= found[key][0]):
+                found[key] = (answer.when, cast(list[Json], value))
+    return {key: rows for key, (_, rows) in found.items()}
+
+
+def history_entry(row: Json) -> Json:
+    """A scout history entry without its banner (the whole banner, large), but with the pull kind's name."""
+    kinds = cast(list[Json], (row.get("gachaSchedule") or {}).get("gachaKindList") or [])
+    names = [kind.get("name") for kind in kinds if kind.get("beanKind") == row.get("gachaBeanKind")]
+    return {key: value for key, value in row.items() if key != "gachaSchedule"} | ({"name": names[0]} if names else {})
+
+
+def archives(answers: list[Answer]) -> Json:
+    """What the account's lists lack: the scout history with each roll's cards, and the item box pages.
+
+    The history screen shows only the newest rolls, so the entries of every answer are kept, by id,
+    each in its newest version. Item box pages are kept per page number, newest answer each.
+    """
+    history: dict[str, Json] = {}
+    results: dict[str, Json] = {}
+    boxes: dict[str, dict[str, Json]] = defaultdict(dict)
+    for answer in sorted(answers, key=lambda a: a.when):
+        if answer.path == "page/GachaHistory":
+            history |= {str(row.get("id")): history_entry(row) for row in cast(list[Json], answer.data.get("gachaHistoryList") or [])}
+        elif answer.path.startswith("gacha/result/"):
+            cards = (answer.data.get("gachaAnimation") or {}).get("cardList")
+            if isinstance(cards, list):
+                results[answer.path.removeprefix("gacha/result/")] = {"answer_time": answer.when, "cardList": cards}
+        for path, name in PRESENT_PAGES:
+            if answer.path == path and "presentCount" in answer.data:
+                page = str(answer.request.get("page") or 1)
+                boxes[name][page] = {"answer_time": answer.when, "presentList": answer.data.get("presentList") or [],
+                                     "presentCount": answer.data.get("presentCount"), "presentCountPerPage": answer.data.get("presentCountPerPage")}
+    found: Json = {}
+    if history or results:
+        entries = sorted(history.values(), key=lambda e: str(e.get("createdAt")), reverse=True)
+        found["gachaHistory"] = {"entries": entries, "results": results}
+    found |= {name: {"pages": pages} for name, pages in boxes.items()}
+    return found
+
+
+def missing_screens(merged: dict[str, tuple[str, Any]]) -> list[tuple[str, list[str]]]:
+    """The screens none of whose lists were found: (screen, missing lists)."""
+    missing = [(screen, [key for key in keys if key not in merged]) for screen, keys in SCREENS]
+    return [(screen, keys) for screen, keys in missing if keys]
+
+
+def contents_report(merged: dict[str, tuple[str, Any]], masters: dict[str, list[Json]], archived: Json, missing: list[tuple[str, list[str]]]) -> str:
+    """The account's contents in words, with names from the game's master lists."""
+
+    def rows(key: str) -> list[Json]:
+        return cast(list[Json], merged[key][1]) if key in merged else []
+
+    def named(master: str, id_key: str) -> dict[Any, Json]:
+        return {row[id_key]: row for row in masters.get(master, []) if id_key in row}
+
+    cards, charas = named("cardList", "cardId"), named("charaList", "charaId")
+    frames, parts = named("knightmareFrameList", "knightmareFrameId"), named("knightmareFrameCustomizeList", "knightmareFrameCustomizeId")
+    costumes, emblems, items = named("costumeList", "costumeId"), named("emblemList", "emblemId"), named("itemList", "itemId")
+    profile: Json = merged["gameUser"][1] if "gameUser" in merged else {}
+    status = {row["statusId"]: row["point"] for row in rows("userStatusList")}
+    stock = {row["itemId"]: row["quantity"] for row in rows("userItemList")}
+    sakuradite = sum(stock.get(key, 0) for key in ("MONEY", "EXTRA_MONEY", "PRESENTED_MONEY"))
+    lines = [f"# What the account holds (private), {datetime.date.today().isoformat()}", "",
+             "Names come from the game's own master lists; numbers from the server's newest answers found on this PC.", "",
+             "## Player", "",
+             f"- Name {profile.get('name')}, rank {profile.get('rank')}, experience {profile.get('experience')} (next level {profile.get('totalExpForNextLevel')})",
+             f"- Stamina {status.get('ACP')} / {status.get('MAX_ACP')}, deck slots {status.get('MAX_DECK')}, friends max {status.get('MAX_FRIEND')}",
+             f"- Sakuradite {stock.get('MONEY', 0)} paid + {stock.get('EXTRA_MONEY', 0)} free + {stock.get('PRESENTED_MONEY', 0)} presented = {sakuradite}",
+             f"- Login days {profile.get('loginDayCount')}, continuous {profile.get('continuousLoginDayCount')}, created {profile.get('createdAt')}", ""]
+
+    by_chara: dict[Any, list[Json]] = defaultdict(list)
+    for card in rows("userCardList"):
+        by_chara[cards.get(card["cardId"], {}).get("charaId", 0)].append(card)
+    lines += [f"## Pilot cards ({len(rows('userCardList'))})", "", "Card name [id] rarity, level, limit breaks (lb), revision (rev), strength, bonds", ""]
+    for chara_id in sorted(by_chara):
+        chara = charas.get(chara_id, {})
+        lines.append(f"### {chara.get('shortName', chara_id)} ({chara.get('enShortName', '')}), {len(by_chara[chara_id])} cards")
+        lines += [f"- {cards.get(c['cardId'], {}).get('name', c['cardId'])} [{c['cardId']}] {cards.get(c['cardId'], {}).get('rarity', {}).get('rarity', '')} "
+                  f"Lv{c['level']} lb{c['lbCount']} rev{c['revision']} str{c['strength']} bonds{c['bondsLevel']}"
+                  for c in sorted(by_chara[chara_id], key=lambda c: -c["strength"])]
+        lines.append("")
+    lines += [f"## Characters unlocked ({len(rows('userCharaList'))})", "",
+              ", ".join(charas.get(r["charaId"], {}).get("shortName", str(r["charaId"])) for r in rows("userCharaList")), ""]
+
+    frame_of = {row["userKnightmareFrameId"]: row["knightmareFrameId"] for row in rows("userKnightmareFrameList")}
+    parts_of: dict[Any, list[Json]] = defaultdict(list)
+    for part in rows("userKnightmareFrameCustomizeList"):
+        parts_of[frame_of.get(part["userKnightmareFrameId"])].append(part)
+    lines += [f"## Knightmare frames ({len(rows('userKnightmareFrameList'))})", "", "Frame (model) [id]: parts with revision and strength", ""]
+    for frame in sorted(rows("userKnightmareFrameList"), key=lambda r: r["knightmareFrameId"]):
+        master = frames.get(frame["knightmareFrameId"], {})
+        owned = "; ".join(f"{parts.get(p['knightmareFrameCustomizeId'], {}).get('name', p['knightmareFrameCustomizeId'])} rev{p['revision']} str{p['strength']}"
+                          for p in parts_of.get(frame["knightmareFrameId"], []))
+        lines.append(f"- {master.get('name', frame['knightmareFrameId'])} ({master.get('modelNumber', '')}) [{frame['knightmareFrameId']}]: {owned}")
+    lines += ["", f"## Items ({len(rows('userItemList'))})", ""]
+    lines += [f"- {r['quantity']} x {items.get(r['itemId'], {}).get('name', r['itemId'])} ({r['itemId']}, {items.get(r['itemId'], {}).get('displayGroup', '')})"
+              for r in sorted(rows("userItemList"), key=lambda r: (items.get(r["itemId"], {}).get("displayGroup", ""), -r["quantity"]))]
+    lines += ["", f"## Costumes ({len(rows('userCostumeList'))})", "",
+              ", ".join(costumes.get(r["costumeId"], {}).get("name", str(r["costumeId"])) for r in rows("userCostumeList")), ""]
+    if rows("userEmblemList"):
+        lines += [f"## Emblems ({len(rows('userEmblemList'))})", "",
+                  ", ".join(emblems.get(r["emblemId"], {}).get("name", str(r["emblemId"])) for r in rows("userEmblemList")), ""]
+    music = [items[item_id].get("name", item_id) for item_id, quantity in stock.items() if quantity > 0 and items.get(item_id, {}).get("itemType") == "BGM"]
+    lines += [f"## Music unlocked ({len(music)})", "", ", ".join(sorted(music)), ""]
+
+    history: Json = archived.get("gachaHistory", {})
+    entries, results = cast(list[Json], history.get("entries", [])), cast(Json, history.get("results", {}))
+    lines += [f"## Scout history ({len(entries)} rolls, cards known for {len(results)})", "",
+              "Time, banner [id], pull kind: cards (only for rolls whose Results were opened in the game)", ""]
+    for entry in entries:
+        cards_of = cast(list[Json], results.get(str(entry.get("id")), {}).get("cardList", []))
+        pulled = ", ".join(f"{c.get('jpName', c.get('cardId'))} ({c.get('title', '')}) ★{c.get('rarity', '?')}" for c in cards_of)
+        lines.append(f"- {entry.get('createdAt')} [{entry.get('gachaScheduleId')}] {entry.get('name', entry.get('gachaBeanKind'))}" + (f": {pulled}" if pulled else ""))
+    lines.append("")
+    for name, title in (("presentBox", "Item box"), ("presentBoxHistory", "Item box history")):
+        pages = cast(dict[str, Json], archived.get(name, {}).get("pages", {}))
+        lines += [f"## {title} ({sum(len(page['presentList']) for page in pages.values())} entries on {len(pages)} pages)", ""] if pages else \
+                 [f"## {title}", "", "Not saved: the item box is only in a recording (--captures) that opened it.", ""]
+
+    if missing or not entries:
+        lines += ["## Screens with no data", "", "Your cache held nothing from these screens, so their lists are missing here:", ""]
+        lines += [f"- {screen}: {', '.join(keys)}" for screen, keys in missing]
+        lines += [] if entries else ["- Scout > History (and the Results of each roll): the scout history"]
+        lines.append("")
+    lines += ["## Everything else the files hold (number of rows; the data is in the snapshot)", ""]
+    for key in sorted(merged, key=lambda k: -len(merged[k][1])):
+        if key in ("userCardList", "userCharaList", "userKnightmareFrameList", "userKnightmareFrameCustomizeList", "userItemList",
+                   "userCostumeList", "userEmblemList", "gameUser", "itemList"):
+            continue
+        value = merged[key][1]
+        states = ""
+        if isinstance(value, list) and value and isinstance(value[0], dict):
+            field = next((f for f in value[0] if f.lower().endswith(("status", "state"))), None)
+            if field:
+                states = f"; {field}: {dict(Counter(str(row.get(field)) for row in cast(list[Json], value)))}"
+        lines.append(f"- {key}: {len(value)}{states}  (answer of {merged[key][0][:16]})")
+    return "\n".join(lines) + "\n"
+
+
+def save_account(output: Path, cache: Path, captures: Path | None, with_zip: bool, with_logs: bool) -> None:
+    """Save what the account holds into a private folder: a report in words, a snapshot as data, the private zip
+    (as --backup-personal) and their checksums.
+
+    Unlike the collector it keeps the account's own lists, so everything it writes is private. It reads the
+    web cache (only the screens that were opened, as they were the last time) and optionally recordings.
+    Without the zip when the cache is not this PC's own (an old copy): the zip would hold this PC's data.
+    """
+    output = private_folder(output)
+    answers: list[Answer] = []
+    if (cache / "data_1").is_file():
+        if brotli_decompress is None:
+            print("the package brotli is missing, so most of the cache cannot be read; run this script with `uv run`")
+        print("reading the web cache (close the game first if you can: open files may not be readable)")
+        temp = tempfile.mkdtemp()
+        try:
+            answers += list(cached_answers(Cache(copy_web_cache(cache, temp))))
+        finally:
+            shutil.rmtree(temp, ignore_errors=True)
+        print(f"web cache: {len(answers)} answers")
+    else:
+        print(f"no web cache in {cache}")
+    for recording in sorted(captures.glob("*.flows")) if captures is not None else []:
+        found = list(recorded_answers(recording))
+        answers += found
+        print(f"{recording.name}: {len(found)} answers")
+    merged = newest_full_versions(answers)
+    if "gameUser" not in merged or "userCardList" not in merged:
+        sys.exit("no account data found (no profile or pilot list): the game's home screen was never cached on this PC")
+
+    output.mkdir(parents=True, exist_ok=True)
+    files = [backup_personal(output, with_logs)] if with_zip else []
+    today = datetime.date.today().isoformat()
+    archived, missing = archives(answers), missing_screens(merged)
+    report, snapshot = output / f"account-contents-{today}.md", output / f"account-snapshot-{today}.json"
+    report.write_text(contents_report(merged, newest_masters(answers), archived, missing), encoding="utf-8")
+    snapshot.write_text(json.dumps({"script": __version__, "lists": {k: {"answer_time": t, "data": v} for k, (t, v) in merged.items()},
+                                    "archives": archived}, ensure_ascii=False), encoding="utf-8")
+    files += [report, snapshot]
+    # Unix line endings, so that `sha256sum -c SHA256.txt` reads the list on any system.
+    with open(output / "SHA256.txt", "w", encoding="utf-8", newline="\n") as checksums:
+        checksums.writelines(f"{sha256_of(f)} *{f.name}\n" for f in files)
+    for screen, keys in missing:
+        print(f"no data from the screen {screen} ({', '.join(keys)})")
+    print(f"done: {output}\nKeep these files private. Never send them to anyone; only send-me.zip is for the maintainer.")
+
+
 def newest(folder: Path, pattern: str) -> Path | None:
     found = sorted(folder.glob(pattern))
     return found[-1] if found else None
@@ -936,15 +1232,21 @@ def main() -> None:
                         help="pack your game files into 4 GiB volumes in FOLDER (needs 7z, about 25 GB) instead of collecting")
     parser.add_argument("--backup-personal", type=Path, metavar="FOLDER",
                         help="pack your OWN data (web view profile, account registry key) into a separate private zip in FOLDER")
-    parser.add_argument("--with-logs", action="store_true", help="with --backup-personal: also pack the logs and crash reports")
+    parser.add_argument("--with-logs", action="store_true", help="with --backup-personal or --save-account: also pack the logs and crash reports")
+    parser.add_argument("--save-account", type=Path, metavar="FOLDER",
+                        help="save what YOUR account holds (report, snapshot, private zip) into FOLDER, PRIVATE; reads --cache and --captures too")
     parser.add_argument("--restore-personal", type=Path, metavar="ZIP",
                         help="put a private zip made by --backup-personal back (never overwrites)")
     parser.add_argument("--restore", type=Path, metavar="FIRST_VOLUME",
                         help="restore a complete backup (codegeass-complete-*.7z.001) instead of collecting; --game is the new install folder")
     parser.add_argument("--version", action="version", version=f"collect_game_data {__version__}")
     args = parser.parse_args()
-    if args.with_logs and args.backup_personal is None:
-        sys.exit("--with-logs only goes with --backup-personal")
+    if args.with_logs and args.backup_personal is None and args.save_account is None:
+        sys.exit("--with-logs only goes with --backup-personal or --save-account")
+    if args.save_account is not None:
+        save_account(args.save_account, args.cache or locallow().joinpath("dmm", "ロススト", *WEB_CACHE), args.captures,
+                     args.cache is None, args.with_logs)
+        return
     if args.backup_personal is not None:
         backup_personal(args.backup_personal, args.with_logs)
         return
