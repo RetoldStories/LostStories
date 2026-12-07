@@ -668,7 +668,8 @@ class CapturedKmfTest(unittest.TestCase):
 
       answer = self.run_with(fill, "knightmareFrame/color", request)
       self.assertEqual(answer["userKnightmareFrameList"], [row])
-      self.assertEqual(answer["userItemList"], response["userItemList"])
+      # The real server lists the dye items in no fixed order.
+      self.assertCountEqual(answer["userItemList"], response["userItemList"])
       self.store = Store(Path(self.tmp.name) / f"again{id(request)}")
       self.user = self.store.create_user(viewer_id="2", tutorial_id=None)
 
