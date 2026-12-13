@@ -58,6 +58,7 @@ Notes on the PC version of Code Geass: Lost Stories (ロススト): how the game
 - [Work for humans](project/93-human-work.md): translation, collecting game data and battle details, which people do and the agent does not.
 - [Captures still needed](project/94-captures-needed.md): the open issues that wait for captured game data, and what each needs.
 - [Missing battles](project/95-missing-battles.md): the quests without battle data, by type and chapter.
+- [Repository split](project/96-repository-split.md): the plan to split this repository into six (Legacy, Manager, Server, Common, Plugins and Docs), with the decisions made and still open.
 
 ## Building this book
 
