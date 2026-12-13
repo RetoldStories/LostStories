@@ -43,6 +43,7 @@ Notes on the PC version of Code Geass: Lost Stories (ロススト): how the game
 - [Our CLI and scripts](tooling/51-cli.md): our own command-line tool `cgls` and what each command does.
 - [BepInEx and our plugins](tooling/53-bepinex.md): how BepInEx and Harmony get our code into the game, our server redirect plugin, the game's stripped core libraries, and the optional XUnity.
 - [The work folder](tooling/54-work-folder.md): how `local/work/` is grouped (game, web, server, captures, contributions, updates, VM, scratch), what each folder holds, and which command makes it.
+- [Plugin development notes](tooling/55-plugin-development.md): plugin or preloader patcher, our redirect compared with another group's storage relocator, and the proposed layout of one project per feature.
 
 **For AI agents.** Terse pages for Claude and other agents:
 

@@ -5,6 +5,7 @@
 Our plugins:
 
 - **The server redirect and log forwarding, `plugins/CglsRedirect/`** ("CGLS server redirect", 0.3.0), is built and **works in the test VM** (verified 2026-11-14). The plugin is the only way the game reaches our server (your decision, 2026-11-22; no hosts entry). It reaches it through the plugin alone (web view, API, catalogs), and its log arrives live in `server/data/game.log`.
+- **What to keep in mind for further plugins** (one project per feature, when a preloader patcher is needed, the layout for the planned Plugins repository) is on [Plugin development notes](55-plugin-development.md).
 - **The story translation plugin** is planned and on hold, like the translation ([Translation](../game/20-translation.md#how-a-translation-should-get-in)).
 
 There is one catch: **BepInEx only starts with complete core libraries.** The game ships stripped versions of `mscorlib`, `System.Core` and `System` that lack functions BepInEx and Harmony call, so we give BepInEx complete Unity 2021.3 copies found on this PC ([below](#the-games-stripped-core-libraries)).
