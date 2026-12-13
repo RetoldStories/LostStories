@@ -75,11 +75,13 @@ Install Git, Rust, Python 3.12, uv and hatch from the links above. Close and reo
 ### 2. Get the project
 
 ```powershell
-git clone https://github.com/RetoldStories/LostStories.git
+mkdir LostStories
 cd LostStories
+git clone https://github.com/RetoldStories/LostStories.git legacy
+cd legacy
 ```
 
-All later commands are typed in this folder.
+All later commands are typed in the folder `LostStories\legacy`. The project keeps its data (web copies, certificates, the game data the server reads) beside it, in `LostStories\data`, so that nothing private can end up in the repository.
 
 ### 3. Tell the server where your game is
 
@@ -105,7 +107,7 @@ The game shows many of its screens as web pages, and the server needs a copy of 
 C:\Users\<your name>\AppData\LocalLow\dmm\ロススト\Vuplex.WebView\chromium-cache\Cache
 ```
 
-into a new folder of the project, `local\work\web\webcache-raw\live-<today's date>\Cache`. This only **copies**. The original stays as it is. The copy may contain private data from your account, so never share it.
+into a new folder next to the project, `..\data\sources\webcache\live-<today's date>\Cache`. This only **copies**. The original stays as it is. The copy may contain private data from your account, so never share it.
 
 ### 5. Let the server prepare its data
 
@@ -122,17 +124,17 @@ The first command sets up the Python part of the server (it downloads a few Pyth
 cargo manager certs app.lost-stories.net 127.0.0.1
 ```
 
-This writes the certificate to `local\work\server\certs\`. Then, in an **admin** PowerShell in the project folder, tell Windows to trust it:
+This writes the certificate to `..\data\server\certs\`. Then, in an **admin** PowerShell in the project folder, tell Windows to trust it:
 
 ```powershell
-Import-Certificate -FilePath local\work\server\certs\cgls-ca.crt -CertStoreLocation Cert:\LocalMachine\Root
+Import-Certificate -FilePath ..\data\server\certs\cgls-ca.crt -CertStoreLocation Cert:\LocalMachine\Root
 ```
 
-After this, **delete the file `local\work\server\certs\cgls-ca.key`**. It is the part that makes the certificate dangerous, and Windows only needs the other file. (If you run `cargo manager certs` again later, it makes a new certificate, which you must trust again.)
+After this, **delete the file `..\data\server\certs\cgls-ca.key`**. It is the part that makes the certificate dangerous, and Windows only needs the other file. (If you run `cargo manager certs` again later, it makes a new certificate, which you must trust again.)
 
 ### 7. Install the loader and the plugin
 
-Download `CglsRedirect.dll` from the [latest plugin release](https://github.com/RetoldStories/LostStories/releases). (Developers can build it themselves: `dotnet build plugins\CglsRedirect -c Release` with the .NET SDK, and a copy of the game's folder `ロススト_Data\Managed` in `local\work\game\managed`.)
+Download `CglsRedirect.dll` from the [latest plugin release](https://github.com/RetoldStories/LostStories/releases). (Developers can build it themselves: `dotnet build plugins\CglsRedirect -c Release` with the .NET SDK, and a copy of the game's folder `ロススト_Data\Managed` in `..\data\research\game\managed`.)
 
 Then, with the game closed, put these into the game's install folder (the one that holds `ロススト.exe`):
 
@@ -176,7 +178,7 @@ The game only talks to its official address, `app.lost-stories.net`. To make it 
 The second point is a real security risk. **A certificate you trust is trusted for every website.** Whoever gets hold of its secret key (the file `cgls-ca.key`) could pretend to be any website, for example your bank, and your PC would believe it. We have not solved this yet ([issue 032](issues/032-local-ca-security.md)). So:
 
 - Do this only on a PC you control, and only while you play.
-- **Never share or upload anything from the folder `local\work\server\certs\`.**
+- **Never share or upload anything from the folder `..\data\server\certs\`.**
 - Follow [step 9](#9-undo-everything-when-you-are-done) when you are done. It removes the certificate and the add-on again.
 
 **The add-on is the hard part, and it is not packaged yet.** The game ships stripped-down copies of some Windows programming libraries, and BepInEx only starts with the complete ones. We cannot hand those files out, so [step 7](#7-install-the-loader-and-the-plugin) tells you what is needed and where we are stuck ([issue 064](issues/064-package-the-plugin-install.md)). Please read it before you start.
@@ -197,7 +199,7 @@ Other things to know:
 - [Project layout](docs/introduction/02-project-layout.md): what is in which folder.
 - [Server documentation](server/docs/README.md): what the game expects from its server and how ours answers.
 - [Recording the game for us](docs/introduction/60-capturing-for-contributors.md): how you can help with more game data.
-- The whole documentation is a book (mdBook): run `mdbook build` and open `local/book/index.html`.
+- The whole documentation is a book (mdBook): run `mdbook build` and open `book/index.html`.
 
 ## Helping
 

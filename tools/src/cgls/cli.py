@@ -3,7 +3,8 @@
 The groups follow the sections of the project's book (docs/): the game, translation, the server
 (analysis and its test VM; the server's own commands are in offline-server) and contributors. Run it from the project root (<repo>) or set
 CGLS_ROOT; CGLS_GAME overrides the game folder found. Defaults point
-at the usual places under local/work/ (layout: docs/tooling/54-work-folder.md). Every command only reads the game folders; outputs go to local/work/.
+at the usual places in the data folder next to the repository (layout: docs/tooling/54-data-folder.md). Every command only
+reads the game folders; outputs go to the data folder.
 """
 import io
 import sys
@@ -13,8 +14,8 @@ from typing import Annotated
 from cyclopts import App, Parameter
 
 from cgls import __version__
-from cgls.paths import (BUNDLE_TEXTURES, BUNDLES_TSV, CERTS, CONTRIB_PACKAGE, IMAGE_REVIEW, MANIFESTS, OFFLINE, ROOT, SRC,
-                        STORY, TOOLS, VM_TRANSFER, VOICE, WEBAPP)
+from cgls.paths import (BUNDLE_TEXTURES, BUNDLES_TSV, CERTS, CONTRIB_PACKAGE, GAME_DATA, IMAGE_REVIEW, MANIFESTS, ROOT, SRC,
+                        STORY, TABLES, TOOLS, VM_TRANSFER, VOICE, WEBAPP)
 
 app = App(name="cgls", help="Analysis tools for Code Geass: Lost Stories.", version=__version__)
 game = app.command(App(name="game", help="The installed game: catalogs, bundles, files and tables from its code."))
@@ -43,7 +44,7 @@ def game_textassets(out: Path, bundle: Annotated[list[Path], Parameter(consume_m
 
 
 @game.command(name="affectors")
-def game_affectors(src: Path = SRC, out: Path = OFFLINE) -> None:
+def game_affectors(src: Path = SRC, out: Path = TABLES) -> None:
     """Build the affector code table and the parameter positions of every affector class (decompiled code)."""
     from cgls.game import affector_positions, affector_table
     affector_table.main(src, out / "affector_codes.tsv")
@@ -51,14 +52,14 @@ def game_affectors(src: Path = SRC, out: Path = OFFLINE) -> None:
 
 
 @game.command(name="battle-ui")
-def game_battle_ui(src: Path = SRC, out: Path = OFFLINE / "battle_ui_classes.tsv") -> None:
+def game_battle_ui(src: Path = SRC, out: Path = TABLES / "battle_ui_classes.tsv") -> None:
     """List the battle UI and Timeline classes (decompiled code)."""
     from cgls.game import battle_ui
     battle_ui.main(src, out)
 
 
 @game.command(name="strings")
-def game_strings(src: Path = SRC, out: Path = OFFLINE / "code_japanese_strings.tsv") -> None:
+def game_strings(src: Path = SRC, out: Path = TABLES / "code_japanese_strings.tsv") -> None:
     """List Japanese string literals in the game code that a player may see (decompiled code)."""
     from cgls.game import strings
     strings.main(src, out)
@@ -87,22 +88,22 @@ def translation_export(json_dir: Path = STORY / "json", out: Path = STORY / "lin
 
 
 @translation.command(name="fields")
-def translation_fields(json_dir: Path = STORY / "json", out: Path = OFFLINE / "story_command_fields.tsv") -> None:
+def translation_fields(json_dir: Path = STORY / "json", out: Path = TABLES / "story_command_fields.tsv") -> None:
     """Count the story command types and their fields."""
     from cgls.translation import fields
     fields.main(json_dir, out)
 
 
 @translation.command(name="timeline")
-def translation_timeline(bundles: Path = BUNDLES_TSV, out_dir: Path = OFFLINE) -> None:
+def translation_timeline(bundles: Path = BUNDLES_TSV, out_dir: Path = TABLES) -> None:
     """Survey Timeline tracks and caption lines in the prefab bundles."""
     from cgls.translation import timeline
     timeline.main(bundles, out_dir)
 
 
 @translation.command(name="caption-match")
-def translation_caption_match(captions: Path = OFFLINE / "timeline_captions.tsv", lines: Path = STORY / "lines.tsv",
-                              out: Path = OFFLINE / "caption_story_match.tsv") -> None:
+def translation_caption_match(captions: Path = TABLES / "timeline_captions.tsv", lines: Path = STORY / "lines.tsv",
+                              out: Path = TABLES / "caption_story_match.tsv") -> None:
     """Check which movie caption lines also appear in the story JSON."""
     from cgls.translation import caption_match
     caption_match.main(captions, lines, out)
@@ -134,15 +135,15 @@ def translation_voice(sound: Path, out: Path = VOICE, jobs: int = 4) -> None:
 # server -----------------------------------------------------------------------------------------
 
 @server.command(name="endpoints")
-def server_endpoints(js: Path, out: Path = OFFLINE) -> None:
+def server_endpoints(js: Path, out: Path = TABLES) -> None:
     """Read endpoints, page models and native commands from one merged web app JS folder."""
     from cgls.server import endpoints
     endpoints.main(js, out)
 
 
 @server.command(name="events")
-def server_events(quests_json: Path = OFFLINE / "quests" / "quests.json", master: Path = WEBAPP / "master",
-                  bundles: Path = BUNDLES_TSV, out: Path = OFFLINE) -> None:
+def server_events(quests_json: Path = GAME_DATA / "quests" / "quests.json", master: Path = WEBAPP / "master",
+                  bundles: Path = BUNDLES_TSV, out: Path = TABLES) -> None:
     """Map expedition quest ids to story events and list each event's battle map group."""
     from cgls.server import events
     events.main(quests_json, master, bundles, out)

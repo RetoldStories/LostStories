@@ -23,8 +23,8 @@ from offline_server.wire import Json
 
 # The real data on this PC (private, not in git): the captures of
 # 2026-11-14 to 16 and the saved master lists.
-WORK = Path(__file__).resolve().parents[3] / "local" / "work"
-CAPTURE = WORK / "captures" / "event1740-battles"
+DATA = Path(__file__).resolve().parents[4] / "data"
+CAPTURE = DATA / "sources" / "captures" / "event1740-battles"
 
 AFFECTOR = {
   "affectorId": 7,
@@ -665,7 +665,7 @@ class CapturedPlayerDataTest(unittest.TestCase):
 
   def test_the_captured_battles(self) -> None:
     def load(name: str, key: str) -> dict[Any, Json]:
-      path = WORK / "web" / "webapp" / "master" / f"{name}.json"
+      path = DATA / "build" / "webapp" / "master" / f"{name}.json"
       return {r[key]: r for r in json.loads(path.read_text("utf-8"))}
 
     master = Master(

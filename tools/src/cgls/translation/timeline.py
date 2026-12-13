@@ -1,12 +1,12 @@
 """Survey the Timeline assets inside the prefab bundles (read-only, local files only).
 
-Run with the UnityPy environment: local/downloads/unitypy/.venv/Scripts/python.exe scripts/timeline_survey.py
+Run with the UnityPy environment: data/downloads/unitypy/.venv/Scripts/python.exe scripts/timeline_survey.py
 Reads every bundle whose catalog id starts with prefab_assets_prefabs or prefab_assets_ui (from
-local/work/game/index/bundles.tsv), takes the copy in the game cache (LocalLow/Unity/dmm_ロススト/<name>_<hash>/ ),
+data/research/game/index/bundles.tsv), takes the copy in the game cache (LocalLow/Unity/dmm_ロススト/<name>_<hash>/ ),
 and counts MonoBehaviour script names that look like Timeline parts (Track, Clip, Marker, TimelineAsset,
 PlayableAsset). Also collects strings of CaptionClip objects when the type tree can be read.
-Writes local/work/server/offline/timeline_tracks.tsv (bundle, timeline_assets, track and clip counts) and
-local/work/server/offline/timeline_captions.tsv (bundle, speaker, caption_text, cue_sheet). Nothing is written to the game folders.
+Writes data/research/tables/timeline_tracks.tsv (bundle, timeline_assets, track and clip counts) and
+data/research/tables/timeline_captions.tsv (bundle, speaker, caption_text, cue_sheet). Nothing is written to the game folders.
 """
 import collections
 import csv

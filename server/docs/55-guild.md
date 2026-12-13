@@ -1,6 +1,6 @@
 # Guild
 
-The guild (騎士団, "order of knights") is a group of players with a chat, a daily item-request exchange, shared missions that fill a pool of mission points, and skills bought with those points. This page records what the game's guild screens send and expect, from one recording of 2026-12-06 (evening, 2026-12-07 05:57 in Japan; `local/work/captures/guild.flows`, split into `local/work/captures/guild/`; private, it holds a real guild's members and chat, so nothing of their content is copied here). **Our server answers none of this yet**: there is no guild, and the guild mission beans stay at 0 ([Missions](51-missions.md)). Everything below is from that one recording unless marked otherwise; nothing is verified in the game.
+The guild (騎士団, "order of knights") is a group of players with a chat, a daily item-request exchange, shared missions that fill a pool of mission points, and skills bought with those points. This page records what the game's guild screens send and expect, from one recording of 2026-12-06 (evening, 2026-12-07 05:57 in Japan; `data/sources/captures/guild.flows`, split into `data/sources/captures/guild/`; private, it holds a real guild's members and chat, so nothing of their content is copied here). **Our server answers none of this yet**: there is no guild, and the guild mission beans stay at 0 ([Missions](51-missions.md)). Everything below is from that one recording unless marked otherwise; nothing is verified in the game.
 
 ## What was recorded
 

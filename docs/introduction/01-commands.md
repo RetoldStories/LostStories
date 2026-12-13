@@ -12,8 +12,8 @@ From `<repo>`:
 cargo manager serve
 ```
 
-Stop it with `Ctrl+C`. It reads `server/server.toml`, your own copy of `server/server.example.toml` (git ignores the copy, so your paths stay private; replace `<user>` in it with your Windows user name). The example is set up for the test VM: it listens on `192.168.250.1:443` with HTTPS, using the certificate in `local/work/server/certs/`, and with the fixed user on. Logs go to the console, `data/server.log`, and on route B `data/game.log`.
-Stop it with `Ctrl+C`. It reads `server.toml`. That file is set up for the test VM: it listens on `192.168.250.1:443` with HTTPS, using the certificate in `local/work/server/certs/`, and with the fixed user on. Logs go to the console, `data/server.log`, and `data/game.log`.
+Stop it with `Ctrl+C`. It reads `server/server.toml`, your own copy of `server/server.example.toml` (git ignores the copy, so your paths stay private; replace `<user>` in it with your Windows user name). The example is set up for the test VM: it listens on `192.168.250.1:443` with HTTPS, using the certificate in `data/server/certs/`, and with the fixed user on. Logs go to the console, `data/server.log`, and on route B `data/game.log`.
+Stop it with `Ctrl+C`. It reads `server.toml`. That file is set up for the test VM: it listens on `192.168.250.1:443` with HTTPS, using the certificate in `data/server/certs/`, and with the fixed user on. Logs go to the console, `data/server.log`, and `data/game.log`.
 
 | Variant | Command |
 |---|---|
@@ -32,7 +32,7 @@ Also from `<repo>`. `cargo manager` is the Rust management program of `server/ma
 |---|---|
 | Everything the server reads | `cargo manager bootstrap`, then the Python command below for every step it reports as "not ported to Rust yet" |
 | Only some steps, for example after a new capture | `cargo manager bootstrap battles` (steps: `webapp`, `web-files`, `quests`, `challenges`, `expeditions`, `battles`, `training`, `gacha`, `filelist`) |
-| New data from the game's web cache | With the game closed, copy `AppData\LocalLow\dmm\ロススト\Vuplex.WebView\chromium-cache\Cache` to `local\work\web\webcache-raw\live-<date>\Cache`, then `cargo manager bootstrap` (and the Python command for the steps not ported yet) |
+| New data from the game's web cache | With the game closed, copy `AppData\LocalLow\dmm\ロススト\Vuplex.WebView\chromium-cache\Cache` to `data\sources\webcache\live-<date>\Cache`, then `cargo manager bootstrap` (and the Python command for the steps not ported yet) |
 | Server certificate (once; reuses the CA) | `cargo manager certs` (for `app.lost-stories.net` and the `[server]` host) |
 
 ### Tests and code style
@@ -91,7 +91,7 @@ From `<repo>`:
 
 | What | Command |
 |---|---|
-| Build the book | `mdbook build` (output in `local/book/`) |
+| Build the book | `mdbook build` (output in `book/`) |
 | Live preview | `mdbook serve --open` |
 
 ## Needs your OK every time
@@ -99,7 +99,7 @@ From `<repo>`:
 A traffic capture contacts the real game server and records account data ([The web app](../server/36-web-app.md#captures-of-the-games-traffic)). Run it as admin from the project root:
 
 ```powershell
-local\downloads\mitmproxy\.venv\Scripts\mitmweb.exe --mode "local:Vuplex WebView" --allow-hosts "app\.lost-stories\.net" --save-stream-file "local\work\captures\<name>.flows"
+data\downloads\mitmproxy\.venv\Scripts\mitmweb.exe --mode "local:Vuplex WebView" --allow-hosts "app\.lost-stories\.net" --save-stream-file "data\sources\captures\<name>.flows"
 ```
 
 mitmproxy's CA is already trusted: it stays in your user store since 2026-11-15 (your decision).

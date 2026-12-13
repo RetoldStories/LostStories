@@ -42,7 +42,7 @@ Notes on the PC version of Code Geass: Lost Stories (ロススト): how the game
 - [Tools](tooling/50-tools.md): the tools we installed or chose, candidates, and what already exists for this game.
 - [Our CLI and scripts](tooling/51-cli.md): our own command-line tool `cgls` and what each command does.
 - [BepInEx and our plugins](tooling/53-bepinex.md): how BepInEx and Harmony get our code into the game, our server redirect plugin, the game's stripped core libraries, and the optional XUnity.
-- [The work folder](tooling/54-work-folder.md): how `local/work/` is grouped (game, web, server, captures, contributions, updates, VM, scratch), what each folder holds, and which command makes it.
+- [The data folder](tooling/54-data-folder.md): the project's data outside the repository, grouped by role (sources, build, research, server, outbox, backup, downloads), what each folder holds, which command makes it, and the old `local/` paths.
 - [Plugin development notes](tooling/55-plugin-development.md): plugin or preloader patcher, our redirect compared with another group's storage relocator, and the proposed layout of one project per feature.
 
 **For AI agents.** Terse pages for Claude and other agents:
@@ -62,4 +62,4 @@ Notes on the PC version of Code Geass: Lost Stories (ロススト): how the game
 
 ## Building this book
 
-The sources are in `docs/`, one folder per section (`introduction/`, `game/`, `server/`, `tooling/`, `agents/`, `project/`); this page and `SUMMARY.md` stay at the top. From `<repo>`, run `mdbook build` (the output goes to `local/book/`) or `mdbook serve --open` for a live preview.
+The sources are in `docs/`, one folder per section (`introduction/`, `game/`, `server/`, `tooling/`, `agents/`, `project/`); this page and `SUMMARY.md` stay at the top. From `<repo>`, run `mdbook build` (the output goes to `book/`) or `mdbook serve --open` for a live preview.

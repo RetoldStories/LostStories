@@ -74,7 +74,7 @@ Windows 10 or 11 guest (needs its own licence), generation 2, about 100 GB disk 
 
 Without the caches the game would download everything again from our server, and bundle downloads use a client with its own certificate list ([Boot sequence](../../server/docs/31-boot-sequence.md#certificates)). With them only one bundle is missing.
 
-**How:** `cgls server vm game` packs the three parts as uncompressed zips in `local/work/vm/transfer/` and copies them into the guest's `C:\cgls-transfer\`; `unpack.ps1` unpacks them there. `tar.exe` cannot open a Japanese folder given with `-C` ("could not chdir"), so the script unpacks into ASCII staging folders and then moves them. The zips are copies and may be deleted.
+**How:** `cgls server vm game` packs the three parts as uncompressed zips in `data/outbox/vm/transfer/` and copies them into the guest's `C:\cgls-transfer\`; `unpack.ps1` unpacks them there. `tar.exe` cannot open a Japanese folder given with `-C` ("could not chdir"), so the script unpacks into ASCII staging folders and then moves them. The zips are copies and may be deleted.
 
 ### 4. Start command
 
@@ -92,8 +92,8 @@ Take a Hyper-V checkpoint before the first start (without a GPU share attached, 
 
 Our server always speaks HTTPS.
 
-1. `cargo manager certs` makes the local CA and the server certificate in `local/work/server/certs/`, valid for the host name (route A) and the IP address (route B). OpenSSL from Git for Windows, nothing new installed.
-1. `hatch run offline-server certs` (from `offline-server/`) makes the local CA and the server certificate in `local/work/server/certs/`, valid for the host name and the IP address. OpenSSL from Git for Windows, nothing new installed.
+1. `cargo manager certs` makes the local CA and the server certificate in `data/server/certs/`, valid for the host name (route A) and the IP address (route B). OpenSSL from Git for Windows, nothing new installed.
+1. `hatch run offline-server certs` (from `offline-server/`) makes the local CA and the server certificate in `data/server/certs/`, valid for the host name and the IP address. OpenSSL from Git for Windows, nothing new installed.
 2. `cgls server vm cert` copies the CA into the guest. Import it into the **VM's** "Trusted Root Certification Authorities" store, in an admin PowerShell in the guest: `Import-Certificate -FilePath C:\cgls-transfer\cgls-ca.crt -CertStoreLocation Cert:\LocalMachine\Root`. This PC's store stays untouched.
 
 Verified: the web view (Chromium) and Unity's requests trust the CA, by name and by IP.
@@ -140,9 +140,9 @@ The host side is part of our CLI ([Our CLI and scripts](../tooling/51-cli.md)): 
 | Command | Copies into the guest |
 |---|---|
 | `cgls server vm scripts [--guest-user Test]` | Every guest script below (all `.ps1` files in `cgls/server/vm/guest/`) to `C:\cgls-transfer\`, and `Start CGLS test.cmd` to the guest user's desktop. Run it again after any script change |
-| `cgls server vm game [--repack]` | Packs the three parts of the game copy as uncompressed zips in `local/work/vm/transfer/` (reused unless `--repack`, e.g. after a game update), then copies them to `C:\cgls-transfer\` |
-| `cgls server vm cert` | `local/work/server/certs/cgls-ca.crt` to `C:\cgls-transfer\` |
-| `cgls server vm bepinex [--corlib DIR] [--no-corlib]` | `local/downloads/BepInEx/`, `plugins/CglsRedirect/bin/CglsRedirect.dll`, the complete core libraries from `local/downloads/corlib-2021.3/` (to `BepInEx\corlib\`), and `doorstop_config.ini` with `dll_search_path_override = BepInEx\corlib`, all into `C:\Games\codegeass`. The original in `local/downloads/BepInEx` stays unchanged |
+| `cgls server vm game [--repack]` | Packs the three parts of the game copy as uncompressed zips in `data/outbox/vm/transfer/` (reused unless `--repack`, e.g. after a game update), then copies them to `C:\cgls-transfer\` |
+| `cgls server vm cert` | `data/server/certs/cgls-ca.crt` to `C:\cgls-transfer\` |
+| `cgls server vm bepinex [--corlib DIR] [--no-corlib]` | `data/downloads/BepInEx/`, `plugins/CglsRedirect/bin/CglsRedirect.dll`, the complete core libraries from `data/downloads/corlib-2021.3/` (to `BepInEx\corlib\`), and `doorstop_config.ini` with `dll_search_path_override = BepInEx\corlib`, all into `C:\Games\codegeass`. The original in `data/downloads/BepInEx` stays unchanged |
 | `cgls server vm bepinex [--corlib DIR] [--no-corlib]` | `tools/BepInEx/`, `plugins/CglsRedirect/bin/CglsRedirect.dll`, the complete core libraries from `tools/corlib-2021.3/` (to `BepInEx\corlib\`), and `doorstop_config.ini` with `dll_search_path_override = BepInEx\corlib`, all into `C:\Games\codegeass`. The original in `tools/BepInEx` stays unchanged |
 | `cgls server vm push [--game]` | One command for `scripts`, `cert` and `bepinex` (same options), checked for missing files before the first copy; `--game` adds `game` (about 27 GB, first-time setup), `--gpu-driver` adds `gpu-driver`. Prints the guest steps in order |
 | `cgls server vm gpu-driver` | The host's NVIDIA driver, staged in `C:\cgls-transfer\gpu-driver\` |

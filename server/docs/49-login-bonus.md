@@ -2,7 +2,7 @@
 
 The first menu page of a day is a login, and with it the player gets a daily bonus from a weekly table and, now and then, a total bonus for the number of days played. This page covers what the real server sends, what the client does with it and how our server answers. The bonus pop-up is drawn by `js/view/user/LoginBonusView.js`; `MyPage.js` decides when to show it.
 
-Sources: the `MyPage` answer of 2026-11-16 in `local/work/captures/training1/` (the only capture with a bonus), the `gameUser` of five later `MyPage` answers (2026-11-17, 11-24, 11-28), the master lists `loginBonusList` (28 rows) and `loginBonusTotalList` (204 rows), and the client code. **Verified** = seen there, **inferred** = our server's choice.
+Sources: the `MyPage` answer of 2026-11-16 in `data/sources/captures/training1/` (the only capture with a bonus), the `gameUser` of five later `MyPage` answers (2026-11-17, 11-24, 11-28), the master lists `loginBonusList` (28 rows) and `loginBonusTotalList` (204 rows), and the client code. **Verified** = seen there, **inferred** = our server's choice.
 
 ## What the real server does
 

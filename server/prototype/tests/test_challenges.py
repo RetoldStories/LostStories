@@ -412,10 +412,10 @@ class ListsTest(unittest.TestCase):
     self.assertIn("clearedAt", self.rows(BEGINNER)[1])
 
 
-CAPTURE = ROOT / "local/work/captures/pilot"
-CHALLENGES = ROOT / "local/work/server/offline/quests"
-TRAINING = ROOT / "local/work/server/offline/training.json"
-MASTER = ROOT / "local/work/web/webapp/master"
+CAPTURE = ROOT.parent / "data/sources/captures/pilot"
+CHALLENGES = ROOT.parent / "data/build/game-data/quests"
+TRAINING = ROOT.parent / "data/build/game-data/training.json"
+MASTER = ROOT.parent / "data/build/webapp/master"
 
 
 @unittest.skipUnless(

@@ -1,13 +1,13 @@
 """Contributions: the folder for contributors and merging what they send back.
 
 Commands:
-  cgls contrib pack            the contributor folder (local/work/contributions/package), ready to zip: the script, its
+  cgls contrib pack            the contributor folder (data/outbox/contrib-package), ready to zip: the script, its
                                README, the guided setup.ps1, the lock file if any, the list of the web data we have
                                (checksums only) and the newest game manifest (cgls contrib manifest)
   cgls contrib merge ZIP...    store each send-me.zip (deduplicated), after checking its game files against its
                                report.tsv (sizes, checksums, CRC); a package that fails is refused whole
 
-The store, local/work/contributions/store/, holds every contribution once:
+The store, data/sources/contributions/store/, holds every contribution once:
   quests/quests.json, chapters.json   by id; of two objects the one with more fields wins, then the newer
   lists/<name>.json                   every distinct entry of a game list (by content)
   web/<path>                          web app files, a web root for the server ([content] web)
@@ -33,7 +33,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from collect_game_data import ACCOUNT_DATA, ACCOUNT_FIELD, digest, keep_largest, known_web_data
-from cgls.paths import CONTRIB_STORE as STORE, MANIFESTS, OFFLINE, ROOT, WEB_CACHE_FILES, WEB_FETCHED, WEBAPP
+from cgls.paths import CONTRIB_STORE as STORE, GAME_DATA, MANIFESTS, ROOT, WEB_CACHE_FILES, WEB_FETCHED, WEBAPP
 
 # The contributor program is a standalone folder, not part of the tools package.
 CONTRIB = ROOT / "contrib"
@@ -42,7 +42,7 @@ README = CONTRIB / "README.txt"
 SETUP = CONTRIB / "setup.ps1"
 LOCK = SCRIPT.with_name(SCRIPT.name + ".lock")
 MASTER = WEBAPP / "master"
-QUESTS = OFFLINE / "quests"
+QUESTS = GAME_DATA / "quests"
 # Our web roots, as the server has them ([content] web).
 WEB_ROOTS = [WEBAPP / "app" / "web", WEB_FETCHED / "web", WEB_CACHE_FILES / "web"]
 

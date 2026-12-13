@@ -1,6 +1,8 @@
 # Project layout
 
-This page shows where things are in the repository and how to run them. Parts that belong together share a folder, and parts that do not are apart: the server, the maintainer's tools for the game's files, the plugins, the notes, and the large local folders that Git ignores. Every command runs from the repository root, `<repo>`.
+This page shows where things are in the repository and how to run them. Parts that belong together share a folder, and parts that do not are apart: the server, the maintainer's tools for the game's files, the plugins and the notes. Every command runs from the repository root, `<repo>`.
+
+The repository sits in a project folder next to the project's data (since 2026-12-13, your decision): on the maintainer's PC `G:\Code Geass\legacy\` (this repository) and `G:\Code Geass\data\` (everything large, generated or private, described on [The data folder](../tooling/54-data-folder.md)). The repositories of the planned [repository split](../project/96-repository-split.md) will be further folders next to them. Before, the data was in the repository's own folder `local/`, which Git ignored.
 
 The layout was restructured on 2026-11-30 (branch `restructure-layout`). Before it, the Python server lived in `offline-server/`, the Python tools in `cgls-tools/`, and the Rust crates in `server-cli/` and `server-common/`.
 
@@ -14,7 +16,7 @@ The layout was restructured on 2026-11-30 (branch `restructure-layout`). Before 
 | `plugins/` | BepInEx plugins in C#, one folder per plugin |
 | `docs/` | This book (mdBook) |
 | `issues/` | Every issue as a file, ready for GitHub |
-| `local/` | Ignored by Git, and everything large, generated or private is in it: `work/` (extracted game data and what the commands make), `backup/` (private backups), `contributions/` (what contributors sent before it is merged; merged packages are moved to `D:\geass-backup\contributions\` afterwards, since 2026-12-07), `book/` (the built book) and `downloads/` (the third-party tools you downloaded: BepInEx, mitmproxy, vgmstream, ...) |
+| `book/` | The built book, ignored by Git (`mdbook build`) |
 
 The root also holds the config of each tool, in the tool's own file: `Cargo.toml` (the Rust workspace), `hatch.toml` (the Python environments), `pyproject.toml` (project metadata, which hatch needs to find the project), `ruff.toml`, `rustfmt.toml`, `clippy.toml`, `bacon.toml` and `book.toml`. Hatch writes a lockfile for every environment, `pylock.<environment>.toml`, and they are tracked.
 

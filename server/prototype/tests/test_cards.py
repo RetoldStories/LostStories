@@ -318,9 +318,9 @@ class CardsTest(unittest.TestCase):
       )
 
 
-CAPTURE = ROOT / "local/work/captures/level"
-TRAINING = ROOT / "local/work/server/offline/training.json"
-MASTER = ROOT / "local/work/web/webapp/master"
+CAPTURE = ROOT.parent / "data/sources/captures/level"
+TRAINING = ROOT.parent / "data/build/game-data/training.json"
+MASTER = ROOT.parent / "data/build/webapp/master"
 
 
 @unittest.skipUnless(
@@ -400,7 +400,7 @@ class CapturedLevellingTest(unittest.TestCase):
       )
 
 
-CAPTURE_3 = ROOT / "local/work/captures/pilot"
+CAPTURE_3 = ROOT.parent / "data/sources/captures/pilot"
 
 
 @unittest.skipUnless(
@@ -475,7 +475,7 @@ class CapturedPilotActionsTest(unittest.TestCase):
       self.assertEqual(marked["userCharaList"][0]["bookmarkCostume"], True)
 
 
-CAPTURE_2 = ROOT / "local/work/captures/level2"
+CAPTURE_2 = ROOT.parent / "data/sources/captures/level2"
 
 
 @unittest.skipUnless(
@@ -539,7 +539,7 @@ class SecondCapturedLevellingTest(unittest.TestCase):
     self.assertGreater(compared, 25)
 
 
-CAPTURE_4 = ROOT / "local/work/captures/news"
+CAPTURE_4 = ROOT.parent / "data/sources/captures/news"
 
 
 @unittest.skipUnless(

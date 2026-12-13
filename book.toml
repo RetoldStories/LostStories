@@ -5,7 +5,7 @@ language = "en"
 src = "docs"
 
 [build]
-build-dir = "local/book"
+build-dir = "book"
 
 [output.html]
 default-theme = "navy"

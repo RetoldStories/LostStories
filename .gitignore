@@ -1,7 +1,10 @@
 # What the repository leaves out: large, generated or private files. The
-# maintainer's own data is all in local/ (see CLAUDE.local.md, section 4).
-/local/
+# project's data is not in the repository but in the data folder next to it
+# (docs/tooling/54-data-folder.md).
 /CLAUDE.local.md
+
+# The book that mdbook builds from docs/.
+/book/
 
 # The global gitignore of the maintainer ignores a top-level server/; this
 # repository tracks it. Only what the running server writes is left out.

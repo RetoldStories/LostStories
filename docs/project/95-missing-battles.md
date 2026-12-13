@@ -1,6 +1,6 @@
 # Missing battles
 
-This page lists the quests whose battle data (`battle/start` answer) we do not have, so our server refuses to start them (issue [I-034](../../issues/034-battle-data-gaps.md)). It is computed on 2026-12-07, after the contributor import of that day, from `local/work/server/offline/quests/quests.json` (6,473 quests) against `battles.json` (1,348 quests). Nothing here is verified in the game.
+This page lists the quests whose battle data (`battle/start` answer) we do not have, so our server refuses to start them (issue [I-034](../../issues/034-battle-data-gaps.md)). It is computed on 2026-12-07, after the contributor import of that day, from `data/build/game-data/quests/quests.json` (6,473 quests) against `battles.json` (1,348 quests). Nothing here is verified in the game.
 
 How the list was made (unverified heuristic): a quest counts as a battle when its `questFinishConditionId` is set. Story-only quests (for example `101001` "1章 PHASE 1", no finish condition, no bases) need no battle data and are left out. That gives 4,977 battle quests, of which 571 are covered and 4,406 missing. The other 40 of the 611 covered quests have no finish condition and are not counted.
 

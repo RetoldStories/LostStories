@@ -1,7 +1,8 @@
 """Fixed locations of the game data and of this project's working folders.
 
 The game folders are read-only for every command. Relative project paths are resolved against the
-project root, which is the current folder unless CGLS_ROOT is set.
+project root, which is the current folder unless CGLS_ROOT is set. The project's data lives outside
+the repository, in the data folder next to it (layout: docs/tooling/54-data-folder.md).
 """
 import os
 from pathlib import Path
@@ -9,39 +10,39 @@ from pathlib import Path
 import collect_game_data as contrib_script
 
 ROOT = Path(os.environ.get("CGLS_ROOT", ".")).resolve()
-WORK = ROOT / "local" / "work"
-TOOLS = ROOT / "local" / "downloads"
-# The layout of local/work/ (docs/tooling/54-work-folder.md): what comes from the game's files, from its
-# web side, what the server reads, plus captures, contributions, updates, the VM and scratch.
-GAME = WORK / "game"
-WEB = WORK / "web"
-SERVER = WORK / "server"
-CAPTURES = WORK / "captures"
-CONTRIBUTIONS = WORK / "contributions"
-UPDATES = WORK / "updates"
-VM = WORK / "vm"
-SCRATCH = WORK / "scratch"
+DATA_FOLDER = ROOT.parent / "data"
+TOOLS = DATA_FOLDER / "downloads"
+# The data folder by role: private input, what is built from it for the server, analysis output,
+# the server's own files, and what is handed out.
+SOURCES = DATA_FOLDER / "sources"
+BUILD = DATA_FOLDER / "build"
+RESEARCH = DATA_FOLDER / "research"
+SERVER = DATA_FOLDER / "server"
+OUTBOX = DATA_FOLDER / "outbox"
 
 # From the game's files: the bundle index, the decompiled code, story, voices, textures, file lists.
+GAME = RESEARCH / "game"
 BUNDLES_TSV = GAME / "index" / "bundles.tsv"
 SRC = GAME / "src"
 STORY = GAME / "story"
 VOICE = GAME / "voice"
 BUNDLE_TEXTURES = GAME / "bundle-textures"
 MANIFESTS = GAME / "manifests"
-# The web side: the web app and master lists, the web files of the game's cache and fetched ones.
-WEBAPP = WEB / "webapp"
-WEB_CACHE_FILES = WEB / "cache-web"
-WEB_FETCHED = WEB / "fetched"
-# What the offline server reads: tables and data made by the commands, its certificates.
-OFFLINE = SERVER / "offline"
+# Analysis tables made by the commands (endpoints, models, affectors, captions, ...).
+TABLES = RESEARCH / "tables"
+IMAGE_REVIEW = RESEARCH / "image-review"
+# The web side: the web app and master lists, the web files of the game's cache, and fetched ones.
+WEBAPP = BUILD / "webapp"
+WEB_CACHE_FILES = BUILD / "web-files"
+WEB_FETCHED = SOURCES / "fetched"
+# What the offline server reads besides the web side, and its certificates.
+GAME_DATA = BUILD / "game-data"
 CERTS = SERVER / "certs"
-# Contributors: the folder for them (cgls contrib pack) and what they sent (cgls contrib merge),
-# each piece stored once.
-CONTRIB_PACKAGE = CONTRIBUTIONS / "package"
-CONTRIB_STORE = CONTRIBUTIONS / "store"
-VM_TRANSFER = VM / "transfer"
-IMAGE_REVIEW = SCRATCH / "image-review"
+# Contributors: what they sent (cgls contrib merge), each piece stored once, and the folder for them
+# (cgls contrib pack).
+CONTRIB_STORE = SOURCES / "contributions" / "store"
+CONTRIB_PACKAGE = OUTBOX / "contrib-package"
+VM_TRANSFER = OUTBOX / "vm" / "transfer"
 
 # The game's install folder: CGLS_GAME, else where the game's settings have it (dmmgame.cnf), the
 # same lookup the contributor script uses.

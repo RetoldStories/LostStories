@@ -10,15 +10,15 @@ Installing anything new needs your OK (`CLAUDE.local.md`). Tools go under `<repo
 |---|---|---|
 | ILSpy (GUI) and `ilspycmd` | 11.2.0.10050 | Decompiling the game code (needs .NET SDK 10) |
 | .NET SDK | 10.0.404 (default), 8.0.428 and older | `ilspycmd`, our BepInEx plugins |
-| mitmproxy | 12.3.1 in `local\downloads\mitmproxy\.venv`, with `mitmproxy-windows` 0.12.15 | Capturing the game's traffic ([below](#mitmproxy)) |
-| BepInEx 5.4.23.6 (x64) | In `local/downloads/BepInEx/` (2026-11-13) | Loader for our plugins, only in the test VM's game copy ([BepInEx and our plugins](53-bepinex.md)) |
-| Complete Unity 2021.3.5 core libraries | `local/downloads/corlib-2021.3/` (copied from another program on this PC, 2026-11-14) | BepInEx in the game, whose own are stripped ([BepInEx and our plugins](53-bepinex.md#the-games-stripped-core-libraries)). Not to be passed on |
+| mitmproxy | 12.3.1 in `data\downloads\mitmproxy\.venv`, with `mitmproxy-windows` 0.12.15 | Capturing the game's traffic ([below](#mitmproxy)) |
+| BepInEx 5.4.23.6 (x64) | In `data/downloads/BepInEx/` (2026-11-13) | Loader for our plugins, only in the test VM's game copy ([BepInEx and our plugins](53-bepinex.md)) |
+| Complete Unity 2021.3.5 core libraries | `data/downloads/corlib-2021.3/` (copied from another program on this PC, 2026-11-14) | BepInEx in the game, whose own are stripped ([BepInEx and our plugins](53-bepinex.md#the-games-stripped-core-libraries)). Not to be passed on |
 | `BepInEx.Templates` 1.4.0 | dotnet template cache (`nuget.bepinex.dev`) | The plugin template; `dotnet new bepinex5plugin` crashes, copy `plugins/CglsRedirect` instead |
 | BepInEx, Unity and .NET reference packages | NuGet cache, for `plugins/` ([BepInEx and our plugins](53-bepinex.md#build)) | Building our plugins |
 | Python, uv | 3.12.10 | Scripts |
-| UnityPy | 1.25.4 in `local\downloads\unitypy\.venv` (<https://github.com/K0lb3/UnityPy>) | Reading bundles and assets |
-| vgmstream | `local\downloads\vgmstream-win64` (downloaded by you) | Decoding CRI audio |
-| WannaCRI | 0.3.3 in `local\downloads\wannacri\.venv` (<https://github.com/donmai-me/WannaCRI>) | Unmasking `.usm` video |
+| UnityPy | 1.25.4 in `data\downloads\unitypy\.venv` (<https://github.com/K0lb3/UnityPy>) | Reading bundles and assets |
+| vgmstream | `data\downloads\vgmstream-win64` (downloaded by you) | Decoding CRI audio |
+| WannaCRI | 0.3.3 in `data\downloads\wannacri\.venv` (<https://github.com/donmai-me/WannaCRI>) | Unmasking `.usm` video |
 | ffmpeg, ffprobe | scoop | Converting audio and video |
 | ripgrep, 7-Zip, Git, mdBook | | Search, archives, version control, these docs |
 | hatch, cyclopts, loguru, pydantic, ruff 0.17.5 | in `.venv/<env>` ([Our server](51-cli.md#our-server-server)) | Our server ([Design and status](../../server/docs/40-our-server.md)) |
@@ -28,7 +28,7 @@ Installing anything new needs your OK (`CLAUDE.local.md`). Tools go under `<repo
 
 ### mitmproxy
 
-We chose mitmproxy on 2026-11-12 to capture the game's traffic, and installed it on 2026-11-14 with your OK (uv, from PyPI). It is open source (MIT) and written in Python: <https://mitmproxy.org>, source <https://github.com/mitmproxy/mitmproxy>. Run `local\downloads\mitmproxy\.venv\Scripts\mitmweb.exe` (or `mitmproxy`, `mitmdump`).
+We chose mitmproxy on 2026-11-12 to capture the game's traffic, and installed it on 2026-11-14 with your OK (uv, from PyPI). It is open source (MIT) and written in Python: <https://mitmproxy.org>, source <https://github.com/mitmproxy/mitmproxy>. Run `data\downloads\mitmproxy\.venv\Scripts\mitmweb.exe` (or `mitmproxy`, `mitmdump`).
 
 - **Local capture mode** (`--mode local:<process>`) catches one program without changing the system proxy. The API calls come from the web view processes (`Vuplex WebView.vuplex`), not from `ロススト.exe`, so capture those. `--allow-hosts app.lost-stories.net` leaves other traffic untouched.
 - **Its CA must be in the Windows user store** (Chromium and `UnityWebRequest` trust it). mitmproxy creates the CA on its first run in `%USERPROFILE%\.mitmproxy`; it is imported into your user store since 2026-11-15 (your decision).
@@ -56,7 +56,7 @@ We chose mitmproxy on 2026-11-12 to capture the game's traffic, and installed it
 
 ### Codegeass SMA tool (another group's account backup, analysed 2026-12-07)
 
-A user handed us `Codegeass SMA tool.zip` on 2026-12-07 (unpacked in `local/downloads/Codegeass SMA tool/`, with the zip beside it). It is a BepInEx 5 plugin, `CodeGeassAccountBackup.dll` 0.1.4 (plugin id `codegeass.preservation.accountbackup`), with a PowerShell launcher, probably from another preservation group. We decompiled it with ilspycmd and read the launcher. **We did not run it.**
+A user handed us `Codegeass SMA tool.zip` on 2026-12-07 (unpacked in `data/downloads/Codegeass SMA tool/`, with the zip beside it). It is a BepInEx 5 plugin, `CodeGeassAccountBackup.dll` 0.1.4 (plugin id `codegeass.preservation.accountbackup`), with a PowerShell launcher, probably from another preservation group. We decompiled it with ilspycmd and read the launcher. **We did not run it.**
 
 - **What it does** (read from the code, verified): the launcher installs BepInEx 5, Doorstop (`winhttp.dll`) and an `unstripped_corlib` folder into the game folder, plus the plugin under `BepInEx\plugins\`. If a BepInEx 5 is already installed, it keeps that one. It refuses to run when the config file `codegeass.preservation.offline.cfg` has offline mode switched on. The plugin turns on the game browser's remote debugging (port 9223, loopback) and injects a script into the `app.lost-stories.net` pages. While the player logs in through DMM and opens about 14 menus, the script copies the browser's in-memory account models (`gameUser`, every `user*` list, `expeditionData`, without the master data). It also saves the scout history and the results of the rolls the player opens, the item box and its history page by page, and five guild pages, roster included. The output is `Documents\CodeGeassAccountBackup\account_<hash>\account.json` plus `captured.log`. Nothing is sent anywhere, and no registry key or cookie is copied.
 - **Limits:** it needs the live server and the old web app. It reads only the data the screens load, so after the memorial update, with trimmed data and most screens gone, it can save at best part of the account (inferred from the code; we have no memorial client). Its README itself warns against using the memorial client. The guild roster and item requests hold other players' data. If a contributor sends us such an export, those parts must be removed before it is stored, as with `itemRequestList` in 2026-11 ([Backup and private data](../project/91-backup-and-privacy.md#mistakes-to-remember)).
@@ -64,7 +64,7 @@ A user handed us `Codegeass SMA tool.zip` on 2026-12-07 (unpacked in `local/down
 
 ### LostStoriesAccounts, a save manager for our server (analysed 2026-12-07)
 
-On 2026-12-07 two files turned up in `tools/` (not in git, author unknown to us; moved to `local/downloads/` the same day): `LostStoriesAccounts.exe` (72,033,187 bytes, SHA-256 `0fe4ac5f5692a83233dc11ebea186f91b2f8fdd0b3b6b7c63e1bda8115810f31`, file version 0.1.2.0, product "Lost Stories Save Manager", **not signed**) and `LostStoriesSaveValidator.zip`, which holds the same exe (same SHA-256). It was **not run**: the .NET single-file bundle (448 files) was unpacked by a scratch script and the app's own `LostStoriesAccounts.dll` decompiled with `ilspycmd` (about 2,300 lines). Everything below is **verified from that code**, not from running it.
+On 2026-12-07 two files turned up in `tools/` (not in git, author unknown to us; moved to `data/downloads/` the same day): `LostStoriesAccounts.exe` (72,033,187 bytes, SHA-256 `0fe4ac5f5692a83233dc11ebea186f91b2f8fdd0b3b6b7c63e1bda8115810f31`, file version 0.1.2.0, product "Lost Stories Save Manager", **not signed**) and `LostStoriesSaveValidator.zip`, which holds the same exe (same SHA-256). It was **not run**: the .NET single-file bundle (448 files) was unpacked by a scratch script and the app's own `LostStoriesAccounts.dll` decompiled with `ilspycmd` (about 2,300 lines). Everything below is **verified from that code**, not from running it.
 
 **What it is:** a self-contained .NET 8.0.34 Windows Forms app without third-party packages. It imports account saves, checks and repairs them, and makes one of them the fixed login account of *our* server. It reads `*.json` files (at most 64 MB each) in three formats: our server's account file (`objects`, `rows`), the snapshot of our contributor script's `--save-account` (`lists`, `archives`, kept as `techpriestArchives`), and the SMA tool's backup (`gachaArchive`, `extraArchive`, `guildArchive`, `unlockedMusic`, `expeditionData`). Folders named `private-browser-profile`, `Cache`, `Bodies`, `Imports`, `node_modules` and `.git` are skipped, so it does not read a login profile; zips are not read.
 
@@ -78,7 +78,7 @@ On 2026-12-07 two files turned up in `tools/` (not in git, author unknown to us;
 
 ### LostStoriesStorage, a storage relocator plugin (analysed 2026-12-08)
 
-`local/downloads/LostStoriesStorage.zip` (12,841 bytes, unpacked beside it; author unknown to us, apparently the group of the SMA tool) holds a BepInEx plugin "Lost Stories Storage Relocator" 0.1.0 (`codegeass.storage`, `BepInEx/plugins/CodeGeassStorage/CodeGeassStorage.dll`, SHA-256 `de41e4ce...05ae1fb3`), a **preloader patcher** (`BepInEx/patchers/CodeGeassStorage.Boot.dll`, `703f5672...62a3f86c`) and `BepInEx/config/CodeGeassStorage.ini`. **Not run**; both DLLs decompiled with `ilspycmd` (about 370 lines); everything below is **verified from that code**.
+`data/downloads/LostStoriesStorage.zip` (12,841 bytes, unpacked beside it; author unknown to us, apparently the group of the SMA tool) holds a BepInEx plugin "Lost Stories Storage Relocator" 0.1.0 (`codegeass.storage`, `BepInEx/plugins/CodeGeassStorage/CodeGeassStorage.dll`, SHA-256 `de41e4ce...05ae1fb3`), a **preloader patcher** (`BepInEx/patchers/CodeGeassStorage.Boot.dll`, `703f5672...62a3f86c`) and `BepInEx/config/CodeGeassStorage.ini`. **Not run**; both DLLs decompiled with `ilspycmd` (about 370 lines); everything below is **verified from that code**.
 
 **What it does:** the game keeps its data in two folders: `LocalLow\dmm\ロススト` (persistent data with `raw_data`) and `LocalLow\Unity\dmm_ロススト` (Unity's asset bundle cache). With `Enabled = true` and `AppDataRoot` (or three separate paths) set to **copies** of these folders elsewhere, the game uses the copies instead:
 

@@ -19,6 +19,24 @@ No fifth repository for tools (your decision, 2026-12-07): `cgls` stays in Legac
 
 Documentation and research have a central home of their own, the Docs repository (your decisions, 2026-12-07): this book, the server's specification (`server/docs/` today) and the research notes. The code repositories keep only a short README (build, run, link to the documentation). The organisation's `.github` repository holds the shared community files (contributing guide, security policy, issue templates) and a front page (`profile/README.md`) that links to the documentation.
 
+## Folders on the maintainer's PC
+
+Every repository is a subfolder of the project folder `G:\Code Geass\`, which is not a repository itself (your decision, 2026-12-13). The shared data is in `data\`, which is not a repository either; its layout is on [The data folder](../tooling/54-data-folder.md).
+
+```text
+G:\Code Geass\
+  data\             the project's data (not a repository)
+  legacy\           this repository (moved here on 2026-12-13)
+  common\           Common
+  manager\          Manager
+  server\           Server
+  plugins\          Plugins
+  pages\            Docs (RetoldStories.github.io)
+  github-profile\   the organisation's .github repository
+```
+
+Done so far (2026-12-13, branch `data-folder`): this repository moved into `legacy\`, and its old ignored folder `local\` became `data\`, regrouped by role. The other folders are made in the split's steps. The server's settings and runtime data (`server.toml`, `server\data\`) stay in `legacy\server\` until the Manager moves, then go to `data\server\`.
+
 ## Who does what
 
 ### Legacy: `cgls` builds the game data
@@ -128,6 +146,12 @@ Open: the exact layout and the format version scheme.
 | 2026-12-08 | The shared Rust code gets a repository of its own, Common, which the Manager and the Server use. |
 | 2026-12-08 | Tests that need recorded game answers use small anonymised test files derived from the recordings, so the public repositories hold no account data. |
 | 2026-12-08 | The new repositories start with new issues that do not refer to the old ones; the register and the old issues stay in Legacy. |
+| 2026-12-13 | All repositories are subfolders of the project folder, which is not a repository; the shared data is in `data\`, not a repository either. |
+| 2026-12-13 | Folder names: `legacy`, `common`, `manager`, `server`, `plugins`, `pages` (the Docs repository) and `github-profile` (the `.github` repository). |
+| 2026-12-13 | `data\` is regrouped by role: `sources`, `build`, `research`, `server`, `outbox`, `backup`, `downloads`, with a `README.md` of its own. |
+| 2026-12-13 | `server.toml` and the server's runtime data move to `data\server\` only with the Manager. |
+| 2026-12-13 | The README tells everyone to use the same layout: a project folder with the repository in `legacy\` and the data in `data\` beside it. |
+| 2026-12-13 | The hatch environments are rebuilt after the move (from the lockfiles). |
 
 ## Open decisions
 

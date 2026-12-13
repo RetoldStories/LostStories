@@ -15,7 +15,7 @@ BepInEx is installed only in the test VM's game copy. `D:\Games\codegeass` is un
 ## Our BepInEx
 
 - **Version:** 5.4.23.6, x64, the newest 5.x. BepInEx 6 is a pre-release and does not load 5.x plugins.
-- **Source:** <https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6>, the file `BepInEx_win_x64_5.4.23.6.zip` with SHA-256 `6c57a714a892efb4e9e1fef63d608a3391f30ec984031c465404e4ee381a0755` (matches the digest GitHub lists). Downloaded on 2026-11-13 with your OK to `local/downloads/bepinex-download/`, unpacked to `local/downloads/BepInEx/`.
+- **Source:** <https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6>, the file `BepInEx_win_x64_5.4.23.6.zip` with SHA-256 `6c57a714a892efb4e9e1fef63d608a3391f30ec984031c465404e4ee381a0755` (matches the digest GitHub lists). Downloaded on 2026-11-13 with your OK to `data/downloads/bepinex-download/`, unpacked to `data/downloads/BepInEx/`.
 - **Why it fits this game:** a Mono build (`mono-2.0-bdwgc.dll`, no `GameAssembly.dll`); no `winhttp.dll` or `version.dll` of its own in the game folder, so the loader file does not clash; no integrity checks in the managed code ([Game code](../game/12-game-code.md)).
 - **Install:** unpack next to `ロススト.exe` (in the VM, `cgls server vm bepinex` does it, [below](#installing-and-checking-in-the-vm)). Remove the files to undo.
 - **Untested:** whether game updates overwrite the loader; whether the server notices a modded client.
@@ -141,7 +141,7 @@ The packages (your OK, 2026-11-14), from `nuget.bepinex.dev` and nuget.org:
 - `BepInEx.Analyzers` 1.0.8: warnings for common plugin mistakes, at build time only.
 - `Microsoft.NETFramework.ReferenceAssemblies` 1.0.2: .NET Framework 4.7.2 to compile against.
 
-They pull in `BepInEx.BaseLib`, `HarmonyX`, `Mono.Cecil`, `MonoMod.Utils` and `MonoMod.RuntimeDetour`. The game's own code (`Assembly-CSharp.dll`) is no package: it comes from `local/work/game/managed` (`-p:GameManaged=...\` for another folder). That BepInEx and HarmonyX are older at build time is fine: neither is strong-named, so the game loads the newer ones (works in the VM).
+They pull in `BepInEx.BaseLib`, `HarmonyX`, `Mono.Cecil`, `MonoMod.Utils` and `MonoMod.RuntimeDetour`. The game's own code (`Assembly-CSharp.dll`) is no package: it comes from `data/research/game/managed` (`-p:GameManaged=...\` for another folder). That BepInEx and HarmonyX are older at build time is fine: neither is strong-named, so the game loads the newer ones (works in the VM).
 
 Because the plugin compiles against complete Unity and .NET libraries, the compiler does not catch calls to functions the game's stripped libraries lack. Everything the plugin uses was checked against the game's own libraries (2026-11-14).
 
@@ -153,7 +153,7 @@ Unity removes unused code from the .NET libraries it ships ("managed code stripp
 - `Enumerable.ToLookup` in `System.Core`, called by HarmonyX when BepInEx applies its own patches;
 - `Trace.Listeners` in `System`, called by the BepInEx preloader, always (there is no setting to avoid it).
 
-**The fix (your decision, 2026-11-14):** complete libraries of **Unity 2021.3.5**, copied unchanged from another Unity program on this PC (`D:\Games\Panorama.Build.11579382\TilePlacer\PanOrama_Data\Managed\`) to `local/downloads/corlib-2021.3/`, with `SOURCE.txt` recording the source and SHA-256. `cgls server vm bepinex` puts them into the VM's `BepInEx\corlib\` and sets Doorstop's `dll_search_path_override = BepInEx\corlib`, so they are found before the game's `Managed` folder. **The whole game then runs on them**, not only BepInEx. They are Unity build output and must not be passed on.
+**The fix (your decision, 2026-11-14):** complete libraries of **Unity 2021.3.5**, copied unchanged from another Unity program on this PC (`D:\Games\Panorama.Build.11579382\TilePlacer\PanOrama_Data\Managed\`) to `data/downloads/corlib-2021.3/`, with `SOURCE.txt` recording the source and SHA-256. `cgls server vm bepinex` puts them into the VM's `BepInEx\corlib\` and sets Doorstop's `dll_search_path_override = BepInEx\corlib`, so they are found before the game's `Managed` folder. **The whole game then runs on them**, not only BepInEx. They are Unity build output and must not be passed on.
 
 **Why a 2021.3.5 library fits the game's 2021.3.45 runtime** was checked on 2026-11-14 with one-off scripts that read the files' metadata:
 

@@ -244,21 +244,21 @@ class ShopTest(unittest.TestCase):
 
 
 @unittest.skipUnless(
-  (Path(__file__).resolve().parents[3] / "local/work/captures/shop").is_dir(),
+  (Path(__file__).resolve().parents[4] / "data/sources/captures/shop").is_dir(),
   "no captured shop purchases on this PC",
 )
 class ShopCaptureTest(unittest.TestCase):
   """The 36 purchases of the capture of 2026-12-02 (shops 1118, 6 and 4)
   against an account seeded from it: the same rows come back."""
 
-  WORK = Path(__file__).resolve().parents[3] / "local" / "work"
+  DATA = Path(__file__).resolve().parents[4] / "data"
 
   def load(self, name: str) -> Json:
-    path = self.WORK / "captures" / "shop" / name
+    path = self.DATA / "sources" / "captures" / "shop" / name
     return json.loads(path.read_text(encoding="utf-8"))
 
   def test_replay_of_the_captured_purchases(self) -> None:
-    master = self.WORK / "web" / "webapp" / "master"
+    master = self.DATA / "build" / "webapp" / "master"
     with tempfile.TemporaryDirectory() as tmp:
       gacha.configure(master)
       shop.configure(master)
@@ -275,7 +275,7 @@ class ShopCaptureTest(unittest.TestCase):
     by_id = {i["id"]: i for s in shop.SHOPS for i in s["shopItemList"]}
     calls = sorted(
       p.name[:2]
-      for p in (self.WORK / "captures" / "shop").glob("*_shop_buy.request.json")
+      for p in (self.DATA / "sources" / "captures" / "shop").glob("*_shop_buy.request.json")
     )
     seeded: dict[str, int] = {}
 

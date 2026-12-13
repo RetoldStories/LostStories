@@ -7,7 +7,7 @@ Our server is a prototype. Most of it was written from recordings of the real ga
 ## Before you start
 
 1. **Set up the server** by following the [Quick start in the README](README.md#quick-start). If a step does not work as written, that is already a finding: please report it, with the step's number.
-2. **Get the battle data.** Battles need a file that is not on GitHub, because it is the game's own content. Ask the maintainer for the zip, unzip it and put `battles.json` into `local\work\server\offline\` in your copy of the project. The README in the zip says how to check it. Do not pass the file on.
+2. **Get the battle data.** Battles need a file that is not on GitHub, because it is the game's own content. Ask the maintainer for the zip, unzip it and put `battles.json` into `..\data\build\game-data\`, next to your copy of the project. The README in the zip says how to check it. Do not pass the file on.
 3. **Do not run `cargo manager bootstrap battles`.** That step builds the battle data from recordings, which you do not have, so your copy of the file must stay as it came.
 4. **Update from time to time** with `git pull` in the project folder. Write down the version you test with: `git log -1 --oneline` shows it.
 
@@ -42,7 +42,7 @@ Report on **Discord** to the maintainer, or open an [issue on GitHub](https://gi
 
 Popups from our server are in Japanese like the game's own. The common ones: `このバトルは準備中です。` "this battle is not ready yet" (no battle data), `アイテムが足りません。` "not enough items".
 
-**Never send** your web cache copy, your certificate files, recordings (`.flows`) or anything from `local\` other than the logs named above: they can hold your account's data.
+**Never send** your web cache copy, your certificate files, recordings (`.flows`) or anything from `..\data\` other than the logs named above: they can hold your account's data.
 
 ## What not to report
 

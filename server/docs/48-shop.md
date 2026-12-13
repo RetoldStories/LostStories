@@ -2,7 +2,7 @@
 
 The shop (`ShopTop`) sells items, pilots, KMFs, BGM, rockets and costumes for the currencies of the game: event, scout, arena, expedition and guild medals, tickets and Sakuradite. This page records what the shop expects from the server, as read from the capture of 2026-12-02 and the saved master data. Our server answers it since 2026-12-03 ([I-060](../../issues/060-shop.md), not tried in the game yet).
 
-Sources: the capture `local/work/captures/shop/` (private; `ShopTop` and 36 `shop/buy` calls, all answered `success`, recorded 2026-12-02 by the user) and `local/work/web/webapp/master/shopList.json`. **Verified** = seen in the capture or the master data, **inferred** = fits what was seen, **unknown** = not seen. Real-money purchases (`money/buy`, `money/order`, `money/cancel`, `money/dmm/payment`) are a different thing and cannot work offline.
+Sources: the capture `data/sources/captures/shop/` (private; `ShopTop` and 36 `shop/buy` calls, all answered `success`, recorded 2026-12-02 by the user) and `data/build/webapp/master/shopList.json`. **Verified** = seen in the capture or the master data, **inferred** = fits what was seen, **unknown** = not seen. Real-money purchases (`money/buy`, `money/order`, `money/cancel`, `money/dmm/payment`) are a different thing and cannot work offline.
 
 ## The page
 

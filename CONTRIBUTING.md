@@ -33,7 +33,7 @@ Follow the README steps 1 and 2, then copy `server/server.example.toml` to `serv
 | Rust build and tests | `cargo build`, `cargo test` |
 | Rust lint | `cargo clippy` |
 | Rust format | `cargo +nightly fmt` (the settings in `rustfmt.toml` need nightly) |
-| Documentation book | `mdbook build` (output in `local/book/`) |
+| Documentation book | `mdbook build` (output in `book/`) |
 
 The full command list is in [Commands](docs/introduction/01-commands.md).
 

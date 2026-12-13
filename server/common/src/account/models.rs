@@ -1,4 +1,4 @@
-// Generated once from local/work/server/offline/model_schemas.json (field names and types
+// Generated once from data/research/tables/model_schemas.json (field names and types
 // of the cached page responses) and the fixed user's account (field order, null
 // values, models the cache never showed). Edit by hand from now on.
 //

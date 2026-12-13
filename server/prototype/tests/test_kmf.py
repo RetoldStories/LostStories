@@ -23,9 +23,9 @@ def rules_minutes_ahead(minutes: int) -> str:
 
 
 ROOT = Path(__file__).resolve().parents[3]
-WORK = ROOT / "local/work"
-CAPTURES = [WORK / "captures", WORK / "contributions/store/captures"]
-MASTER = WORK / "web/webapp/master"
+DATA = ROOT.parent / "data"
+CAPTURES = [DATA / "sources/captures", DATA / "sources/contributions/store/captures"]
+MASTER = DATA / "build/webapp/master"
 
 FRAME: Json = {
   "knightmareFrameId": 10,

@@ -1,7 +1,7 @@
 """List Japanese string literals in the decompiled game code that a player may see.
 
-Scans local/work/game/src/**/*.cs, skips lines that are exception or log messages (throw, LogError, LogWarning,
-Debug.Log, Log(...)) and comments. Writes local/work/server/offline/code_japanese_strings.tsv
+Scans data/research/game/src/**/*.cs, skips lines that are exception or log messages (throw, LogError, LogWarning,
+Debug.Log, Log(...)) and comments. Writes data/research/tables/code_japanese_strings.tsv
 (folder, class, line, literal, context). Static and regex based: a literal on a log line that is
 shown to the player anyway would be missed, a literal in dead code would be listed.
 """

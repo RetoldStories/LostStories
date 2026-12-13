@@ -28,9 +28,9 @@ from offline_server.store import JAPAN, Store
 from offline_server.wire import Json
 
 ROOT = Path(__file__).resolve().parents[3]
-CAPTURE = ROOT / "local/work/contributions/store/captures"
-QUESTS = ROOT / "local/work/server/offline/quests"
-MASTER_LISTS = ROOT / "local/work/web/webapp/master"
+CAPTURE = ROOT.parent / "data/sources/contributions/store/captures"
+QUESTS = ROOT.parent / "data/build/game-data/quests"
+MASTER_LISTS = ROOT.parent / "data/build/webapp/master"
 DECK = {"userCardIdList": ["c1"], "userKnightmareFrameIdList": ["k1"]}
 
 
