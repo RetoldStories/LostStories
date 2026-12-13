@@ -66,6 +66,7 @@ Shelved or paused on your decision, among them the translation work.
 | I-046 | Question | [Watch the older System and mscorlib code paths](../../issues/046-system-mscorlib-paths.md) (sub-issue of I-028) | Translation | `component:plugin` |
 | I-047 | Task | [Check the videos and voice lines for translation context](../../issues/047-translation-aids.md) (sub-issue of I-028) | Translation | `area:translation`, `state:human-work` |
 | I-049 | Feature | [Serve all game files from the server's own data](../../issues/049-serve-all-game-files.md) |  | `component:offline-server`, `component:build` |
+| I-072 | Bug | [Let testers build the server's data without recordings](../../issues/072-testers-bootstrap.md) | First public release | `component:build`, `component:docs` |
 
 ## Backlog
 
