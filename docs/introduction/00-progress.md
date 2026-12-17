@@ -35,7 +35,7 @@ The full history is in the [Project log](../project/90-log.md), and the commands
 
 The website (https://retoldstories.github.io/, with the three guides and a public roadmap) and the organisation's shared files are published (2026-12-17); the private Research repository is still to be made. The public roadmap's seven phases (your decision, 2026-12-17):
 
-1. **The redirect plugin:** the Plugins repository is published and the plugin works in the game, together with moruma's storage relocator (2026-12-17); the first release is still to come.
+1. **The redirect plugin:** the Plugins repository is published and the plugin works in the game, together with moruma's storage relocator (2026-12-17); version 0.4.0 is released on GitHub (2026-12-17). Phase 1 is done.
 2. **The tooling:** `cgls` builds the game data and packs it into a data pack, handed out privately.
 3. **The real server** in Rust, written against the data pack and the specification.
 4. **The server manager**, which sets up and runs a server on a player's PC.
