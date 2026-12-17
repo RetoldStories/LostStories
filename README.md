@@ -68,6 +68,16 @@ This project is **not** affiliated with, endorsed by or connected to the makers 
 
 Every command is typed into **PowerShell**. Open it from the Start menu. Commands marked *admin* need a PowerShell started with "Run as administrator".
 
+### Before you start: back up the game
+
+**Make a backup before you test anything.** The official servers are down, so a game file that gets lost or damaged can never be downloaded again. Close the game, then copy these three folders to another drive (together about 27 GB):
+
+- the game's install folder (the one that holds `ロススト.exe`);
+- `C:\Users\<your name>\AppData\LocalLow\dmm\ロススト`, the sound, videos and your saved login;
+- `C:\Users\<your name>\AppData\LocalLow\Unity\dmm_ロススト`, the downloaded game content.
+
+Keep the copy until you are done testing. The second folder also holds private data from your account, so never share the backup. More on the three folders: [Game layout](docs/game/10-game-layout.md#the-three-locations).
+
 ### 1. Install the programs
 
 Install Git, Rust, Python 3.12, uv and hatch from the links above. Close and reopen PowerShell afterwards so that it finds them.
@@ -189,7 +199,7 @@ Other things to know:
 - **Never move or delete your original game files.** The server only reads them.
 - **Your account.** Changing how a game connects can go against its terms of service. You use this at your own risk.
 - **Your saved login.** The game remembers an account number on your PC. The test account may replace it. We have not tested this on a PC with a real account, so do not rely on the real account afterwards.
-- **Let the game finish its downloads first.** The game loads much of its content from the official server on demand, and our server can only serve what is already on your PC. While the official server is still running, start the game normally and let it download everything it offers.
+- **Our server can only serve what is already on your PC.** The game loaded much of its content from the official server on demand, and the official servers are down, so anything your game never downloaded is missing. That is also why you [back up the game first](#before-you-start-back-up-the-game).
 - This server is a **prototype**. Its Python part is meant to be rewritten in Rust later, so details will change.
 
 ## Where to read more
