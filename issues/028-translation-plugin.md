@@ -12,6 +12,11 @@ A BepInEx plugin that swaps the story JSON, the battle navigation lines and
 the movie captions for a local translation file while the game loads them,
 and can reload the file while the game runs. On hold.
 
+**Planned as the last phase (2026-12-17, your decision):** the public
+roadmap puts the translation plugin last, after the first public
+release; it stays on hold until then. It goes into the Plugins
+repository, where `CglsTranslation` exists as scaffolding.
+
 The translations are read from text files, not built into the plugin.
 Researched design (2026-12-13, untested in the game): one Harmony
 prefix on `ResourceManager.LoadTextAssetAsyncWithDisposable` for all

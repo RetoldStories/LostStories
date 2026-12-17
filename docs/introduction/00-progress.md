@@ -12,9 +12,8 @@
 - **Daily quests, daily login bonus and the plugin-only redirect are on the main branch** (2026-12-03, I-062, I-063), together with the free gacha pulls of I-055 (only one of two versions kept). None of it has been tried in the game yet. The README, a license (MIT) and a contributing guide exist; players cannot finish the plugin install yet (I-064).
 - **Project folders reorganised (2026-11-30, on a branch, not merged):** the server, the tools and the plugins each have their own folder and everything runs from the repository root ([Project layout](02-project-layout.md)).
 - **The gacha's free pulls are built** (2026-11-28, I-055, not tried in the game yet): the free 10-pull of banner 1804 (one per day, unused days are kept) and the free daily pull of the standard banner.
-- **Next:** testing quests and battles in the VM, then the remaining screens. New accounts and the tutorial come last.
-- **Battle test by testers, then the real server (your decision, 2026-12-07):** testers get the battle data privately (a zip through a file hoster, not GitHub, as it is the game's own content) and run a general test of the battles with the server version on GitHub. If the battles work, the repository is split into six (Legacy, Manager, Server in Rust, Common for the Rust code they share, Plugins, and Docs for the documentation) and the real server is written in its own; the plan and the open decisions are on [Repository split](../project/96-repository-split.md).
-- **Translation is on hold** (your decision).
+- **Next: the repository split, then the real server (your decision, 2026-12-17):** first the repository is split into seven (Docs, public, first; Research, private; Plugins; Common; Server; Manager; Legacy stays), then the tooling builds a data pack, then the real server is written in Rust, then the server manager. The battle test by testers follows on the new server. Docs is public and holds, for now, only how to install, how to contribute and how to report a problem, with no reference to decompiled code and no mention of DMM; everything else, including all that was learned by decompiling the game, goes into the private Research repository. The plan is on [Repository split](../project/96-repository-split.md).
+- **Translation is the last phase** (your decision, 2026-12-17) and on hold until then.
 
 The full history is in the [Project log](../project/90-log.md), and the commands are on [Commands](01-commands.md).
 
@@ -34,11 +33,17 @@ The full history is in the [Project log](../project/90-log.md), and the commands
 
 ## Next steps
 
-1. **Testing quests and battles in the VM.** The test account would need to start late in the story (its rules) to reach the playable main story battles (the daily quests need no story progress).
-2. **More battles** (I-034): every captured battle makes one more quest playable. Your web cache keeps only the screens, not the battles, so each needs a traffic capture with your OK.
-3. **The remaining menu screens**, one by one: shop, missions, expedition, arena and so on. Captures of their actions help.
-4. **New accounts and the tutorial**, last (your decision). They need a capture of a fresh tutorial.
-5. **Translation** of story and events, once you give the go-ahead.
+The website (https://retoldstories.github.io/, with the three guides and a public roadmap) and the organisation's shared files are published (2026-12-17); the private Research repository is still to be made. The public roadmap's seven phases (your decision, 2026-12-17):
+
+1. **The redirect plugin:** publish the Plugins repository, test the plugin in the game, first release.
+2. **The tooling:** `cgls` builds the game data and packs it into a data pack, handed out privately.
+3. **The real server** in Rust, written against the data pack and the specification.
+4. **The server manager**, which sets up and runs a server on a player's PC.
+5. **The battle test by testers** on the new server, and the in-game tests of everything built but never tried.
+6. **The first public release:** an easy plugin install, the installation guide tried on an everyday PC, a start program.
+7. **The translation plugin**, last. It stays on hold until then.
+
+After that: the remaining screens (guild, arena and so on) and new accounts with the tutorial (your decision). The servers are gone, so no new captures can be made. Each repository is created when its work begins.
 
 ## Waiting on you
 
