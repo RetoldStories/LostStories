@@ -55,7 +55,7 @@ A line can contain four kinds of markers, which a translation has to keep:
 
 Each story has an entry file that lists its `command`, `voice` and `transform` files; the loader is `GameEngine.Addresses/Adv.cs`.
 
-For example, `StoryEvent_1370_01_1_0` (event 1740, episode 1) is a 303-byte header that lists the command files, plus `StoryEvent_1370_01_1_0_command.json` (44 KB, 7 groups, 563 commands, 81 of them `serif`). The translatable fields are `serif.text`, `serif.speaker.text` and `place.jp`. Each `serif` has an `id` (20, 30, 50, ...) which, together with the story id, is a stable key for the translation file. Story episodes are started by id from the quest data (`startStoryNo`, for example `StoryEvent_1370_01_1_0`); all 935 ids that local quests name exist in the story bundles ([Events, quests and battle data](../server/34-events-and-quests.md)).
+For example, `StoryEvent_1370_01_1_0` (event 1740, episode 1) is a 303-byte header that lists the command files, plus `StoryEvent_1370_01_1_0_command.json` (44 KB, 7 groups, 563 commands, 81 of them `serif`). The translatable fields are `serif.text`, `serif.speaker.text` and `place.jp`. Each `serif` has an `id` (20, 30, 50, ...), but **the id is not unique** and cannot key a translation alone (verified 2026-12-13 on all 4,967 command files: 238 files repeat an id, 203 of them within one group, and 419 repeated ids carry different text). The key is the file plus the line's position in it ([Plugin design](#plugin-design-researched-2026-12-13)). Story episodes are started by id from the quest data (`startStoryNo`, for example `StoryEvent_1370_01_1_0`); all 935 ids that local quests name exist in the story bundles ([Events, quests and battle data](../server/34-events-and-quests.md)).
 
 Rules that follow from the format:
 
@@ -65,9 +65,36 @@ Rules that follow from the format:
 
 ### How a translation should get in
 
-The text should be swapped **in the JSON before the game parses it**. Then the game still handles the markers, the typewriter effect, the voices and the player's name itself. A display-time hook such as XUnity would see lines in pieces and with the name already inserted (*inferred*). The candidate hooks are `GameEngine.Adv/AdvStartUpAsset.cs` and `Zero.Live2d/Live2dCommandJsonProvider.cs`. The bundles on disk stay unchanged.
+The text should be swapped **in the JSON before the game parses it**. Then the game still handles the markers, the typewriter effect, the voices and the player's name itself. A display-time hook such as XUnity would see lines in pieces and with the name already inserted (*inferred*). The bundles on disk stay unchanged.
 
-The planned plugin is C#, built like our first one ([BepInEx and our plugins](../tooling/53-bepinex.md)), using Harmony. Besides the story JSON, it can hook the battle start JSON for the navigation lines and the Timeline `CaptionClip` for the movie captions. It reads a local translation file keyed by story id and line id, and can reload it while the game runs.
+The planned plugin is C#, built like our first one ([BepInEx and our plugins](../tooling/53-bepinex.md)), using Harmony. The translations are not built into it: it reads them from text files at start and can reload them while the game runs. The design below was researched from the code and the story JSON on 2026-12-13; nothing was built or tried in the game.
+
+### Plugin design (researched 2026-12-13)
+
+**Where the plugin hooks in.** All checked by reading `data/research/game/src`; whether the hooks work in the game is untested.
+
+- **Story and voice-line JSON: one hook.** Every story file, the Live2D voice-line files and the story recaps load through `Zero.Common.ResourceManager.LoadTextAssetAsyncWithDisposable(holder, address, Action<TextAsset> callback)` (`Zero.Common/ResourceManager.cs:1774`, verified). The call carries the file's full address, for example `Json/Adv/<type>/<storyId>/<storyId>_command`. A Harmony prefix wraps the callback and hands the game a `new TextAsset(translatedJson)` instead of the original (*inferred*; that Unity 2021.3 accepts a `TextAsset` built this way here is untested).
+- **Hooks considered and rejected:** `AdvStartUpAsset.ReplacePlaceholderString` sees the text but not which file it came from; `BaseAdvPlayer.AddCommands` sits in a generic class; `ReminiscenceController` (story recaps) loads its commands separately, so a hook in the story player would miss them (all verified from the code).
+- **Movie captions:** `Zero.Timeline.CaptionBehaviour` keeps the raw text in its fields `captionText` and `speaker`; the getter `CaptionText` inserts the player's name and the gendered wording only afterwards (verified). A prefix on the getter swaps the raw field, keyed by the Japanese text, and the game then does its own replacements (*inferred*).
+- **Battle navigation lines** come from the server's battle start data, so our own server can send them translated; the plugin does not need them. Translations must avoid ASCII `,` there.
+- **Menus** are served by the server and cannot be reached by the plugin ([Menus and game data](#menus-and-game-data)).
+
+**Translation files.** Proposed, not decided:
+
+- **Story files:** TSV in `BepInEx\translation\` (any number of files, for example one per story group), with the columns `file`, `path`, `source` and `translation`. This is the layout of `lines.tsv` from `cgls translation export`, so the export can produce the files and a translator can work in a spreadsheet. `path` is the line's position in the file (a JSON pointer such as `/group_1/19/serif/text`), because `serif.id` is not unique (above). Tabs and line breaks inside a line are written `\t` and `\n`.
+- **Glossary:** `glossary.tsv` with `source` and `translation`, for text that repeats everywhere: the 2,316 speaker names, the 4,207 place captions and the movie captions. It applies wherever no positional entry matches.
+- **Stale lines:** the plugin uses an entry only if its `source` still equals the Japanese text at that position. A line the game has changed in an update stays Japanese instead of showing a wrong translation.
+
+**How the plugin behaves.** Proposed, not decided:
+
+- At start it reads all files into dictionaries. When a story file loads, it parses the JSON and replaces only the text fields listed in [Story engine](14-story-engine.md#fields-that-hold-text) (`serif.text`, `serif.speaker.text`, `place.jp`, ...).
+- It parses with LitJson, which the game already ships (`Live2dCommandJsonProvider` uses `JsonMapper.ToObject`), so it needs no new package.
+- Any error is logged and leaves the line Japanese; the plugin never stops the game.
+- A hotkey (F10 by default, in `BepInEx\config\cgls.translation.cfg`) or a changed file reloads the translations; new text shows the next time a story opens.
+- Layout as planned for the Plugins repository: `CglsTranslation\CglsTranslation.dll`, GUID `cgls.translation` ([Plugin development notes](../tooling/55-plugin-development.md)).
+- A CLI command (`cgls translation check`, not built) checks a file before it reaches the game: `%male%female%` balanced, `[HERO_NAME]` kept, rich-text tags closed.
+
+**Alternative format:** a table keyed by the Japanese text only (as XUnity does) is simpler for the translator but cannot give one Japanese line two translations, and repeated stock phrases are common. Not chosen; the decision is open.
 
 ### Two routes into the game (2026-11-12)
 

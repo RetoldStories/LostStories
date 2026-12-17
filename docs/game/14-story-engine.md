@@ -31,7 +31,7 @@ Most used (2026-11-09 scan of all 11,404 JSON files, `cgls translation fields`):
 | `lostPlusOneChapterTitle` | `text` | 16 |
 | `telop` | `text` | 4 |
 
-- Every text command has a line id (`serif.id`, `textId`), so file plus id can key a translation table (uniqueness not checked).
+- Every text command has a line id (`serif.id`, `textId`), but it is **not unique**: 238 of 4,967 command files repeat a `serif.id`, 419 times with different text (verified 2026-12-13). A translation table is keyed by file and position in the file instead ([Plugin design](20-translation.md#plugin-design-researched-2026-12-13)).
 - `voiceId` names a sound cue and is not text.
 - `monologue` (2,365 uses) has **no text**. It only draws decorative corner frames.
 - More story text sits in **Timeline caption clips**, outside the JSON ([Translation](20-translation.md)).

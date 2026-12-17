@@ -16,6 +16,8 @@ Notes for AI agents picking up this project: where the work stands, how a screen
 3. **Checked 2026-12-13:** `.venv` rebuilt by hatch (user's OK); `cargo test --workspace` 55 OK; `server:test` 240 OK (none skipped), `tools:test` 2 OK; `server:types` clean; `tools:types` 11 old errors in `contrib/collect_game_data.py` only; `mdbook build` OK; `cargo manager user list` reads the account. **Not run:** `cargo manager serve`, `cgls server vm ...`, the plugin build (`dotnet build`), `cargo manager bootstrap`.
 4. **Open:** the tester zip `data/outbox/testers/battles-2026-12-07.zip` has a README with the old path (`local\work\server\offline\`); leave it as is (user, 2026-12-13): the tester setup changes with the refactor anyway. Folders to come: `common`, `manager`, `server`, `plugins`, `pages` (Docs repo), `github-profile` (`.github` repo).
 
+6. **Translation plugin researched (2026-12-13), still on hold (user):** design in `docs/game/20-translation.md#plugin-design-researched-2026-12-13` and I-028. Hook `ResourceManager.LoadTextAssetAsyncWithDisposable` (wrap callback, `new TextAsset`), `CaptionBehaviour.CaptionText` prefix; TSV `file/path/source/translation` + `glossary.tsv`; `serif.id` not unique (238 files). Nothing built.
+
 7. **Hosts fallback (2026-12-13, user):** README step 7b documents `127.0.0.1  app.lost-stories.net` in the hosts file for testers if the plugin fails; plugin stays the main route. README also has "Before you start: back up the game" (servers are down, nothing can be re-downloaded). No VM changes: VM route dropped (user, servers down).
 
 ## Next session (written 2026-12-07)
