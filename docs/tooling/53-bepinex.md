@@ -173,6 +173,13 @@ Looked at and not used:
 - The other Unity games on this PC are IL2CPP builds (no .NET libraries) or other Unity versions.
 - **The fallback** if the 2021.3.5 libraries ever cause trouble: the exact 2021.3.45 libraries from the Unity 2021.3.45f2 editor installer (several GB, needs your OK). The setup stays the same.
 
+**Replaced on 2026-12-17 by the exact 2021.3.45 libraries (verified in the game on the main PC):**
+
+- **The BepInEx corlib archive does not work.** `https://unity.bepinex.dev/corlibs/2021.3.45.zip` holds the **macOS** variant: 14 of its 15 DLLs carry the build path `.../lib/unityjit-macos/`, and its `mscorlib` does file access through Unix calls (`Interop+Sys`, `LChflagsCanSetHiddenFlag`) that need the native `System.Native`, which a Windows player lacks. With it, `System.Console` fails (`DllNotFoundException: System.Native` in `Player.log`), the BepInEx preloader never runs (no `LogOutput.log`) and the game hangs on a black screen. Known upstream since 2024-09-30: [BepInEx/UnityDataMiner#3](https://github.com/BepInEx/UnityDataMiner/issues/3) (for 2021.2+ the archive has one platform variant only).
+- **The Windows variant** comes from the Unity Editor 2021.3.45f2 for Windows, `Editor\Data\MonoBleedingEdge\lib\mono\unityjit-win32\` (14 DLLs, `netstandard.dll` from `Facades\`). Copied to `data/downloads/bepinex/corlibs/2021.3.45-win32/` with `SOURCE.txt`; no file references `System.Native`, `mscorlib` (4,631,552 bytes) uses the Windows file API. The installer and the 2021.3.5 set were deleted afterwards (user's decision).
+- **Folder name `corelib`** in the game folder, `dll_search_path_override = corelib` (user's decision). Tested with all 15 DLLs: BepInEx 5.4.23.6 reports `Running under Unity v2021.3.45`, CglsRedirect 0.4.0 and moruma's storage relocator both load, the game reaches the main menu on our server.
+- Testers get the libraries as a separate zip, `data/outbox/plugins/RetoldStories-corelib-2021.3.45-win32.zip`, next to the plugin package; the public Plugins README sends players to the Unity Editor instead.
+
 ## Installing and checking in the VM
 
 - **Push** from the host, with the game closed in the VM (loaded files cannot be replaced: `0x800704C8`): `cgls server vm bepinex` copies BepInEx, the plugin, the complete libraries and the changed `doorstop_config.ini` ([Our CLI](51-cli.md)). `--no-corlib` leaves the libraries out and clears the setting.
