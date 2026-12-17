@@ -154,6 +154,26 @@ Then, with the game closed, put these into the game's install folder (the one th
 
 Start the game once from the folder and close it again, so that the plugin writes its settings file `BepInEx\config\cgls.redirect.cfg`. Its default, `Host = 127.0.0.1`, is right for the steps here (from plugin 0.3.1; with 0.3.0 you must set it yourself).
 
+### 7b. If the plugin does not work: a hosts entry instead (admin)
+
+The plugin is the way we develop for. If you cannot get it to run (for example because of the core libraries in step 7), you can send the game to our server through Windows instead: a line in the *hosts file* makes `app.lost-stories.net` point to your own PC. The game itself stays unchanged. This worked in our tests on 2026-11-13. You still need the certificate from step 6.
+
+Skip step 7, or if you already installed BepInEx, switch it off (`enabled = false` in `doorstop_config.ini`). Then, in an **admin** PowerShell in the project folder:
+
+```powershell
+Copy-Item C:\Windows\System32\drivers\etc\hosts ..\data\backup\hosts.bak
+Add-Content C:\Windows\System32\drivers\etc\hosts "`r`n127.0.0.1  app.lost-stories.net"
+ipconfig /flushdns
+```
+
+The first line keeps a copy of your hosts file, the second adds the redirect, the third makes Windows forget the old address. Check it:
+
+```powershell
+Resolve-DnsName app.lost-stories.net
+```
+
+It must show `127.0.0.1`. Then continue with step 8. As long as the line is there, every program on your PC that asks for `app.lost-stories.net` reaches our server instead. [Step 9](#9-undo-everything-when-you-are-done) removes it again.
+
 ### 8. Play
 
 1. Start the server and leave its window open:
@@ -176,13 +196,22 @@ In an **admin** PowerShell, remove the certificate:
 Get-ChildItem Cert:\LocalMachine\Root | Where-Object Subject -eq 'CN=CGLS local test CA' | Remove-Item
 ```
 
+If you used the hosts entry (step 7b), put your hosts file back in the same admin PowerShell, in the project folder:
+
+```powershell
+Copy-Item ..\data\backup\hosts.bak C:\Windows\System32\drivers\etc\hosts
+ipconfig /flushdns
+```
+
+(Or open `C:\Windows\System32\drivers\etc\hosts` in Notepad as administrator and delete only the line `127.0.0.1  app.lost-stories.net`.)
+
 Then switch the add-on off: in the game's install folder, set `enabled = false` in `doorstop_config.ini`, or delete `winhttp.dll`. To remove it completely, also delete the folder `BepInEx` and the files `doorstop_config.ini` and `.doorstop_version`. Afterwards the game goes back to the official address (as long as it still exists).
 
 ## Read this first
 
 The game only talks to its official address, `app.lost-stories.net`. To make it talk to our server instead, two things have to change on your PC:
 
-1. **The game must be sent to our server.** A small add-on for the game, our *plugin*, does this. It needs a loader called BepInEx next to the game's program. Nothing in the game's own files is changed: the loader and the plugin are extra files that you can delete again.
+1. **The game must be sent to our server.** A small add-on for the game, our *plugin*, does this. It needs a loader called BepInEx next to the game's program. Nothing in the game's own files is changed: the loader and the plugin are extra files that you can delete again. If the plugin does not work for you, a line in Windows' hosts file does the same job ([step 7b](#7b-if-the-plugin-does-not-work-a-hosts-entry-instead-admin)); it still needs the certificate.
 2. **Our security certificate must be trusted.** The game connects over a secure connection, so Windows must trust the certificate our server shows.
 
 The second point is a real security risk. **A certificate you trust is trusted for every website.** Whoever gets hold of its secret key (the file `cgls-ca.key`) could pretend to be any website, for example your bank, and your PC would believe it. We have not solved this yet ([issue 032](issues/032-local-ca-security.md)). So:

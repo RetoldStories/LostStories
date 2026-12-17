@@ -24,7 +24,16 @@ Can a local server replace `app.lost-stories.net`, so that the game runs offline
 
 ## Redirect with BepInEx
 
-Chosen 2026-11-22 (your decision; the hosts file is not used). Found 2026-11-13 from the code, **works in the game** since 2026-11-14 ([BepInEx and our plugins](../../docs/tooling/53-bepinex.md)).
+Chosen 2026-11-22 (your decision). Found 2026-11-13 from the code, **works in the game** since 2026-11-14 ([BepInEx and our plugins](../../docs/tooling/53-bepinex.md)).
+
+**Fallback for testers: a hosts entry** (your decision, 2026-12-13). The plugin stays the route we develop for, but the README describes a hosts-file line `127.0.0.1  app.lost-stories.net` (README step 7b), in case the plugin cannot be installed or breaks during development. It worked with the unmodified game in the test VM on 2026-11-13, with the same local certificate. The VM scripts keep no hosts option: the servers are down, so there is no need to test in a separate copy of the game (your decision, 2026-12-13).
+
+| | Hosts entry + local certificate | BepInEx plugin |
+|---|---|---|
+| Changes to the system | Hosts file, certificate store (admin rights) | Certificate store only |
+| Changes to the game folder | None | BepInEx files (`winhttp.dll`, `BepInEx/`, complete core libraries) |
+| Bundle downloader certificate problem ([Boot sequence](31-boot-sequence.md#certificates)) | Remains | Remains (HTTPS kept) |
+| Log forwarding, translation plugin | Not available | Available, same BepInEx install |
 
 **A BepInEx plugin sends all game traffic to our server.** No hosts entry and no system change are needed. We kept HTTPS, so the local certificate stays (it also names the server's IP address).
 
