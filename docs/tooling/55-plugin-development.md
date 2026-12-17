@@ -13,7 +13,7 @@ Our redirect is a plain plugin, and that is enough (verified in the test VM, 202
 
 ## The two plugins compared
 
-| | LostStoriesStorage (other group, 0.1.0) | CglsRedirect (ours, 0.3.1) |
+| | LostStoriesStorage (by moruma, 0.1.0) | CglsRedirect (ours, 0.3.1) |
 |---|---|---|
 | Plugin | `BepInEx\plugins\CodeGeassStorage\CodeGeassStorage.dll` | `BepInEx\plugins\CglsRedirect.dll` |
 | Preloader patcher | `BepInEx\patchers\CodeGeassStorage.Boot.dll` | not needed |

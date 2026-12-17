@@ -78,7 +78,7 @@ On 2026-12-07 two files turned up in `tools/` (not in git, author unknown to us;
 
 ### LostStoriesStorage, a storage relocator plugin (analysed 2026-12-08)
 
-`data/downloads/LostStoriesStorage.zip` (12,841 bytes, unpacked beside it; author unknown to us, apparently the group of the SMA tool) holds a BepInEx plugin "Lost Stories Storage Relocator" 0.1.0 (`codegeass.storage`, `BepInEx/plugins/CodeGeassStorage/CodeGeassStorage.dll`, SHA-256 `de41e4ce...05ae1fb3`), a **preloader patcher** (`BepInEx/patchers/CodeGeassStorage.Boot.dll`, `703f5672...62a3f86c`) and `BepInEx/config/CodeGeassStorage.ini`. **Not run**; both DLLs decompiled with `ilspycmd` (about 370 lines); everything below is **verified from that code**.
+`data/downloads/LostStoriesStorage.zip` (12,841 bytes, unpacked beside it; author: moruma, who allowed us on 2026-12-13 to include it in our Plugins repository, as a precompiled DLL) holds a BepInEx plugin "Lost Stories Storage Relocator" 0.1.0 (`codegeass.storage`, `BepInEx/plugins/CodeGeassStorage/CodeGeassStorage.dll`, SHA-256 `de41e4ce...05ae1fb3`), a **preloader patcher** (`BepInEx/patchers/CodeGeassStorage.Boot.dll`, `703f5672...62a3f86c`) and `BepInEx/config/CodeGeassStorage.ini`. **Not run**; both DLLs decompiled with `ilspycmd` (about 370 lines); everything below is **verified from that code**.
 
 **What it does:** the game keeps its data in two folders: `LocalLow\dmm\ロススト` (persistent data with `raw_data`) and `LocalLow\Unity\dmm_ロススト` (Unity's asset bundle cache). With `Enabled = true` and `AppDataRoot` (or three separate paths) set to **copies** of these folders elsewhere, the game uses the copies instead:
 
