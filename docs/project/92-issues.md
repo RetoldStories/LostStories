@@ -35,7 +35,6 @@ Work that can start now.
 | I-030 | Task | [Test the untested features in the game](../../issues/030-in-game-tests.md) | Playable offline | `component:offline-server`, `area:gacha`, `area:training`, `area:quests` |
 | I-032 | Feature | [Make the local CA safe for players' PCs](../../issues/032-local-ca-security.md) (priority High) | First public release | `area:security`, `component:offline-server`, `component:plugin` |
 | I-040 | Bug | [Find the gacha piece animation crash](../../issues/040-gacha-animation-crash.md) | Playable offline | `area:gacha`, `component:game-client`, `component:offline-server` |
-| I-058 | Feature | [Move the server's command line to Rust with clap and inquire](../../issues/058-rust-server-cli.md) |  | `component:offline-server`, `component:build` |
 
 ## Waiting for data
 
@@ -80,10 +79,6 @@ Planned for later.
 | I-057 | Feature | [Let the player build their account in an interactive setup](../../issues/057-account-setup-wizard.md) (sub-issue of I-058) |  | `component:offline-server` |
 | I-064 | Task | [Package the plugin install for players' PCs](../../issues/064-package-the-plugin-install.md) | First public release | `component:plugin`, `component:tooling`, `area:security` |
 | I-065 | Task | [Test the README on an everyday PC](../../issues/065-test-the-readme-on-a-pc.md) | First public release | `component:docs` |
-| I-067 | Feature | [Add the KMF actions](../../issues/067-knightmare-frame-actions.md) | Playable offline | `component:offline-server`, `area:training` |
-| I-068 | Feature | [Add the profile and account settings actions](../../issues/068-profile-settings.md) | Playable offline | `component:offline-server` |
-| I-069 | Feature | [Add expeditions](../../issues/069-expeditions.md) | Playable offline | `component:offline-server`, `area:expeditions` |
-| I-070 | Feature | [Add the missions and their rewards](../../issues/070-missions.md) | Playable offline | `component:offline-server` |
 | I-071 | Feature | [Add the guild](../../issues/071-guild.md) | Playable offline | `component:offline-server` |
 
 ## Closed
@@ -127,6 +122,11 @@ Planned for later.
 | I-048 | Task | [Prepare the repository for GitHub](../../issues/048-prepare-github-repository.md) | 2026-12-03 | The repository is public; board, token and team left out |
 | I-066 | Feature | [Add pilot enforcement](../../issues/066-pilot-enforcement.md) | 2026-12-06 | Experience, trust, limit break, feature, revision and the favorite and archive flags work; experience and revision match the capture of 2026-12-06; not tried in the game yet [Pilot enforcement](../../server/docs/50-cards.md) |
 | I-059 | Feature | [Add pilot costumes](../../issues/059-pilot-costumes.md) | 2026-12-06 | `card/costume/dressUp` and the costume bookmarks work from the capture of 2026-12-06; not tried in the game yet; how a player gets arena medals for the costume shop is still open [Pilot enforcement](../../server/docs/50-cards.md#rocket-conversion-and-costumes-verified) |
+| I-058 | Feature | [Move the server's command line to Rust with clap and inquire](../../issues/058-rust-server-cli.md) | 2026-12-17 | Superseded: the data building moves to `cgls` in Python (2026-12-08) and the Manager is built anew in its own repository; the Rust port of the steps stays as a reference |
+| I-067 | Feature | [Add the KMF actions](../../issues/067-knightmare-frame-actions.md) | 2026-12-17 | Carry in and out, dismantle, development, colour, flags and the weapon actions work; not tried in the game yet. Leftovers (unverified skip price, receive rows and disassemble rate, the archive action) go to the new Server repository [KMF](../../server/docs/54-kmf.md) |
+| I-068 | Feature | [Add the profile and account settings actions](../../issues/068-profile-settings.md) | 2026-12-17 | 12 of the 14 `gameUser` actions work, from the web app code (no recording); not tried in the game yet. `review/reject` left out, `initialize` belongs to I-022 [Profile settings](../../server/docs/52-profile.md) |
+| I-069 | Feature | [Add expeditions](../../issues/069-expeditions.md) | 2026-12-17 | Start, return, skip, skip all and the stage battles work for the permanent areas 183 to 188; not tried in the game yet. Event areas and the rest go to the new Server repository [Expeditions](../../server/docs/53-expeditions.md) |
+| I-070 | Feature | [Add the missions and their rewards](../../issues/070-missions.md) | 2026-12-17 | The mission lists and their rewards work, counted for pilots, KMFs, quests, chapters, battles, gacha and the menu pilot; not tried in the game yet. Guild, arena and account-link missions go to the new Server repository [Missions](../../server/docs/51-missions.md) |
 
 ## Old numbers
 

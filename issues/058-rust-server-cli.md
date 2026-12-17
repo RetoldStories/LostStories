@@ -1,9 +1,10 @@
 ---
 title: Move the server's command line to Rust with clap and inquire
 type: Feature
-state: open
-status: Ready
+state: closed
 labels: [component:offline-server, component:build]
+closed: 2026-12-17
+commits: [927a32f, 32d6c84, 7b1f9b4, a042db7, d537dc3, 3919728, 2e119e0, 1940a64, 8567a90]
 ---
 
 Soon (your wish, 2026-11-19): replace the server's command line, the part that parses arguments, asks questions and starts things, with a Rust program built on `clap` for the arguments and `inquire` for the interactive prompts. The server itself is not part of this; it stays the Python prototype for now.
@@ -41,3 +42,5 @@ Today the command line is `offline_server/cli.py`, built with Cyclopts. It has t
 - How the settings in `server.toml` are read in Rust. (The profile format is tracked in issue 057.)
 - Packaging: one binary, and how the Python server is found and started. Deferred (2026-12-01): the offline server will be rewritten in Rust in the end, so packaging is settled then; until then `serve` stays the developer-checkout launcher (`.venv/server`, `--python`).
 - Relation to the server rewrite in Rust (decided 2026-12-01: the server itself ends up in Rust too, and the manager stays a separate binary, which also makes updates easier), and to issue 049 (the content folder built by `prepare`) and issue 032 (the local CA).
+
+**Closed 2026-12-17 as superseded:** all data-building steps were ported to Rust, but on 2026-12-08 the data building moved to `cgls` in Python and the Manager is built anew in its own repository with its own command design ([Repository split](../docs/project/96-repository-split.md)). The Rust port stays only as a reference.
